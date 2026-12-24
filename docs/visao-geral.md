@@ -11,23 +11,25 @@ A plataforma é **apenas uma vitrine**: não há compra, pagamento nem entrega. 
 | Quem | O que faz |
 |---|---|
 | **Plataforma** (nossa empresa) | Cadastra as lojas, define as categorias e administra as licenças |
-| **Loja** (cliente pagante) | Cadastra seus produtos e indica a categoria de cada um |
+| **Dono** (cliente pagante) | Tem uma empresa com uma ou mais lojas, vê todas elas e define a equipe de cada uma |
+| **Equipe da loja** | Trabalha nos produtos da própria loja, conforme as permissões dadas pelo dono |
 | **Consumidor** | Navega e busca produtos, em todas as lojas ou em uma só |
 
 ## Modelo de cobrança
 
-Licenças para as lojas, baseadas na quantidade de produtos. Cada tipo de licença permite uma quantidade diferente.
+Licenças por loja. Cada tipo de licença define a quantidade de produtos publicados e de usuários da equipe.
 
-_A definir: tipos de licença, limites, preços e período de cobrança._
+_A definir: tipos de licença, limites, preços e período de cobrança. Serão cadastrados no próprio sistema._
 
 ## Primeira versão
 
 ### Entra
 
-- Administração da plataforma: lojas, categorias e licenças
-- Administração da loja: produtos, com fotos e categoria
+- Administração da plataforma: empresas, lojas, categorias, subcategorias e licenças
+- Administração da loja: produtos e equipe
 - Página individual de cada loja
 - Busca de produtos em todas as lojas ou em uma específica
+- Contato com a loja pelo WhatsApp
 
 ### Não entra
 
@@ -36,5 +38,4 @@ _A definir: tipos de licença, limites, preços e período de cobrança._
 
 ### Proposto, a confirmar
 
-- Botão de WhatsApp para o consumidor falar com a loja
 - Licenças controladas manualmente, sem pagamento online

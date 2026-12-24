@@ -1,36 +1,40 @@
 # Modelo de dados
 
-Banco: PostgreSQL. As migrações ficam em `backend/migrations/`.
-
-> **Situação: proposta.** Segue as propostas das perguntas em aberto em [requisitos.md](requisitos.md).
+Banco: PostgreSQL. A definição exata está nas migrações, em `backend/migrations/`.
 
 ## Relacionamentos
 
 ```
-planos ──< licencas >── lojas ──< usuarios
-                          │
-                          └──< produtos >── categorias
-                                  │
-                                  └──< produto_imagens
+usuarios ──< empresas ──< lojas ──< licencas >── planos
+  (dono)                    │
+                            ├──< loja_usuarios >── usuarios (equipe)
+                            │
+                            └──< produtos >── subcategorias >── categorias
+                                    │
+                                    └──< produto_imagens
 ```
 
 ## Tabelas
 
-Todas têm `id`, `criado_em` e `atualizado_em`.
-
-| Tabela | Campos principais | Observações |
+| Tabela | O que guarda | Observações |
 |---|---|---|
-| `lojas` | nome, slug, descrição, logo, WhatsApp, endereço, cidade, UF, ativa | `slug` único, usado no endereço da página |
-| `usuarios` | nome, e-mail, hash da senha, papel, `loja_id` | papel: `admin` (sem loja) ou `lojista` (com loja) |
-| `categorias` | nome, slug, `categoria_pai_id`, ordem, ativa | só a plataforma altera |
-| `produtos` | `loja_id`, `categoria_id`, nome, descrição, preço, cor, tamanhos, publicado | cada modelo é um produto; não há tabela de variações |
-| `produto_imagens` | `produto_id`, arquivo, ordem | |
-| `planos` | nome, limite de produtos, preço, ativo | tipos de licença |
-| `licencas` | `loja_id`, `plano_id`, início, fim | uma licença vigente por loja |
+| `usuarios` | Quem acessa a administração | `admin_plataforma` identifica a nossa equipe |
+| `empresas` | Cliente | `owner_id` obrigatório: não existe empresa sem dono |
+| `lojas` | Lojas de uma empresa | `slug` único, usado no endereço da página |
+| `loja_usuarios` | Equipe de cada loja | cargo livre e lista de permissões |
+| `planos` | Tipos de licença | limites de produtos e de usuários |
+| `licencas` | Plano contratado por uma loja | início, fim e dias de tolerância; períodos não se sobrepõem |
+| `categorias`, `subcategorias` | Classificação da plataforma | o produto aponta só para a subcategoria |
+| `produtos` | Produtos da loja | `tags` e `variacoes` ficam no próprio produto |
+| `produto_imagens` | Fotos do produto | |
 
-## Limite de produtos
+A view `lojas_visiveis` traz as lojas ativas com licença vigente ou em tolerância. Toda consulta do consumidor deve partir dela.
 
-A API verifica o limite da licença vigente ao publicar um produto, na mesma transação, para que duas publicações simultâneas não ultrapassem o limite.
+## Regras que ficam na API
+
+- Limites de produtos publicados e de usuários, verificados na mesma transação da alteração.
+- Permissões da equipe e acesso do dono às lojas da empresa.
+- Tags gravadas em minúsculas e sem repetição.
 
 ## Separação entre lojas
 

@@ -32,9 +32,10 @@ tasks:
       - test -f .env
 
   dev:
-    desc: Sobe o banco, a API e o frontend
+    desc: Sobe o banco, aplica as migrações e roda a API e o frontend
     cmds:
       - task: db:up
+      - task: backend:migrate
       - task: dev:apps
 
   dev:apps:

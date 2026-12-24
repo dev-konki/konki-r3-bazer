@@ -9,7 +9,7 @@ Os dados de cada loja precisam ficar protegidos das outras, mas o consumidor bus
 
 ## Decisão
 
-Todas as lojas usam as mesmas tabelas, e cada registro de loja guarda o `loja_id`. Na área administrativa, a API obtém a loja a partir do usuário autenticado, nunca de um valor enviado pelo navegador.
+Todas as lojas usam as mesmas tabelas, e cada registro de loja guarda o `loja_id`. Na área administrativa, a API confere em toda requisição se o usuário autenticado é dono da empresa daquela loja ou faz parte da equipe dela.
 
 ## Consequências
 

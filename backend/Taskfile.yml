@@ -11,6 +11,22 @@ tasks:
     cmds:
       - go run ./cmd/api
 
+  migrate:
+    desc: Aplica as migrações pendentes
+    cmds:
+      - go run ./cmd/migrate up
+
+  migrate:down:
+    desc: Desfaz a última migração (apaga os dados das tabelas dela)
+    prompt: Isso apaga os dados das tabelas da última migração. Continuar?
+    cmds:
+      - go run ./cmd/migrate down
+
+  migrate:status:
+    desc: Mostra as migrações aplicadas e pendentes
+    cmds:
+      - go run ./cmd/migrate status
+
   build:
     desc: Compila a API em bin/api
     cmds:
