@@ -1,0 +1,15 @@
+<script setup lang="ts">
+const props = defineProps<{ licenca: Licenca }>()
+const situacao = computed(() => situacaoLicenca(props.licenca))
+const texto = computed(() => {
+  const l = props.licenca
+  if (situacao.value === 'vigente') return `Vence em ${contar(l.diasRestantes, 'dia', 'dias')}`
+  if (situacao.value === 'tolerancia') return `Vencida, sai da vitrine em ${contar(l.diasTolerancia + l.diasRestantes + 1, 'dia', 'dias')}`
+  return 'Vencida, fora da vitrine'
+})
+const estilo = { vigente: 'bg-parede text-tinta', tolerancia: 'bg-etiqueta text-tinta', vencida: 'bg-alerta text-white' }
+</script>
+
+<template>
+  <span class="inline-block rounded px-2 py-1 text-sm font-medium" :class="estilo[situacao]">{{ texto }}</span>
+</template>

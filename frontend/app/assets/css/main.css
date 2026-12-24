@@ -1,0 +1,54 @@
+@import "tailwindcss";
+@import "@fontsource-variable/bricolage-grotesque";
+@import "@fontsource-variable/instrument-sans";
+
+@theme {
+  --font-sans: "Instrument Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-titulo: "Bricolage Grotesque Variable", ui-sans-serif, system-ui, sans-serif;
+
+  --color-tinta: #16213a;
+  --color-nevoa: #566079;
+  --color-linha: #d3d8e3;
+  --color-parede: #eef0f5;
+  --color-anil: #2b3fd1;
+  --color-anil-escuro: #1f2fa3;
+  --color-etiqueta: #ffd43b;
+  --color-zap: #0b7a4b;
+  --color-zap-escuro: #075f39;
+  --color-alerta: #b3261e;
+}
+
+@layer base {
+  body {
+    @apply bg-parede font-sans text-tinta antialiased;
+  }
+  h1, h2, h3 {
+    @apply font-titulo font-semibold tracking-tight text-balance;
+  }
+  button, label, summary, select {
+    cursor: pointer;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-anil;
+  }
+}
+
+@utility conteudo {
+  @apply mx-auto w-full max-w-6xl px-4 sm:px-6;
+}
+
+@utility botao {
+  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-anil px-4 font-medium text-white transition-colors hover:bg-anil-escuro disabled:cursor-not-allowed disabled:opacity-50;
+}
+
+@utility botao-leve {
+  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-md border border-linha bg-white px-4 font-medium text-tinta transition-colors hover:border-tinta disabled:cursor-not-allowed disabled:opacity-50;
+}
+
+@utility campo {
+  @apply block min-h-11 w-full rounded-md border border-linha bg-white px-3 py-2 text-base font-normal text-tinta placeholder:text-nevoa;
+}
+
+@utility cartao {
+  @apply rounded-lg border border-linha bg-white;
+}
