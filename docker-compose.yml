@@ -1,0 +1,23 @@
+name: konki-lojas-locais
+
+services:
+  db:
+    image: postgres:18.7-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?rode task setup}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?rode task setup}
+      POSTGRES_DB: ${POSTGRES_DB:?rode task setup}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      # A partir do PostgreSQL 18 o volume é montado aqui, e não em .../data
+      - db_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  db_data:

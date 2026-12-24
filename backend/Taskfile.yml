@@ -1,0 +1,28 @@
+version: "3"
+
+tasks:
+  install:
+    desc: Baixa as dependências Go
+    cmds:
+      - go mod download
+
+  dev:
+    desc: Roda a API
+    cmds:
+      - go run ./cmd/api
+
+  build:
+    desc: Compila a API em bin/api
+    cmds:
+      - go build -o bin/api ./cmd/api
+
+  test:
+    desc: Roda os testes
+    cmds:
+      - go test ./...
+
+  check:
+    desc: Vet e testes
+    cmds:
+      - go vet ./...
+      - task: test

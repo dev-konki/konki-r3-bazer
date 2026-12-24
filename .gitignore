@@ -1,0 +1,20 @@
+.env
+.env.*
+!.env.example
+.task/
+.DS_Store
+.idea/
+.vscode/
+
+# backend
+/backend/bin/
+*.test
+*.out
+
+# frontend
+node_modules/
+.nuxt/
+.output/
+.data/
+dist/
+*.log

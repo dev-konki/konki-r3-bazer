@@ -1,0 +1,67 @@
+version: "3"
+
+dotenv: [".env"]
+
+includes:
+  backend:
+    taskfile: ./backend/Taskfile.yml
+    dir: ./backend
+  frontend:
+    taskfile: ./frontend/Taskfile.yml
+    dir: ./frontend
+
+tasks:
+  default:
+    desc: Lista as tarefas
+    silent: true
+    cmds:
+      - task --list
+
+  setup:
+    desc: Cria o .env e instala as dependências
+    cmds:
+      - task: env
+      - task: backend:install
+      - task: frontend:install
+
+  env:
+    desc: Cria o .env a partir do .env.example, se não existir
+    cmds:
+      - cp .env.example .env
+    status:
+      - test -f .env
+
+  dev:
+    desc: Sobe o banco, a API e o frontend
+    cmds:
+      - task: db:up
+      - task: dev:apps
+
+  dev:apps:
+    internal: true
+    deps: [backend:dev, frontend:dev]
+
+  db:up:
+    desc: Sobe o PostgreSQL e espera ficar pronto
+    cmds:
+      - docker compose up -d --wait db
+
+  db:down:
+    desc: Para o PostgreSQL (mantém os dados)
+    cmds:
+      - docker compose down
+
+  db:logs:
+    desc: Acompanha os logs do PostgreSQL
+    cmds:
+      - docker compose logs -f db
+
+  db:psql:
+    desc: Abre o psql no banco
+    interactive: true
+    cmds:
+      - docker compose exec db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"'
+
+  check:
+    desc: Roda as verificações do backend e do frontend
+    deps: [backend:check, frontend:check]

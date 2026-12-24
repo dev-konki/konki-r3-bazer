@@ -1,0 +1,22 @@
+version: "3"
+
+tasks:
+  install:
+    desc: Instala as dependências do frontend
+    cmds:
+      - pnpm install
+
+  dev:
+    desc: Roda o Nuxt em modo de desenvolvimento
+    cmds:
+      - pnpm dev
+
+  build:
+    desc: Gera o build de produção
+    cmds:
+      - pnpm build
+
+  check:
+    desc: Verifica os tipos
+    cmds:
+      - pnpm typecheck
