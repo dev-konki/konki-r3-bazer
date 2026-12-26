@@ -11,10 +11,12 @@ import (
 	"time"
 
 	"konkilojaslocais/backend/internal/autenticacao"
+	"konkilojaslocais/backend/internal/avisos"
 	"konkilojaslocais/backend/internal/catalogo"
 	"konkilojaslocais/backend/internal/config"
 	"konkilojaslocais/backend/internal/configuracoes"
 	"konkilojaslocais/backend/internal/contas"
+	"konkilojaslocais/backend/internal/correio"
 	"konkilojaslocais/backend/internal/database"
 	"konkilojaslocais/backend/internal/empresas"
 	"konkilojaslocais/backend/internal/imagens"
@@ -61,6 +63,11 @@ func run() error {
 		return err
 	}
 
+	email, err := config.LoadEmail()
+	if err != nil {
+		return err
+	}
+
 	db, err := database.Connect(ctx, cfg.DatabaseURL)
 	if err != nil {
 		return err
@@ -77,6 +84,7 @@ func run() error {
 		Imagens:       imagens.Novas(armazem),
 		Produtos:      produtos.Novos(db),
 		Vitrine:       vitrine.Nova(db),
+		Avisos:        avisos.Novos(db),
 		Configuracoes: configuracoes.Novas(db),
 		Tokens:        autenticacao.Novo(context.Background(), rede, zit.Issuer, zit.ProjectID),
 		Convidador: &zitadel.Cliente{
@@ -90,6 +98,9 @@ func run() error {
 	}
 
 	go ajustarVitrines(ctx, api.Produtos)
+	go enviarAvisos(ctx, api.Avisos, &correio.SMTP{
+		Endereco: email.Endereco, Usuario: email.Usuario, Senha: email.Senha, Remetente: email.Remetente,
+	}, email.Site)
 
 	errCh := make(chan error, 1)
 	go func() {
@@ -123,6 +134,27 @@ func ajustarVitrines(ctx context.Context, p *produtos.Produtos) {
 		case <-ctx.Done():
 			return
 		case <-time.After(5 * time.Minute):
+		}
+	}
+}
+
+// enviarAvisos manda os e-mails das lojas, de hora em hora, entre 8h e 20h de Brasília.
+func enviarAvisos(ctx context.Context, a *avisos.Avisos, c avisos.Correio, site string) {
+	brasilia := time.FixedZone("BRT", -3*60*60)
+	for {
+		if h := time.Now().In(brasilia).Hour(); h >= 8 && h < 20 {
+			n, err := a.EnviarPorEmail(ctx, c, site)
+			if err != nil && ctx.Err() == nil {
+				slog.Error("enviar avisos por e-mail", "error", err)
+			}
+			if n > 0 {
+				slog.Info("avisos enviados por e-mail", "emails", n)
+			}
+		}
+		select {
+		case <-ctx.Done():
+			return
+		case <-time.After(time.Hour):
 		}
 	}
 }

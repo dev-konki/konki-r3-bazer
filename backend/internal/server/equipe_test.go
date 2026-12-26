@@ -19,6 +19,7 @@ import (
 	_ "github.com/jackc/pgx/v5/stdlib"
 	"github.com/pressly/goose/v3"
 
+	"konkilojaslocais/backend/internal/avisos"
 	"konkilojaslocais/backend/internal/catalogo"
 	"konkilojaslocais/backend/internal/configuracoes"
 	"konkilojaslocais/backend/internal/contas"
@@ -151,7 +152,7 @@ func novoCenario(t *testing.T) *cenario {
 	}
 	c := &correio{}
 	a := &armazem{arquivos: map[string][]byte{}}
-	s := &Servidor{DB: db, Contas: contas.Novas(db), Catalogo: catalogo.Novo(db), Planos: planos.Novos(db), Empresas: empresas.Novas(db), Licencas: licencas.Novas(db), Imagens: imagens.Novas(a), Produtos: produtos.Novos(db), Vitrine: vitrine.Nova(db), Configuracoes: configuracoes.Novas(db), Tokens: tokenComOID{}, Convidador: c}
+	s := &Servidor{DB: db, Contas: contas.Novas(db), Catalogo: catalogo.Novo(db), Planos: planos.Novos(db), Empresas: empresas.Novas(db), Licencas: licencas.Novas(db), Imagens: imagens.Novas(a), Produtos: produtos.Novos(db), Vitrine: vitrine.Nova(db), Avisos: avisos.Novos(db), Configuracoes: configuracoes.Novas(db), Tokens: tokenComOID{}, Convidador: c}
 	return &cenario{t, db, s.Rotas(), c, a}
 }
 

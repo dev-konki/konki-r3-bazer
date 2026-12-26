@@ -62,3 +62,26 @@ func TestLoadArmazem(t *testing.T) {
 		})
 	}
 }
+
+func TestLoadEmail(t *testing.T) {
+	nomes := []string{"SMTP_ENDERECO", "EMAIL_REMETENTE", "APP_URL"}
+	for _, nome := range append(nomes, "SMTP_USUARIO", "SMTP_SENHA") {
+		t.Setenv(nome, nome)
+	}
+	if _, err := LoadEmail(); err == nil {
+		t.Error("aceitou um remetente sem e-mail")
+	}
+	t.Setenv("EMAIL_REMETENTE", "Konki <avisos@x.com>")
+	e, err := LoadEmail()
+	if err != nil || e.Remetente.Name != "Konki" || e.Remetente.Address != "avisos@x.com" || e.Endereco != "SMTP_ENDERECO" || e.Senha != "SMTP_SENHA" {
+		t.Errorf("LoadEmail() = %+v, %v", e, err)
+	}
+	for _, nome := range nomes {
+		t.Run("sem "+nome, func(t *testing.T) {
+			t.Setenv(nome, "")
+			if _, err := LoadEmail(); err == nil || !strings.Contains(err.Error(), nome) {
+				t.Errorf("erro = %v, esperado um que cite %s", err, nome)
+			}
+		})
+	}
+}

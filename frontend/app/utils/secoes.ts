@@ -30,7 +30,7 @@ export function secoesDaLoja(slug: string): GrupoSecoes[] {
     { nome: 'Conta', itens: [
       { nome: 'Equipe', para: `${b}/equipe`, permissao: 'equipe.gerenciar', pronta: true },
       { nome: 'Plano', para: `${b}/plano`, permissao: 'loja.editar', pronta: true },
-      { nome: 'Avisos', para: `${b}/avisos` },
+      { nome: 'Avisos', para: `${b}/avisos`, pronta: true },
       { nome: 'Suporte', para: `${b}/suporte` },
     ] },
   ]

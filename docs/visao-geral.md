@@ -30,7 +30,7 @@ _A definir: quais planos, com que limites e preços. São cadastrados em `/admin
 - Página individual de cada loja e de cada produto
 - Busca de produtos em todas as lojas ou em uma específica
 - Contato com a loja pelo WhatsApp
-- Avisos da loja: só vencimento da licença e limites
+- Avisos da loja: licença, limite, prazo dos produtos e troca para um plano menor
 - Auditoria: só o registro das alterações, sem tela
 - Licenças controladas à mão pela plataforma: o pagamento é combinado por fora
 

@@ -3,6 +3,7 @@ package config
 
 import (
 	"fmt"
+	"net/mail"
 	"os"
 )
 
@@ -31,6 +32,27 @@ func LoadArmazem() (Armazem, error) {
 		"S3_URL": &a.URL, "S3_ACCESS_KEY": &a.Chave, "S3_SECRET_KEY": &a.Segredo, "S3_BUCKET": &a.Balde,
 	})
 	return a, err
+}
+
+// Email é o servidor SMTP dos avisos. Usuario e Senha são opcionais.
+type Email struct {
+	Endereco, Usuario, Senha string
+	Remetente                mail.Address
+	Site                     string // para os links
+}
+
+func LoadEmail() (Email, error) {
+	e := Email{Usuario: os.Getenv("SMTP_USUARIO"), Senha: os.Getenv("SMTP_SENHA")}
+	var remetente string
+	if err := obrigatorias(map[string]*string{"SMTP_ENDERECO": &e.Endereco, "EMAIL_REMETENTE": &remetente, "APP_URL": &e.Site}); err != nil {
+		return e, err
+	}
+	r, err := mail.ParseAddress(remetente)
+	if err != nil {
+		return e, fmt.Errorf("EMAIL_REMETENTE inválido, use Nome <email>: %w", err)
+	}
+	e.Remetente = *r
+	return e, nil
 }
 
 func Load() (Config, error) {

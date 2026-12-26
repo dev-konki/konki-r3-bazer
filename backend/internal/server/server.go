@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"time"
 
+	"konkilojaslocais/backend/internal/avisos"
 	"konkilojaslocais/backend/internal/catalogo"
 	"konkilojaslocais/backend/internal/configuracoes"
 	"konkilojaslocais/backend/internal/contas"
@@ -44,6 +45,7 @@ type Servidor struct {
 	Imagens       *imagens.Imagens
 	Produtos      *produtos.Produtos
 	Vitrine       *vitrine.Vitrine
+	Avisos        *avisos.Avisos
 	Configuracoes *configuracoes.Configuracoes
 	Tokens        Verificador
 	Convidador    Convidador
@@ -98,6 +100,7 @@ func (s *Servidor) Rotas() http.Handler {
 	mux.HandleFunc("GET /admin/lojas/{id}/licencas", s.naPlataforma(s.historicoLicencas))
 	mux.HandleFunc("POST /admin/lojas/{id}/licencas", s.naPlataforma(s.contratarLicenca))
 
+	mux.HandleFunc("GET /lojas/{loja}/avisos", s.naLoja("", s.verAvisos))
 	mux.HandleFunc("GET /eu/lojas", s.autenticado(s.minhasLojas))
 	mux.HandleFunc("GET /lojas/{loja}/licencas", s.naLoja(contas.EditarLoja, s.licencasDaLoja))
 	mux.HandleFunc("GET /lojas/{loja}/dados", s.naLoja(contas.EditarLoja, s.verDados))

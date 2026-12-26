@@ -89,3 +89,11 @@ export interface RespostaDados {
   exibicao: { exibir: boolean, ocultos: CampoPublico[] }
   segmentos: string[]
 }
+
+export interface AvisoDaLoja {
+  tipo: 'licenca' | 'revisao' | 'produtos' | 'limite'
+  titulo: string
+  texto: string
+  /** Parte do painel da loja onde se resolve. */
+  caminho: string
+}

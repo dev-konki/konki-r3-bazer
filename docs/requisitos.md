@@ -168,6 +168,21 @@
   - Ao vencer, a loja tem 7 dias de tolerância, ajustáveis em cada licença, de 0 a 30.
   - Depois da tolerância, a página e os produtos ficam escondidos. Nada é apagado, e tudo volta com a renovação.
 
+### Avisos da loja
+
+- **Quem usa:** dono e equipe da loja
+- **O que faz:** mostra no painel o que pede atenção agora e avisa por e-mail dos prazos.
+- **Avisos:**
+  - Licença perto do fim, para o dono: 30 dias antes (menos no plano mensal), 7 dias antes e no dia. No painel, continua depois de vencida.
+  - Produtos nos últimos 7 dias do prazo, para o dono e quem publica.
+  - Escolha do que fica no plano menor, para o dono e quem publica: quando a troca é marcada e 7 dias antes. Some depois da escolha.
+  - 90% dos produtos do plano na vitrine, para o dono, só no painel.
+- **Regras:**
+  - Um aviso some do painel quando é resolvido.
+  - No máximo um e-mail por dia para cada pessoa em cada loja, entre 8h e 20h de Brasília. O mesmo aviso não se repete.
+  - Não recebe e-mail quem nunca entrou, quem está bloqueado e quem é de loja desativada.
+  - Se o envio falha, a rodada da hora seguinte tenta de novo.
+
 ## Perguntas em aberto
 
 1. Quantos dias de tolerância? _Implementado: 7, ajustável em cada licença._

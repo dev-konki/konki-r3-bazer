@@ -176,3 +176,20 @@ func uso(ctx context.Context, db consultavel, loja string) (publicados int, limi
 		FROM produtos p WHERE p.loja_id = $1 AND p.publicado_ate IS NOT NULL`, loja).Scan(&publicados, &limite, &acabando)
 	return publicados, limite, acabando, err
 }
+
+// Vencendo é um produto que já pode ser renovado.
+type Vencendo struct {
+	ID, Nome string
+	Ate      string // último dia na vitrine
+}
+
+// Vencendo devolve primeiro os que saem antes.
+func (p *Produtos) Vencendo(ctx context.Context, loja string) ([]Vencendo, error) {
+	linhas, err := p.db.Query(ctx, `
+		SELECT p.id, p.nome, p.publicado_ate::text FROM produtos p
+		WHERE p.loja_id = $1 AND `+vencendo+` ORDER BY p.publicado_ate, lower(p.nome), p.id`, loja)
+	if err != nil {
+		return nil, err
+	}
+	return pgx.CollectRows(linhas, pgx.RowToStructByPos[Vencendo])
+}

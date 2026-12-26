@@ -54,7 +54,7 @@ func (s *Servidor) naPlataforma(fn comUsuario) http.HandlerFunc {
 	})
 }
 
-// naLoja exige também a permissão na loja da rota.
+// naLoja exige também a permissão na loja da rota. Vazia, basta fazer parte da loja.
 // Toda rota de loja deve passar por aqui: é o que separa os dados de uma loja dos de outra.
 func (s *Servidor) naLoja(permissao string, fn comLoja) http.HandlerFunc {
 	return s.autenticado(func(w http.ResponseWriter, r *http.Request, u contas.Usuario) error {
@@ -62,7 +62,7 @@ func (s *Servidor) naLoja(permissao string, fn comLoja) http.HandlerFunc {
 		if err != nil {
 			return err
 		}
-		if !l.Pode(permissao) {
+		if permissao != "" && !l.Pode(permissao) {
 			return regras.ErrSemPermissao
 		}
 		return fn(w, r, u, l)

@@ -1,7 +1,8 @@
 <script setup lang="ts">
 const rota = useRoute()
 const { dados, loja: acharLoja, temRecurso, plano } = useDados()
-const { eu, acesso, secoesDe, pode, naoLidas, avisosDaLoja } = useAcesso()
+const { eu, acesso, secoesDe, pode } = useAcesso()
+const { data: avisos, refresh: atualizarAvisos } = useAvisosDaLoja()
 
 const admin = computed(() => rota.path.startsWith('/admin'))
 const loja = computed(() => acharLoja(String((rota.params as Record<string, string>).loja ?? '')))
@@ -18,13 +19,17 @@ const semRecurso = computed(() => !!loja.value && !!atual.value?.recurso && !tem
 function contador(i: Secao) {
   if (i.para === '/admin/moderacao') return dados.value.denuncias.filter(d => d.situacao === 'aberta').length
   if (i.para === '/admin/suporte') return dados.value.chamados.filter(c => c.situacao === 'aberto').length
-  if (loja.value && i.para.endsWith('/avisos')) return naoLidas(loja.value.id) + avisosDaLoja(loja.value).length
+  if (!admin.value && i.para.endsWith('/avisos')) return avisos.value.length
   return 0
 }
 
 const atalho = 'flex min-h-11 items-center underline underline-offset-4 md:min-h-9'
 const menu = ref(false)
-watch(() => rota.path, () => { menu.value = false })
+watch(() => rota.path, () => {
+  menu.value = false
+  // A pessoa pode ter acabado de resolver algum.
+  if (acesso.value) atualizarAvisos()
+})
 function trocar(e: Event) {
   const slug = (e.target as HTMLSelectElement).value
   const itens = secoesDe(slug).flatMap(g => g.itens)

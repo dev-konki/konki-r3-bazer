@@ -49,9 +49,10 @@ Um item só é marcado quando funciona com dados reais e tem testes no backend. 
 
 ### 5. Avisos da loja
 
-- [ ] Vencimento da licença
-- [ ] Limites perto do fim
-- [ ] Produtos perto do fim do prazo na vitrine, no painel e por e-mail, 7 dias antes
+- [x] Vencimento da licença, no painel e por e-mail
+- [x] Limites perto do fim, no painel
+- [x] Produtos perto do fim do prazo na vitrine, no painel e por e-mail, 7 dias antes
+- [x] Escolha dos produtos ao mudar para um plano menor, no painel e por e-mail
 
 ### 6. Publicação
 

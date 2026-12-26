@@ -1,0 +1,172 @@
+// Package avisos conta à loja o que pede atenção. O painel mostra o que vale agora; o e-mail avisa uma vez de cada coisa.
+package avisos
+
+import (
+	"context"
+	"fmt"
+	"strings"
+	"time"
+
+	"github.com/jackc/pgx/v5/pgxpool"
+
+	"konkilojaslocais/backend/internal/contas"
+	"konkilojaslocais/backend/internal/licencas"
+	"konkilojaslocais/backend/internal/produtos"
+)
+
+type Aviso struct {
+	Tipo    string `json:"tipo"`
+	Titulo  string `json:"titulo"`
+	Texto   string `json:"texto"`
+	Caminho string `json:"caminho"` // no painel da loja
+
+	paraQuemPublica bool   // sem isto, é só para o dono
+	chave           string // do e-mail; vazia, fica só no painel
+	vencendo        []produtos.Vencendo
+}
+
+type Avisos struct {
+	db       *pgxpool.Pool
+	licencas *licencas.Licencas
+	produtos *produtos.Produtos
+}
+
+func Novos(db *pgxpool.Pool) *Avisos {
+	return &Avisos{db, licencas.Novas(db), produtos.Novos(db)}
+}
+
+// Ver devolve os avisos de agora que cabem à pessoa.
+func (a *Avisos) Ver(ctx context.Context, l contas.Acesso) ([]Aviso, error) {
+	todos, err := a.daLoja(ctx, l.ID)
+	return doPublico(todos, l), err
+}
+
+func doPublico(todos []Aviso, l contas.Acesso) []Aviso {
+	r := []Aviso{}
+	for _, x := range todos {
+		if l.Dono || x.paraQuemPublica && l.Pode(contas.PublicarProdutos) {
+			r = append(r, x)
+		}
+	}
+	return r
+}
+
+func (a *Avisos) daLoja(ctx context.Context, loja string) (r []Aviso, err error) {
+	usos, err := a.licencas.Usos(ctx, []string{loja})
+	if err != nil || len(usos) == 0 {
+		return nil, err
+	}
+	u := usos[0]
+	if x := daLicenca(u.Atual, u.Proxima); x != nil {
+		r = append(r, *x)
+	}
+	if u.Proxima != nil {
+		v, err := a.produtos.Revisao(ctx, loja)
+		if err != nil {
+			return nil, err
+		}
+		if x := daRevisao(v, u.Proxima.DiasParaComecar); x != nil {
+			r = append(r, *x)
+		}
+	}
+	// Sem licença, não dá para renovar nem publicar.
+	if u.Atual == nil || u.Atual.Situacao == licencas.Encerrada {
+		return r, nil
+	}
+	vencendo, err := a.produtos.Vencendo(ctx, loja)
+	if err != nil {
+		return nil, err
+	}
+	if len(vencendo) > 0 {
+		r = append(r, dosProdutos(vencendo))
+	}
+	if limite := u.Atual.LimiteProdutos; u.Publicados*10 >= limite*9 {
+		r = append(r, Aviso{Tipo: "limite", Titulo: "Vitrine perto do limite", Caminho: "plano",
+			Texto: fmt.Sprintf("%d de %d produtos na vitrine. Para publicar mais, tire algum ou mude de plano.", u.Publicados, limite)})
+	}
+	return r, nil
+}
+
+// daLicenca avisa quem ainda não renovou.
+func daLicenca(l, proxima *licencas.Licenca) *Aviso {
+	if proxima != nil {
+		return nil
+	}
+	x := &Aviso{Tipo: "licenca", Caminho: "plano"}
+	if l == nil || l.Situacao == licencas.Encerrada {
+		x.Titulo = "A loja está sem licença"
+		x.Texto = "A página e os produtos não aparecem para os clientes. Nada foi apagado. Para voltar, fale com a plataforma."
+		return x
+	}
+	// Num plano mensal, 30 dias antes seria logo no começo.
+	marco := 7
+	switch {
+	case l.DiasRestantes <= 0:
+		marco = 0
+	case l.DiasRestantes > 30, l.DiasRestantes > 7 && l.PeriodoMeses == 1:
+		return nil
+	case l.DiasRestantes > 7:
+		marco = 30
+	}
+	x.chave = fmt.Sprintf("licenca:%s:%s:%d", l.ID, l.Fim, marco)
+	noAr := fmt.Sprintf(" A loja continua no ar até %s. Para renovar, fale com a plataforma.", somar(l.Fim, l.DiasTolerancia))
+	switch {
+	case l.DiasRestantes < 0:
+		x.Titulo = "A licença venceu"
+		x.Texto = fmt.Sprintf("O plano %s valeu até %s.", l.Plano, somar(l.Fim, 0)) + noAr
+	case l.DiasRestantes == 0:
+		x.Titulo = "A licença vence hoje"
+		x.Texto = fmt.Sprintf("Hoje é o último dia do plano %s.", l.Plano) + noAr
+	default:
+		x.Titulo = "A licença vence em " + contar(l.DiasRestantes, "dia", "dias")
+		x.Texto = fmt.Sprintf("O plano %s vale até %s. Para renovar, fale com a plataforma.", l.Plano, somar(l.Fim, 0))
+	}
+	return x
+}
+
+func daRevisao(v produtos.Revisao, dias int) *Aviso {
+	if !v.Necessaria || v.Escolheu {
+		return nil
+	}
+	marco := "marcada"
+	if dias <= 7 {
+		marco = "7"
+	}
+	return &Aviso{Tipo: "revisao", Titulo: "Escolha os produtos que ficam na vitrine", Caminho: "produtos/revisao", paraQuemPublica: true,
+		chave: "revisao:" + v.LicencaID + ":" + marco,
+		Texto: fmt.Sprintf("Em %s começa o plano %s, que aceita %s na vitrine. Hoje, %d chegariam até lá. Sem uma escolha, ficam os publicados mais recentemente.",
+			somar(v.Inicio, 0), v.Plano, contar(v.Limite, "produto", "produtos"), len(v.Produtos))}
+}
+
+const nomesNoAviso = 5
+
+func dosProdutos(lista []produtos.Vencendo) Aviso {
+	x := Aviso{Tipo: "produtos", Caminho: "produtos", paraQuemPublica: true, vencendo: lista,
+		Titulo: contar(len(lista), "produto sai", "produtos saem") + " da vitrine em até 7 dias"}
+	nomes := []string{}
+	for _, p := range lista[:min(len(lista), nomesNoAviso)] {
+		nomes = append(nomes, fmt.Sprintf("%s (até %s)", p.Nome, somar(p.Ate, 0)))
+	}
+	x.Texto = "Renove para continuar na vitrine: " + strings.Join(nomes, ", ")
+	if resto := len(lista) - nomesNoAviso; resto > 0 {
+		x.Texto += fmt.Sprintf(" e mais %d", resto)
+	}
+	x.Texto += "."
+	return x
+}
+
+func contar(n int, um, varios string) string {
+	if n == 1 {
+		return "1 " + um
+	}
+	return fmt.Sprintf("%d %s", n, varios)
+}
+
+// somar dias a uma data 2026-12-31 e escreve 31/12/2026.
+func somar(data string, dias int) string {
+	d, err := time.Parse(time.DateOnly, data)
+	if err != nil {
+		return data
+	}
+	return d.AddDate(0, 0, dias).Format("02/01/2006")
+}

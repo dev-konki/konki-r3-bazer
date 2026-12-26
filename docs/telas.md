@@ -1,6 +1,6 @@
 # Telas
 
-> **Situação: proposta.** O protótipo mostra o sistema inteiro para discussão, inclusive itens fora da primeira versão, definida em [visao-geral.md](visao-geral.md). Usa dados fictícios de `frontend/app/mocks/dados.ts`. As alterações valem até recarregar a página, e nada chega à API. As exceções são o início, a busca, a lista de lojas, as páginas da loja e do produto, o login, de clientes e lojistas, "Minhas lojas", os produtos, os dados, a publicação, a equipe e o plano no painel, e as categorias e tags, a cidade e o prazo na vitrine, os planos, as lojas e as licenças da administração, que já funcionam de verdade. As demais telas ainda mostram dados fictícios.
+> **Situação: proposta.** O protótipo mostra o sistema inteiro para discussão, inclusive itens fora da primeira versão, definida em [visao-geral.md](visao-geral.md). Usa dados fictícios de `frontend/app/mocks/dados.ts`. As alterações valem até recarregar a página, e nada chega à API. As exceções são o início, a busca, a lista de lojas, as páginas da loja e do produto, o login, de clientes e lojistas, "Minhas lojas", os produtos, os dados, a publicação, a equipe, o plano e os avisos no painel, e as categorias e tags, a cidade e o prazo na vitrine, os planos, as lojas e as licenças da administração, que já funcionam de verdade. As demais telas ainda mostram dados fictícios.
 
 Os painéis pedem login. As contas de teste estão em [contas-de-teste.md](contas-de-teste.md); cada uma vê só o que pode. Toda loja do banco abre no painel, com as partes que já funcionam: dados, publicação, equipe e plano. As demais partes só aparecem nas quatro lojas de teste, que também existem nos dados fictícios.
 
@@ -39,7 +39,7 @@ Os painéis pedem login. As contas de teste estão em [contas-de-teste.md](conta
 | `/painel/[loja]/estatisticas` | Visitas, cliques e compartilhamentos |
 | `/painel/[loja]/equipe` | Convites, perfis e permissões |
 | `/painel/[loja]/plano` | Uso, situação e histórico das licenças |
-| `/painel/[loja]/avisos` | Notificações |
+| `/painel/[loja]/avisos` | O que pede atenção agora: licença, prazo dos produtos, troca de plano e limite |
 | `/painel/[loja]/suporte` | Atendimentos |
 
 ## Plataforma

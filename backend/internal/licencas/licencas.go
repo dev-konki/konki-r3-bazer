@@ -40,6 +40,8 @@ type Licenca struct {
 	LimiteUsuarios int      `json:"limiteUsuarios"`
 	DiasRestantes  int      `json:"diasRestantes"` // até o fim; negativo depois dele
 	Situacao       Situacao `json:"situacao"`
+	// Negativo ou zero depois que ela começa.
+	DiasParaComecar int `json:"-"`
 	// Só a última pode mudar, para não deixar buracos nem sobrepor períodos.
 	Ultima       bool `json:"ultima"`
 	PodeDesfazer bool `json:"podeDesfazer"`
@@ -65,7 +67,7 @@ const (
 	posterior  = `EXISTS (SELECT 1 FROM licencas x WHERE x.loja_id = li.loja_id AND x.inicio > li.inicio)`
 	consulta   = `
 		SELECT li.loja_id, li.id, p.id, p.nome, li.preco_centavos, li.periodo_meses, li.inicio::text, li.fim::text,
-			li.dias_tolerancia, p.limite_produtos, p.limite_usuarios, li.fim - ` + database.Hoje + `,
+			li.dias_tolerancia, p.limite_produtos, p.limite_usuarios, li.fim - ` + database.Hoje + `, li.inicio - ` + database.Hoje + `,
 			CASE
 				WHEN li.inicio > ` + database.Hoje + ` THEN 'futura'
 				WHEN li.fim >= ` + database.Hoje + ` THEN 'vigente'
@@ -81,7 +83,7 @@ const (
 
 func ler(l pgx.CollectableRow) (loja string, x Licenca, err error) {
 	err = l.Scan(&loja, &x.ID, &x.PlanoID, &x.Plano, &x.PrecoCentavos, &x.PeriodoMeses, &x.Inicio, &x.Fim,
-		&x.DiasTolerancia, &x.LimiteProdutos, &x.LimiteUsuarios, &x.DiasRestantes, &x.Situacao, &x.Ultima, &x.PodeDesfazer)
+		&x.DiasTolerancia, &x.LimiteProdutos, &x.LimiteUsuarios, &x.DiasRestantes, &x.DiasParaComecar, &x.Situacao, &x.Ultima, &x.PodeDesfazer)
 	return loja, x, err
 }
 

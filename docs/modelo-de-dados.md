@@ -32,6 +32,7 @@ usuarios ──< empresas ──< lojas ──< licencas >── planos
 | `categorias`, `subcategorias` | Classificação da plataforma | o produto aponta só para a subcategoria |
 | `produtos` | Produtos da loja | `variacoes`, `caracteristicas` e as chaves das `tags` ficam no próprio produto; `publicado_ate` é o último dia na vitrine, então o prazo encerra sozinho |
 | `configuracoes` | Regras ajustadas pela plataforma | uma linha só: a cidade atendida e os dias na vitrine |
+| `avisos_por_email` | O que cada pessoa já recebeu por e-mail | loja, pessoa e chave do aviso; impede repetir |
 | `tags` | Nome exibido de cada tag | a chave, sem acento, junta as grafias; `sugerida` marca as da plataforma |
 | `produto_imagens` | Fotos do produto | chave no RustFS, ordem (a primeira é a principal) e a opção da variação que mostra |
 
