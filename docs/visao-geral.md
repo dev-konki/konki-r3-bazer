@@ -30,6 +30,8 @@ _A definir: tipos de licença, limites, preços e período de cobrança. Serão 
 - Página individual de cada loja e de cada produto
 - Busca de produtos em todas as lojas ou em uma específica
 - Contato com a loja pelo WhatsApp
+- Avisos da loja: só vencimento da licença e limites
+- Auditoria: só o registro das alterações, sem tela
 
 ### Não entra
 
@@ -39,18 +41,17 @@ _A definir: tipos de licença, limites, preços e período de cobrança. Serão 
 ### Segunda versão
 
 - Promoções, cupons e campanhas, da loja e da plataforma
-- Coleções
-- Estatísticas
+- Coleções e banners
+- Estatísticas da loja e relatórios da plataforma
+- Favoritos
+- Moderação
+- Configurações da plataforma e tela de auditoria
 
 ### Mais adiante
 
 - Conta do consumidor e avaliações
 - Importação e exportação de produtos
 - Suporte dentro do sistema
-
-### A posicionar
-
-Estão no protótipo, mas ainda sem versão definida: favoritos, banners, avisos, moderação, auditoria, relatórios da plataforma e configurações.
 
 ### Proposto, a confirmar
 

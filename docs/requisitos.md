@@ -123,4 +123,3 @@
 11. As lojas poderão ter categorias personalizadas? Hoje a regra diz que só a plataforma as define.
 12. Como a página inicial vai destacar as melhores lojas e os melhores produtos? _Será trabalhada de outra forma. Até lá, o protótipo mantém os destaques escolhidos pela plataforma._
 13. Quantas campanhas, promoções e cupons cada plano permite? _Os números do protótipo são exemplos._
-14. Em que versão entram as telas ainda sem posição? _Lista em [visao-geral.md](visao-geral.md)._
