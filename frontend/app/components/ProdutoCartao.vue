@@ -17,6 +17,5 @@ const dona = computed(() => loja(props.produto.lojaId))
       <p v-if="produto.disponibilidade === 'indisponivel'" class="text-sm font-medium text-alerta">Indisponível</p>
       <p v-else-if="produto.lancamento || ehNovidade(produto)" class="text-sm font-medium">{{ produto.lancamento ? 'Lançamento' : 'Novidade' }}</p>
     </NuxtLink>
-    <BotaoFavorito tipo="produtos" :id="produto.id" :nome="produto.nome" class="absolute top-2 right-2" />
   </div>
 </template>

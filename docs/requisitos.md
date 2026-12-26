@@ -101,6 +101,17 @@
   - Guardamos só nome, e-mail e datas de cadastro e do último acesso. As lojas não veem esses dados.
   - O cliente pode excluir a conta. Os dados são apagados aqui e no provedor de login; a auditoria registra só que aconteceu.
   - A plataforma vê a lista em `/admin/clientes` e pode bloquear. O bloqueio vale na hora.
+  - Quem está bloqueado não exclui a própria conta: pede à plataforma, que exclui em `/admin/clientes`.
+
+### Favoritos
+
+- **Quem usa:** cliente
+- **O que faz:** guarda produtos e lojas na conta do cliente.
+- **Regras:**
+  - Exige entrar como cliente. Quem toca no coração sem ter entrado vai para o login e volta à mesma página, com o item salvo.
+  - Só dá para salvar o que está na vitrine, até 200 produtos e 200 lojas.
+  - O que sai da vitrine continua salvo, à parte, só com o nome. Se voltar, reaparece. Se a loja excluir, some.
+  - As lojas não veem quem favoritou.
 
 ### Contato
 

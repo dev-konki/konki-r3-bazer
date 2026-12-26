@@ -24,6 +24,17 @@ async function bloquear(c: ClienteNaLista) {
   await refresh()
   ocupado.value = false
 }
+const excluindo = ref<ClienteNaLista>()
+const confirmar = computed({ get: () => !!excluindo.value, set: (v) => { if (!v) excluindo.value = undefined } })
+async function excluir() {
+  ocupado.value = true
+  if (await api(`/admin/clientes/${excluindo.value!.id}`, { method: 'DELETE' }) !== undefined) avisar('Conta excluída')
+  excluindo.value = undefined
+  // O último da página leva junto a página.
+  if (data.value?.clientes.length === 1 && pagina.value > 1) pagina.value--
+  else await refresh()
+  ocupado.value = false
+}
 </script>
 
 <template>
@@ -40,7 +51,10 @@ async function bloquear(c: ClienteNaLista) {
             <p class="text-sm break-words text-nevoa">{{ c.email }}</p>
             <p class="text-sm text-nevoa">Desde {{ formatarData(c.desde) }}, último acesso em {{ formatarData(c.ultimoAcesso) }}</p>
           </div>
-          <button class="min-h-11 text-sm underline underline-offset-4" :class="c.bloqueado ? 'text-anil' : 'text-alerta'" :disabled="ocupado" :aria-label="`${c.bloqueado ? 'Desbloquear' : 'Bloquear'} ${c.nome}`" @click="bloquear(c)">{{ c.bloqueado ? 'Desbloquear' : 'Bloquear' }}</button>
+          <div class="flex gap-4">
+            <button class="min-h-11 text-sm underline underline-offset-4" :class="c.bloqueado ? 'text-anil' : 'text-alerta'" :disabled="ocupado" :aria-label="`${c.bloqueado ? 'Desbloquear' : 'Bloquear'} ${c.nome}`" @click="bloquear(c)">{{ c.bloqueado ? 'Desbloquear' : 'Bloquear' }}</button>
+            <button class="min-h-11 text-sm text-alerta underline underline-offset-4" :disabled="ocupado" :aria-label="`Excluir a conta de ${c.nome}`" @click="excluindo = c">Excluir</button>
+          </div>
         </li>
       </ul>
       <nav v-if="paginas > 1" aria-label="Páginas" class="mt-4 flex flex-wrap items-center gap-4">
@@ -50,5 +64,12 @@ async function bloquear(c: ClienteNaLista) {
       </nav>
     </template>
     <p v-else class="cartao mt-4 p-8 text-nevoa">{{ busca ? 'Nenhum cliente encontrado.' : 'Nenhum cliente ainda.' }}</p>
+    <Janela v-model="confirmar" :titulo="`Excluir a conta de ${excluindo?.nome}?`">
+      <p class="mt-3">Os dados e os favoritos são apagados de vez, aqui e no login. Use quando a própria pessoa pedir. Para impedir o acesso, bloqueie.</p>
+      <div class="mt-5 flex gap-3">
+        <button class="botao bg-alerta hover:bg-alerta" :disabled="ocupado" @click="excluir">Excluir a conta</button>
+        <button class="botao-leve" @click="confirmar = false">Cancelar</button>
+      </div>
+    </Janela>
   </div>
 </template>

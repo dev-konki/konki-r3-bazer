@@ -110,18 +110,45 @@ func (s *Clientes) Entrar(ctx context.Context, i contas.Identidade, token string
 	return c, err
 }
 
-// ExcluirConta apaga tudo o que é da pessoa, aqui e no provedor. Se o provedor falhar, nada muda e ela pode tentar de novo.
-func (s *Clientes) ExcluirConta(ctx context.Context, i contas.Identidade, c Cliente) error {
-	return pgx.BeginFunc(ctx, s.db, func(tx pgx.Tx) error {
-		if _, err := tx.Exec(ctx, `DELETE FROM clientes WHERE id = $1`, c.ID); err != nil {
+// ExcluirConta é pedida pelo próprio cliente.
+func (s *Clientes) ExcluirConta(ctx context.Context, c Cliente) error {
+	return s.excluir(ctx, c.ID, auditoria.Registro{Acao: "cliente.excluiu_a_conta"})
+}
+
+// Excluir é pedida pela plataforma, como para quem está bloqueado e quer os dados apagados.
+func (s *Clientes) Excluir(ctx context.Context, ator, id string) error {
+	return s.excluir(ctx, id, auditoria.Registro{Usuario: ator, Acao: "cliente.excluiu"})
+}
+
+// excluir apaga tudo o que é da pessoa, aqui e no provedor. Se o provedor falhar, nada muda e dá para tentar de novo.
+func (s *Clientes) excluir(ctx context.Context, id string, r auditoria.Registro) error {
+	err := pgx.BeginFunc(ctx, s.db, func(tx pgx.Tx) error {
+		if err := tx.QueryRow(ctx, `SELECT id FROM clientes WHERE id::text = $1 FOR UPDATE`, id).Scan(&r.Alvo); err != nil {
+			return err
+		}
+		linhas, err := tx.Query(ctx, `SELECT sujeito FROM identidades_clientes WHERE cliente_id = $1`, r.Alvo)
+		if err != nil {
+			return err
+		}
+		sujeitos, err := pgx.CollectRows(linhas, pgx.RowTo[string])
+		if err != nil {
+			return err
+		}
+		if _, err := tx.Exec(ctx, `DELETE FROM clientes WHERE id = $1`, r.Alvo); err != nil {
 			return err
 		}
 		// Sem nome nem e-mail: a auditoria só guarda que aconteceu.
-		if err := auditoria.Registrar(ctx, tx, auditoria.Registro{Acao: "cliente.excluiu_a_conta", Alvo: c.ID}); err != nil {
+		if err := auditoria.Registrar(ctx, tx, r); err != nil {
 			return err
 		}
-		return s.provedor.Excluir(ctx, i.Sujeito)
+		for _, x := range sujeitos {
+			if err := s.provedor.Excluir(ctx, x); err != nil {
+				return err
+			}
+		}
+		return nil
 	})
+	return database.Traduzir(err, "", "")
 }
 
 // NaLista é o cliente como a plataforma o vê.

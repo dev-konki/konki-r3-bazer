@@ -17,7 +17,8 @@ func (s *Servidor) doCliente(fn comCliente) http.HandlerFunc {
 	return s.comToken(func(w http.ResponseWriter, r *http.Request, i contas.Identidade, _ string) error {
 		c, err := s.Clientes.Cliente(r.Context(), i)
 		if errors.Is(err, regras.ErrNaoEncontrado) {
-			return regras.ErrSemPermissao
+			responderErro(w, http.StatusForbidden, "Esta conta de cliente não existe. Saia e entre de novo.")
+			return nil
 		}
 		if err != nil {
 			return err
@@ -41,8 +42,8 @@ func (s *Servidor) verCliente(w http.ResponseWriter, _ *http.Request, _ contas.I
 	return nil
 }
 
-func (s *Servidor) excluirContaDeCliente(w http.ResponseWriter, r *http.Request, i contas.Identidade, c clientes.Cliente) error {
-	return feito(w, s.Clientes.ExcluirConta(r.Context(), i, c))
+func (s *Servidor) excluirContaDeCliente(w http.ResponseWriter, r *http.Request, _ contas.Identidade, c clientes.Cliente) error {
+	return feito(w, s.Clientes.ExcluirConta(r.Context(), c))
 }
 
 func (s *Servidor) listarClientes(w http.ResponseWriter, r *http.Request, _ contas.Usuario) error {
@@ -53,6 +54,10 @@ func (s *Servidor) listarClientes(w http.ResponseWriter, r *http.Request, _ cont
 	}
 	writeJSON(w, http.StatusOK, p)
 	return nil
+}
+
+func (s *Servidor) excluirCliente(w http.ResponseWriter, r *http.Request, u contas.Usuario) error {
+	return feito(w, s.Clientes.Excluir(r.Context(), u.ID, r.PathValue("id")))
 }
 
 func (s *Servidor) bloquearCliente(w http.ResponseWriter, r *http.Request, u contas.Usuario) error {

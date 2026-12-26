@@ -21,6 +21,5 @@ const media = computed(() => dados.value.configuracoes.avaliacoes ? nota(props.l
         <p class="mt-2 text-sm">{{ loja.descricao }}</p>
       </div>
     </NuxtLink>
-    <BotaoFavorito tipo="lojas" :id="loja.id" :nome="loja.nome" class="absolute top-4 right-4" />
   </div>
 </template>

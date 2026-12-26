@@ -64,7 +64,7 @@ function escolher(i: number, opcao: string) {
           </div>
         </dl>
         <LojaContatos :loja="loja" :produto="produto.nome" :escolha="escolha.filter(Boolean).join(', ')" class="mt-8" />
-        <BotaoCompartilhar :titulo="produto.nome" :caminho="rota.path" class="mt-2" />
+        <div class="mt-2 flex items-center gap-3"><BotaoCompartilhar :titulo="produto.nome" :caminho="rota.path" /><BotaoFavorito tipo="produtos" :chave="`${loja.slug}/${produto.slug}`" :nome="produto.nome" /></div>
         <section v-if="produto.caracteristicas.length || produto.referencia" class="mt-8">
           <h2 class="text-lg">Características</h2>
           <dl class="mt-2 divide-y divide-linha border-y border-linha">

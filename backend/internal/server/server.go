@@ -68,6 +68,13 @@ func (s *Servidor) Rotas() http.Handler {
 	mux.HandleFunc("POST /cliente/entrada", s.comToken(s.entrarComoCliente))
 	mux.HandleFunc("GET /cliente", s.doCliente(s.verCliente))
 	mux.HandleFunc("DELETE /cliente", s.doCliente(s.excluirContaDeCliente))
+	mux.HandleFunc("GET /cliente/favoritos", s.doCliente(s.favoritos))
+	mux.HandleFunc("GET /cliente/favoritos/chaves", s.doCliente(s.chavesFavoritas))
+	mux.HandleFunc("PUT /cliente/favoritos/produtos/{loja}/{produto}", s.doCliente(s.salvarProduto))
+	mux.HandleFunc("DELETE /cliente/favoritos/produtos/{loja}/{produto}", s.doCliente(s.esquecerProduto))
+	mux.HandleFunc("PUT /cliente/favoritos/lojas/{loja}", s.doCliente(s.salvarLoja))
+	mux.HandleFunc("DELETE /cliente/favoritos/lojas/{loja}", s.doCliente(s.esquecerLoja))
+	mux.HandleFunc("DELETE /admin/clientes/{id}", s.naPlataforma(s.excluirCliente))
 	mux.HandleFunc("GET /admin/clientes", s.naPlataforma(s.listarClientes))
 	mux.HandleFunc("PATCH /admin/clientes/{id}", s.naPlataforma(s.bloquearCliente))
 

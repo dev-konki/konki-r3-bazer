@@ -59,7 +59,10 @@ Um item só é marcado quando funciona com dados reais e tem testes no backend. 
 - [x] Conta do cliente, em tabela própria: o bloqueio vale na hora
 - [x] Minha conta, com exclusão
 - [x] Clientes na administração, com busca e bloqueio
-- [ ] Favoritos: produtos e lojas, com login
+- [x] Favoritos: produtos e lojas, com login
+- [x] Exclusão de um cliente pela plataforma, a pedido dele
+
+A versão `v0.1.0` marca as etapas 1 a 6 prontas. Falta a publicação.
 
 ### 7. Publicação
 

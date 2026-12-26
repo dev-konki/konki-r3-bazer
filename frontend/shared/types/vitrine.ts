@@ -61,3 +61,12 @@ export interface ProdutoPublico extends CartaoPublico {
 }
 /** O produto vem nulo quando já esteve na vitrine e saiu. */
 export interface PaginaDoProduto { loja: LojaPublica, produto: ProdutoPublico | null, outros: CartaoPublico[] }
+
+export type TipoFavorito = 'produtos' | 'lojas'
+/** Um produto é "loja/produto", com os slugs. */
+export type ChavesFavoritas = Record<TipoFavorito, string[]>
+/** Fora da vitrine, só vêm o nome e a loja. */
+export interface Favoritos {
+  produtos: (CartaoPublico & { naVitrine: boolean, lojaNaVitrine: boolean })[]
+  lojas: (LojaNaLista & { naVitrine: boolean })[]
+}

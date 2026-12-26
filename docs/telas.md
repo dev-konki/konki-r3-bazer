@@ -14,7 +14,7 @@ Os painéis pedem login. As contas de teste estão em [contas-de-teste.md](conta
 | `/lojas/[loja]` | Página da loja: capa, fotos, contatos e produtos, com filtro por subcategoria. Banners, promoções, cupons, coleções e avaliações voltam na segunda versão |
 | `/lojas/[loja]/[produto]` | Fotos, variações, características, contatos e compartilhar. Se o produto saiu da vitrine, avisa e leva à loja |
 | `/campanhas/[id]` | _(protótipo)_ Produtos de uma campanha do site ou de uma loja |
-| `/favoritos` | _(protótipo)_ Produtos e lojas salvos, sem precisar de conta |
+| `/favoritos` | Produtos e lojas salvos, com o que saiu da vitrine à parte. Exige entrar como cliente |
 | `/entrar` | Escolha entre entrar como cliente ou como lojista. O login, o cadastro e a recuperação de senha ficam no Zitadel |
 | `/conta` | Dados do cliente, sair e excluir a conta |
 | `/termos`, `/privacidade` | _(protótipo)_ Textos legais |
@@ -51,7 +51,7 @@ Os painéis pedem login. As contas de teste estão em [contas-de-teste.md](conta
 | `/admin/lojas` | Lojas, com busca e situação |
 | `/admin/lojas/nova` | Cadastro de loja, em empresa nova ou existente |
 | `/admin/lojas/[id]` | Situação, licenças, empresa, convite e troca do dono, e dados da loja |
-| `/admin/clientes` | Clientes, com busca e bloqueio |
+| `/admin/clientes` | Clientes, com busca, bloqueio e exclusão |
 | `/admin/usuarios` | _(protótipo)_ Donos, equipes e administradores |
 | `/admin/produtos` | _(protótipo)_ Produtos de todas as lojas, denunciados e duplicados |
 | `/admin/moderacao` | _(protótipo)_ Denúncias, produtos em análise e avaliações |

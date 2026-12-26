@@ -43,7 +43,7 @@ useSeoMeta({
         </div>
         <div>
           <LojaContatos :loja="loja" />
-          <BotaoCompartilhar :titulo="loja.nome" :caminho="rota.path" class="mt-2" />
+          <div class="mt-2 flex items-center gap-3"><BotaoCompartilhar :titulo="loja.nome" :caminho="rota.path" /><BotaoFavorito tipo="lojas" :chave="loja.slug" :nome="loja.nome" /></div>
         </div>
       </div>
     </section>

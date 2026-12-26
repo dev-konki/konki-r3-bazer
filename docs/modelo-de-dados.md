@@ -35,6 +35,7 @@ usuarios ──< empresas ──< lojas ──< licencas >── planos
 | `avisos_por_email` | O que cada pessoa já recebeu por e-mail | loja, pessoa e chave do aviso; impede repetir |
 | `clientes` | Quem usa o site como cliente | nome, e-mail, bloqueio e último acesso; separada de `usuarios` |
 | `identidades_clientes` | Conta do cliente no provedor de login | emissor e sujeito, como em `identidades` |
+| `favoritos_produtos`, `favoritos_lojas` | O que o cliente salvou | cliente, produto ou loja, e quando; somem com qualquer um dos dois |
 | `tags` | Nome exibido de cada tag | a chave, sem acento, junta as grafias; `sugerida` marca as da plataforma |
 | `produto_imagens` | Fotos do produto | chave no RustFS, ordem (a primeira é a principal) e a opção da variação que mostra |
 
