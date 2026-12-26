@@ -45,11 +45,11 @@ func (p *Planos) Listar(ctx context.Context) ([]Plano, error) {
 		SELECT p.id, p.nome, p.limite_produtos, p.limite_usuarios, p.preco_centavos, p.periodo_meses, p.ativo, (
 			SELECT count(*) FROM licencas li
 			WHERE li.plano_id = p.id
-			  AND (now() AT TIME ZONE 'America/Sao_Paulo')::date BETWEEN li.inicio AND li.fim + li.dias_tolerancia
+			  AND `+database.Hoje+` BETWEEN li.inicio AND li.fim + li.dias_tolerancia
 			  -- Na tolerância de uma licença pode já valer a seguinte.
 			  AND NOT EXISTS (
 				SELECT 1 FROM licencas x WHERE x.loja_id = li.loja_id AND x.inicio > li.inicio
-				  AND x.inicio <= (now() AT TIME ZONE 'America/Sao_Paulo')::date)
+				  AND x.inicio <= `+database.Hoje+`)
 		)
 		FROM planos p
 		ORDER BY p.preco_centavos::numeric / p.periodo_meses, p.nome`)

@@ -14,11 +14,11 @@ Navegador → Nuxt (:3000) → API Go (:8080) → PostgreSQL (:5432)
 - **Login:** Zitadel, com as permissões no nosso banco. Ver [decisoes/0002-login-com-zitadel.md](decisoes/0002-login-com-zitadel.md). Toda rota de loja na API passa por `naLoja`, que confere o acesso.
 - **E-mails:** no desenvolvimento, tudo chega ao Mailpit e nada sai da máquina.
 - **Banco:** PostgreSQL.
+- **Imagens (decidido, ainda não construído):** RustFS, pelo protocolo S3. Ver [decisoes/0004-imagens-no-rustfs.md](decisoes/0004-imagens-no-rustfs.md).
 - **Desenvolvimento:** tudo em containers, pelo `docker-compose.yml`. O navegador chega ao Zitadel por `localhost:8081`; o site e a API, pela rede interna, com o endereço público informado em cabeçalhos. Um proxy (Caddy) junta em `:3001` a tela de login e as imagens dela, que ficam no Zitadel.
 
 ## A definir
 
 - Gateway de pagamento. A cobrança não dependerá dele: ver [decisoes/0003-cobranca-independente-do-gateway.md](decisoes/0003-cobranca-independente-do-gateway.md)
 - Servidor de e-mail da produção
-- Armazenamento de imagens e arquivos
 - Hospedagem e deploy

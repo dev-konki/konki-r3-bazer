@@ -22,6 +22,7 @@ import (
 	"konkilojaslocais/backend/internal/catalogo"
 	"konkilojaslocais/backend/internal/contas"
 	"konkilojaslocais/backend/internal/empresas"
+	"konkilojaslocais/backend/internal/licencas"
 	"konkilojaslocais/backend/internal/planos"
 	"konkilojaslocais/backend/internal/regras"
 	"konkilojaslocais/backend/migrations"
@@ -144,7 +145,7 @@ func novoCenario(t *testing.T) *cenario {
 		t.Fatal(err)
 	}
 	c := &correio{}
-	s := &Servidor{DB: db, Contas: contas.Novas(db), Catalogo: catalogo.Novo(db), Planos: planos.Novos(db), Empresas: empresas.Novas(db), Tokens: tokenComOID{}, Convidador: c}
+	s := &Servidor{DB: db, Contas: contas.Novas(db), Catalogo: catalogo.Novo(db), Planos: planos.Novos(db), Empresas: empresas.Novas(db), Licencas: licencas.Novas(db), Tokens: tokenComOID{}, Convidador: c}
 	return &cenario{t, db, s.Rotas(), c}
 }
 

@@ -51,6 +51,7 @@ async function trocar() {
       <p class="mt-1 text-sm text-nevoa">Desativar tira a loja da vitrine. O dono continua com acesso ao painel, e nada é apagado.</p>
       <button class="mt-4" :class="loja.ativa ? 'botao-leve' : 'botao'" :disabled="ocupado" @click="ativar(!loja.ativa)">{{ loja.ativa ? 'Desativar loja' : 'Ativar loja' }}</button>
     </section>
+    <LojaLicencas :loja-id="loja.id" class="mt-6" @mudou="refresh()" />
     <section class="cartao mt-6 p-5">
       <h2 class="text-xl">Empresa e dono</h2>
       <dl class="mt-3 grid gap-4 sm:grid-cols-2">

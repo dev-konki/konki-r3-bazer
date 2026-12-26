@@ -120,17 +120,23 @@
 ### Licenças
 
 - **Quem usa:** plataforma
-- **O que faz:** define quantos produtos publicados, usuários, campanhas, promoções e cupons cada loja pode ter.
+- **O que faz:** contrata, renova e ajusta o plano de cada loja. O plano define quantos produtos publicados e usuários ela pode ter; na segunda versão, também campanhas, promoções e cupons.
 - **Regras:**
-  - Ao vencer, a loja tem alguns dias de tolerância.
+  - A primeira licença começa hoje ou em uma data de até um ano à frente. A duração é o período de cobrança do plano.
+  - A renovação usa o preço atual do plano e começa no dia seguinte ao fim da licença, mesmo se feita na tolerância. Depois da tolerância, começa hoje.
+  - Na renovação dá para trocar de plano. Um plano desativado só pode ser renovado por quem já o tem.
+  - Só uma licença futura por vez.
+  - A plataforma pode mudar o fim e a tolerância da última licença. Para trocar de plano no meio do período, encerra a atual e contrata outra.
+  - Uma licença contratada por engano pode ser desfeita no mesmo dia ou antes de começar.
+  - Ao vencer, a loja tem 7 dias de tolerância, ajustáveis em cada licença, de 0 a 30.
   - Depois da tolerância, a página e os produtos ficam escondidos. Nada é apagado, e tudo volta com a renovação.
 
 ## Perguntas em aberto
 
-1. Quantos dias de tolerância? _Proposta: 7, ajustável em cada licença._
+1. Quantos dias de tolerância? _Implementado: 7, ajustável em cada licença._
 2. O dono conta no limite de usuários? _Proposta: não._
 3. Quais permissões o dono pode dar? _Implementado: editar produtos, publicar produtos, editar os dados da loja, criar promoções e cupons, gerenciar a equipe e ver relatórios._
-4. O que acontece se a loja mudar para uma licença menor que a quantidade de produtos publicados?
+4. O que acontece se a loja mudar para uma licença menor que a quantidade de produtos publicados? _Decidido: os produtos publicados são revisados, e a loja escolhe quais continuam publicados. Os demais ficam despublicados, sem perder nada. Se ela não escolher até o plano menor começar, ficam no ar os publicados mais recentemente, até o limite. A loja é avisada e pode trocar a seleção depois._
 5. As tags são livres? _Proposta: sim, digitadas pela loja._
 6. A busca considera cidade ou distância?
 7. A página da loja fica em um caminho (`/lojas/nome`), subdomínio ou domínio próprio? _Proposta: caminho._

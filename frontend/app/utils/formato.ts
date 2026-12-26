@@ -51,7 +51,7 @@ export function lerLista(texto: string) {
 
 export type SituacaoLicenca = 'vigente' | 'tolerancia' | 'vencida' | 'suspensa'
 
-export function situacaoLicenca(l: Licenca): SituacaoLicenca {
+export function situacaoLicenca(l: Pick<Licenca, 'diasRestantes' | 'diasTolerancia' | 'suspensa'>): SituacaoLicenca {
   if (l.suspensa) return 'suspensa'
   if (l.diasRestantes >= 0) return 'vigente'
   return -l.diasRestantes <= l.diasTolerancia ? 'tolerancia' : 'vencida'

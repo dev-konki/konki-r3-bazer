@@ -1,33 +1,25 @@
 <script setup lang="ts">
 definePageMeta({ layout: 'painel' })
 useHead({ title: 'Licenças' })
-const { dados, uso } = useDados()
-const { mudarPlano, renovar } = useAcoes()
-const lojas = computed(() => [...dados.value.lojas].sort((a, b) => a.licenca.diasRestantes - b.licenca.diasRestantes))
-const historico = computed(() => dados.value.auditoria.filter(r => /licença|plano|limite|funcionalidade|validade|tolerância/i.test(r.acao)))
+const { data: lojas, error, refresh } = await useFetch<LicencaDaLoja[]>('/api/admin/licencas')
 </script>
 
 <template>
   <div>
     <h1 class="text-3xl">Licenças</h1>
-    <p class="mt-1 text-nevoa">As que vencem antes aparecem primeiro. Validade, limites e exceções ficam na página de cada loja.</p>
-    <section class="mt-6">
-      <ul class="mt-3 space-y-4">
-        <li v-for="l in lojas" :key="l.id" class="cartao grid items-center gap-4 p-5 sm:grid-cols-[1fr_12rem_auto]">
-          <div>
-            <h2 class="text-lg"><NuxtLink :to="`/admin/lojas?busca=${encodeURIComponent(l.nome)}`" class="underline underline-offset-4">{{ l.nome }}</NuxtLink></h2>
-            <SeloLicenca :licenca="l.licenca" class="mt-1" />
-            <MedidorUso rotulo="Produtos publicados" :usado="uso(l).publicados" :limite="uso(l).limiteProdutos" class="mt-3 max-w-xs" />
-          </div>
-          <label class="text-sm font-medium">Plano
-            <select :value="l.licenca.planoId" class="campo mt-1" @change="mudarPlano(l, ($event.target as HTMLSelectElement).value)">
-              <option v-for="p in dados.planos.filter(p => p.ativo || p.id === l.licenca.planoId)" :key="p.id" :value="p.id">{{ p.nome }}</option>
-            </select>
-          </label>
-          <button class="botao-leve sm:self-end" :aria-label="`Renovar ${l.nome} por 30 dias`" @click="renovar(l)">Renovar 30 dias</button>
-        </li>
-      </ul>
-    </section>
-    <section class="mt-10"><h2 class="text-xl">Histórico de alterações</h2><ListaAuditoria :registros="historico" class="mt-3" /></section>
+    <p class="mt-1 text-nevoa">As que ficam sem licença antes aparecem primeiro. Para contratar, renovar ou ajustar, abra a loja.</p>
+    <p v-if="error" role="alert" class="cartao mt-6 p-8">Não deu para carregar as licenças. <button class="min-h-11 text-anil underline underline-offset-4" @click="refresh()">Tentar de novo</button></p>
+    <p v-else-if="!lojas?.length" class="cartao mt-6 p-8 text-nevoa">Nenhuma loja cadastrada ainda.</p>
+    <ul v-else class="cartao mt-6 divide-y divide-linha">
+      <li v-for="l in lojas" :key="l.lojaId" class="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 p-5">
+        <div>
+          <h2 class="font-sans text-base font-medium"><NuxtLink :to="`/admin/lojas/${l.lojaId}`" class="underline underline-offset-4">{{ l.loja }}</NuxtLink><span v-if="!l.ativa" class="font-normal text-nevoa"> · desativada</span></h2>
+          <p v-if="l.atual" class="text-sm text-nevoa">{{ l.atual.plano }}, {{ precoPorPeriodo(l.atual) }}</p>
+          <p v-if="l.proxima" class="text-sm text-nevoa">{{ l.atual ? 'Próxima' : 'Contratada' }}: {{ l.proxima.plano }}, a partir de {{ formatarData(l.proxima.inicio) }}</p>
+        </div>
+        <SeloLicenca v-if="l.atual" :licenca="{ ...l.atual, suspensa: false }" />
+        <p v-else class="text-sm font-medium" :class="!l.proxima && 'text-alerta'">{{ l.proxima ? 'Ainda não começou' : 'Sem licença' }}</p>
+      </li>
+    </ul>
   </div>
 </template>

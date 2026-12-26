@@ -25,17 +25,18 @@ Um item só é marcado quando funciona com dados reais e tem testes no backend. 
 - [x] Categorias e subcategorias
 - [x] Planos, com os limites de produtos e de usuários
 - [x] Empresas e lojas, com o convite do dono
-- [ ] Licenças: início, renovação com o preço atual do plano, e tolerância _(confirmar os 7 dias)_
+- [x] Licenças: início, renovação com o preço atual do plano, e tolerância de 7 dias, ajustável
 
 ### 3. Administração da loja
 
 - [ ] Lojas do dono, com uso e situação da licença
 - [ ] Dados da loja: identificação, contatos, localização e exibição
-- [ ] Armazenamento de imagens _(definir onde ficam)_
+- [ ] Armazenamento de imagens no RustFS ([decisão 0004](docs/decisoes/0004-imagens-no-rustfs.md))
 - [ ] Produtos: cadastro, edição, tags e variações
 - [ ] Tags sugeridas pela plataforma
 - [ ] Fotos dos produtos
-- [ ] Publicação, com o limite do plano _(definir o que ocorre ao mudar para um plano menor)_
+- [ ] Publicação, com o limite do plano
+- [ ] Revisão dos publicados ao mudar para um plano menor: a loja escolhe quais ficam; sem escolha, ficam os publicados mais recentemente
 
 ### 4. Vitrine
 

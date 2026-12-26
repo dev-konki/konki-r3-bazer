@@ -5,7 +5,6 @@ const { avisar } = useAviso()
 const api = useApi()
 const caminho = '/admin/planos'
 const { data: planos, error, refresh } = await useFetch<PlanoGerido[]>(`/api${caminho}`)
-const periodos = { 1: 'mês', 3: 'trimestre', 12: 'ano' }
 
 const ocupado = ref(false)
 async function enviar(rota: string, method: 'POST' | 'PATCH', body: object) {
@@ -48,7 +47,7 @@ async function salvar() {
         <div class="flex items-start justify-between gap-4">
           <div>
             <h2 class="text-xl">{{ p.nome }}<span v-if="!p.ativo" class="font-sans text-base font-normal text-nevoa"> · desativado</span></h2>
-            <p>{{ p.precoCentavos ? `${formatarPreco(p.precoCentavos)} por ${periodos[p.periodoMeses]}` : 'Gratuito' }} · {{ contar(p.lojas, 'loja', 'lojas') }}</p>
+            <p>{{ precoPorPeriodo(p) }} · {{ contar(p.lojas, 'loja', 'lojas') }}</p>
           </div>
           <Interruptor :model-value="p.ativo" :disabled="ocupado" :rotulo="`Oferecer o plano ${p.nome}`" @update:model-value="enviar(`${caminho}/${p.id}`, 'PATCH', { ativo: $event })" />
         </div>
@@ -63,7 +62,7 @@ async function salvar() {
       <form class="mt-4 grid grid-cols-2 gap-4" @submit.prevent="salvar">
         <label class="col-span-2 font-medium">Nome <input v-model="form.nome" required maxlength="40" class="campo mt-1"></label>
         <label class="font-medium">Preço em reais <input v-model="preco" required inputmode="decimal" class="campo mt-1"></label>
-        <label class="font-medium">Cobrança a cada <select v-model="form.periodoMeses" class="campo mt-1"><option v-for="(nome, meses) in periodos" :key="meses" :value="Number(meses)">{{ nome }}</option></select></label>
+        <label class="font-medium">Cobrança a cada <select v-model="form.periodoMeses" class="campo mt-1"><option v-for="(nome, meses) in nomesPeriodos" :key="meses" :value="Number(meses)">{{ nome }}</option></select></label>
         <label class="flex flex-col justify-end font-medium">Produtos publicados <input v-model.number="form.limiteProdutos" type="number" min="1" max="1000000" required class="campo mt-1"></label>
         <label class="flex flex-col justify-end font-medium">Usuários, além do dono <input v-model.number="form.limiteUsuarios" type="number" min="0" max="10000" required class="campo mt-1"></label>
         <p v-if="atual?.lojas" class="col-span-2 rounded-md bg-etiqueta px-4 py-3 text-sm">Os limites mudam na hora para {{ contar(atual.lojas, 'loja', 'lojas') }}. Diminuir não apaga nada, só impede novos. O preço novo só vale na renovação de cada uma.</p>

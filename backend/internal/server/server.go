@@ -11,6 +11,7 @@ import (
 	"konkilojaslocais/backend/internal/catalogo"
 	"konkilojaslocais/backend/internal/contas"
 	"konkilojaslocais/backend/internal/empresas"
+	"konkilojaslocais/backend/internal/licencas"
 	"konkilojaslocais/backend/internal/planos"
 )
 
@@ -35,6 +36,7 @@ type Servidor struct {
 	Catalogo   *catalogo.Catalogo
 	Planos     *planos.Planos
 	Empresas   *empresas.Empresas
+	Licencas   *licencas.Licencas
 	Tokens     Verificador
 	Convidador Convidador
 }
@@ -73,6 +75,12 @@ func (s *Servidor) Rotas() http.Handler {
 	mux.HandleFunc("POST /admin/lojas", s.naPlataforma(s.criarLoja))
 	mux.HandleFunc("GET /admin/lojas/{id}", s.naPlataforma(s.verLoja))
 	mux.HandleFunc("PATCH /admin/lojas/{id}", s.naPlataforma(s.mudarLoja))
+
+	mux.HandleFunc("GET /admin/licencas", s.naPlataforma(s.listarLicencas))
+	mux.HandleFunc("PATCH /admin/licencas/{id}", s.naPlataforma(s.mudarLicenca))
+	mux.HandleFunc("DELETE /admin/licencas/{id}", s.naPlataforma(s.desfazerLicenca))
+	mux.HandleFunc("GET /admin/lojas/{id}/licencas", s.naPlataforma(s.historicoLicencas))
+	mux.HandleFunc("POST /admin/lojas/{id}/licencas", s.naPlataforma(s.contratarLicenca))
 	return mux
 }
 

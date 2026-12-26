@@ -111,6 +111,33 @@ export interface PlanoGerido {
   lojas: number
 }
 
+/** Licença já vinda da API. Datas como 2026-12-31, com o fim incluído. */
+export interface LicencaGerida {
+  id: string
+  planoId: string
+  plano: string
+  /** Contratado, mesmo que o plano mude. */
+  precoCentavos: number
+  periodoMeses: PlanoGerido['periodoMeses']
+  inicio: string
+  fim: string
+  diasTolerancia: number
+  /** Até o fim. Negativo depois dele. */
+  diasRestantes: number
+  situacao: 'futura' | 'vigente' | 'tolerancia' | 'encerrada'
+  ultima: boolean
+  podeDesfazer: boolean
+}
+
+export interface LicencaDaLoja {
+  lojaId: string
+  loja: string
+  ativa: boolean
+  /** A última que começou, mesmo vencida. */
+  atual: LicencaGerida | null
+  proxima: LicencaGerida | null
+}
+
 export interface Recurso {
   id: string
   nome: string

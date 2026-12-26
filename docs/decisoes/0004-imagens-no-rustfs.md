@@ -1,0 +1,22 @@
+# 0004: Imagens no RustFS
+
+- **Data:** 2026-12-26
+- **Situação:** aceita. Os detalhes abaixo são proposta e serão revistos ao construir o armazenamento.
+
+## Contexto
+
+As lojas enviam fotos dos produtos e o logotipo. Esses arquivos não devem ficar no PostgreSQL nem no disco da API, que precisa poder ser recriada ou multiplicada sem perder nada.
+
+## Decisão
+
+- **As imagens ficam no RustFS**, hospedado por nós. Ele é de código aberto (Apache 2.0) e usa o protocolo S3.
+- **O código só usa o protocolo S3**, com um cliente comum, sem recursos exclusivos do RustFS. Trocar por outro serviço S3 é copiar os arquivos e mudar a configuração.
+- **O banco guarda só a chave do arquivo**, como já prevê `produto_imagens.arquivo`, nunca o endereço completo.
+- **O RustFS não fica exposto à internet**, nem o painel de administração dele. O envio passa pela API, que confere o acesso à loja, o tipo e o tamanho.
+- **A API gera a imagem de novo** em tamanhos menores. Isso deixa as páginas leves e descarta conteúdo indevido e dados como a localização da foto.
+- **Cada arquivo tem um nome novo e nunca é alterado**, para o navegador poder guardá-lo por muito tempo.
+
+## Consequências
+
+- É mais um serviço para manter, com cópia de segurança própria: a do PostgreSQL não inclui as fotos.
+- O RustFS é novo: a versão 1.0 é de setembro de 2026, e houve falhas de segurança ao longo do ano. Usar uma versão estável fixada, conferir os avisos de segurança antes da publicação e mantê-lo atualizado.

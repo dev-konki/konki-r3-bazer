@@ -10,6 +10,7 @@ import (
 	"github.com/jackc/pgx/v5"
 
 	"konkilojaslocais/backend/internal/auditoria"
+	"konkilojaslocais/backend/internal/database"
 	"konkilojaslocais/backend/internal/regras"
 )
 
@@ -39,7 +40,7 @@ const limiteUsuarios = `
 	SELECT COALESCE((
 		SELECT p.limite_usuarios FROM licencas li JOIN planos p ON p.id = li.plano_id
 		WHERE li.loja_id = $1
-		  AND (now() AT TIME ZONE 'America/Sao_Paulo')::date BETWEEN li.inicio AND li.fim + li.dias_tolerancia
+		  AND ` + database.Hoje + ` BETWEEN li.inicio AND li.fim + li.dias_tolerancia
 		ORDER BY li.inicio DESC LIMIT 1), 0)`
 
 func (c *Contas) Equipe(ctx context.Context, loja string) (Equipe, error) {
