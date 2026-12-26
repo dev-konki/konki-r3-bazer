@@ -1,23 +1,32 @@
 <script setup lang="ts">
-const props = defineProps<{ loja: Loja, produto?: Produto, escolha?: string, cupom?: string }>()
-const mapa = computed(() => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${props.loja.endereco}, ${props.loja.cidade}, ${props.loja.uf}`)}`)
+const props = defineProps<{ loja: LojaPublica, produto?: string, escolha?: string }>()
+const pagina = useRequestURL()
+const rota = useRoute()
+const whatsapp = computed(() => {
+  const texto = props.produto
+    ? `Olá! Vi "${props.produto}"${props.escolha ? ` (${props.escolha})` : ''} na Konki e quero saber mais. ${pagina.origin}${rota.path}`
+    : `Olá! Encontrei a ${props.loja.nome} na Konki.`
+  return `https://wa.me/${props.loja.whatsapp}?text=${encodeURIComponent(texto)}`
+})
+const mapa = computed(() => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([props.loja.endereco, props.loja.bairro, props.loja.cidade, props.loja.uf].filter(Boolean).join(', '))}`)
 /** Só abre endereços http(s): o site é digitado pela loja. */
 const site = computed(() => /^https?:\/\//i.test(props.loja.site) ? props.loja.site : '')
-function contar() {
-  props.loja.metricas.links++
-  if (props.produto) props.produto.metricas.links++
-}
 const estilo = 'flex min-h-11 items-center underline underline-offset-4'
 </script>
 
 <template>
   <div>
-    <BotaoWhatsapp v-if="loja.publico.whatsapp && loja.whatsapp" :loja="loja" :produto="produto" :escolha="escolha" :cupom="cupom" class="w-full sm:w-auto" />
+    <a v-if="loja.whatsapp" :href="whatsapp" target="_blank" rel="noopener" class="botao w-full bg-zap hover:bg-zap-escuro sm:w-auto">
+      <svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">
+        <path d="M4 20l1.3-4A8 8 0 1 1 8.5 19z" />
+      </svg>
+      Chamar no WhatsApp
+    </a>
     <ul class="mt-2 flex flex-wrap gap-x-5">
-      <li v-if="loja.publico.telefone && loja.telefone"><a :href="`tel:${loja.telefone.replace(/\D/g, '')}`" :class="estilo" @click="contar">{{ loja.telefone }}</a></li>
-      <li v-if="loja.publico.instagram && loja.instagram"><a :href="`https://instagram.com/${encodeURIComponent(loja.instagram)}`" target="_blank" rel="noopener" :class="estilo" @click="contar">Instagram</a></li>
-      <li v-if="loja.publico.site && site"><a :href="site" target="_blank" rel="noopener" :class="estilo" @click="contar">Site</a></li>
-      <li v-if="loja.publico.endereco && loja.endereco"><a :href="mapa" target="_blank" rel="noopener" :class="estilo" @click="contar">Ver no mapa</a></li>
+      <li v-if="loja.telefone"><a :href="`tel:${loja.telefone.replace(/[^\d+]/g, '')}`" :class="estilo">{{ loja.telefone }}</a></li>
+      <li v-if="loja.instagram"><a :href="`https://instagram.com/${encodeURIComponent(loja.instagram)}`" target="_blank" rel="noopener" :class="estilo">Instagram</a></li>
+      <li v-if="site"><a :href="site" target="_blank" rel="noopener nofollow" :class="estilo">Site</a></li>
+      <li v-if="loja.endereco"><a :href="mapa" target="_blank" rel="noopener" :class="estilo">Ver no mapa</a></li>
     </ul>
   </div>
 </template>

@@ -40,6 +40,6 @@ Go e Node na máquina servem ao editor, às migrações e ao `task check`.
 
 ## Contas de teste
 
-Com o `task dev` rodando, `task identidade:teste` cria as contas. E-mails e senhas estão em [docs/contas-de-teste.md](docs/contas-de-teste.md).
+Com o `task dev` rodando, `task identidade:teste` cria as contas, as lojas e alguns produtos de exemplo. E-mails e senhas estão em [docs/contas-de-teste.md](docs/contas-de-teste.md).
 
 Rode `task` para ver todas as tarefas.

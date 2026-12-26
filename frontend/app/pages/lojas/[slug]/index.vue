@@ -1,89 +1,76 @@
 <script setup lang="ts">
 const rota = useRoute('lojas-slug')
-const { dados, lojasVisiveis, produtosVisiveis, temRecurso, campanhasDaLoja, cuponsPublicos, promocaoDe } = useDados()
-const loja = computed(() => lojasVisiveis.value.find(l => l.slug === rota.params.slug))
-if (!loja.value) throw createError({ statusCode: 404, message: 'Loja não encontrada', fatal: true })
-useSeoMeta({
-  title: () => loja.value?.nome, description: () => loja.value?.descricao,
-  ogTitle: () => loja.value?.nome, ogDescription: () => loja.value?.descricao, ogType: 'website',
-})
-onMounted(() => { loja.value!.metricas.visitas++ })
+const caminho = `/api/vitrine/lojas/${encodeURIComponent(String(rota.params.slug))}`
+const texto = (v: unknown) => typeof v === 'string' ? v : ''
+const filtro = computed(() => ({ categoria: texto(rota.query.categoria), sub: texto(rota.query.sub), pagina: Math.max(1, Math.trunc(Number(rota.query.pagina)) || 1) }))
+const [{ data, error }, { data: lista, error: semLista, refresh }] = await Promise.all([
+  useFetch<PaginaDaLoja>(caminho),
+  useFetch<ListaPublica>(`${caminho}/produtos`, { query: filtro }),
+])
+if (error.value || !data.value) {
+  const sumiu = error.value?.statusCode === 404
+  throw createError({ statusCode: sumiu ? 404 : 502, message: sumiu ? 'Loja não encontrada' : 'Não deu para carregar a loja', fatal: true })
+}
+const loja = computed(() => data.value!.loja)
+const secoes = computed(() => data.value!.secoes)
+const paginas = computed(() => Math.max(1, Math.ceil((lista.value?.total ?? 0) / (lista.value?.porPagina ?? 1))))
+const naPagina = (n: number) => ({ query: { ...rota.query, pagina: n > 1 ? n : undefined }, hash: '#produtos' })
+/** O nome da categoria só aparece quando duas têm uma subcategoria igual. */
+const nomeDa = (s: SecaoPublica) => secoes.value.some(x => x !== s && x.nome === s.nome) ? `${s.nome}, ${s.nomeCategoria}` : s.nome
+const escolhida = (s?: SecaoPublica) => s ? filtro.value.categoria === s.categoria && filtro.value.sub === s.sub : !filtro.value.categoria && !filtro.value.sub
 
-const produtos = computed(() => produtosVisiveis.value.filter(p => p.lojaId === loja.value?.id))
-const subcategorias = computed(() => dados.value.categorias
-  .flatMap(c => c.subcategorias)
-  .filter(s => produtos.value.some(p => p.subcategoriaId === s.id)))
-const escolhida = ref('')
-const colecoes = computed(() => temRecurso(loja.value!, 'colecoes') ? loja.value!.colecoes.filter(c => c.publica) : [])
-const colecao = computed(() => colecoes.value.find(c => c.id === rota.query.colecao))
-const banners = computed(() => temRecurso(loja.value!, 'banners') ? loja.value!.banners.filter(b => b.ativo) : [])
-const mostrados = computed(() => produtos.value.filter(p =>
-  (!escolhida.value || p.subcategoriaId === escolhida.value) && (!colecao.value || colecao.value.produtos.includes(p.id))))
-const emPromocao = computed(() => produtos.value.filter(promocaoDe).slice(0, 4))
-const destaques = computed(() => produtos.value.filter(p => p.destaque).slice(0, 4))
+const capa = computed(() => loja.value.fotos[0])
+const onde = computed(() => [loja.value.endereco, loja.value.bairro, `${loja.value.cidade}, ${loja.value.uf}`].filter(Boolean).join(' · '))
+const resumo = computed(() => loja.value.descricao.slice(0, 160) || `${loja.value.nome}, em ${loja.value.cidade}, ${loja.value.uf}`)
+const { origin } = useRequestURL()
+useSeoMeta({
+  title: () => loja.value.nome, description: resumo,
+  ogTitle: () => loja.value.nome, ogDescription: resumo, ogType: 'website',
+  ogImage: () => capa.value ? origin + urlImagem(capa.value, 900) : undefined,
+})
 </script>
 
 <template>
-  <div v-if="loja">
+  <div>
     <section class="border-b border-linha" :style="{ backgroundColor: `color-mix(in oklab, ${loja.cor} 18%, white)` }">
+      <img v-if="capa" :src="urlImagem(capa, 1600)" :srcset="`${urlImagem(capa, 900)} 900w, ${urlImagem(capa, 1600)} 1600w`" sizes="100vw" alt="" class="h-48 w-full object-cover sm:h-72">
       <div class="conteudo grid gap-6 py-10 md:grid-cols-[1fr_auto] md:items-end">
-        <div>
-          <LojaMarca :loja="loja" class="mb-4" />
-          <h1 class="text-4xl font-bold sm:text-5xl">{{ loja.nome }}</h1>
-          <p class="mt-3 max-w-xl text-lg">{{ loja.descricao }}</p>
-          <p class="mt-3"><template v-if="loja.publico.endereco">{{ loja.endereco }}, </template>{{ loja.cidade }}, {{ loja.uf }}</p>
+        <div class="min-w-0">
+          <LojaMarca :loja="{ nome: loja.nome, cor: loja.cor, logo: loja.logo ? urlImagem(loja.logo, 400) : undefined }" class="mb-4" />
+          <h1 class="text-4xl font-bold break-words sm:text-5xl">{{ loja.nome }}</h1>
+          <p v-if="loja.descricao" class="mt-3 max-w-xl text-lg break-words whitespace-pre-line">{{ loja.descricao }}</p>
+          <p class="mt-3">{{ onde }}</p>
         </div>
         <div>
           <LojaContatos :loja="loja" />
-          <div class="mt-2 flex gap-2">
-            <BotaoFavorito tipo="lojas" :id="loja.id" :nome="loja.nome" />
-            <BotaoCompartilhar :titulo="colecao ? `${colecao.nome}, ${loja.nome}` : loja.nome" :caminho="rota.fullPath" :metricas="loja.metricas" :rotulo="colecao ? 'Compartilhar coleção' : 'Compartilhar catálogo'" />
-          </div>
+          <BotaoCompartilhar :titulo="loja.nome" :caminho="rota.path" class="mt-2" />
         </div>
       </div>
     </section>
     <div class="conteudo pt-8">
-      <FaixaCampanha v-for="c in campanhasDaLoja(loja)" :key="c.id" :campanha="c" class="mb-6" />
-      <div v-for="b in banners" :key="b.id" class="mb-6 rounded-lg bg-etiqueta px-5 py-4">
-        <p class="font-titulo text-xl font-semibold">{{ b.titulo }}</p>
-        <p>{{ b.texto }}</p>
-      </div>
-      <ul v-if="loja.fotos.length" class="mb-6 flex gap-3 overflow-x-auto">
-        <li v-for="(f, i) in loja.fotos" :key="f" class="shrink-0"><img :src="f" :alt="`${loja.nome}, foto ${i + 1}`" class="h-48 rounded-lg object-cover"></li>
+      <ul v-if="loja.fotos.length > 1" class="mb-8 flex gap-3 overflow-x-auto" tabindex="0" aria-label="Fotos da loja">
+        <li v-for="(f, i) in loja.fotos.slice(1)" :key="f" class="shrink-0"><img :src="urlImagem(f, 900)" :alt="`${loja.nome}, foto ${i + 2}`" loading="lazy" class="h-48 rounded-lg object-cover"></li>
       </ul>
-      <template v-if="!colecao">
-        <CuponsLoja :cupons="cuponsPublicos(loja)" class="mb-10" />
-        <GradeProdutos v-if="emPromocao.length" titulo="Em promoção" :produtos="emPromocao" :para="`/buscar?loja=${loja.id}&promocao=1`" esconder-loja class="mb-10" />
-      </template>
-      <GradeProdutos v-if="destaques.length && !colecao" titulo="Destaques da loja" :produtos="destaques" esconder-loja class="mb-10" />
-      <div v-if="colecoes.length" class="mb-8">
-        <h2 class="text-2xl">Coleções</h2>
-        <ul class="mt-3 flex flex-wrap gap-3">
-          <li v-for="c in colecoes" :key="c.id">
-            <NuxtLink
-              :to="{ query: colecao?.id === c.id ? {} : { colecao: c.id } }" :aria-current="colecao?.id === c.id || undefined"
-              class="block rounded-lg border px-4 py-3" :class="colecao?.id === c.id ? 'border-tinta bg-tinta text-white' : 'border-linha bg-white hover:border-tinta'"
-            ><span class="block font-medium">{{ c.nome }}</span><span class="text-sm">{{ c.descricao }}</span></NuxtLink>
-          </li>
-        </ul>
-      </div>
-      <h2 class="mb-3 text-2xl">{{ colecao?.nome ?? 'Catálogo' }}</h2>
-      <CampoBusca :loja="loja.id" :dica="`Buscar em ${loja.nome}`" class="max-w-xl" />
-      <template v-if="produtos.length">
-        <div class="mt-6 flex flex-wrap gap-2" role="group" aria-label="Filtrar por subcategoria">
-          <button
-            v-for="s in [{ id: '', nome: 'Tudo' }, ...subcategorias]" :key="s.id" :aria-pressed="escolhida === s.id"
-            class="min-h-11 rounded-md border px-4" :class="escolhida === s.id ? 'border-tinta bg-tinta text-white' : 'border-linha bg-white hover:border-tinta'"
-            @click="escolhida = s.id"
-          >{{ s.nome }}</button>
-        </div>
+      <h2 id="produtos" class="scroll-mt-4 text-2xl">Produtos</h2>
+      <nav v-if="secoes.length > 1" class="mt-4 flex flex-wrap gap-2" aria-label="Filtrar por subcategoria">
+        <NuxtLink
+          v-for="s in [undefined, ...secoes]" :key="s ? `${s.categoria}/${s.sub}` : ''"
+          :to="{ query: s && { categoria: s.categoria, sub: s.sub }, hash: '#produtos' }" :aria-current="escolhida(s) || undefined"
+          class="flex min-h-11 items-center rounded-md border px-4" :class="escolhida(s) ? 'border-tinta bg-tinta text-white' : 'border-linha bg-white hover:border-tinta'"
+        >{{ s ? nomeDa(s) : 'Tudo' }}</NuxtLink>
+      </nav>
+      <p v-if="semLista" role="alert" class="mt-6">Não deu para carregar os produtos. <button class="min-h-11 text-anil underline underline-offset-4" @click="refresh()">Tentar de novo</button></p>
+      <template v-else-if="lista?.produtos.length">
         <div class="mt-6 grid grid-cols-2 gap-x-4 gap-y-8 lg:grid-cols-4">
-          <ProdutoCartao v-for="p in mostrados" :key="p.id" :produto="p" esconder-loja />
+          <CartaoVitrine v-for="p in lista.produtos" :key="p.slug" :produto="p" :loja="loja.slug" />
         </div>
+        <nav v-if="paginas > 1" aria-label="Páginas" class="mt-10 flex flex-wrap items-center gap-4">
+          <NuxtLink v-if="filtro.pagina > 1" :to="naPagina(filtro.pagina - 1)" rel="prev" class="botao-leve">Anterior</NuxtLink>
+          <span>Página {{ filtro.pagina }} de {{ paginas }}</span>
+          <NuxtLink v-if="filtro.pagina < paginas" :to="naPagina(filtro.pagina + 1)" rel="next" class="botao-leve">Próxima</NuxtLink>
+        </nav>
       </template>
-      <p v-else class="mt-10 text-nevoa">Esta loja ainda não publicou produtos.</p>
-      <LojaAvaliacoes v-if="dados.configuracoes.avaliacoes" :loja="loja" class="mt-14" />
-      <BotaoDenunciar tipo="loja" :alvo-id="loja.id" class="mt-8" />
+      <p v-else class="mt-6 text-nevoa">{{ secoes.length ? 'Nenhum produto aqui.' : 'Esta loja ainda não publicou produtos.' }} <NuxtLink v-if="secoes.length" :to="rota.path" class="text-anil underline underline-offset-4">Ver todos</NuxtLink></p>
     </div>
   </div>
 </template>

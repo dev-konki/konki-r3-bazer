@@ -3,11 +3,12 @@ version: "3"
 # .env.zitadel é gerado por `task identidade:configurar`.
 dotenv: [".env", ".env.zitadel"]
 
-# Os mesmos valores de desenvolvimento do docker-compose.yml, para os testes.
+# Os mesmos valores de desenvolvimento do docker-compose.yml, para os testes e os dados de teste.
 env:
   S3_URL: 'http://localhost:{{.S3_PORT | default "9000"}}'
   S3_ACCESS_KEY: '{{.S3_ACCESS_KEY | default "konki-dev"}}'
   S3_SECRET_KEY: '{{.S3_SECRET_KEY | default "konki-dev-2026"}}'
+  S3_BUCKET: '{{.S3_BUCKET | default "imagens"}}'
 
 includes:
   backend:
@@ -92,9 +93,10 @@ tasks:
       - cd backend && go run ./cmd/identidade configurar ../.zitadel/admin.pat ../.env.zitadel
 
   identidade:teste:
-    desc: Cria contas e lojas de teste (só em desenvolvimento)
+    desc: Cria contas, lojas e produtos de teste (só em desenvolvimento)
     dir: backend
     cmds:
+      - task: imagens:up
       - go run ./cmd/identidade dados-de-teste
 
   identidade:admin:

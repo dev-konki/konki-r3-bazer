@@ -15,6 +15,7 @@ import (
 	"konkilojaslocais/backend/internal/licencas"
 	"konkilojaslocais/backend/internal/planos"
 	"konkilojaslocais/backend/internal/produtos"
+	"konkilojaslocais/backend/internal/vitrine"
 )
 
 // Pinger é atendido por *pgxpool.Pool.
@@ -41,6 +42,7 @@ type Servidor struct {
 	Licencas   *licencas.Licencas
 	Imagens    *imagens.Imagens
 	Produtos   *produtos.Produtos
+	Vitrine    *vitrine.Vitrine
 	Tokens     Verificador
 	Convidador Convidador
 }
@@ -48,6 +50,10 @@ type Servidor struct {
 func (s *Servidor) Rotas() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /health", health(s.DB))
+
+	mux.HandleFunc("GET /vitrine/lojas/{loja}", publica(s.lojaNaVitrine))
+	mux.HandleFunc("GET /vitrine/lojas/{loja}/produtos", publica(s.produtosNaVitrine))
+	mux.HandleFunc("GET /vitrine/lojas/{loja}/produtos/{produto}", publica(s.produtoNaVitrine))
 
 	mux.HandleFunc("GET /eu", s.autenticado(s.eu))
 	equipe := func(metodo, resto string, fn comLoja) {

@@ -42,9 +42,9 @@ Um item só é marcado quando funciona com dados reais e tem testes no backend. 
 
 ### 4. Vitrine
 
-- [ ] Página da loja
-- [ ] Página do produto, com contato pelo WhatsApp
-- [ ] Busca em todas as lojas ou em uma só, com filtros _(definir se considera cidade ou distância)_
+- [x] Página da loja
+- [x] Página do produto, com contato pelo WhatsApp
+- [ ] Busca em todas as lojas ou em uma só, com filtros, sem cidade nem distância: a plataforma atende uma única cidade
 - [ ] Página inicial, só com o que é da primeira versão
 
 ### 5. Avisos da loja

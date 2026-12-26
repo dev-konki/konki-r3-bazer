@@ -27,6 +27,7 @@ import (
 	"konkilojaslocais/backend/internal/planos"
 	"konkilojaslocais/backend/internal/produtos"
 	"konkilojaslocais/backend/internal/regras"
+	"konkilojaslocais/backend/internal/vitrine"
 	"konkilojaslocais/backend/migrations"
 )
 
@@ -149,7 +150,7 @@ func novoCenario(t *testing.T) *cenario {
 	}
 	c := &correio{}
 	a := &armazem{arquivos: map[string][]byte{}}
-	s := &Servidor{DB: db, Contas: contas.Novas(db), Catalogo: catalogo.Novo(db), Planos: planos.Novos(db), Empresas: empresas.Novas(db), Licencas: licencas.Novas(db), Imagens: imagens.Novas(a), Produtos: produtos.Novos(db), Tokens: tokenComOID{}, Convidador: c}
+	s := &Servidor{DB: db, Contas: contas.Novas(db), Catalogo: catalogo.Novo(db), Planos: planos.Novos(db), Empresas: empresas.Novas(db), Licencas: licencas.Novas(db), Imagens: imagens.Novas(a), Produtos: produtos.Novos(db), Vitrine: vitrine.Nova(db), Tokens: tokenComOID{}, Convidador: c}
 	return &cenario{t, db, s.Rotas(), c, a}
 }
 

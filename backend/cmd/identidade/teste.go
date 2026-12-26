@@ -8,7 +8,9 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
+	"konkilojaslocais/backend/internal/config"
 	"konkilojaslocais/backend/internal/contas"
+	"konkilojaslocais/backend/internal/imagens"
 	"konkilojaslocais/backend/internal/zitadel"
 )
 
@@ -87,6 +89,17 @@ func dadosDeTeste(ctx context.Context, db *pgxpool.Pool, z *zitadel.Cliente) err
 		}
 	}
 	if _, err := db.Exec(ctx, lojasDeTeste); err != nil {
+		return err
+	}
+	arm, err := config.LoadArmazem()
+	if err != nil {
+		return err
+	}
+	armazem, err := imagens.NovoS3(arm.URL, arm.Chave, arm.Segredo, arm.Balde)
+	if err != nil {
+		return err
+	}
+	if err := produtosDeTeste(ctx, db, imagens.Novas(armazem)); err != nil {
 		return err
 	}
 	fmt.Println("Contas de teste, todas com a senha", senhaDeTeste)

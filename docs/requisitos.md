@@ -76,6 +76,11 @@
 
 - **Quem usa:** cliente
 - **O que faz:** mostra a loja e os produtos dela em uma página individual.
+- **Regras:**
+  - Os produtos aparecem dos publicados ou renovados mais recentemente aos mais antigos, 24 por página.
+  - O que a loja esconde não sai da API: contatos e endereço vêm vazios, e os preços viram "Consulte".
+  - Loja escondida, desativada ou sem licença não abre, e a página não diz o motivo.
+  - A mensagem do WhatsApp leva o nome do produto, a variação escolhida e o link.
 
 ### Busca de produtos
 
@@ -165,7 +170,7 @@
 3. Quais permissões o dono pode dar? _Implementado: editar produtos, publicar produtos, editar os dados da loja, criar promoções e cupons, gerenciar a equipe e ver relatórios._
 4. O que acontece se a loja mudar para uma licença menor que a quantidade de produtos publicados? _Decidido: os produtos publicados são revisados, e a loja escolhe quais continuam publicados. Os demais ficam despublicados, sem perder nada. Se ela não escolher até o plano menor começar, ficam no ar os publicados mais recentemente, até o limite. A loja é avisada e pode trocar a seleção até lá; depois, tira um e publica outro. Só entram na conta os produtos cujo prazo chega ao começo do plano menor. Diminuir o limite de um plano em uso não tira produtos de ninguém._
 5. As tags são livres? **Sim, digitadas pela loja.** O sistema junta as grafias da mesma tag.
-6. A busca considera cidade ou distância?
+6. A busca considera cidade ou distância? _Decidido: nenhuma das duas. A plataforma atende uma única cidade, e a expansão para outras está fora do escopo._
 7. A página da loja fica em um caminho (`/lojas/nome`), subdomínio ou domínio próprio? _Proposta: caminho._
 8. Quais são os tipos de licença, com limites e preços?
 
