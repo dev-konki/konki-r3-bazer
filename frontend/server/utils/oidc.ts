@@ -55,11 +55,28 @@ export async function encerrarSessao(event: H3Event) {
   await (await saidaDe(event)).clear()
 }
 
-/** Guarda o que o retorno do login precisa conferir. */
-export function loginEmAndamento(event: H3Event) {
-  return useSession<{ verificador?: string, estado?: string, nonce?: string, para?: string, como?: TipoConta }>(event, {
+interface Login { verificador: string, estado: string, nonce: string, para: string, como: TipoConta }
+
+/** Guarda o que o retorno do login precisa conferir. São vários porque a pessoa pode começar em mais de uma aba. */
+function loginsEmAndamento(event: H3Event) {
+  return useSession<{ logins?: Login[] }>(event, {
     name: 'konki_login', password: useRuntimeConfig(event).sessaoSenha, maxAge: 60 * 15, cookie: opcoesCookie(event), sessionHeader: false,
   })
+}
+
+/** Só os 3 mais recentes, para o cookie não passar de 4 KB. */
+export async function iniciarLogin(event: H3Event, login: Login) {
+  const guardados = await loginsEmAndamento(event)
+  await guardados.update({ logins: [login, ...guardados.data.logins ?? []].slice(0, 3) })
+}
+
+/** Cada login vale uma vez. Os das outras abas continuam. */
+export async function concluirLogin(event: H3Event, estado: unknown) {
+  const guardados = await loginsEmAndamento(event)
+  const logins = guardados.data.logins ?? []
+  const login = logins.find(l => l.estado === estado)
+  if (login) await guardados.update({ logins: logins.filter(l => l !== login) })
+  return login
 }
 
 export function guardar(t: oidc.TokenEndpointResponse & oidc.TokenEndpointResponseHelpers, anterior: Partial<Sessao> = {}): Partial<Sessao> {

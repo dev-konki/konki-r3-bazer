@@ -9,7 +9,9 @@ export default defineEventHandler(async (event) => {
   const verificador = oidc.randomPKCECodeVerifier()
   const estado = oidc.randomState()
   const nonce = oidc.randomNonce()
-  await (await loginEmAndamento(event)).update({ verificador, estado, nonce, como, para: caminhoInterno(para, como === 'cliente' ? '/conta' : '/painel') })
+  const padrao = como === 'cliente' ? '/conta' : '/painel'
+  const destino = caminhoInterno(para, padrao)
+  await iniciarLogin(event, { verificador, estado, nonce, como, para: destino.length > 600 ? padrao : destino })
 
   return sendRedirect(event, oidc.buildAuthorizationUrl(config, {
     redirect_uri: `${siteUrl}/auth/retorno`,

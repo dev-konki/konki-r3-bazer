@@ -2,10 +2,15 @@ import * as oidc from 'openid-client'
 
 /** Recebe a pessoa de volta do Zitadel e abre a sessão. */
 export default defineEventHandler(async (event) => {
-  const login = await loginEmAndamento(event)
-  const { verificador, estado, nonce, para, como } = login.data
-  await login.clear()
-  if (!verificador) return sendRedirect(event, '/entrar?erro=1')
+  const login = await concluirLogin(event, getQuery(event).state)
+  if (!login) {
+    // O navegador pode abrir este endereço de novo depois de já ter dado certo. O código é ignorado, e vale a sessão aberta.
+    const aberta = await tokenDeAcesso(event).then(Boolean, () => false)
+    console.warn('retorno sem login em andamento; sessão aberta:', aberta)
+    if (!aberta) return sendRedirect(event, '/entrar?erro=1')
+    return sendRedirect(event, (await sessaoDe(event)).data.cliente ? '/conta' : '/painel')
+  }
+  const { verificador, estado, nonce, para, como } = login
   try {
     const url = new URL(event.path, useRuntimeConfig(event).siteUrl)
     const config = await configOidc(event)
