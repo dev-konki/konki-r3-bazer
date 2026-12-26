@@ -23,7 +23,7 @@ usuarios ──< empresas ──< lojas ──< licencas >── planos
 | `usuarios` | Quem acessa a administração | `admin_plataforma` identifica a nossa equipe; a senha fica no provedor de login |
 | `identidades` | Conta de cada pessoa no provedor de login | par emissor (`iss`) e sujeito (`sub`) do OpenID Connect; uma por provedor |
 | `empresas` | Quem contrata a plataforma | `owner_id` obrigatório: não existe empresa sem dono |
-| `lojas` | Lojas de uma empresa | `slug` único, usado no endereço da página |
+| `lojas` | Lojas de uma empresa | `slug` único, usado no endereço da página; `ativa` é da plataforma, `exibir` e `ocultos` são da loja |
 | `loja_usuarios` | Equipe de cada loja | cargo livre, lista de permissões e bloqueio |
 | `auditoria` | Quem alterou o quê | gravada na mesma transação da alteração |
 | `planos` | Tipos de licença | limites de produtos e de usuários, preço e período de cobrança (1, 3 ou 12 meses) |
@@ -32,7 +32,7 @@ usuarios ──< empresas ──< lojas ──< licencas >── planos
 | `produtos` | Produtos da loja | `tags` e `variacoes` ficam no próprio produto |
 | `produto_imagens` | Fotos do produto | |
 
-A view `lojas_visiveis` traz as lojas ativas com licença vigente ou em tolerância. Toda consulta do cliente deve partir dela.
+A view `lojas_visiveis` traz as lojas ativas, exibidas e com licença vigente ou em tolerância. Toda consulta do cliente deve partir dela.
 
 ## Regras que ficam na API
 

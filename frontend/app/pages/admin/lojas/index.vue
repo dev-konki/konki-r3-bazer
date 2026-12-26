@@ -6,8 +6,9 @@ const busca = ref(String(useRoute().query.busca ?? ''))
 const situacao = ref('')
 const filtros: Record<string, (l: LojaGerida) => boolean> = {
   vitrine: l => l.naVitrine,
-  licenca: l => l.ativa && !l.naVitrine,
+  licenca: l => !l.licenciada,
   desativada: l => !l.ativa,
+  escondida: l => !l.exibir,
   convite: l => l.empresa.dono.convitePendente,
 }
 const achadas = computed(() => (lojas.value ?? []).filter(l =>
@@ -30,6 +31,7 @@ const achadas = computed(() => (lojas.value ?? []).filter(l =>
           <option value="vitrine">Na vitrine</option>
           <option value="licenca">Sem licença vigente</option>
           <option value="desativada">Desativadas</option>
+          <option value="escondida">Escondidas pela loja</option>
           <option value="convite">Dono ainda não entrou</option>
         </select>
       </div>

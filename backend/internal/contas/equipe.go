@@ -25,9 +25,11 @@ type Membro struct {
 }
 
 type Equipe struct {
-	Dono    string   `json:"dono"`
-	Limite  int      `json:"limite"`
-	Membros []Membro `json:"membros"`
+	Dono   string `json:"dono"`
+	Limite int    `json:"limite"`
+	// Sem licença, o limite é zero e ninguém novo entra.
+	Licenciada bool     `json:"licenciada"`
+	Membros    []Membro `json:"membros"`
 }
 
 const colunasMembro = `
@@ -35,22 +37,26 @@ const colunasMembro = `
 	FROM loja_usuarios lu JOIN usuarios u ON u.id = lu.usuario_id
 	WHERE lu.loja_id = $1`
 
-// Licença de hoje, contando a tolerância. Sem licença, o limite é zero.
+// Licença de hoje, contando a tolerância. Nulo sem licença.
 const limiteUsuarios = `
-	SELECT COALESCE((
+	SELECT (
 		SELECT p.limite_usuarios FROM licencas li JOIN planos p ON p.id = li.plano_id
 		WHERE li.loja_id = $1
 		  AND ` + database.Hoje + ` BETWEEN li.inicio AND li.fim + li.dias_tolerancia
-		ORDER BY li.inicio DESC LIMIT 1), 0)`
+		ORDER BY li.inicio DESC LIMIT 1)`
 
 func (c *Contas) Equipe(ctx context.Context, loja string) (Equipe, error) {
 	var e Equipe
+	var limite *int
 	err := c.db.QueryRow(ctx, `
 		SELECT u.nome, (`+limiteUsuarios+`)
 		FROM lojas l JOIN empresas em ON em.id = l.empresa_id JOIN usuarios u ON u.id = em.owner_id
-		WHERE l.id = $1`, loja).Scan(&e.Dono, &e.Limite)
+		WHERE l.id = $1`, loja).Scan(&e.Dono, &limite)
 	if err != nil {
 		return e, err
+	}
+	if limite != nil {
+		e.Limite, e.Licenciada = *limite, true
 	}
 	linhas, err := c.db.Query(ctx, colunasMembro+` ORDER BY lu.criado_em, u.nome`, loja)
 	if err != nil {
@@ -113,12 +119,16 @@ func (c *Contas) Convidar(ctx context.Context, ator string, loja Acesso, d Convi
 		if strings.EqualFold(dono, d.Email) {
 			return regras.Recusa("Esta pessoa é dona da loja e já tem acesso total.")
 		}
-		var usados, limite int
+		var usados int
+		var limite *int
 		if err := tx.QueryRow(ctx, `SELECT (SELECT count(*) FROM loja_usuarios WHERE loja_id = $1), (`+limiteUsuarios+`)`, loja.ID).
 			Scan(&usados, &limite); err != nil {
 			return err
 		}
-		if usados >= limite {
+		if limite == nil {
+			return regras.Recusa("A loja está sem licença. Para convidar, fale com a plataforma.")
+		}
+		if usados >= *limite {
 			return regras.Recusa("A equipe chegou ao limite do plano.")
 		}
 		p, err := AcharOuCriar(ctx, tx, d.Nome, d.Email)

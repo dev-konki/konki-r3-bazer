@@ -30,11 +30,12 @@ Um item só é marcado quando funciona com dados reais e tem testes no backend. 
 ### 3. Administração da loja
 
 - [x] Lojas do dono, com uso e situação da licença
-- [ ] Dados da loja: identificação, contatos, localização e exibição
+- [x] Dados da loja: identificação, contatos, localização e exibição
 - [ ] Armazenamento de imagens no RustFS ([decisão 0004](docs/decisoes/0004-imagens-no-rustfs.md))
 - [ ] Produtos: cadastro, edição, tags e variações
 - [ ] Tags sugeridas pela plataforma
 - [ ] Fotos dos produtos
+- [ ] Logotipo e fotos da loja
 - [ ] Publicação, com o limite do plano
 - [ ] Revisão dos publicados ao mudar para um plano menor: a loja escolhe quais ficam; sem escolha, ficam os publicados mais recentemente
 

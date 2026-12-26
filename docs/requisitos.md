@@ -16,6 +16,16 @@
   - A plataforma pode desativar uma loja. Ela sai da vitrine, mas o dono continua no painel e nada é apagado.
   - Uma loja nova só aparece na vitrine depois de ter licença.
 
+### Dados da loja
+
+- **Quem usa:** dono e quem tem a permissão de editar os dados da loja
+- **O que faz:** mantém a identificação, os contatos e a localização, e escolhe o que os clientes veem.
+- **Regras:**
+  - Mudar o nome não muda o endereço da página, para não quebrar links já divulgados.
+  - A loja pode se esconder dos clientes sem apagar nada. Isso é separado da desativação, que é da plataforma: uma não desfaz a outra.
+  - Também pode esconder os preços e cada contato. A cidade sempre aparece.
+  - O CNPJ é opcional e tem os dígitos conferidos, inclusive no formato com letras.
+
 ### Equipe
 
 - **Quem usa:** dono

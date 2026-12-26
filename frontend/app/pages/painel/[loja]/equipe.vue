@@ -89,7 +89,8 @@ const adicionar = () => enviar(async () => {
       </ul>
       <form class="cartao mt-6 p-5" @submit.prevent="adicionar">
         <h2 class="text-lg">Convidar pessoa</h2>
-        <p v-if="cheio" class="mt-2">A equipe chegou ao limite do plano. Remova alguém ou mude de plano.</p>
+        <p v-if="!equipe?.licenciada" class="mt-2">A loja está sem licença. Para convidar, fale com a plataforma.</p>
+        <p v-else-if="cheio" class="mt-2">A equipe chegou ao limite do plano. Remova alguém ou mude de plano.</p>
         <template v-else>
           <div class="mt-3 grid gap-4 sm:grid-cols-3">
             <label class="font-medium">Nome <input v-model="form.nome" required class="campo mt-1"></label>

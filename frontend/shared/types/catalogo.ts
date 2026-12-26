@@ -141,6 +141,8 @@ export interface UsoDaLoja {
   cidade: string
   uf: string
   ativa: boolean
+  /** Escolha da própria loja. */
+  exibir: boolean
   naVitrine: boolean
   publicados: number
   /** Sem contar o dono. */

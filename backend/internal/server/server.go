@@ -84,6 +84,9 @@ func (s *Servidor) Rotas() http.Handler {
 
 	mux.HandleFunc("GET /eu/lojas", s.autenticado(s.minhasLojas))
 	mux.HandleFunc("GET /lojas/{loja}/licencas", s.naLoja(contas.EditarLoja, s.licencasDaLoja))
+	mux.HandleFunc("GET /lojas/{loja}/dados", s.naLoja(contas.EditarLoja, s.verDados))
+	mux.HandleFunc("PUT /lojas/{loja}/dados", s.naLoja(contas.EditarLoja, s.mudarDados))
+	mux.HandleFunc("PUT /lojas/{loja}/exibicao", s.naLoja(contas.EditarLoja, s.mudarExibicao))
 	return mux
 }
 

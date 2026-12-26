@@ -19,6 +19,8 @@ export interface Eu {
 export interface Equipe {
   dono: string
   limite: number
+  /** Sem licença, ninguém novo entra. */
+  licenciada: boolean
   membros: Membro[]
 }
 
@@ -48,7 +50,11 @@ export interface LojaGerida {
   cidade: string
   uf: string
   ativa: boolean
-  /** Ativa e com licença vigente ou em tolerância. */
+  /** Escolha da própria loja. */
+  exibir: boolean
+  /** Vigente ou em tolerância. */
+  licenciada: boolean
+  /** Ativa, exibida e licenciada. */
   naVitrine: boolean
   empresa: EmpresaGerida
 }
@@ -58,4 +64,28 @@ export interface DonoConvidado {
   id: string
   dono: Pessoa
   conviteEnviado: boolean
+}
+
+/** Dados que a própria loja mantém. */
+export interface DadosDaLoja {
+  nome: string
+  razaoSocial: string
+  cnpj: string
+  segmento: string
+  cor: string
+  descricao: string
+  whatsapp: string
+  telefone: string
+  instagram: string
+  site: string
+  endereco: string
+  bairro: string
+  cidade: string
+  uf: string
+}
+
+export interface RespostaDados {
+  dados: DadosDaLoja
+  exibicao: { exibir: boolean, ocultos: CampoPublico[] }
+  segmentos: string[]
 }

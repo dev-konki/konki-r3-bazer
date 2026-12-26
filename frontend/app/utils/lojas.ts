@@ -1,6 +1,7 @@
 export function situacaoLoja(l: LojaGerida) {
   if (!l.ativa) return 'Desativada, fora da vitrine'
-  return l.naVitrine ? 'Na vitrine' : 'Fora da vitrine, sem licença vigente'
+  if (!l.licenciada) return 'Fora da vitrine, sem licença vigente'
+  return l.exibir ? 'Na vitrine' : 'Escondida pela própria loja'
 }
 
 /** O que dizer do convite depois de cadastrar, trocar o dono ou reenviar. */
@@ -27,6 +28,7 @@ export function alertaDaLoja(l: UsoDaLoja) {
   if (!l.ativa) return 'A plataforma desativou esta loja. Ela não aparece para os clientes, mas nada foi apagado.'
   if (l.atual?.situacao === 'tolerancia') return 'A licença venceu. Fale com a plataforma e renove antes que a loja saia da vitrine.'
   if (l.naVitrine) return ''
+  if (l.atual?.situacao === 'vigente') return 'A loja está escondida dos clientes. Quem edita a loja pode mostrá-la em Publicação.'
   if (l.proxima) return `A loja entra na vitrine em ${formatarData(l.proxima.inicio)}, quando a licença começar.`
   return l.atual
     ? 'A licença venceu e a loja saiu da vitrine. Nada foi apagado, e tudo volta com a renovação.'

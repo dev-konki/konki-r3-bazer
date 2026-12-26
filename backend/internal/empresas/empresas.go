@@ -23,16 +23,18 @@ type Empresa struct {
 }
 
 type Loja struct {
-	ID       string  `json:"id"`
-	Nome     string  `json:"nome"`
-	Slug     string  `json:"slug"`
-	Whatsapp string  `json:"whatsapp"`
-	Endereco string  `json:"endereco"`
-	Cidade   string  `json:"cidade"`
-	UF       string  `json:"uf"`
-	Ativa    bool    `json:"ativa"`
-	Empresa  Empresa `json:"empresa"`
-	// Ativa e com licença vigente ou em tolerância.
+	ID         string  `json:"id"`
+	Nome       string  `json:"nome"`
+	Slug       string  `json:"slug"`
+	Whatsapp   string  `json:"whatsapp"`
+	Endereco   string  `json:"endereco"`
+	Cidade     string  `json:"cidade"`
+	UF         string  `json:"uf"`
+	Ativa      bool    `json:"ativa"`
+	Empresa    Empresa `json:"empresa"`
+	Exibir     bool    `json:"exibir"`     // escolha da própria loja
+	Licenciada bool    `json:"licenciada"` // vigente ou em tolerância
+	// Ativa, exibida e licenciada.
 	NaVitrine bool `json:"naVitrine"`
 }
 
@@ -67,7 +69,8 @@ func (e *Empresas) Listar(ctx context.Context) ([]Empresa, error) {
 // Lojas devolve todas, ou só a do id informado.
 func (e *Empresas) Lojas(ctx context.Context, id string) ([]Loja, error) {
 	linhas, err := e.db.Query(ctx, `
-		SELECT l.id, l.nome, l.slug, l.whatsapp, l.endereco, l.cidade, l.uf, l.ativa,
+		SELECT l.id, l.nome, l.slug, l.whatsapp, l.endereco, l.cidade, l.uf, l.ativa, l.exibir,
+			EXISTS (SELECT 1 FROM lojas_licenciadas x WHERE x.loja_id = l.id),
 			EXISTS (SELECT 1 FROM lojas_visiveis v WHERE v.id = l.id), `+colunasEmpresa+`
 		FROM lojas l JOIN empresas e ON e.id = l.empresa_id JOIN usuarios u ON u.id = e.owner_id
 		WHERE $1 = '' OR l.id::text = $1
@@ -76,7 +79,7 @@ func (e *Empresas) Lojas(ctx context.Context, id string) ([]Loja, error) {
 		return nil, err
 	}
 	return pgx.CollectRows(linhas, func(l pgx.CollectableRow) (x Loja, err error) {
-		campos := []any{&x.ID, &x.Nome, &x.Slug, &x.Whatsapp, &x.Endereco, &x.Cidade, &x.UF, &x.Ativa, &x.NaVitrine}
+		campos := []any{&x.ID, &x.Nome, &x.Slug, &x.Whatsapp, &x.Endereco, &x.Cidade, &x.UF, &x.Ativa, &x.Exibir, &x.Licenciada, &x.NaVitrine}
 		return x, l.Scan(append(campos, x.Empresa.campos()...)...)
 	})
 }
@@ -128,6 +131,13 @@ func conferirTexto(texto *string, maximo int, recusa regras.Recusa) error {
 
 const estados = " AC AL AM AP BA CE DF ES GO MA MG MS MT PA PB PE PI PR RJ RN RO RR RS SC SE SP TO "
 
+func conferirUF(uf *string) error {
+	if *uf = strings.ToUpper(strings.TrimSpace(*uf)); len(*uf) != 2 || !strings.Contains(estados, " "+*uf+" ") {
+		return regras.Recusa("Informe a sigla do estado, como SP.")
+	}
+	return nil
+}
+
 func (n *NovaLoja) conferir() error {
 	if (n.EmpresaID == "") == (n.Empresa == nil) {
 		return regras.Recusa("Escolha uma empresa ou cadastre uma nova.")
@@ -152,8 +162,8 @@ func (n *NovaLoja) conferir() error {
 	if err := conferirTexto(&n.Cidade, 100, "Informe a cidade."); err != nil {
 		return err
 	}
-	if n.UF = strings.ToUpper(strings.TrimSpace(n.UF)); len(n.UF) != 2 || !strings.Contains(estados, " "+n.UF+" ") {
-		return regras.Recusa("Informe a sigla do estado, como SP.")
+	if err := conferirUF(&n.UF); err != nil {
+		return err
 	}
 	if n.Endereco = strings.Join(strings.Fields(n.Endereco), " "); utf8.RuneCountInString(n.Endereco) > 200 {
 		return regras.Recusa("O endereço pode ter até 200 letras.")
