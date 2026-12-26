@@ -54,7 +54,7 @@ function mudarDias(campo: 'diasRestantes' | 'diasTolerancia', e: Event) {
       <div class="flex-1"><h1 class="text-3xl">{{ loja.nome }}</h1><p class="text-nevoa">{{ empresa(loja.empresaId)?.nome }}, de {{ empresa(loja.empresaId)?.dono }}</p></div>
     </div>
     <section class="cartao mt-6 p-5">
-      <p class="font-medium">{{ nomesSituacaoLoja[loja.situacao] }}, {{ lojaVisivel(loja) ? 'visível para os consumidores' : 'fora da vitrine' }}. Cadastrada {{ haDias(loja.criadaHaDias) }}.</p>
+      <p class="font-medium">{{ nomesSituacaoLoja[loja.situacao] }}, {{ lojaVisivel(loja) ? 'visível para os clientes' : 'fora da vitrine' }}. Cadastrada {{ haDias(loja.criadaHaDias) }}.</p>
       <div class="mt-4 flex flex-wrap gap-3">
         <button v-for="[nome, para] in acoes" :key="para" :class="para === 'ativa' ? 'botao' : 'botao-leve'" @click="mudarSituacao(loja, para)">{{ nome }}</button>
         <NuxtLink v-if="acessoA(loja.id)" :to="`/painel/${loja.id}/dados`" class="botao-leve">Editar dados</NuxtLink>

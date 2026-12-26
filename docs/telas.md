@@ -1,10 +1,10 @@
 # Telas
 
-> **Situação: proposta.** O protótipo mostra o sistema inteiro para discussão, inclusive itens fora da primeira versão, definida em [visao-geral.md](visao-geral.md). Usa dados fictícios de `frontend/app/mocks/dados.ts`. As alterações valem até recarregar a página, e nada chega à API. As exceções são o login e a tela de equipe, que já funcionam de verdade.
+> **Situação: proposta.** O protótipo mostra o sistema inteiro para discussão, inclusive itens fora da primeira versão, definida em [visao-geral.md](visao-geral.md). Usa dados fictícios de `frontend/app/mocks/dados.ts`. As alterações valem até recarregar a página, e nada chega à API. As exceções são o login, de clientes e lojistas, e a tela de equipe, que já funcionam de verdade.
 
 Os painéis pedem login. As contas de teste estão em [contas-de-teste.md](contas-de-teste.md); cada uma vê só o que pode. Enquanto as lojas são fictícias, só abrem no painel as que têm o mesmo slug no banco.
 
-## Consumidor
+## Cliente
 
 | Endereço | Tela |
 |---|---|
@@ -16,14 +16,14 @@ Os painéis pedem login. As contas de teste estão em [contas-de-teste.md](conta
 | `/lojas/[loja]/[produto]` | Galeria, variações, preço promocional, cupom, características, contatos, compartilhar e denunciar |
 | `/campanhas/[id]` | Produtos de uma campanha do site ou de uma loja |
 | `/favoritos` | Produtos e lojas salvos, sem precisar de conta |
-| `/conta` | Cadastro, login, preferências, buscas salvas e histórico |
-| `/recuperar-senha`, `/termos`, `/privacidade` | Apoio |
+| `/entrar` | Escolha entre entrar como cliente ou como lojista. O login, o cadastro e a recuperação de senha ficam no Zitadel |
+| `/conta` | Preferências, buscas salvas e histórico |
+| `/termos`, `/privacidade` | Apoio |
 
 ## Loja
 
 | Endereço | Tela |
 |---|---|
-| `/entrar` | Leva ao login, que fica no Zitadel com a recuperação de senha |
 | `/painel` | Lojas do dono, com uso, avisos e situação da licença |
 | `/painel/[loja]/produtos` | Produtos: publicar, destacar, ordenar, duplicar, excluir e alterar vários |
 | `/painel/[loja]/produtos/[id]` | Cadastro e edição, com fotos, opções de aceitar promoções e cupons, características, variações e SKUs (`novo` para cadastrar) |
@@ -35,7 +35,7 @@ Os painéis pedem login. As contas de teste estão em [contas-de-teste.md](conta
 | `/painel/[loja]/campanhas` | Campanhas próprias da loja, e indicação de produtos para as campanhas do site |
 | `/painel/[loja]/promocoes` | Promoções por período, na loja toda, por categoria ou em produtos escolhidos |
 | `/painel/[loja]/cupons` | Conferência e registro de uso; criação de cupons e adesão aos da plataforma, para quem tem permissão |
-| `/painel/[loja]/publicacao` | O que aparece para o consumidor |
+| `/painel/[loja]/publicacao` | O que aparece para o cliente |
 | `/painel/[loja]/estatisticas` | Visitas, cliques e compartilhamentos |
 | `/painel/[loja]/equipe` | Convites, perfis e permissões |
 | `/painel/[loja]/plano` | Uso, funcionalidades e pedido de mudança |
@@ -50,7 +50,7 @@ Os painéis pedem login. As contas de teste estão em [contas-de-teste.md](conta
 | `/admin/lojas` | Lojas, com aprovação |
 | `/admin/lojas/nova` | Cadastro de loja, em empresa nova ou existente |
 | `/admin/lojas/[id]` | Situação, licença, exceções de limites e funcionalidades, e histórico |
-| `/admin/usuarios` | Donos, equipes, administradores e consumidores |
+| `/admin/usuarios` | Donos, equipes, administradores e clientes |
 | `/admin/produtos` | Produtos de todas as lojas, denunciados e duplicados |
 | `/admin/moderacao` | Denúncias, produtos em análise e avaliações |
 | `/admin/suporte` | Atendimentos e comunicados |
@@ -74,7 +74,7 @@ Os painéis pedem login. As contas de teste estão em [contas-de-teste.md](conta
 
 ## Ainda não funciona de verdade
 
-- Conta do consumidor, com `/conta` e `/recuperar-senha`
+- Dados da conta do cliente em `/conta` (o login já é real; preferências e buscas somem ao recarregar)
 - Bloqueio de acesso e sessões em `/admin`
 - Envio de e-mails, fora convite e recuperação de senha
 - Exclusão automática dos telefones quando o cupom vence

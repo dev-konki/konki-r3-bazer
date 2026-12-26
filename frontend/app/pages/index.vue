@@ -3,7 +3,7 @@ const { categoriasAtivas, loja, lojasVisiveis, produtosVisiveis, precoPublico, e
 const destaques = computed(() => produtosVisiveis.value.filter(p => p.destaquePlataforma).slice(0, 4))
 const novidades = computed(() => produtosVisiveis.value.filter(ehNovidade).sort((a, b) => a.criadoHaDias - b.criadoHaDias).slice(0, 4))
 const populares = computed(() => [...produtosVisiveis.value].sort((a, b) => b.metricas.visitas - a.metricas.visitas).slice(0, 4))
-const { eu } = useConsumidor()
+const { eu } = useCliente()
 const paraVoce = computed(() => produtosVisiveis.value
   .filter(p => eu.value.categorias.includes(categoriaDe(p.subcategoriaId)?.id ?? '')).slice(0, 4))
 const lojasDestaque = computed(() => lojasVisiveis.value.filter(l => l.destaque))

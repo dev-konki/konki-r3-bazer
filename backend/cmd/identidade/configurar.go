@@ -15,9 +15,11 @@ import (
 )
 
 const (
-	projeto     = "konki-lojas"
-	aplicacao   = "konki-web"
-	contaDaAPI  = "konki-api"
+	projeto    = "konki-lojas"
+	aplicacao  = "konki-web"
+	contaDaAPI = "konki-api"
+	// Só números: a tela de login ignora a organização se o id tiver letras.
+	orgClientes = "100000000000000001"
 	semValidade = "2099-01-01T00:00:00Z"
 )
 
@@ -53,6 +55,24 @@ func configurar(ctx context.Context, arquivoToken, arquivoEnv string) error {
 	}
 	if err := criar("project.v2.ProjectService/CreateProject",
 		zitadel.M{"organizationId": org, "projectId": projeto, "name": "Konki"}); err != nil {
+		return err
+	}
+	if err := criar("org.v2.OrganizationService/AddOrganization",
+		zitadel.M{"organizationId": orgClientes, "name": "Clientes"}); err != nil {
+		return err
+	}
+	// Clientes se cadastram sozinhos. Os lojistas ficam na organização padrão, só por convite.
+	if err := z.CriarRegra(ctx, "/management/v1/policies/login", orgClientes, zitadel.M{
+		"allowUsernamePassword": true, "allowRegister": true, "ignoreUnknownUsernames": true,
+		"passwordlessType": "PASSWORDLESS_TYPE_ALLOWED", "defaultRedirectUri": site + "/conta",
+		"passwordCheckLifetime": "864000s", "externalLoginCheckLifetime": "864000s", "mfaInitSkipLifetime": "2592000s",
+		"secondFactorCheckLifetime": "64800s", "multiFactorCheckLifetime": "43200s",
+	}); err != nil {
+		return err
+	}
+	// Nomes de usuário valem por organização: o mesmo e-mail pode ser de um cliente e de um lojista.
+	if err := z.CriarRegra(ctx, "/admin/v1/orgs/"+orgClientes+"/policies/domain", "",
+		zitadel.M{"userLoginMustBeDomain": true}); err != nil {
 		return err
 	}
 	retorno := site + "/auth/retorno"
@@ -130,6 +150,8 @@ func configurar(ctx context.Context, arquivoToken, arquivoEnv string) error {
 		"NUXT_OIDC_ISSUER=" + issuer,
 		"NUXT_OIDC_CLIENT_ID=" + atual.Application.OidcConfiguration.ClientID,
 		"NUXT_OIDC_PROJECT_ID=" + projeto,
+		"NUXT_OIDC_ORG_LOJISTAS=" + org,
+		"NUXT_OIDC_ORG_CLIENTES=" + orgClientes,
 		"NUXT_SITE_URL=" + site,
 		"NUXT_SESSAO_SENHA=" + senha,
 	}

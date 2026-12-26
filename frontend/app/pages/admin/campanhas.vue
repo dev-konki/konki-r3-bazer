@@ -50,7 +50,7 @@ function excluir(c: Campanha) {
               <summary class="flex min-h-11 w-fit cursor-pointer items-center text-anil underline underline-offset-4">{{ contar(participantes(c).length, 'loja', 'lojas') }}, {{ contar(c.produtos.length, 'produto', 'produtos') }}</summary>
               <ul class="space-y-1 pb-2"><li v-for="x in participantes(c)" :key="x.loja.id"><span class="font-medium">{{ x.loja.nome }}:</span> {{ x.nomes.join(', ') }}</li></ul>
             </details>
-            <p v-else class="mt-1 text-sm">Nenhuma loja participa ainda. Até lá, não aparece para o consumidor.</p>
+            <p v-else class="mt-1 text-sm">Nenhuma loja participa ainda. Até lá, não aparece para o cliente.</p>
           </div>
           <span class="text-sm">{{ situacaoPeriodo(c) }}</span>
           <button class="min-h-11 text-sm text-anil underline underline-offset-4" :aria-label="`Editar ${c.titulo}`" @click="abrir(c)">Editar</button>

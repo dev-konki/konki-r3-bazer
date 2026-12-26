@@ -17,7 +17,7 @@ function salvar() {
 function exibir(valor: boolean) {
   loja.exibir = valor
   registrar(valor ? 'Mostrou a loja' : 'Escondeu a loja', loja.nome, { lojaId: loja.id })
-  avisar(valor ? 'Loja visível para os consumidores' : 'Loja escondida. Nada foi apagado.')
+  avisar(valor ? 'Loja visível para os clientes' : 'Loja escondida. Nada foi apagado.')
 }
 </script>
 
@@ -29,7 +29,7 @@ function exibir(valor: boolean) {
     </div>
     <div class="cartao mt-6 flex items-center justify-between gap-4 p-5">
       <div><h2 class="text-lg">Loja visível</h2><p class="text-sm text-nevoa">Desligada, a página e os produtos saem do ar.</p></div>
-      <Interruptor :model-value="loja.exibir" rotulo="Loja visível para os consumidores" @update:model-value="exibir" />
+      <Interruptor :model-value="loja.exibir" rotulo="Loja visível para os clientes" @update:model-value="exibir" />
     </div>
     <section class="cartao mt-6 p-5">
       <h2 class="text-lg">Imagens</h2>

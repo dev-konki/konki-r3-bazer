@@ -38,7 +38,7 @@ function salvar() {
     <h1 class="mt-3 text-3xl">Cadastrar loja</h1>
     <section class="cartao mt-6 grid gap-4 p-5 sm:grid-cols-2">
       <h2 class="text-lg sm:col-span-2">Empresa</h2>
-      <label class="font-medium sm:col-span-2">Cliente
+      <label class="font-medium sm:col-span-2">Empresa da loja
         <select v-model="form.empresaId" required class="campo mt-1">
           <option value="" disabled>Escolha</option>
           <option value="nova">Nova empresa</option>

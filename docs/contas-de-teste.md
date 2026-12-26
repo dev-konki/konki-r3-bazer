@@ -4,7 +4,7 @@
 
 ## Sistema
 
-Entre em http://localhost:3000/entrar. A senha de todas é `Konki-dev-2026`.
+Entre em http://localhost:3000/entrar, como lojista. A senha de todas é `Konki-dev-2026`.
 
 | E-mail | Pessoa | Acesso |
 |---|---|---|
@@ -14,6 +14,8 @@ Entre em http://localhost:3000/entrar. A senha de todas é `Konki-dev-2026`.
 | `davi@exemplo.com` | Davi Rocha | Equipe da Trilho Street: edita e publica produtos |
 
 Para criá-las, rode `task identidade:teste` com o `task dev` no ar. Contas que já existem não são alteradas.
+
+Para testar um cliente, escolha "Entrar como cliente" e crie a conta. O código de confirmação chega ao Mailpit.
 
 Para testar um convite, use a tela **Equipe**. Para convidar quem administra a plataforma, rode `task identidade:admin -- "Nome" email`.
 

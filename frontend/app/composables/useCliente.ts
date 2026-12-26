@@ -1,4 +1,4 @@
-interface Consumidor {
+interface Cliente {
   conta: { nome: string, email: string } | null
   cidade: string
   categorias: string[]
@@ -8,8 +8,8 @@ interface Consumidor {
   buscas: { nome: string, query: Record<string, string> }[]
 }
 
-export function useConsumidor() {
-  const eu = useState<Consumidor>('consumidor', () => ({
+export function useCliente() {
+  const eu = useState<Cliente>('cliente', () => ({
     conta: null, cidade: '', categorias: [], produtos: [], lojas: [], vistos: [], buscas: [],
   }))
   const { avisar } = useAviso()

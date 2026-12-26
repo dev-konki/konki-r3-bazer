@@ -78,7 +78,7 @@ function trocar(e: Event) {
     </aside>
     <main class="min-w-0 px-4 py-8 sm:px-8">
       <div class="mx-auto max-w-4xl">
-        <p v-if="loja && loja.situacao !== 'ativa'" class="mb-6 rounded-md bg-etiqueta px-4 py-3">Loja {{ nomesSituacaoLoja[loja.situacao].toLowerCase() }}. A página não aparece para os consumidores.</p>
+        <p v-if="loja && loja.situacao !== 'ativa'" class="mb-6 rounded-md bg-etiqueta px-4 py-3">Loja {{ nomesSituacaoLoja[loja.situacao].toLowerCase() }}. A página não aparece para os clientes.</p>
         <div v-if="semPermissao" class="cartao p-8">
           <h1 class="text-2xl">Sem acesso a {{ atual?.nome }}</h1>
           <p class="mt-2 text-nevoa">Você não tem a permissão "{{ nomesPermissoes[atual!.permissao!] }}". O dono pode liberar em Equipe.</p>

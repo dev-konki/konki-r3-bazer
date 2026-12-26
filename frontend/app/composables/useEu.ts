@@ -1,8 +1,13 @@
 /** Quem entrou. Preenchido pelo middleware ao abrir um dos painéis. */
 export const useEu = () => useState<Eu | null>('eu', () => null)
 
+/** Toda senha é digitada no Zitadel. O tipo escolhe em qual organização de lá a pessoa entra. */
+export function enderecoLogin(como: TipoConta, para?: string) {
+  return `/auth/entrar?como=${como}${para ? `&para=${encodeURIComponent(para)}` : ''}`
+}
+
 export function irParaLogin(para: string) {
-  return navigateTo(`/auth/entrar?para=${encodeURIComponent(para)}`, { external: true })
+  return navigateTo(enderecoLogin('lojista', para), { external: true })
 }
 
 /** Chama a API e mostra a recusa na tela. Devolve indefinido quando não deu certo, e nulo quando a resposta é vazia. */

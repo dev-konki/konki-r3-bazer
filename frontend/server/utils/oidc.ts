@@ -34,7 +34,7 @@ function opcoesCookie(event: H3Event) {
   return { httpOnly: true, sameSite: 'lax', secure: useRuntimeConfig(event).siteUrl.startsWith('https://'), path: '/' } as const
 }
 
-interface Sessao { acesso: string, renovacao: string, expira: number, identidade: string }
+interface Sessao { acesso: string, renovacao: string, expira: number, identidade: string, cliente: { nome: string, email: string } }
 
 /** Sessão no cookie, cifrada. Os tokens nunca chegam ao JavaScript do navegador. */
 export function sessaoDe(event: H3Event) {
@@ -45,7 +45,7 @@ export function sessaoDe(event: H3Event) {
 
 /** Guarda o que o retorno do login precisa conferir. */
 export function loginEmAndamento(event: H3Event) {
-  return useSession<{ verificador?: string, estado?: string, nonce?: string, para?: string }>(event, {
+  return useSession<{ verificador?: string, estado?: string, nonce?: string, para?: string, como?: TipoConta }>(event, {
     name: 'konki_login', password: useRuntimeConfig(event).sessaoSenha, maxAge: 60 * 15, cookie: opcoesCookie(event), sessionHeader: false,
   })
 }
@@ -97,9 +97,9 @@ export async function tokenDeAcesso(event: H3Event) {
 }
 
 /** Só caminhos do próprio site, para o login não virar atalho para outro endereço. */
-export function caminhoInterno(valor: unknown) {
-  if (typeof valor !== 'string' || !valor.startsWith('/')) return '/painel'
+export function caminhoInterno(valor: unknown, padrao: string) {
+  if (typeof valor !== 'string' || !valor.startsWith('/')) return padrao
   const base = 'http://interno.invalid'
   const url = URL.canParse(valor, base) ? new URL(valor, base) : undefined
-  return url?.origin === base && !url.pathname.startsWith('//') ? url.pathname + url.search : '/painel'
+  return url?.origin === base && !url.pathname.startsWith('//') ? url.pathname + url.search : padrao
 }

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 useHead({ title: 'Favoritos' })
-const { eu } = useConsumidor()
+const { eu } = useCliente()
 const { lojasVisiveis, produtosVisiveis } = useDados()
 const produtos = computed(() => eu.value.produtos.flatMap(id => produtosVisiveis.value.find(p => p.id === id) ?? []))
 const lojas = computed(() => eu.value.lojas.flatMap(id => lojasVisiveis.value.find(l => l.id === id) ?? []))

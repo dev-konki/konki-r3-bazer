@@ -18,7 +18,7 @@ export interface Dados {
   chamados: Chamado[]
   comunicados: { id: string, titulo: string, texto: string, quando: string }[]
   administradores: Administrador[]
-  consumidores: ContaConsumidor[]
+  clientes: ContaCliente[]
   sessoes: Sessao[]
   configuracoes: Configuracoes
 }
@@ -109,7 +109,7 @@ export const dadosIniciais: Dados = {
     { id: 'banners', nome: 'Banners da loja', descricao: 'Avisos e lançamentos no topo da página da loja.', estado: 'ativo' },
     { id: 'campanhas', nome: 'Campanhas da loja', descricao: 'Campanhas próprias, na página da loja e por link. Participar das campanhas do site é livre.', estado: 'ativo' },
     { id: 'promocoes', nome: 'Promoções', descricao: 'Preço com desconto na vitrine, por período.', estado: 'ativo' },
-    { id: 'cupons', nome: 'Cupons de desconto', descricao: 'Códigos que o consumidor apresenta à loja.', estado: 'ativo' },
+    { id: 'cupons', nome: 'Cupons de desconto', descricao: 'Códigos que o cliente apresenta à loja.', estado: 'ativo' },
     { id: 'estatisticas', nome: 'Estatísticas', descricao: 'Visitas, cliques e produtos mais vistos.', estado: 'ativo' },
     { id: 'provador', nome: 'Provador virtual', descricao: 'Teste com poucas lojas, liberado uma a uma.', estado: 'experimental' },
   ],
@@ -240,7 +240,7 @@ export const dadosIniciais: Dados = {
     { id: 'ad1', nome: 'Rita Campos', email: 'rita@exemplo.com', papel: 'Administrador', bloqueado: false },
     { id: 'ad2', nome: 'Tomás Vieira', email: 'tomas@exemplo.com', papel: 'Suporte', bloqueado: false },
   ],
-  consumidores: [
+  clientes: [
     { id: 'co1', nome: 'Marina Alves', email: 'marina@exemplo.com', cidade: 'Vila Serena', bloqueado: false },
     { id: 'co2', nome: 'Igor Nunes', email: 'igor@exemplo.com', cidade: 'Vila Serena', bloqueado: false },
     { id: 'co3', nome: 'Joana Melo', email: 'joana@exemplo.com', cidade: 'Porto Claro', bloqueado: false },
@@ -254,7 +254,7 @@ export const dadosIniciais: Dados = {
     nome: 'Konki', corPrincipal: '#2b3fd1', emailRemetente: 'avisos@konki.example', emailSuporte: 'suporte@konki.example',
     termos: 'Texto de exemplo. A plataforma mostra os produtos; a compra é combinada direto com a loja, que responde pelos preços e pela disponibilidade.',
     privacidade: 'Texto de exemplo. Aqui explicaremos quais dados guardamos, por quanto tempo e como pedir a exclusão.',
-    diasTolerancia: 7, diasNovidade: 15, aprovarProdutos: false, avaliacoes: true, contaConsumidor: true,
+    diasTolerancia: 7, diasNovidade: 15, aprovarProdutos: false, avaliacoes: true, contaCliente: true,
     avisoVencimento: true, avisoLimite: true, avisoReprovacao: true, avisoPlano: true,
   },
 }

@@ -29,7 +29,7 @@ export function useDados() {
         && ids.has(p.lojaId) && categoriaDe(p.subcategoriaId)?.ativa)
       .sort((a, b) => a.ordem - b.ordem)
   })
-  /** Preço que o consumidor vê. Nulo vira "Consulte". */
+  /** Preço que o cliente vê. Nulo vira "Consulte". */
   const precoPublico = (p: Produto) => {
     if (p.disponibilidade === 'consulta' || !loja(p.lojaId)?.publico.precos || p.precoCentavos === null) return null
     const promocao = promocaoDe(p)

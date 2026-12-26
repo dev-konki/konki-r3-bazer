@@ -38,17 +38,17 @@
 
 ### Página da loja
 
-- **Quem usa:** consumidor
+- **Quem usa:** cliente
 - **O que faz:** mostra a loja e os produtos dela em uma página individual.
 
 ### Busca de produtos
 
-- **Quem usa:** consumidor
+- **Quem usa:** cliente
 - **O que faz:** localiza produtos em todas as lojas ou em uma loja específica.
 
 ### Contato
 
-- **Quem usa:** consumidor
+- **Quem usa:** cliente
 - **O que faz:** abre uma conversa no WhatsApp da loja sobre o produto.
 
 ### Campanhas do site
@@ -84,8 +84,8 @@
 
 ### Cupons de desconto
 
-- **Quem usa:** loja e consumidor
-- **O que faz:** a loja cria códigos de desconto. O consumidor informa o código no produto, e ele segue na mensagem do WhatsApp.
+- **Quem usa:** loja e cliente
+- **O que faz:** a loja cria códigos de desconto. O cliente informa o código no produto, e ele segue na mensagem do WhatsApp.
 - **Regras:**
   - Como não há compra na plataforma, a loja confere o cupom e registra o uso no painel.
   - O cupom pode ter compra mínima, limite de usos, e valer na loja toda, em categorias ou em produtos específicos.

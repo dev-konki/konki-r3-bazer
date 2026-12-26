@@ -1,7 +1,7 @@
 <script setup lang="ts">
 useHead({ title: 'Lojas' })
 const { lojasVisiveis } = useDados()
-const { eu } = useConsumidor()
+const { eu } = useCliente()
 const f = reactive({ q: '', segmento: '', cidade: eu.value.cidade, regiao: '', perto: false })
 const unicos = (l: string[]) => [...new Set(l.filter(Boolean))].sort((a, b) => a.localeCompare(b))
 const segmentos = computed(() => unicos(lojasVisiveis.value.map(l => l.segmento)))

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 const props = defineProps<{ tipo: 'produtos' | 'lojas', id: string, nome: string }>()
-const { eu, favoritar } = useConsumidor()
+const { eu, favoritar } = useCliente()
 const salvo = computed(() => eu.value[props.tipo].includes(props.id))
 </script>
 

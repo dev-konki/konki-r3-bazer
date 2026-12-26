@@ -5,7 +5,7 @@
 
 ## Contexto
 
-Os dados de cada loja precisam ficar protegidos das outras, mas o consumidor busca produtos em todas as lojas ao mesmo tempo.
+Os dados de cada loja precisam ficar protegidos das outras, mas o cliente busca produtos em todas as lojas ao mesmo tempo.
 
 ## Decisão
 

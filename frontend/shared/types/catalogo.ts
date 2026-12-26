@@ -8,7 +8,7 @@ export interface Subcategoria {
 export interface Categoria {
   id: string
   nome: string
-  /** Desligada, some das opções das lojas e do consumidor. */
+  /** Desligada, some das opções das lojas e do cliente. */
   ativa: boolean
   subcategorias: Subcategoria[]
 }
@@ -157,7 +157,7 @@ export interface Loja {
   regiao: string
   cidade: string
   uf: string
-  /** Fictícia. Será calculada a partir da localização do consumidor. */
+  /** Fictícia. Será calculada a partir da localização do cliente. */
   distanciaKm: number
   cor: string
   logo?: string
@@ -250,7 +250,7 @@ export interface Promocao extends RegraDesconto {
   nome: string
 }
 
-/** O consumidor apresenta o código, e a loja confere e registra o uso. */
+/** O cliente apresenta o código, e a loja confere e registra o uso. */
 export interface Cupom extends RegraDesconto {
   codigo: string
   minimoCentavos: number | null
@@ -309,7 +309,7 @@ export interface Administrador {
   bloqueado: boolean
 }
 
-export interface ContaConsumidor {
+export interface ContaCliente {
   id: string
   nome: string
   email: string
@@ -336,7 +336,7 @@ export interface Configuracoes {
   diasNovidade: number
   aprovarProdutos: boolean
   avaliacoes: boolean
-  contaConsumidor: boolean
+  contaCliente: boolean
   avisoVencimento: boolean
   avisoLimite: boolean
   avisoReprovacao: boolean

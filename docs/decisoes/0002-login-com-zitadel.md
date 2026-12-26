@@ -5,11 +5,13 @@
 
 ## Contexto
 
-O sistema precisa de login, convites por e-mail e recuperação de senha. Só entra quem foi convidado.
+O sistema precisa de login, convites por e-mail e recuperação de senha. Lojistas só entram com convite; clientes criam a própria conta.
 
 ## Decisão
 
 - **O Zitadel cuida de quem é a pessoa:** senha, convite, recuperação e tela de login. Nenhuma senha passa pelo nosso código.
+- **Duas organizações no Zitadel:** a padrão, dos lojistas e administradores, só por convite; e a de clientes, com cadastro aberto e e-mail confirmado. O mesmo e-mail pode ter uma conta em cada. A página `/entrar` só pergunta como a pessoa quer entrar.
+- A sessão do cliente guarda só nome e e-mail, sem acesso à API.
 - **O nosso banco diz o que ela pode fazer:** administrar a plataforma, ser dona de uma empresa ou ter permissões em uma loja. A API lê isso a cada pedido, então um bloqueio vale na hora.
 - O `id` em `usuarios` é também o id da pessoa no Zitadel.
 - O Nuxt faz o login (OpenID Connect com PKCE) e guarda os tokens em um cookie cifrado, que o JavaScript do navegador não lê.
@@ -21,5 +23,6 @@ O sistema precisa de login, convites por e-mail e recuperação de senha. Só en
 
 - São mais serviços para manter no ar: o Zitadel e a tela de login. Sem eles, ninguém entra.
 - O Zitadel tem o próprio banco, no mesmo servidor PostgreSQL. Os dois bancos precisam entrar no backup.
+- Bloquear um cliente no Zitadel impede novos logins, mas a sessão aberta no site dura até 30 dias. Quando algo do cliente passar pela API, a sessão precisará de token, como a dos lojistas.
 - A tela de login tem a aparência do Zitadel. Cores e logotipo podem ser ajustados nele.
 - Os valores do `docker-compose.yml` são só de desenvolvimento. A produção precisa de segredos próprios, HTTPS e um servidor de e-mail.

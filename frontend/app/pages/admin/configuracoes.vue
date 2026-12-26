@@ -6,7 +6,7 @@ const { registrar } = useAcoes()
 const { avisar } = useAviso()
 const form = reactive({ ...dados.value.configuracoes })
 type Chave = { [K in keyof Configuracoes]-?: Configuracoes[K] extends boolean ? K : never }[keyof Configuracoes]
-const regras: [Chave, string][] = [['aprovarProdutos', 'Analisar cada produto antes de publicar'], ['avaliacoes', 'Avaliações de lojas'], ['contaConsumidor', 'Conta do consumidor']]
+const regras: [Chave, string][] = [['aprovarProdutos', 'Analisar cada produto antes de publicar'], ['avaliacoes', 'Avaliações de lojas'], ['contaCliente', 'Conta do cliente']]
 const avisos: [Chave, string][] = [['avisoVencimento', 'Licença perto do vencimento'], ['avisoLimite', 'Limites perto do fim'], ['avisoReprovacao', 'Produto reprovado'], ['avisoPlano', 'Mudança de plano']]
 function salvar() {
   const antes = dados.value.configuracoes

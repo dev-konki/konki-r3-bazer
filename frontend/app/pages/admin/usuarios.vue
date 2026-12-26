@@ -4,7 +4,7 @@ useHead({ title: 'Usuários' })
 const { dados, uso, empresa } = useDados()
 const { registrar } = useAcoes()
 const { avisar } = useAviso()
-const abas = { equipes: 'Donos e equipes', administradores: 'Administradores', consumidores: 'Consumidores' }
+const abas = { equipes: 'Donos e equipes', administradores: 'Administradores', clientes: 'Clientes' }
 const aba = ref<keyof typeof abas>('equipes')
 const busca = ref('')
 const lojaId = ref('')
@@ -12,7 +12,7 @@ const acha = (...t: string[]) => semAcento(t.join(' ')).includes(semAcento(busca
 const donos = computed(() => dados.value.empresas.filter(e => acha(e.dono, e.email) && (!lojaId.value || dados.value.lojas.find(l => l.id === lojaId.value)?.empresaId === e.id)))
 const membros = computed(() => dados.value.lojas.filter(l => !lojaId.value || l.id === lojaId.value).flatMap(l => l.equipe.map(m => ({ m, l }))).filter(({ m }) => acha(m.nome, m.email)))
 const administradores = computed(() => dados.value.administradores.filter(a => acha(a.nome, a.email)))
-const consumidores = computed(() => dados.value.consumidores.filter(c => acha(c.nome, c.email)))
+const clientes = computed(() => dados.value.clientes.filter(c => acha(c.nome, c.email)))
 
 function bloquear(u: { nome: string, bloqueado: boolean }, loja?: string) {
   u.bloqueado = !u.bloqueado
@@ -55,7 +55,7 @@ function salvar() {
 
 <template>
   <div>
-    <div class="flex flex-wrap items-center justify-between gap-4"><h1 class="text-3xl">Usuários</h1><button v-if="aba !== 'consumidores'" class="botao" @click="abrir()">Criar usuário</button></div>
+    <div class="flex flex-wrap items-center justify-between gap-4"><h1 class="text-3xl">Usuários</h1><button v-if="aba !== 'clientes'" class="botao" @click="abrir()">Criar usuário</button></div>
     <div class="mt-6 flex flex-wrap gap-2" role="group" aria-label="Tipo de usuário">
       <button v-for="(nome, a) in abas" :key="a" :aria-pressed="aba === a" class="min-h-11 rounded-md border px-4" :class="aba === a ? 'border-tinta bg-tinta text-white' : 'border-linha bg-white hover:border-tinta'" @click="aba = a">{{ nome }}</button>
     </div>
@@ -72,7 +72,7 @@ function salvar() {
         <LinhaUsuario v-for="(a, i) in administradores" :key="a.id" :nome="a.nome" :detalhe="`${a.papel} · ${a.email}`" :bloqueado="i ? a.bloqueado : undefined" editavel @editar="abrir(a)" @bloquear="bloquear(a)" @redefinir="redefinir(a.nome)" />
       </template>
       <template v-else>
-        <LinhaUsuario v-for="c in consumidores" :key="c.id" :nome="c.nome" :detalhe="[c.cidade, c.email].filter(Boolean).join(' · ')" :bloqueado="c.bloqueado" @bloquear="bloquear(c)" @redefinir="redefinir(c.nome)" />
+        <LinhaUsuario v-for="c in clientes" :key="c.id" :nome="c.nome" :detalhe="[c.cidade, c.email].filter(Boolean).join(' · ')" :bloqueado="c.bloqueado" @bloquear="bloquear(c)" @redefinir="redefinir(c.nome)" />
       </template>
     </ul>
     <Janela v-model="aberta" :titulo="form.alvo ? 'Editar usuário' : 'Criar usuário'">

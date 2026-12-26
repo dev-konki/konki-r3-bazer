@@ -1,7 +1,7 @@
 <script setup lang="ts">
 const props = defineProps<{ loja: Loja }>()
 const { dados, avaliacoesDe, nota } = useDados()
-const { eu } = useConsumidor()
+const { eu } = useCliente()
 const { avisar } = useAviso()
 const lista = computed(() => avaliacoesDe(props.loja.id))
 const form = reactive({ nota: 0, texto: '' })
@@ -35,7 +35,7 @@ function enviar() {
         <label class="block font-medium">Comentário <textarea v-model="form.texto" required rows="3" class="campo mt-1" /></label>
         <button class="botao">Publicar avaliação</button>
       </form>
-      <p v-else-if="dados.configuracoes.contaConsumidor" class="self-start"><NuxtLink to="/conta" class="text-anil underline underline-offset-4">Entre na sua conta</NuxtLink> para avaliar.</p>
+      <p v-else-if="dados.configuracoes.contaCliente" class="self-start"><a :href="enderecoLogin('cliente', $route.fullPath)" class="text-anil underline underline-offset-4">Entre na sua conta</a> para avaliar.</p>
     </div>
   </section>
 </template>

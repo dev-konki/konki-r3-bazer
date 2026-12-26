@@ -1,42 +1,19 @@
 <script setup lang="ts">
 useHead({ title: 'Minha conta' })
 const { dados, categoriasAtivas, lojasVisiveis, produtosVisiveis } = useDados()
-if (!dados.value.configuracoes.contaConsumidor) throw createError({ statusCode: 404, message: 'Página não encontrada', fatal: true })
-const { eu } = useConsumidor()
-const { avisar } = useAviso()
-const cadastro = ref(false)
-const form = reactive({ nome: '', email: '' })
+if (!dados.value.configuracoes.contaCliente) throw createError({ statusCode: 404, message: 'Página não encontrada', fatal: true })
+const { eu } = useCliente()
+if (!eu.value.conta) await navigateTo(enderecoLogin('cliente', '/conta'), { external: true })
 const cidades = computed(() => [...new Set(lojasVisiveis.value.map(l => l.cidade))])
 const vistos = computed(() => eu.value.vistos.flatMap(id => produtosVisiveis.value.find(p => p.id === id) ?? []))
-function entrar() {
-  const achado = dados.value.consumidores.find(c => c.email === form.email)
-  if (achado?.bloqueado) return avisar('Esta conta está bloqueada. Fale com o suporte.')
-  const nome = (cadastro.value ? form.nome : achado?.nome) || form.email.split('@')[0]!
-  eu.value.conta = { nome, email: form.email }
-  if (!achado) dados.value.consumidores.push({ id: novoId('co'), nome, email: form.email, cidade: eu.value.cidade, bloqueado: false })
-}
 </script>
 
 <template>
   <div class="conteudo pt-8">
-    <form v-if="!eu.conta" class="cartao mx-auto max-w-md space-y-4 p-6" @submit.prevent="entrar">
-      <h1 class="text-3xl">{{ cadastro ? 'Criar conta' : 'Entrar' }}</h1>
-      <p class="text-nevoa">Com a conta você avalia lojas e guarda suas buscas. Para ver produtos e favoritar, ela não é necessária.</p>
-      <label v-if="cadastro" class="block font-medium">Nome <input v-model="form.nome" required autocomplete="name" class="campo mt-1"></label>
-      <label class="block font-medium">E-mail <input v-model="form.email" type="email" required autocomplete="email" class="campo mt-1"></label>
-      <label class="block font-medium">Senha <input type="password" :autocomplete="cadastro ? 'new-password' : 'current-password'" class="campo mt-1"></label>
-      <p class="text-sm text-nevoa">No protótipo a senha é ignorada. Não use uma senha real.</p>
-      <button class="botao w-full">{{ cadastro ? 'Criar conta' : 'Entrar' }}</button>
-      <div class="flex flex-wrap justify-between gap-x-4 text-anil">
-        <button type="button" class="min-h-11 underline underline-offset-4" @click="cadastro = !cadastro">{{ cadastro ? 'Já tenho conta' : 'Criar uma conta' }}</button>
-        <NuxtLink v-if="!cadastro" to="/recuperar-senha" class="flex min-h-11 items-center underline underline-offset-4">Esqueci a senha</NuxtLink>
-      </div>
-    </form>
-
-    <template v-else>
+    <template v-if="eu.conta">
       <div class="flex flex-wrap items-center justify-between gap-4">
         <div><h1 class="text-3xl">Olá, {{ eu.conta.nome.split(' ')[0] }}</h1><p class="text-nevoa">{{ eu.conta.email }}</p></div>
-        <button class="botao-leve" @click="eu.conta = null">Sair</button>
+        <form method="post" action="/auth/sair"><button class="botao-leve">Sair</button></form>
       </div>
       <div class="mt-6 grid gap-6 md:grid-cols-2">
         <section class="cartao p-5">

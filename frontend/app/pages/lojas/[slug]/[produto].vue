@@ -1,7 +1,7 @@
 <script setup lang="ts">
 const rota = useRoute('lojas-slug-produto')
 const { lojasVisiveis, produtosVisiveis, categoriaDe, subcategoria, precoPublico, temRecurso, cuponsDaLoja } = useDados()
-const { marcarVisto } = useConsumidor()
+const { marcarVisto } = useCliente()
 const loja = computed(() => lojasVisiveis.value.find(l => l.slug === rota.params.slug))
 const produto = computed(() => produtosVisiveis.value.find(p => p.lojaId === loja.value?.id && p.slug === rota.params.produto))
 if (!produto.value) throw createError({ statusCode: 404, message: 'Produto não encontrado', fatal: true })

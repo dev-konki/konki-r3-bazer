@@ -21,3 +21,6 @@ export interface Equipe {
   limite: number
   membros: Membro[]
 }
+
+/** Como a pessoa entra. Cada tipo tem a própria organização no Zitadel. */
+export type TipoConta = 'lojista' | 'cliente'

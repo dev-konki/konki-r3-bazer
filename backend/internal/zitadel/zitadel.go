@@ -39,16 +39,34 @@ func JaExiste(err error) bool {
 
 // Chamar executa um método da API v2, como "user.v2.UserService/CreateUser".
 func (c *Cliente) Chamar(ctx context.Context, metodo string, corpo, resposta any) error {
+	return c.enviar(ctx, "/zitadel."+metodo, "", corpo, resposta)
+}
+
+// CriarRegra define uma regra própria da organização, que só existe na API antiga.
+// Se a organização já tiver a sua, ela é mantida.
+func (c *Cliente) CriarRegra(ctx context.Context, caminho, org string, corpo M) error {
+	err := c.enviar(ctx, caminho, org, corpo, nil)
+	var e *Erro
+	if errors.As(err, &e) && e.Status == http.StatusConflict {
+		return nil
+	}
+	return err
+}
+
+func (c *Cliente) enviar(ctx context.Context, caminho, org string, corpo, resposta any) error {
 	dados, err := json.Marshal(corpo)
 	if err != nil {
 		return err
 	}
-	req, err := http.NewRequestWithContext(ctx, http.MethodPost, c.Issuer+"/zitadel."+metodo, bytes.NewReader(dados))
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, c.Issuer+caminho, bytes.NewReader(dados))
 	if err != nil {
 		return err
 	}
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("Authorization", "Bearer "+c.Token)
+	if org != "" {
+		req.Header.Set("x-zitadel-orgid", org)
+	}
 	res, err := c.HTTP.Do(req)
 	if err != nil {
 		return fmt.Errorf("zitadel: %w", err)

@@ -17,6 +17,6 @@ export default defineNuxtConfig({
     // As demais vêm do .env.zitadel e do docker-compose.yml.
     siteUrl: 'http://localhost:3000',
     sessaoSenha: '',
-    oidc: { issuer: '', clientId: '', projectId: '', urlInterna: '' },
+    oidc: { issuer: '', clientId: '', projectId: '', orgLojistas: '', orgClientes: '', urlInterna: '' },
   },
 })

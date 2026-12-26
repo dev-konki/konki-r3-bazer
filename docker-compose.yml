@@ -62,7 +62,8 @@ services:
       ZITADEL_DEFAULTINSTANCE_FEATURES_LOGINV2_BASEURI: http://localhost:${ZITADEL_LOGIN_PORT:-3001}/ui/v2/login/
       ZITADEL_OIDC_DEFAULTLOGINURLV2: http://localhost:${ZITADEL_LOGIN_PORT:-3001}/ui/v2/login/login?authRequest=
       ZITADEL_OIDC_DEFAULTLOGOUTURLV2: http://localhost:${ZITADEL_LOGIN_PORT:-3001}/ui/v2/login/logout?post_logout_redirect=
-      # Só entra quem foi convidado.
+      # Só entra quem foi convidado. A organização dos clientes, criada por
+      # `task identidade:configurar`, tem regra própria e aceita cadastro.
       ZITADEL_DEFAULTINSTANCE_LOGINPOLICY_ALLOWREGISTER: "false"
       ZITADEL_DEFAULTINSTANCE_LOGINPOLICY_ALLOWEXTERNALIDP: "false"
       ZITADEL_DEFAULTINSTANCE_LOGINPOLICY_ALLOWDOMAINDISCOVERY: "false"
@@ -96,6 +97,8 @@ services:
       ZITADEL_API_URL: http://zitadel:8080
       NEXT_PUBLIC_BASE_PATH: /ui/v2/login
       ZITADEL_SERVICE_USER_TOKEN_FILE: /zitadel/bootstrap/login-client.pat
+      # Quem se cadastra precisa confirmar que o e-mail é seu.
+      EMAIL_VERIFICATION: "true"
       ZITADEL_SESSION_COOKIE_SECRET: ${ZITADEL_LOGIN_COOKIE_SECRET:-so-para-desenvolvimento-com-32-caracteres}
       CUSTOM_REQUEST_HEADERS: Host:localhost,X-Forwarded-Proto:http
     ports:

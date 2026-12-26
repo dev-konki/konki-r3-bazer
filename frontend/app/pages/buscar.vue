@@ -1,7 +1,7 @@
 <script setup lang="ts">
 useHead({ title: 'Buscar produtos' })
 const { loja, lojasVisiveis, produtosVisiveis, categoriasAtivas, categoriaDe, subcategoria, precoPublico, precoAntes, ehNovidade, campanhasDe } = useDados()
-const { eu } = useConsumidor()
+const { eu } = useCliente()
 const { avisar } = useAviso()
 const rota = useRoute()
 

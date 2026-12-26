@@ -19,7 +19,7 @@ usuarios ──< empresas ──< lojas ──< licencas >── planos
 | Tabela | O que guarda | Observações |
 |---|---|---|
 | `usuarios` | Quem acessa a administração | `admin_plataforma` identifica a nossa equipe; a senha fica no Zitadel, com o mesmo id |
-| `empresas` | Cliente | `owner_id` obrigatório: não existe empresa sem dono |
+| `empresas` | Quem contrata a plataforma | `owner_id` obrigatório: não existe empresa sem dono |
 | `lojas` | Lojas de uma empresa | `slug` único, usado no endereço da página |
 | `loja_usuarios` | Equipe de cada loja | cargo livre, lista de permissões e bloqueio |
 | `auditoria` | Quem alterou o quê | gravada na mesma transação da alteração |
@@ -29,7 +29,7 @@ usuarios ──< empresas ──< lojas ──< licencas >── planos
 | `produtos` | Produtos da loja | `tags` e `variacoes` ficam no próprio produto |
 | `produto_imagens` | Fotos do produto | |
 
-A view `lojas_visiveis` traz as lojas ativas com licença vigente ou em tolerância. Toda consulta do consumidor deve partir dela.
+A view `lojas_visiveis` traz as lojas ativas com licença vigente ou em tolerância. Toda consulta do cliente deve partir dela.
 
 ## Regras que ficam na API
 

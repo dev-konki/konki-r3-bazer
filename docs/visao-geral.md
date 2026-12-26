@@ -2,18 +2,18 @@
 
 ## O produto
 
-SaaS B2B para lojas de roupas locais. A plataforma fornece a estrutura, e cada loja cliente cadastra seus produtos e ganha uma página própria. Consumidores encontram os produtos buscando em todas as lojas ou em uma loja específica.
+SaaS B2B para lojas de roupas locais. A plataforma fornece a estrutura, e cada loja cadastra seus produtos e ganha uma página própria. Clientes encontram os produtos buscando em todas as lojas ou em uma loja específica.
 
-A plataforma é **apenas uma vitrine**: não há compra, pagamento nem entrega. A venda acontece diretamente entre o consumidor e a loja.
+A plataforma é **apenas uma vitrine**: não há compra, pagamento nem entrega. A venda acontece diretamente entre o cliente e a loja.
 
 ## Usuários
 
 | Quem | O que faz |
 |---|---|
 | **Plataforma** (nossa empresa) | Cadastra as lojas, define as categorias e administra as licenças |
-| **Dono** (cliente pagante) | Tem uma empresa com uma ou mais lojas, vê todas elas e define a equipe de cada uma |
+| **Dono** (quem paga a licença) | Tem uma empresa com uma ou mais lojas, vê todas elas e define a equipe de cada uma |
 | **Equipe da loja** | Trabalha nos produtos da própria loja, conforme as permissões dadas pelo dono |
-| **Consumidor** | Navega e busca produtos, em todas as lojas ou em uma só |
+| **Cliente** | Navega e busca produtos, em todas as lojas ou em uma só |
 
 ## Modelo de cobrança
 
@@ -49,7 +49,7 @@ _A definir: tipos de licença, limites, preços e período de cobrança. Serão 
 
 ### Mais adiante
 
-- Conta do consumidor e avaliações
+- Conta do cliente e avaliações
 - Importação e exportação de produtos
 - Suporte dentro do sistema
 
