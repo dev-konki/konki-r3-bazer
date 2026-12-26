@@ -5,9 +5,9 @@ const texto = computed(() => {
   const l = props.licenca
   if (situacao.value === 'vigente') return `Vence em ${contar(l.diasRestantes, 'dia', 'dias')}`
   if (situacao.value === 'tolerancia') return `Vencida, sai da vitrine em ${contar(l.diasTolerancia + l.diasRestantes + 1, 'dia', 'dias')}`
-  return 'Vencida, fora da vitrine'
+  return situacao.value === 'suspensa' ? 'Licença suspensa' : 'Vencida, fora da vitrine'
 })
-const estilo = { vigente: 'bg-parede text-tinta', tolerancia: 'bg-etiqueta text-tinta', vencida: 'bg-alerta text-white' }
+const estilo = { vigente: 'bg-parede text-tinta', tolerancia: 'bg-etiqueta text-tinta', vencida: 'bg-alerta text-white', suspensa: 'bg-alerta text-white' }
 </script>
 
 <template>

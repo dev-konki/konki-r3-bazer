@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { criarSlug } from '~/mocks/dados'
+import { novaLicenca, novaLoja } from '~/mocks/dados'
 
 definePageMeta({ layout: 'painel' })
 useHead({ title: 'Cadastrar loja' })
-const { dados } = useDados()
+const { dados, plano, limite } = useDados()
+const { registrar } = useAcoes()
 const { avisar } = useAviso()
-const form = reactive({ empresaId: '', empresa: '', dono: '', email: '', nome: '', whatsapp: '', endereco: '', cidade: '', uf: '', planoId: 'arara' })
+const form = reactive({ empresaId: '', empresa: '', dono: '', email: '', nome: '', whatsapp: '', endereco: '', cidade: '', uf: '', planoId: 'arara', revisar: false })
 const slug = computed(() => criarSlug(form.nome))
 const erro = ref('')
 
@@ -17,19 +18,23 @@ function salvar() {
     empresaId = `e${dados.value.empresas.length + 1}`
     dados.value.empresas.push({ id: empresaId, nome: form.empresa, dono: form.dono, email: form.email })
   }
-  dados.value.lojas.push({
-    id: slug.value, slug: slug.value, empresaId, nome: form.nome, descricao: '', whatsapp: form.whatsapp, endereco: form.endereco,
-    cidade: form.cidade, uf: form.uf, cor: '#5b7a99', equipe: [],
-    licenca: { planoId: form.planoId, diasRestantes: 30, diasTolerancia: 7 },
-  })
+  const irmas = dados.value.lojas.filter(l => l.empresaId === empresaId)
+  const maximo = Math.max(plano(form.planoId)?.limites.lojas ?? 0, ...irmas.map(l => limite(l, 'lojas')))
+  if (irmas.length >= maximo) return avisar(`Esta empresa já tem ${contar(irmas.length, 'loja', 'lojas')}, o máximo do plano.`)
+  const { nome, whatsapp, endereco, cidade, uf } = form
+  dados.value.lojas.push(novaLoja({
+    id: slug.value, empresaId, nome, whatsapp, endereco, cidade, uf, situacao: form.revisar ? 'pendente' : 'ativa',
+    licenca: novaLicenca(form.planoId, 30, dados.value.configuracoes.diasTolerancia),
+  }))
+  registrar('Cadastrou a loja', nome, { lojaId: slug.value })
   avisar(`${form.nome} cadastrada`)
-  return navigateTo('/admin')
+  return navigateTo('/admin/lojas')
 }
 </script>
 
 <template>
   <form @submit.prevent="salvar">
-    <NuxtLink to="/admin" class="text-anil underline underline-offset-4">Voltar às empresas</NuxtLink>
+    <NuxtLink to="/admin/lojas" class="text-anil underline underline-offset-4">Voltar às lojas</NuxtLink>
     <h1 class="mt-3 text-3xl">Cadastrar loja</h1>
     <section class="cartao mt-6 grid gap-4 p-5 sm:grid-cols-2">
       <h2 class="text-lg sm:col-span-2">Empresa</h2>
@@ -58,15 +63,16 @@ function salvar() {
       <label class="font-medium">UF <input v-model="form.uf" required maxlength="2" pattern="[A-Z]{2}" title="Duas letras maiúsculas" class="campo mt-1"></label>
     </section>
     <fieldset class="cartao mt-6 p-5">
-      <legend class="float-left font-titulo text-lg font-semibold">Licença</legend>
+      <legend class="float-left font-titulo text-lg font-semibold">Plano</legend>
       <div class="clear-both grid gap-3 pt-3 sm:grid-cols-3">
-        <label v-for="p in dados.planos" :key="p.id" class="flex gap-3 rounded-md border border-linha p-4 has-checked:border-anil has-checked:bg-parede">
+        <label v-for="p in dados.planos.filter(p => p.ativo)" :key="p.id" class="flex gap-3 rounded-md border border-linha p-4 has-checked:border-anil has-checked:bg-parede">
           <input v-model="form.planoId" type="radio" name="plano" :value="p.id" class="mt-1 size-4 accent-anil">
           <span><span class="block font-medium">{{ p.nome }}</span>
-            <span class="text-sm text-nevoa">{{ p.limiteProdutos }} produtos, {{ p.limiteUsuarios }} usuários</span></span>
+            <span class="text-sm text-nevoa">{{ p.limites.produtos }} produtos, {{ p.limites.usuarios }} usuários</span></span>
         </label>
       </div>
     </fieldset>
-    <button class="botao mt-6">Cadastrar loja</button>
+    <label class="mt-4 flex min-h-11 items-center gap-3"><input v-model="form.revisar" type="checkbox" class="size-4 accent-anil"> Deixar aguardando aprovação</label>
+    <button class="botao mt-4">Cadastrar loja</button>
   </form>
 </template>

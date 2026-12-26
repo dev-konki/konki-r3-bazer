@@ -1,0 +1,58 @@
+export interface Secao {
+  nome: string
+  para: string
+  permissao?: Permissao
+  recurso?: string
+}
+export interface GrupoSecoes { nome: string, itens: Secao[] }
+
+export function secoesDaLoja(id: string): GrupoSecoes[] {
+  const b = `/painel/${id}`
+  return [
+    { nome: 'Catálogo', itens: [
+      { nome: 'Produtos', para: `${b}/produtos`, permissao: 'produtos.editar' },
+      { nome: 'Coleções', para: `${b}/colecoes`, permissao: 'produtos.editar', recurso: 'colecoes' },
+      { nome: 'Imagens', para: `${b}/imagens`, permissao: 'produtos.editar' },
+      { nome: 'Importar e exportar', para: `${b}/importar`, permissao: 'produtos.editar', recurso: 'importacao' },
+    ] },
+    { nome: 'Vitrine', itens: [
+      { nome: 'Dados da loja', para: `${b}/dados`, permissao: 'loja.editar' },
+      { nome: 'Banners', para: `${b}/banners`, permissao: 'loja.editar', recurso: 'banners' },
+      { nome: 'Campanhas', para: `${b}/campanhas`, permissao: 'produtos.publicar' },
+      { nome: 'Promoções', para: `${b}/promocoes`, permissao: 'descontos.gerenciar', recurso: 'promocoes' },
+      { nome: 'Cupons', para: `${b}/cupons`, recurso: 'cupons' },
+      { nome: 'Publicação', para: `${b}/publicacao`, permissao: 'loja.editar' },
+      { nome: 'Estatísticas', para: `${b}/estatisticas`, permissao: 'relatorios.ver', recurso: 'estatisticas' },
+    ] },
+    { nome: 'Conta', itens: [
+      { nome: 'Equipe', para: `${b}/equipe`, permissao: 'equipe.gerenciar' },
+      { nome: 'Plano', para: `${b}/plano`, permissao: 'loja.editar' },
+      { nome: 'Avisos', para: `${b}/avisos` },
+      { nome: 'Suporte', para: `${b}/suporte` },
+    ] },
+  ]
+}
+
+export const secoesDoAdmin: GrupoSecoes[] = [
+  { nome: 'Operação', itens: [
+    { nome: 'Resumo', para: '/admin' },
+    { nome: 'Lojas', para: '/admin/lojas' },
+    { nome: 'Usuários', para: '/admin/usuarios' },
+    { nome: 'Produtos', para: '/admin/produtos' },
+    { nome: 'Moderação', para: '/admin/moderacao' },
+    { nome: 'Suporte', para: '/admin/suporte' },
+  ] },
+  { nome: 'Comercial', itens: [
+    { nome: 'Planos', para: '/admin/planos' },
+    { nome: 'Licenças', para: '/admin/licencas' },
+    { nome: 'Funcionalidades', para: '/admin/funcionalidades' },
+    { nome: 'Campanhas e destaques', para: '/admin/campanhas' },
+    { nome: 'Promoções e cupons', para: '/admin/descontos' },
+    { nome: 'Relatórios', para: '/admin/relatorios' },
+  ] },
+  { nome: 'Sistema', itens: [
+    { nome: 'Categorias e tags', para: '/admin/categorias' },
+    { nome: 'Auditoria', para: '/admin/auditoria' },
+    { nome: 'Configurações', para: '/admin/configuracoes' },
+  ] },
+]

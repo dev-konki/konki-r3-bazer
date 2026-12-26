@@ -8,12 +8,41 @@ export interface Subcategoria {
 export interface Categoria {
   id: string
   nome: string
+  /** Desligada, some das opções das lojas e do consumidor. */
+  ativa: boolean
   subcategorias: Subcategoria[]
 }
 
 export interface Variacao {
   nome: string
   valores: string[]
+}
+
+export interface Foto {
+  id: string
+  /** Imagem enviada. Sem ela, o protótipo mostra um desenho. */
+  url?: string
+  vista: 'frente' | 'cabide' | 'detalhe'
+  /** Valor da variação a que a foto pertence, como "Preta". */
+  opcao?: string
+  tamanhoKb: number
+}
+
+export interface Sku {
+  /** Valores na ordem das variações do produto. */
+  opcoes: string[]
+  codigo: string
+  disponivel: boolean
+}
+
+export type Disponibilidade = 'disponivel' | 'indisponivel' | 'consulta' | 'oculto'
+export type Moderacao = 'aprovado' | 'pendente' | 'reprovado'
+
+export interface Metricas {
+  visitas: number
+  whatsapp: number
+  links: number
+  compartilhamentos: number
 }
 
 export interface Produto {
@@ -23,22 +52,51 @@ export interface Produto {
   nome: string
   slug: string
   descricao: string
+  marca: string
+  referencia: string
   /** Nulo quando a loja prefere informar o preço no contato. */
   precoCentavos: number | null
   tags: string[]
+  caracteristicas: { nome: string, valor: string }[]
   variacoes: Variacao[]
+  skus: Sku[]
+  fotos: Foto[]
   publicado: boolean
+  disponibilidade: Disponibilidade
+  moderacao: Moderacao
+  destaque: boolean
+  destaquePlataforma: boolean
+  lancamento: boolean
+  /** Falso deixa o produto fora de toda promoção. Não afeta cupons. */
+  aceitaPromocao: boolean
+  /** Falso faz o produto recusar todo cupom. Não afeta promoções. */
+  aceitaCupom: boolean
+  /** Posição no catálogo da loja. */
+  ordem: number
+  criadoHaDias: number
+  metricas: Metricas
   /** Só no protótipo: desenho usado no lugar da foto. */
   peca: Peca
   cor: string
 }
 
+export type Limite = 'produtos' | 'usuarios' | 'imagens' | 'armazenamentoMb' | 'lojas' | 'categorias' | 'importacao' | 'colecoes'
+
 export interface Plano {
   id: string
   nome: string
-  limiteProdutos: number
-  limiteUsuarios: number
+  ativo: boolean
   precoCentavos: number
+  periodo: 'mês' | 'trimestre' | 'ano'
+  limites: Record<Limite, number>
+  recursos: string[]
+}
+
+export interface Recurso {
+  id: string
+  nome: string
+  descricao: string
+  estado: 'ativo' | 'experimental' | 'desligado' | 'descontinuado'
 }
 
 export interface Licenca {
@@ -46,9 +104,13 @@ export interface Licenca {
   /** Negativo depois do vencimento. */
   diasRestantes: number
   diasTolerancia: number
+  suspensa: boolean
+  /** Exceções da loja, por cima do que o plano define. */
+  limites: Partial<Record<Limite, number>>
+  recursos: Record<string, boolean>
 }
 
-export type Permissao = 'produtos.editar' | 'produtos.publicar' | 'loja.editar' | 'equipe.gerenciar'
+export type Permissao = 'produtos.editar' | 'produtos.publicar' | 'loja.editar' | 'descontos.gerenciar' | 'equipe.gerenciar' | 'relatorios.ver'
 
 export interface Membro {
   id: string
@@ -56,21 +118,63 @@ export interface Membro {
   email: string
   cargo: string
   permissoes: Permissao[]
+  bloqueado: boolean
+  convitePendente: boolean
 }
+
+export interface Colecao {
+  id: string
+  nome: string
+  descricao: string
+  produtos: string[]
+  publica: boolean
+}
+
+export interface Banner {
+  id: string
+  titulo: string
+  texto: string
+  ativo: boolean
+}
+
+export type SituacaoLoja = 'pendente' | 'ativa' | 'suspensa' | 'bloqueada' | 'reprovada'
+export type CampoPublico = 'precos' | 'endereco' | 'telefone' | 'whatsapp' | 'instagram' | 'site'
 
 export interface Loja {
   id: string
   empresaId: string
   nome: string
   slug: string
+  razaoSocial: string
+  cnpj: string
   descricao: string
+  segmento: string
   whatsapp: string
+  telefone: string
+  instagram: string
+  site: string
   endereco: string
+  regiao: string
   cidade: string
   uf: string
+  /** Fictícia. Será calculada a partir da localização do consumidor. */
+  distanciaKm: number
   cor: string
+  logo?: string
+  fotos: string[]
+  situacao: SituacaoLoja
+  exibir: boolean
+  publico: Record<CampoPublico, boolean>
+  destaque: boolean
+  criadaHaDias: number
+  metricas: Metricas
   licenca: Licenca
   equipe: Membro[]
+  colecoes: Colecao[]
+  banners: Banner[]
+  campanhas: Campanha[]
+  promocoes: Promocao[]
+  cupons: Cupom[]
 }
 
 export interface Empresa {
@@ -78,4 +182,154 @@ export interface Empresa {
   nome: string
   dono: string
   email: string
+}
+
+export interface Avaliacao {
+  id: string
+  lojaId: string
+  autor: string
+  nota: number
+  texto: string
+  quando: string
+  visivel: boolean
+}
+
+export interface Denuncia {
+  id: string
+  tipo: 'produto' | 'loja'
+  alvoId: string
+  motivo: string
+  texto: string
+  quando: string
+  situacao: 'aberta' | 'procedente' | 'descartada'
+}
+
+/** Campanha de uma loja, divulgada na página dela. Fica em `Loja.campanhas`. */
+export interface Campanha {
+  id: string
+  titulo: string
+  texto: string
+  /** Datas no formato AAAA-MM-DD. */
+  inicio: string
+  fim: string
+  ativa: boolean
+  /** Escolhidos sempre pelas lojas, nunca pela plataforma. */
+  produtos: string[]
+}
+
+/** Campanha do site, lançada pela plataforma e aberta a todas as lojas. */
+export interface CampanhaSite extends Campanha {
+  espaco: 'inicio-topo' | 'inicio-meio' | 'busca'
+  /** Quantos produtos cada loja pode indicar. */
+  maximoPorLoja: number
+}
+
+export interface Desconto {
+  tipo: 'percentual' | 'valor'
+  /** Porcentagem inteira, ou centavos. */
+  quanto: number
+}
+
+export interface RegraDesconto {
+  id: string
+  desconto: Desconto
+  /** Em que produtos vale. Só a lista correspondente é considerada. */
+  alcance: 'loja' | 'categorias' | 'produtos'
+  /** Categorias inteiras, com as subcategorias que vierem a ter. */
+  categorias: string[]
+  subcategorias: string[]
+  produtos: string[]
+  /** Datas no formato AAAA-MM-DD. */
+  inicio: string
+  fim: string
+  ativa: boolean
+}
+
+/** Muda o preço mostrado na vitrine enquanto durar. */
+export interface Promocao extends RegraDesconto {
+  nome: string
+}
+
+/** O consumidor apresenta o código, e a loja confere e registra o uso. */
+export interface Cupom extends RegraDesconto {
+  codigo: string
+  minimoCentavos: number | null
+  limiteUsos: number | null
+  usos: number
+  /** Aparece na página da loja. Senão, só funciona para quem digitar o código. */
+  publico: boolean
+  /** Soma com o preço de promoção. */
+  comPromocao: boolean
+}
+
+export interface Registro {
+  id: string
+  quando: string
+  quem: string
+  acao: string
+  alvo: string
+  lojaId?: string
+  de?: string
+  para?: string
+}
+
+export interface Notificacao {
+  id: string
+  /** Id da loja, ou "admin". */
+  destino: string
+  titulo: string
+  texto: string
+  quando: string
+  lida: boolean
+}
+
+export interface Chamado {
+  id: string
+  lojaId: string
+  tipo: 'Dúvida' | 'Problema técnico' | 'Mudança de plano'
+  assunto: string
+  situacao: 'aberto' | 'resolvido'
+  mensagens: { de: string, texto: string, quando: string }[]
+}
+
+export interface Administrador {
+  id: string
+  nome: string
+  email: string
+  papel: 'Administrador' | 'Moderação' | 'Suporte'
+  bloqueado: boolean
+}
+
+export interface ContaConsumidor {
+  id: string
+  nome: string
+  email: string
+  cidade: string
+  bloqueado: boolean
+}
+
+export interface Sessao {
+  id: string
+  usuario: string
+  aparelho: string
+  quando: string
+}
+
+export interface Configuracoes {
+  nome: string
+  logo?: string
+  corPrincipal: string
+  emailRemetente: string
+  emailSuporte: string
+  termos: string
+  privacidade: string
+  diasTolerancia: number
+  diasNovidade: number
+  aprovarProdutos: boolean
+  avaliacoes: boolean
+  contaConsumidor: boolean
+  avisoVencimento: boolean
+  avisoLimite: boolean
+  avisoReprovacao: boolean
+  avisoPlano: boolean
 }

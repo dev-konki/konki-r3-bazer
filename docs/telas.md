@@ -1,33 +1,83 @@
 # Telas
 
-> **Situação: proposta.** O protótipo usa dados fictícios de `frontend/app/mocks/dados.ts`. As alterações valem até recarregar a página, e nada chega à API.
+> **Situação: proposta.** O protótipo mostra o sistema inteiro para discussão, inclusive itens fora da primeira versão. Usa dados fictícios de `frontend/app/mocks/dados.ts`. As alterações valem até recarregar a página, e nada chega à API.
+
+A faixa no topo troca entre consumidor, dono e administrador. No painel da loja, "Usar como" mostra o que cada pessoa da equipe consegue fazer.
 
 ## Consumidor
 
 | Endereço | Tela |
 |---|---|
-| `/` | Início: busca, categorias, produtos e lojas |
-| `/buscar` | Busca com filtros por loja, categoria, subcategoria e tag |
-| `/lojas` | Lista de lojas |
-| `/lojas/[loja]` | Página da loja |
-| `/lojas/[loja]/[produto]` | Produto, com contato pelo WhatsApp |
+| `/` | Início: campanhas, categorias, destaques, novidades, mais vistos, coleções e lojas |
+| `/buscar` | Busca com filtros (preço, promoção, marca, categoria, cidade, loja), ordenação e busca salva |
+| `/lojas` | Lojas por nome, segmento, cidade, região e distância |
+| `/lojas/[loja]` | Página da loja: contatos, campanhas próprias, banners, cupons, promoções, coleções, catálogo e avaliações |
+| `/lojas/[loja]?colecao=[id]` | Link de uma coleção |
+| `/lojas/[loja]/[produto]` | Galeria, variações, preço promocional, cupom, características, contatos, compartilhar e denunciar |
+| `/campanhas/[id]` | Produtos de uma campanha do site ou de uma loja |
+| `/favoritos` | Produtos e lojas salvos, sem precisar de conta |
+| `/conta` | Cadastro, login, preferências, buscas salvas e histórico |
+| `/recuperar-senha`, `/termos`, `/privacidade` | Apoio |
 
 ## Loja
 
 | Endereço | Tela |
 |---|---|
 | `/entrar` | Login |
-| `/painel` | Lojas do dono, com uso e situação da licença |
-| `/painel/[loja]/produtos` | Produtos: buscar, publicar e tirar da vitrine |
-| `/painel/[loja]/produtos/[id]` | Cadastro e edição (`novo` para cadastrar) |
-| `/painel/[loja]/equipe` | Pessoas e permissões |
-| `/painel/[loja]/dados` | Dados da página e WhatsApp |
+| `/painel` | Lojas do dono, com uso, avisos e situação da licença |
+| `/painel/[loja]/produtos` | Produtos: publicar, destacar, ordenar, duplicar, excluir e alterar vários |
+| `/painel/[loja]/produtos/[id]` | Cadastro e edição, com fotos, opções de aceitar promoções e cupons, características, variações e SKUs (`novo` para cadastrar) |
+| `/painel/[loja]/colecoes` | Coleções |
+| `/painel/[loja]/imagens` | Imagens e armazenamento |
+| `/painel/[loja]/importar` | Importação com conferência de erros, e exportação em CSV |
+| `/painel/[loja]/dados` | Identificação, imagens, contatos, localização e exibição da loja |
+| `/painel/[loja]/banners` | Banners e lançamentos |
+| `/painel/[loja]/campanhas` | Campanhas próprias da loja, e indicação de produtos para as campanhas do site |
+| `/painel/[loja]/promocoes` | Promoções por período, na loja toda, por categoria ou em produtos escolhidos |
+| `/painel/[loja]/cupons` | Conferência e registro de uso; criação de cupons para quem tem permissão |
+| `/painel/[loja]/publicacao` | O que aparece para o consumidor |
+| `/painel/[loja]/estatisticas` | Visitas, cliques e compartilhamentos |
+| `/painel/[loja]/equipe` | Convites, perfis e permissões |
+| `/painel/[loja]/plano` | Uso, funcionalidades e pedido de mudança |
+| `/painel/[loja]/avisos` | Notificações |
+| `/painel/[loja]/suporte` | Atendimentos |
 
 ## Plataforma
 
 | Endereço | Tela |
 |---|---|
-| `/admin` | Empresas e lojas |
-| `/admin/nova-loja` | Cadastro de loja, em empresa nova ou existente |
-| `/admin/categorias` | Categorias e subcategorias |
-| `/admin/licencas` | Tipos de licença, vencimentos e renovação |
+| `/admin` | Resumo |
+| `/admin/lojas` | Lojas, com aprovação |
+| `/admin/lojas/nova` | Cadastro de loja, em empresa nova ou existente |
+| `/admin/lojas/[id]` | Situação, licença, exceções de limites e funcionalidades, e histórico |
+| `/admin/usuarios` | Donos, equipes, administradores e consumidores |
+| `/admin/produtos` | Produtos de todas as lojas, denunciados e duplicados |
+| `/admin/moderacao` | Denúncias, produtos em análise e avaliações |
+| `/admin/suporte` | Atendimentos e comunicados |
+| `/admin/planos` | Planos, limites, preços e periodicidade |
+| `/admin/licencas` | Vencimentos, renovação e histórico |
+| `/admin/funcionalidades` | Situação de cada funcionalidade e planos que a incluem |
+| `/admin/campanhas` | Campanhas do site por espaço e período, com as lojas participantes; consulta das campanhas das lojas; lojas e produtos em destaque |
+| `/admin/descontos` | Consulta das promoções e dos cupons das lojas |
+| `/admin/relatorios` | Crescimento, acessos e uso |
+| `/admin/categorias` | Categorias, subcategorias e tags sugeridas |
+| `/admin/auditoria` | Alterações com valor anterior e novo, e sessões |
+| `/admin/configuracoes` | Identidade, regras gerais, avisos e textos legais |
+
+## Como o acesso é decidido no protótipo
+
+1. Funcionalidade desligada na plataforma não abre para ninguém.
+2. Depois vale a exceção da loja, se houver.
+3. Sem exceção, vale o plano. As experimentais só abrem por exceção.
+4. Os limites seguem a mesma ordem: exceção da loja, depois plano.
+5. As permissões da pessoa valem por cima disso.
+
+## Ainda não funciona de verdade
+
+- Login, senhas, bloqueio de acesso e sessões
+- Envio de e-mails
+- Distância até a loja (valores fixos)
+- Armazenamento, redimensionamento e miniaturas das imagens
+- Importação de `.xlsx` (só CSV)
+- Categorias personalizadas por loja (existe só o limite)
+- Lojas e produtos novos não abrem por link direto, porque somem ao recarregar

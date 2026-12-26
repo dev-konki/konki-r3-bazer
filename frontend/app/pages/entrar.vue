@@ -16,6 +16,7 @@ useHead({ title: 'Entrar' })
         <input type="password" autocomplete="current-password" class="campo mt-1">
       </label>
       <button class="botao w-full">Entrar</button>
+      <NuxtLink to="/recuperar-senha" class="flex min-h-11 items-center text-anil underline underline-offset-4">Esqueci a senha</NuxtLink>
       <p class="text-sm text-nevoa">No protótipo, qualquer valor abre o painel. Não use uma senha real.</p>
     </form>
   </div>

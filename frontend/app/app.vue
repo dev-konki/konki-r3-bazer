@@ -1,5 +1,10 @@
 <script setup lang="ts">
-useHead({ titleTemplate: titulo => titulo ? `${titulo} · Konki` : 'Konki · Lojas de roupa perto de você' })
+const { dados } = useDados()
+const marca = computed(() => dados.value.configuracoes)
+useHead({
+  titleTemplate: titulo => titulo ? `${titulo} · ${marca.value.nome}` : `${marca.value.nome} · Lojas de roupa perto de você`,
+  htmlAttrs: { style: () => `--color-anil: ${marca.value.corPrincipal}; --color-anil-escuro: color-mix(in oklab, ${marca.value.corPrincipal} 78%, black)` },
+})
 const { aviso } = useAviso()
 const rota = useRoute()
 const visoes = [
