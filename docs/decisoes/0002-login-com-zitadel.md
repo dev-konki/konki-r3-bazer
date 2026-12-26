@@ -24,5 +24,6 @@ O sistema precisa de login, convites por e-mail e recuperação de senha. Lojist
 - São mais serviços para manter no ar: o Zitadel e a tela de login. Sem eles, ninguém entra.
 - O Zitadel tem o próprio banco, no mesmo servidor PostgreSQL. Os dois bancos precisam entrar no backup.
 - Bloquear um cliente no Zitadel impede novos logins, mas a sessão aberta no site dura até 30 dias. Quando algo do cliente passar pela API, a sessão precisará de token, como a dos lojistas.
-- A tela de login tem a aparência do Zitadel. Cores e logotipo podem ser ajustados nele.
+- A tela de login é a do Zitadel, com as cores, o logotipo e o nome da Konki. Eles são aplicados por `task identidade:configurar`, a partir de `backend/cmd/identidade/marca.go`.
+- Em produção, `/assets` precisa responder no mesmo endereço da tela de login, ou o logotipo não aparece nela.
 - Os valores do `docker-compose.yml` são só de desenvolvimento. A produção precisa de segredos próprios, HTTPS e um servidor de e-mail.

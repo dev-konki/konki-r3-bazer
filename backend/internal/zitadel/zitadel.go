@@ -8,7 +8,9 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"mime/multipart"
 	"net/http"
+	"net/textproto"
 	"strings"
 )
 
@@ -39,13 +41,18 @@ func JaExiste(err error) bool {
 
 // Chamar executa um método da API v2, como "user.v2.UserService/CreateUser".
 func (c *Cliente) Chamar(ctx context.Context, metodo string, corpo, resposta any) error {
-	return c.enviar(ctx, "/zitadel."+metodo, "", corpo, resposta)
+	return c.enviar(ctx, http.MethodPost, "/zitadel."+metodo, "", corpo, resposta)
 }
 
-// CriarRegra define uma regra própria da organização, que só existe na API antiga.
+// REST chama a API antiga, onde ficam as regras que a v2 ainda não tem.
+func (c *Cliente) REST(ctx context.Context, metodo, caminho string, corpo, resposta any) error {
+	return c.enviar(ctx, metodo, caminho, "", corpo, resposta)
+}
+
+// CriarRegra define, pela API antiga, uma regra própria da organização.
 // Se a organização já tiver a sua, ela é mantida.
 func (c *Cliente) CriarRegra(ctx context.Context, caminho, org string, corpo M) error {
-	err := c.enviar(ctx, caminho, org, corpo, nil)
+	err := c.enviar(ctx, http.MethodPost, caminho, org, corpo, nil)
 	var e *Erro
 	if errors.As(err, &e) && e.Status == http.StatusConflict {
 		return nil
@@ -53,40 +60,83 @@ func (c *Cliente) CriarRegra(ctx context.Context, caminho, org string, corpo M) 
 	return err
 }
 
-func (c *Cliente) enviar(ctx context.Context, caminho, org string, corpo, resposta any) error {
-	dados, err := json.Marshal(corpo)
-	if err != nil {
-		return err
+func (c *Cliente) enviar(ctx context.Context, metodo, caminho, org string, corpo, resposta any) error {
+	var dados io.Reader
+	if corpo != nil {
+		texto, err := json.Marshal(corpo)
+		if err != nil {
+			return err
+		}
+		dados = bytes.NewReader(texto)
 	}
-	req, err := http.NewRequestWithContext(ctx, http.MethodPost, c.Issuer+caminho, bytes.NewReader(dados))
+	req, err := http.NewRequestWithContext(ctx, metodo, c.Issuer+caminho, dados)
 	if err != nil {
 		return err
 	}
 	req.Header.Set("Content-Type", "application/json")
-	req.Header.Set("Authorization", "Bearer "+c.Token)
 	if org != "" {
 		req.Header.Set("x-zitadel-orgid", org)
 	}
+	lido, err := c.executar(req)
+	if err != nil || resposta == nil {
+		return err
+	}
+	return json.Unmarshal(lido, resposta)
+}
+
+// EnviarArquivo publica uma imagem, como o logotipo.
+func (c *Cliente) EnviarArquivo(ctx context.Context, caminho, nome, tipo string, dados []byte) error {
+	var corpo bytes.Buffer
+	form := multipart.NewWriter(&corpo)
+	parte, err := form.CreatePart(textproto.MIMEHeader{
+		"Content-Disposition": {multipart.FileContentDisposition("file", nome)}, "Content-Type": {tipo},
+	})
+	if err != nil {
+		return err
+	}
+	// Gravar em um bytes.Buffer não falha.
+	_, _ = parte.Write(dados)
+	_ = form.Close()
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, c.Issuer+caminho, &corpo)
+	if err != nil {
+		return err
+	}
+	req.Header.Set("Content-Type", form.FormDataContentType())
+	_, err = c.executar(req)
+	return err
+}
+
+// Baixar lê uma imagem publicada no Zitadel.
+func (c *Cliente) Baixar(ctx context.Context, endereco string) ([]byte, error) {
+	if !strings.HasPrefix(endereco, c.Issuer+"/") {
+		return nil, fmt.Errorf("zitadel: %s é de outro endereço", endereco) // o token não pode sair daqui
+	}
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, endereco, nil)
+	if err != nil {
+		return nil, err
+	}
+	return c.executar(req)
+}
+
+func (c *Cliente) executar(req *http.Request) ([]byte, error) {
+	req.Header.Set("Authorization", "Bearer "+c.Token)
 	res, err := c.HTTP.Do(req)
 	if err != nil {
-		return fmt.Errorf("zitadel: %w", err)
+		return nil, fmt.Errorf("zitadel: %w", err)
 	}
 	defer res.Body.Close()
 	lido, err := io.ReadAll(io.LimitReader(res.Body, 1<<20))
 	if err != nil {
-		return fmt.Errorf("zitadel: %w", err)
+		return nil, fmt.Errorf("zitadel: %w", err)
 	}
 	if res.StatusCode != http.StatusOK {
 		e := &Erro{Status: res.StatusCode}
 		if json.Unmarshal(lido, e) != nil {
 			e.Mensagem = string(lido[:min(len(lido), 200)])
 		}
-		return e
+		return nil, e
 	}
-	if resposta == nil {
-		return nil
-	}
-	return json.Unmarshal(lido, resposta)
+	return lido, nil
 }
 
 type M = map[string]any

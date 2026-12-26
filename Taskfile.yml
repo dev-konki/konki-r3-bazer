@@ -70,7 +70,7 @@ tasks:
   identidade:up:
     desc: Sobe o Zitadel e o Mailpit e espera ficarem prontos
     cmds:
-      - docker compose up -d --wait zitadel zitadel-login mailpit
+      - docker compose up -d --wait login mailpit
 
   identidade:configurar:
     desc: Cria no Zitadel o que o sistema usa e grava o .env.zitadel

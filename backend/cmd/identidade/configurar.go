@@ -24,7 +24,7 @@ const (
 )
 
 // configurar cria no Zitadel o projeto, o site e a conta usada pela API.
-// Pode ser repetido: o que já existe é mantido, e só os endereços do site são atualizados.
+// Pode ser repetido: o que já existe é mantido, e só os endereços do site e a marca são atualizados.
 func configurar(ctx context.Context, arquivoToken, arquivoEnv string) error {
 	token, err := os.ReadFile(arquivoToken)
 	if err != nil {
@@ -73,6 +73,9 @@ func configurar(ctx context.Context, arquivoToken, arquivoEnv string) error {
 	// Nomes de usuário valem por organização: o mesmo e-mail pode ser de um cliente e de um lojista.
 	if err := z.CriarRegra(ctx, "/admin/v1/orgs/"+orgClientes+"/policies/domain", "",
 		zitadel.M{"userLoginMustBeDomain": true}); err != nil {
+		return err
+	}
+	if err := aplicarMarca(ctx, z, org, orgClientes); err != nil {
 		return err
 	}
 	retorno := site + "/auth/retorno"

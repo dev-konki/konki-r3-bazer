@@ -97,12 +97,11 @@ services:
       ZITADEL_API_URL: http://zitadel:8080
       NEXT_PUBLIC_BASE_PATH: /ui/v2/login
       ZITADEL_SERVICE_USER_TOKEN_FILE: /zitadel/bootstrap/login-client.pat
+      NEXT_PUBLIC_APPLICATION_NAME: Konki # nome nos convites reenviados por aqui
       # Quem se cadastra precisa confirmar que o e-mail é seu.
       EMAIL_VERIFICATION: "true"
       ZITADEL_SESSION_COOKIE_SECRET: ${ZITADEL_LOGIN_COOKIE_SECRET:-so-para-desenvolvimento-com-32-caracteres}
       CUSTOM_REQUEST_HEADERS: Host:localhost,X-Forwarded-Proto:http
-    ports:
-      - "127.0.0.1:${ZITADEL_LOGIN_PORT:-3001}:3000"
     volumes:
       - zitadel_bootstrap:/zitadel/bootstrap:ro
     healthcheck:
@@ -113,6 +112,24 @@ services:
       start_period: 10s
     depends_on:
       zitadel:
+        condition: service_healthy
+
+  # Um endereço só para a tela de login e as imagens dela, que ficam no Zitadel.
+  login:
+    image: caddy:2.11.9-alpine
+    restart: unless-stopped
+    configs:
+      - source: login
+        target: /etc/caddy/Caddyfile
+    ports:
+      - "127.0.0.1:${ZITADEL_LOGIN_PORT:-3001}:3000"
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:3000/ui/v2/login/healthy"]
+      interval: 3s
+      timeout: 5s
+      retries: 20
+    depends_on:
+      zitadel-login:
         condition: service_healthy
 
   # Recebe todos os e-mails de teste. Nada sai da máquina.
@@ -168,6 +185,20 @@ services:
     depends_on:
       api:
         condition: service_healthy
+
+configs:
+  login:
+    content: |
+      :3000 {
+        handle /assets/* {
+          reverse_proxy zitadel:8080 {
+            header_up x-zitadel-instance-host localhost
+          }
+        }
+        handle {
+          reverse_proxy zitadel-login:3000
+        }
+      }
 
 volumes:
   db_data:
