@@ -2,6 +2,7 @@ package server
 
 import (
 	"context"
+	"crypto/rand"
 	"database/sql"
 	"encoding/json"
 	"errors"
@@ -13,17 +14,18 @@ import (
 	"strings"
 	"sync"
 	"testing"
-	"time"
 
 	"github.com/jackc/pgx/v5/pgxpool"
 	_ "github.com/jackc/pgx/v5/stdlib"
 	"github.com/pressly/goose/v3"
 
+	"konkilojaslocais/backend/internal/catalogo"
 	"konkilojaslocais/backend/internal/contas"
+	"konkilojaslocais/backend/internal/regras"
 	"konkilojaslocais/backend/migrations"
 )
 
-// bancoDeTeste cria um banco só para o teste e o apaga no fim.
+// bancoDeTeste cria um banco só para o teste e o apaga no fim. Por isso os testes rodam em paralelo.
 func bancoDeTeste(t *testing.T) *pgxpool.Pool {
 	t.Helper()
 	base := os.Getenv("DATABASE_URL")
@@ -35,7 +37,8 @@ func bancoDeTeste(t *testing.T) *pgxpool.Pool {
 	if err != nil {
 		t.Fatal(err)
 	}
-	nome := fmt.Sprintf("teste_%d", time.Now().UnixNano())
+	t.Parallel()
+	nome := "teste_" + strings.ToLower(rand.Text())
 	if _, err := principal.Exec("CREATE DATABASE " + nome); err != nil {
 		t.Fatal(err)
 	}
@@ -139,7 +142,7 @@ func novoCenario(t *testing.T) *cenario {
 		t.Fatal(err)
 	}
 	c := &correio{}
-	s := &Servidor{DB: db, Contas: contas.Novas(db), Tokens: tokenComOID{}, Convidador: c}
+	s := &Servidor{DB: db, Contas: contas.Novas(db), Catalogo: catalogo.Novo(db), Tokens: tokenComOID{}, Convidador: c}
 	return &cenario{t, db, s.Rotas(), c}
 }
 
@@ -276,7 +279,7 @@ func TestTrocaDeProvedor(t *testing.T) {
 	antiga, nova := noProvedor(dona), contas.Identidade{Emissor: "https://novo", Sujeito: "auth0|42"}
 
 	// O mesmo "sub" em outro emissor é outra pessoa.
-	if _, err := cs.Usuario(t.Context(), contas.Identidade{Emissor: nova.Emissor, Sujeito: antiga.Sujeito}); !errors.Is(err, contas.ErrNaoEncontrado) {
+	if _, err := cs.Usuario(t.Context(), contas.Identidade{Emissor: nova.Emissor, Sujeito: antiga.Sujeito}); !errors.Is(err, regras.ErrNaoEncontrado) {
 		t.Errorf("emissor desconhecido: %v", err)
 	}
 	if err := cs.Vincular(t.Context(), dona, nova); err != nil {
@@ -297,7 +300,7 @@ func TestTrocaDeProvedor(t *testing.T) {
 	if err := cs.Vincular(t.Context(), dona, recriada); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := cs.Usuario(t.Context(), nova); !errors.Is(err, contas.ErrNaoEncontrado) {
+	if _, err := cs.Usuario(t.Context(), nova); !errors.Is(err, regras.ErrNaoEncontrado) {
 		t.Errorf("identidade antiga ainda entra: %v", err)
 	}
 	if u, err := cs.Usuario(t.Context(), recriada); err != nil || u.ID != dona {

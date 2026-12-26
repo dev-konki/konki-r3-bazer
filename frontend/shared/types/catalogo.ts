@@ -13,6 +13,11 @@ export interface Categoria {
   subcategorias: Subcategoria[]
 }
 
+/** Como a administração vê a categoria, já vinda da API. */
+export interface CategoriaGerida extends Categoria {
+  subcategorias: (Subcategoria & { produtos: number })[]
+}
+
 export interface Variacao {
   nome: string
   valores: string[]

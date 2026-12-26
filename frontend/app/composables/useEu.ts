@@ -14,7 +14,7 @@ export function irParaLogin(para: string) {
 export function useApi() {
   const { avisar } = useAviso()
   const rota = useRouter().currentRoute
-  return async function api<T>(caminho: string, opcoes: { method?: 'POST' | 'PATCH' | 'DELETE', body?: object } = {}) {
+  return async function api<T>(caminho: string, opcoes: { method?: 'POST' | 'PUT' | 'PATCH' | 'DELETE', body?: object } = {}) {
     try {
       return (await $fetch<T>(`/api${caminho}`, opcoes) ?? null) as T
     }

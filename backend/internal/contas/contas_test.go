@@ -5,6 +5,8 @@ import (
 	"slices"
 	"strings"
 	"testing"
+
+	"konkilojaslocais/backend/internal/regras"
 )
 
 func TestPode(t *testing.T) {
@@ -23,8 +25,8 @@ func TestLojaDoUsuario(t *testing.T) {
 		t.Errorf("Loja(a) = %+v, %v", l, err)
 	}
 	// Administrar a plataforma não dá acesso às lojas.
-	if _, err := u.Loja("b"); !errors.Is(err, ErrNaoEncontrado) {
-		t.Errorf("Loja(b) = %v, esperado ErrNaoEncontrado", err)
+	if _, err := u.Loja("b"); !errors.Is(err, regras.ErrNaoEncontrado) {
+		t.Errorf("Loja(b) = %v, esperado regras.ErrNaoEncontrado", err)
 	}
 }
 
@@ -52,7 +54,7 @@ func TestConferirConvite(t *testing.T) {
 			c := base
 			tt.muda(&c)
 			err := c.conferir()
-			var r Recusa
+			var r regras.Recusa
 			if errors.As(err, &r) != tt.recusa || (err != nil && !tt.recusa) {
 				t.Errorf("conferir() = %v, recusa esperada: %v", err, tt.recusa)
 			}

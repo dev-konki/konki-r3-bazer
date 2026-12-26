@@ -3,23 +3,14 @@ package contas
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"slices"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
+
+	"konkilojaslocais/backend/internal/regras"
 )
-
-var (
-	ErrNaoEncontrado = errors.New("não encontrado")
-	ErrSemPermissao  = errors.New("sem permissão")
-)
-
-// Recusa é uma regra de negócio não atendida. O texto pode ir para a tela.
-type Recusa string
-
-func (r Recusa) Error() string { return string(r) }
 
 const GerenciarEquipe = "equipe.gerenciar"
 
@@ -57,7 +48,7 @@ func (u Usuario) Loja(id string) (Acesso, error) {
 			return l, nil
 		}
 	}
-	return Acesso{}, ErrNaoEncontrado
+	return Acesso{}, regras.ErrNaoEncontrado
 }
 
 // Identidade é a conta da pessoa em um provedor de login, como o OpenID Connect a define.
@@ -80,7 +71,7 @@ func (c *Contas) Usuario(ctx context.Context, i Identidade) (Usuario, error) {
 		WHERE i.emissor = $1 AND i.sujeito = $2 AND u.ativo`, i.Emissor, i.Sujeito).
 		Scan(&u.ID, &u.Nome, &u.Email, &u.AdminPlataforma)
 	if errors.Is(err, pgx.ErrNoRows) {
-		return u, ErrNaoEncontrado
+		return u, regras.ErrNaoEncontrado
 	}
 	if err != nil {
 		return u, err
@@ -112,30 +103,5 @@ func (c *Contas) Vincular(ctx context.Context, usuario string, i Identidade) err
 func (c *Contas) RegistrarAcesso(ctx context.Context, id string) error {
 	_, err := c.db.Exec(ctx, `
 		UPDATE usuarios SET primeiro_acesso_em = now() WHERE id = $1 AND primeiro_acesso_em IS NULL`, id)
-	return err
-}
-
-type registro struct {
-	usuario, loja, acao, alvo string
-	de, para                  any
-}
-
-// auditar grava na transação da própria alteração: ou ficam as duas, ou nenhuma.
-func auditar(ctx context.Context, tx pgx.Tx, r registro) error {
-	dados := map[string]any{}
-	if r.de != nil {
-		dados["de"] = r.de
-	}
-	if r.para != nil {
-		dados["para"] = r.para
-	}
-	texto, err := json.Marshal(dados)
-	if err != nil {
-		return err
-	}
-	_, err = tx.Exec(ctx, `
-		INSERT INTO auditoria (usuario_id, loja_id, acao, alvo_id, dados)
-		VALUES (NULLIF($1, '')::uuid, NULLIF($2, '')::uuid, $3, NULLIF($4, '')::uuid, $5)`,
-		r.usuario, r.loja, r.acao, r.alvo, string(texto))
 	return err
 }

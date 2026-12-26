@@ -31,6 +31,20 @@ const lojasDeTeste = `
 		('Arara', 5, 2, 4990), ('Vitrine', 50, 5, 9990)
 	ON CONFLICT DO NOTHING;
 
+	WITH c (nome, slug, ordem, subcategorias) AS (VALUES
+		('Feminino', 'feminino', 1, ARRAY['Vestidos', 'Blusas', 'Saias']),
+		('Masculino', 'masculino', 2, ARRAY['Camisetas', 'Camisas']),
+		('Infantil', 'infantil', 3, ARRAY['Meninas', 'Meninos']),
+		('Acessórios', 'acessorios', 4, ARRAY['Bolsas'])
+	), novas AS (
+		INSERT INTO categorias (nome, slug, ordem)
+		SELECT nome, slug, ordem FROM c WHERE NOT EXISTS (SELECT 1 FROM categorias)
+		RETURNING id, slug
+	)
+	INSERT INTO subcategorias (categoria_id, nome, slug, ordem)
+	SELECT novas.id, s.nome, lower(s.nome), s.ordem
+	FROM novas JOIN c USING (slug), unnest(c.subcategorias) WITH ORDINALITY s (nome, ordem);
+
 	INSERT INTO empresas (id, nome, owner_id) VALUES
 		('01900000-0000-7000-8000-0000000000e1', 'Grupo Horizonte', '01900000-0000-7000-8000-000000000002'),
 		('01900000-0000-7000-8000-0000000000e2', 'Alfaia Confecções', '01900000-0000-7000-8000-000000000003')

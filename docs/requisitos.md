@@ -26,7 +26,12 @@
 
 - **Quem usa:** plataforma
 - **O que faz:** cria e mantém as categorias e subcategorias.
-- **Regras:** só a plataforma as define. As lojas escolhem entre as existentes.
+- **Regras:**
+  - Só a plataforma as define. As lojas escolhem entre as existentes.
+  - Dois nomes iguais, mesmo com acentos ou maiúsculas diferentes, não são aceitos. O nome de uma subcategoria só não pode repetir dentro da mesma categoria.
+  - Uma categoria desligada some da vitrine, com os produtos dela.
+  - Só se exclui categoria sem subcategorias, e subcategoria sem produtos.
+  - Uma subcategoria pode mudar de categoria, e os produtos a acompanham.
 
 ### Produtos
 

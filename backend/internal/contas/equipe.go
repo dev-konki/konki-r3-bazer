@@ -9,6 +9,9 @@ import (
 	"unicode/utf8"
 
 	"github.com/jackc/pgx/v5"
+
+	"konkilojaslocais/backend/internal/auditoria"
+	"konkilojaslocais/backend/internal/regras"
 )
 
 type Membro struct {
@@ -68,10 +71,10 @@ func (d *Convite) conferir() error {
 	d.Nome = strings.Join(strings.Fields(d.Nome), " ")
 	d.Email = strings.ToLower(strings.TrimSpace(d.Email))
 	if d.Nome == "" || utf8.RuneCountInString(d.Nome) > 100 {
-		return Recusa("Informe o nome, com até 100 letras.")
+		return regras.Recusa("Informe o nome, com até 100 letras.")
 	}
 	if e, err := mail.ParseAddress(d.Email); err != nil || e.Address != d.Email || len(d.Email) > 200 {
-		return Recusa("Informe um e-mail válido.")
+		return regras.Recusa("Informe um e-mail válido.")
 	}
 	return conferirCargo(&d.Cargo, &d.Permissoes)
 }
@@ -79,10 +82,10 @@ func (d *Convite) conferir() error {
 func conferirCargo(cargo *string, permissoes *[]string) error {
 	*cargo = strings.TrimSpace(*cargo)
 	if *cargo == "" || utf8.RuneCountInString(*cargo) > 60 {
-		return Recusa("Informe o perfil, com até 60 letras.")
+		return regras.Recusa("Informe o perfil, com até 60 letras.")
 	}
 	if !contem(Permissoes, *permissoes) {
-		return Recusa("Permissão desconhecida.")
+		return regras.Recusa("Permissão desconhecida.")
 	}
 	lista := append([]string{}, *permissoes...)
 	slices.Sort(lista)
@@ -101,7 +104,7 @@ func (c *Contas) Convidar(ctx context.Context, ator string, loja Acesso, d Convi
 		return m, err
 	}
 	if !loja.Dono && !contem(loja.Permissoes, d.Permissoes) {
-		return m, Recusa("Você só pode dar permissões que também tem.")
+		return m, regras.Recusa("Você só pode dar permissões que também tem.")
 	}
 	err := pgx.BeginFunc(ctx, c.db, func(tx pgx.Tx) error {
 		// Trava a loja: dois convites ao mesmo tempo não podem passar do limite.
@@ -113,7 +116,7 @@ func (c *Contas) Convidar(ctx context.Context, ator string, loja Acesso, d Convi
 			return err
 		}
 		if strings.EqualFold(dono, d.Email) {
-			return Recusa("Esta pessoa é dona da loja e já tem acesso total.")
+			return regras.Recusa("Esta pessoa é dona da loja e já tem acesso total.")
 		}
 		var usados, limite int
 		if err := tx.QueryRow(ctx, `SELECT (SELECT count(*) FROM loja_usuarios WHERE loja_id = $1), (`+limiteUsuarios+`)`, loja.ID).
@@ -121,7 +124,7 @@ func (c *Contas) Convidar(ctx context.Context, ator string, loja Acesso, d Convi
 			return err
 		}
 		if usados >= limite {
-			return Recusa("A equipe chegou ao limite do plano.")
+			return regras.Recusa("A equipe chegou ao limite do plano.")
 		}
 		// O nome de quem já tem conta não muda.
 		if _, err := tx.Exec(ctx, `
@@ -134,7 +137,7 @@ func (c *Contas) Convidar(ctx context.Context, ator string, loja Acesso, d Convi
 			SELECT $1, id, $3, $4 FROM usuarios WHERE lower(email) = $2
 			ON CONFLICT DO NOTHING RETURNING usuario_id`, loja.ID, d.Email, d.Cargo, d.Permissoes).Scan(&id)
 		if errors.Is(err, pgx.ErrNoRows) {
-			return Recusa("Esta pessoa já está na equipe.")
+			return regras.Recusa("Esta pessoa já está na equipe.")
 		}
 		if err != nil {
 			return err
@@ -142,8 +145,8 @@ func (c *Contas) Convidar(ctx context.Context, ator string, loja Acesso, d Convi
 		if m, err = membro(ctx, tx, loja.ID, id); err != nil {
 			return err
 		}
-		return auditar(ctx, tx, registro{usuario: ator, loja: loja.ID, acao: "equipe.convidou", alvo: id,
-			para: map[string]any{"cargo": m.Cargo, "permissoes": m.Permissoes}})
+		return auditoria.Registrar(ctx, tx, auditoria.Registro{Usuario: ator, Loja: loja.ID, Acao: "equipe.convidou", Alvo: id,
+			Para: map[string]any{"cargo": m.Cargo, "permissoes": m.Permissoes}})
 	})
 	return m, err
 }
@@ -155,7 +158,7 @@ func membro(ctx context.Context, tx pgx.Tx, loja, id string) (Membro, error) {
 	}
 	m, err := pgx.CollectExactlyOneRow(linhas, pgx.RowToStructByPos[Membro])
 	if errors.Is(err, pgx.ErrNoRows) {
-		return m, ErrNaoEncontrado
+		return m, regras.ErrNaoEncontrado
 	}
 	return m, err
 }
@@ -168,10 +171,10 @@ func (c *Contas) mexer(ctx context.Context, ator string, loja Acesso, id string,
 			return err
 		}
 		if m.ID == ator {
-			return Recusa("Você não pode mudar o próprio acesso.")
+			return regras.Recusa("Você não pode mudar o próprio acesso.")
 		}
 		if !loja.Dono && !contem(loja.Permissoes, m.Permissoes) {
-			return Recusa("Só o dono pode mudar quem tem mais permissões que você.")
+			return regras.Recusa("Só o dono pode mudar quem tem mais permissões que você.")
 		}
 		return fn(tx, m)
 	})
@@ -201,7 +204,7 @@ func (c *Contas) MudarMembro(ctx context.Context, ator string, loja Acesso, id s
 			return err
 		}
 		if !loja.Dono && !contem(loja.Permissoes, novo.Permissoes) {
-			return Recusa("Você só pode dar permissões que também tem.")
+			return regras.Recusa("Você só pode dar permissões que também tem.")
 		}
 		if _, err := tx.Exec(ctx, `
 			UPDATE loja_usuarios SET cargo = $3, permissoes = $4, bloqueado = $5 WHERE loja_id = $1 AND usuario_id = $2`,
@@ -211,7 +214,7 @@ func (c *Contas) MudarMembro(ctx context.Context, ator string, loja Acesso, id s
 		resumo := func(m Membro) map[string]any {
 			return map[string]any{"cargo": m.Cargo, "permissoes": m.Permissoes, "bloqueado": m.Bloqueado}
 		}
-		return auditar(ctx, tx, registro{usuario: ator, loja: loja.ID, acao: "equipe.mudou", alvo: m.ID, de: resumo(m), para: resumo(novo)})
+		return auditoria.Registrar(ctx, tx, auditoria.Registro{Usuario: ator, Loja: loja.ID, Acao: "equipe.mudou", Alvo: m.ID, De: resumo(m), Para: resumo(novo)})
 	})
 	return novo, err
 }
@@ -222,8 +225,8 @@ func (c *Contas) RemoverMembro(ctx context.Context, ator string, loja Acesso, id
 		if _, err := tx.Exec(ctx, `DELETE FROM loja_usuarios WHERE loja_id = $1 AND usuario_id = $2`, loja.ID, m.ID); err != nil {
 			return err
 		}
-		return auditar(ctx, tx, registro{usuario: ator, loja: loja.ID, acao: "equipe.removeu", alvo: m.ID,
-			de: map[string]any{"cargo": m.Cargo, "permissoes": m.Permissoes}})
+		return auditoria.Registrar(ctx, tx, auditoria.Registro{Usuario: ator, Loja: loja.ID, Acao: "equipe.removeu", Alvo: m.ID,
+			De: map[string]any{"cargo": m.Cargo, "permissoes": m.Permissoes}})
 	})
 }
 
@@ -232,10 +235,10 @@ func (c *Contas) ReenviarConvite(ctx context.Context, ator string, loja Acesso, 
 	var achado Membro
 	err := c.mexer(ctx, ator, loja, id, func(tx pgx.Tx, m Membro) error {
 		if !m.ConvitePendente {
-			return Recusa("Esta pessoa já aceitou o convite.")
+			return regras.Recusa("Esta pessoa já aceitou o convite.")
 		}
 		achado = m
-		return auditar(ctx, tx, registro{usuario: ator, loja: loja.ID, acao: "equipe.reenviou_convite", alvo: m.ID})
+		return auditoria.Registrar(ctx, tx, auditoria.Registro{Usuario: ator, Loja: loja.ID, Acao: "equipe.reenviou_convite", Alvo: m.ID})
 	})
 	return achado, err
 }

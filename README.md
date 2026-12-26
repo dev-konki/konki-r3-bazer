@@ -8,7 +8,7 @@ SaaS com backend em Go, frontend em Nuxt e PostgreSQL.
 backend/             API em Go
   cmd/api/           ponto de entrada
   cmd/identidade/    configuração do Zitadel, convites e contas de teste
-  internal/          autenticacao, config, contas, database, server, zitadel
+  internal/          autenticacao, catalogo, contas e as demais partes da API
   migrations/        migrações SQL
 frontend/            Nuxt
   app/               páginas e componentes

@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"time"
 
+	"konkilojaslocais/backend/internal/catalogo"
 	"konkilojaslocais/backend/internal/contas"
 )
 
@@ -29,6 +30,7 @@ type Convidador interface {
 type Servidor struct {
 	DB         Pinger
 	Contas     *contas.Contas
+	Catalogo   *catalogo.Catalogo
 	Tokens     Verificador
 	Convidador Convidador
 }
@@ -46,6 +48,15 @@ func (s *Servidor) Rotas() http.Handler {
 	equipe("PATCH", "/{usuario}", s.mudarMembro)
 	equipe("DELETE", "/{usuario}", s.removerMembro)
 	equipe("POST", "/{usuario}/convite", s.reenviarConvite)
+
+	mux.HandleFunc("GET /admin/categorias", s.naPlataforma(s.listarCategorias))
+	mux.HandleFunc("POST /admin/categorias", s.naPlataforma(s.criarCategoria))
+	mux.HandleFunc("PUT /admin/categorias/ordem", s.naPlataforma(s.ordenarCategorias))
+	mux.HandleFunc("PATCH /admin/categorias/{id}", s.naPlataforma(s.mudarCategoria))
+	mux.HandleFunc("DELETE /admin/categorias/{id}", s.naPlataforma(s.excluirCategoria))
+	mux.HandleFunc("POST /admin/categorias/{id}/subcategorias", s.naPlataforma(s.criarSubcategoria))
+	mux.HandleFunc("PATCH /admin/subcategorias/{id}", s.naPlataforma(s.mudarSubcategoria))
+	mux.HandleFunc("DELETE /admin/subcategorias/{id}", s.naPlataforma(s.excluirSubcategoria))
 	return mux
 }
 

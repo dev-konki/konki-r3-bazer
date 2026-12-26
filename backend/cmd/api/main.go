@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"konkilojaslocais/backend/internal/autenticacao"
+	"konkilojaslocais/backend/internal/catalogo"
 	"konkilojaslocais/backend/internal/config"
 	"konkilojaslocais/backend/internal/contas"
 	"konkilojaslocais/backend/internal/database"
@@ -51,9 +52,10 @@ func run() error {
 	defer db.Close()
 
 	api := &server.Servidor{
-		DB:     db,
-		Contas: contas.Novas(db),
-		Tokens: autenticacao.Novo(context.Background(), rede, zit.Issuer, zit.ProjectID),
+		DB:       db,
+		Contas:   contas.Novas(db),
+		Catalogo: catalogo.Novo(db),
+		Tokens:   autenticacao.Novo(context.Background(), rede, zit.Issuer, zit.ProjectID),
 		Convidador: &zitadel.Cliente{
 			Issuer: zit.Issuer, Token: zit.APIToken, OrgID: zit.OrgID, LoginURL: zit.LoginURL, HTTP: rede,
 		},

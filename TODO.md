@@ -22,7 +22,7 @@ Um item só é marcado quando funciona com dados reais e tem testes no backend. 
 
 ### 2. Administração da plataforma
 
-- [ ] Categorias e subcategorias
+- [x] Categorias e subcategorias
 - [ ] Planos, com os limites de produtos e de usuários _(definir tipos e preços)_
 - [ ] Empresas e lojas, com o convite do dono
 - [ ] Licenças: início, renovação e tolerância _(confirmar os 7 dias)_
@@ -33,6 +33,7 @@ Um item só é marcado quando funciona com dados reais e tem testes no backend. 
 - [ ] Dados da loja: identificação, contatos, localização e exibição
 - [ ] Armazenamento de imagens _(definir onde ficam)_
 - [ ] Produtos: cadastro, edição, tags e variações
+- [ ] Tags sugeridas pela plataforma
 - [ ] Fotos dos produtos
 - [ ] Publicação, com o limite do plano _(definir o que ocorre ao mudar para um plano menor)_
 

@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"konkilojaslocais/backend/internal/contas"
+	"konkilojaslocais/backend/internal/regras"
 )
 
 type (
@@ -30,7 +31,7 @@ func (s *Servidor) autenticado(fn comUsuario) http.HandlerFunc {
 			return
 		}
 		u, err := s.Contas.Usuario(r.Context(), identidade)
-		if errors.Is(err, contas.ErrNaoEncontrado) {
+		if errors.Is(err, regras.ErrNaoEncontrado) {
 			responderErro(w, http.StatusForbidden, "Esta conta não tem acesso ao sistema.")
 			return
 		}
@@ -43,6 +44,16 @@ func (s *Servidor) autenticado(fn comUsuario) http.HandlerFunc {
 	}
 }
 
+// naPlataforma exige quem administra a plataforma. Toda rota de /admin deve passar por aqui.
+func (s *Servidor) naPlataforma(fn comUsuario) http.HandlerFunc {
+	return s.autenticado(func(w http.ResponseWriter, r *http.Request, u contas.Usuario) error {
+		if !u.AdminPlataforma {
+			return regras.ErrSemPermissao
+		}
+		return fn(w, r, u)
+	})
+}
+
 // naLoja exige também a permissão na loja da rota.
 // Toda rota de loja deve passar por aqui: é o que separa os dados de uma loja dos de outra.
 func (s *Servidor) naLoja(permissao string, fn comLoja) http.HandlerFunc {
@@ -52,20 +63,20 @@ func (s *Servidor) naLoja(permissao string, fn comLoja) http.HandlerFunc {
 			return err
 		}
 		if !l.Pode(permissao) {
-			return contas.ErrSemPermissao
+			return regras.ErrSemPermissao
 		}
 		return fn(w, r, u, l)
 	})
 }
 
 func tratar(w http.ResponseWriter, r *http.Request, err error) {
-	var recusa contas.Recusa
+	var recusa regras.Recusa
 	switch {
 	case errors.As(err, &recusa):
 		responderErro(w, http.StatusUnprocessableEntity, recusa.Error())
-	case errors.Is(err, contas.ErrNaoEncontrado):
+	case errors.Is(err, regras.ErrNaoEncontrado):
 		responderErro(w, http.StatusNotFound, "Não encontrado.")
-	case errors.Is(err, contas.ErrSemPermissao):
+	case errors.Is(err, regras.ErrSemPermissao):
 		responderErro(w, http.StatusForbidden, "Você não tem permissão para isso.")
 	default:
 		slog.Error("requisição falhou", "metodo", r.Method, "caminho", r.URL.Path, "error", err)
@@ -81,7 +92,7 @@ func ler(w http.ResponseWriter, r *http.Request, destino any) error {
 	d := json.NewDecoder(http.MaxBytesReader(w, r.Body, 64<<10))
 	d.DisallowUnknownFields()
 	if err := d.Decode(destino); err != nil {
-		return contas.Recusa("Os dados enviados são inválidos.")
+		return regras.Recusa("Os dados enviados são inválidos.")
 	}
 	return nil
 }
