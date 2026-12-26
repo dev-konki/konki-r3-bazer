@@ -1,8 +1,8 @@
 # Telas
 
-> **Situação: proposta.** O protótipo mostra o sistema inteiro para discussão, inclusive itens fora da primeira versão, definida em [visao-geral.md](visao-geral.md). Usa dados fictícios de `frontend/app/mocks/dados.ts`. As alterações valem até recarregar a página, e nada chega à API. As exceções são o login, de clientes e lojistas, a tela de equipe, e as categorias e os planos da administração, que já funcionam de verdade. As demais telas ainda mostram categorias e planos fictícios.
+> **Situação: proposta.** O protótipo mostra o sistema inteiro para discussão, inclusive itens fora da primeira versão, definida em [visao-geral.md](visao-geral.md). Usa dados fictícios de `frontend/app/mocks/dados.ts`. As alterações valem até recarregar a página, e nada chega à API. As exceções são o login, de clientes e lojistas, a tela de equipe, e as categorias, os planos e as lojas da administração, que já funcionam de verdade. As demais telas ainda mostram dados fictícios.
 
-Os painéis pedem login. As contas de teste estão em [contas-de-teste.md](contas-de-teste.md); cada uma vê só o que pode. Enquanto as lojas são fictícias, só abrem no painel as que têm o mesmo slug no banco.
+Os painéis pedem login. As contas de teste estão em [contas-de-teste.md](contas-de-teste.md); cada uma vê só o que pode. Enquanto as lojas são fictícias, só abrem no painel as que têm o mesmo slug no banco. As outras aparecem em "Minhas lojas", sem painel.
 
 ## Cliente
 
@@ -47,9 +47,9 @@ Os painéis pedem login. As contas de teste estão em [contas-de-teste.md](conta
 | Endereço | Tela |
 |---|---|
 | `/admin` | Resumo |
-| `/admin/lojas` | Lojas, com aprovação |
+| `/admin/lojas` | Lojas, com busca e situação |
 | `/admin/lojas/nova` | Cadastro de loja, em empresa nova ou existente |
-| `/admin/lojas/[id]` | Situação, licença, exceções de limites e funcionalidades, e histórico |
+| `/admin/lojas/[id]` | Situação, empresa, convite e troca do dono, e dados da loja |
 | `/admin/usuarios` | Donos, equipes, administradores e clientes |
 | `/admin/produtos` | Produtos de todas as lojas, denunciados e duplicados |
 | `/admin/moderacao` | Denúncias, produtos em análise e avaliações |

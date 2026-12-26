@@ -14,7 +14,7 @@ function crescimento(idades: number[]) {
 }
 const soma = (m: keyof Metricas) => dados.value.lojas.reduce((s, l) => s + l.metricas[m], 0)
 const topo = <T extends { nome: string, valor: number }>(l: T[]) => l.filter(x => x.valor).sort((a, b) => b.valor - a.valor).slice(0, 5)
-const lojas = (v: (l: Loja) => number) => topo(dados.value.lojas.map(l => ({ nome: l.nome, valor: v(l), para: `/admin/lojas/${l.id}` })))
+const lojas = (v: (l: Loja) => number) => topo(dados.value.lojas.map(l => ({ nome: l.nome, valor: v(l), para: `/admin/lojas?busca=${encodeURIComponent(l.nome)}` })))
 </script>
 
 <template>

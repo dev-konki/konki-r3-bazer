@@ -1,15 +1,18 @@
 <script setup lang="ts">
 definePageMeta({ layout: 'painel' })
 useHead({ title: 'Lojas' })
-const rota = useRoute()
-const { dados, plano, empresa } = useDados()
-const { mudarSituacao } = useAcoes()
-const busca = ref('')
-const situacao = ref(String(rota.query.situacao ?? ''))
-const planoId = ref('')
-const lojas = computed(() => dados.value.lojas.filter(l =>
-  semAcento(`${l.nome} ${l.cidade} ${empresa(l.empresaId)?.nome} ${empresa(l.empresaId)?.dono}`).includes(semAcento(busca.value.trim()))
-  && (!situacao.value || l.situacao === situacao.value) && (!planoId.value || l.licenca.planoId === planoId.value)))
+const { data: lojas, error, refresh } = await useFetch<LojaGerida[]>('/api/admin/lojas')
+const busca = ref(String(useRoute().query.busca ?? ''))
+const situacao = ref('')
+const filtros: Record<string, (l: LojaGerida) => boolean> = {
+  vitrine: l => l.naVitrine,
+  licenca: l => l.ativa && !l.naVitrine,
+  desativada: l => !l.ativa,
+  convite: l => l.empresa.dono.convitePendente,
+}
+const achadas = computed(() => (lojas.value ?? []).filter(l =>
+  semAcento(`${l.nome} ${l.cidade} ${l.empresa.nome} ${l.empresa.dono.nome} ${l.empresa.dono.email}`).includes(semAcento(busca.value.trim()))
+  && (filtros[situacao.value]?.(l) ?? true)))
 </script>
 
 <template>
@@ -18,26 +21,31 @@ const lojas = computed(() => dados.value.lojas.filter(l =>
       <h1 class="text-3xl">Lojas</h1>
       <NuxtLink to="/admin/lojas/nova" class="botao">Cadastrar loja</NuxtLink>
     </div>
-    <div class="mt-6 grid gap-3 sm:grid-cols-[1fr_12rem_10rem]">
-      <input v-model="busca" type="search" class="campo" placeholder="Loja, empresa, dono ou cidade" aria-label="Buscar lojas">
-      <select v-model="situacao" class="campo" aria-label="Situação"><option value="">Todas as situações</option><option v-for="(n, s) in nomesSituacaoLoja" :key="s" :value="s">{{ n }}</option></select>
-      <select v-model="planoId" class="campo" aria-label="Plano"><option value="">Todos os planos</option><option v-for="p in dados.planos" :key="p.id" :value="p.id">{{ p.nome }}</option></select>
-    </div>
-    <ul v-if="lojas.length" class="cartao mt-4 divide-y divide-linha">
-      <li v-for="l in lojas" :key="l.id" class="flex flex-wrap items-center gap-x-6 gap-y-3 p-5">
-        <LojaMarca :loja="l" />
-        <div class="min-w-48 flex-1">
-          <NuxtLink :to="`/admin/lojas/${l.id}`" class="font-medium underline underline-offset-4">{{ l.nome }}</NuxtLink>
-          <p class="text-sm text-nevoa">{{ empresa(l.empresaId)?.nome }} · {{ l.cidade }}, {{ l.uf }}</p>
-          <p class="text-sm" :class="l.situacao !== 'ativa' && 'font-medium text-alerta'">{{ nomesSituacaoLoja[l.situacao] }}</p>
-        </div>
-        <div class="text-sm"><p>Plano {{ plano(l.licenca.planoId)?.nome }}</p><SeloLicenca :licenca="l.licenca" class="mt-1" /></div>
-        <div v-if="l.situacao === 'pendente'" class="flex gap-2">
-          <button class="botao" @click="mudarSituacao(l, 'ativa')">Aprovar</button>
-          <button class="botao-leve" @click="mudarSituacao(l, 'reprovada')">Reprovar</button>
-        </div>
-      </li>
-    </ul>
-    <p v-else class="cartao mt-4 p-8 text-nevoa">Nenhuma loja com esses filtros.</p>
+    <p v-if="error" role="alert" class="cartao mt-6 p-8">Não deu para carregar as lojas. <button class="min-h-11 text-anil underline underline-offset-4" @click="refresh()">Tentar de novo</button></p>
+    <template v-else>
+      <div class="mt-6 grid gap-3 sm:grid-cols-[1fr_16rem]">
+        <input v-model="busca" type="search" class="campo" placeholder="Loja, empresa, dono ou cidade" aria-label="Buscar lojas">
+        <select v-model="situacao" class="campo" aria-label="Situação">
+          <option value="">Todas as situações</option>
+          <option value="vitrine">Na vitrine</option>
+          <option value="licenca">Sem licença vigente</option>
+          <option value="desativada">Desativadas</option>
+          <option value="convite">Dono ainda não entrou</option>
+        </select>
+      </div>
+      <ul v-if="achadas.length" class="cartao mt-4 divide-y divide-linha">
+        <li v-for="l in achadas" :key="l.id" class="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 p-5">
+          <div class="min-w-48 flex-1">
+            <NuxtLink :to="`/admin/lojas/${l.id}`" class="font-medium underline underline-offset-4">{{ l.nome }}</NuxtLink>
+            <p class="text-sm text-nevoa">{{ l.empresa.nome }} · {{ l.cidade }}, {{ l.uf }}</p>
+          </div>
+          <div class="text-sm">
+            <p :class="!l.naVitrine && 'font-medium text-alerta'">{{ situacaoLoja(l) }}</p>
+            <p class="text-nevoa">{{ l.empresa.dono.nome }}{{ l.empresa.dono.convitePendente ? ', ainda não entrou' : '' }}</p>
+          </div>
+        </li>
+      </ul>
+      <p v-else class="cartao mt-4 p-8 text-nevoa">{{ lojas?.length ? 'Nenhuma loja com esses filtros.' : 'Nenhuma loja cadastrada ainda.' }}</p>
+    </template>
   </div>
 </template>

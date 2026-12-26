@@ -15,7 +15,7 @@ const historico = computed(() => dados.value.auditoria.filter(r => /licença|pla
       <ul class="mt-3 space-y-4">
         <li v-for="l in lojas" :key="l.id" class="cartao grid items-center gap-4 p-5 sm:grid-cols-[1fr_12rem_auto]">
           <div>
-            <h2 class="text-lg"><NuxtLink :to="`/admin/lojas/${l.id}`" class="underline underline-offset-4">{{ l.nome }}</NuxtLink></h2>
+            <h2 class="text-lg"><NuxtLink :to="`/admin/lojas?busca=${encodeURIComponent(l.nome)}`" class="underline underline-offset-4">{{ l.nome }}</NuxtLink></h2>
             <SeloLicenca :licenca="l.licenca" class="mt-1" />
             <MedidorUso rotulo="Produtos publicados" :usado="uso(l).publicados" :limite="uso(l).limiteProdutos" class="mt-3 max-w-xs" />
           </div>

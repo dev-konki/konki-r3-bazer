@@ -6,16 +6,15 @@ import (
 	"maps"
 	"slices"
 	"strings"
-	"unicode"
 	"unicode/utf8"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
-	"golang.org/x/text/unicode/norm"
 
 	"konkilojaslocais/backend/internal/auditoria"
 	"konkilojaslocais/backend/internal/database"
 	"konkilojaslocais/backend/internal/regras"
+	"konkilojaslocais/backend/internal/slug"
 )
 
 type Subcategoria struct {
@@ -233,22 +232,9 @@ func (c *Catalogo) excluir(ctx context.Context, ator, id, tipo, sql string, emUs
 // conferirNome devolve o nome sem espaços sobrando e o slug, que não deixa dois nomes iguais a menos de acentos.
 func conferirNome(nome string) (string, string, error) {
 	nome = strings.Join(strings.Fields(nome), " ")
-	slug := criarSlug(nome)
+	slug := slug.Criar(nome)
 	if slug == "" || utf8.RuneCountInString(nome) > 60 {
 		return "", "", regras.Recusa("Informe o nome, com até 60 letras.")
 	}
 	return nome, slug, nil
-}
-
-func criarSlug(texto string) string {
-	var b strings.Builder
-	for _, r := range norm.NFD.String(strings.ToLower(texto)) {
-		switch {
-		case r >= 'a' && r <= 'z' || r >= '0' && r <= '9':
-			b.WriteRune(r)
-		case !unicode.Is(unicode.Mn, r): // os acentos somem; o resto separa
-			b.WriteByte(' ')
-		}
-	}
-	return strings.Join(strings.Fields(b.String()), "-")
 }

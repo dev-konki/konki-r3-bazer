@@ -3,7 +3,6 @@ package contas
 import (
 	"context"
 	"errors"
-	"net/mail"
 	"slices"
 	"strings"
 	"unicode/utf8"
@@ -68,13 +67,8 @@ type Convite struct {
 }
 
 func (d *Convite) conferir() error {
-	d.Nome = strings.Join(strings.Fields(d.Nome), " ")
-	d.Email = strings.ToLower(strings.TrimSpace(d.Email))
-	if d.Nome == "" || utf8.RuneCountInString(d.Nome) > 100 {
-		return regras.Recusa("Informe o nome, com até 100 letras.")
-	}
-	if e, err := mail.ParseAddress(d.Email); err != nil || e.Address != d.Email || len(d.Email) > 200 {
-		return regras.Recusa("Informe um e-mail válido.")
+	if err := ConferirPessoa(&d.Nome, &d.Email); err != nil {
+		return err
 	}
 	return conferirCargo(&d.Cargo, &d.Permissoes)
 }
@@ -126,16 +120,14 @@ func (c *Contas) Convidar(ctx context.Context, ator string, loja Acesso, d Convi
 		if usados >= limite {
 			return regras.Recusa("A equipe chegou ao limite do plano.")
 		}
-		// O nome de quem já tem conta não muda.
-		if _, err := tx.Exec(ctx, `
-			INSERT INTO usuarios (nome, email) VALUES ($1, $2) ON CONFLICT (lower(email)) DO NOTHING`, d.Nome, d.Email); err != nil {
+		p, err := AcharOuCriar(ctx, tx, d.Nome, d.Email)
+		if err != nil {
 			return err
 		}
 		var id string
 		err = tx.QueryRow(ctx, `
-			INSERT INTO loja_usuarios (loja_id, usuario_id, cargo, permissoes)
-			SELECT $1, id, $3, $4 FROM usuarios WHERE lower(email) = $2
-			ON CONFLICT DO NOTHING RETURNING usuario_id`, loja.ID, d.Email, d.Cargo, d.Permissoes).Scan(&id)
+			INSERT INTO loja_usuarios (loja_id, usuario_id, cargo, permissoes) VALUES ($1, $2, $3, $4)
+			ON CONFLICT DO NOTHING RETURNING usuario_id`, loja.ID, p.ID, d.Cargo, d.Permissoes).Scan(&id)
 		if errors.Is(err, pgx.ErrNoRows) {
 			return regras.Recusa("Esta pessoa já está na equipe.")
 		}

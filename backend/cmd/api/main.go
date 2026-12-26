@@ -15,6 +15,7 @@ import (
 	"konkilojaslocais/backend/internal/config"
 	"konkilojaslocais/backend/internal/contas"
 	"konkilojaslocais/backend/internal/database"
+	"konkilojaslocais/backend/internal/empresas"
 	"konkilojaslocais/backend/internal/planos"
 	"konkilojaslocais/backend/internal/server"
 	"konkilojaslocais/backend/internal/zitadel"
@@ -57,6 +58,7 @@ func run() error {
 		Contas:   contas.Novas(db),
 		Catalogo: catalogo.Novo(db),
 		Planos:   planos.Novos(db),
+		Empresas: empresas.Novas(db),
 		Tokens:   autenticacao.Novo(context.Background(), rede, zit.Issuer, zit.ProjectID),
 		Convidador: &zitadel.Cliente{
 			Issuer: zit.Issuer, Token: zit.APIToken, OrgID: zit.OrgID, LoginURL: zit.LoginURL, HTTP: rede,

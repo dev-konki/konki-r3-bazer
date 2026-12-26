@@ -2,13 +2,15 @@
 definePageMeta({ layout: 'painel' })
 useHead({ title: 'Minhas lojas' })
 const { uso, plano } = useDados()
-const { avisosDaLoja, naoLidas, minhasLojas, acessoA } = useAcesso()
+const { eu, avisosDaLoja, naoLidas, minhasLojas, acessoA } = useAcesso()
+/** Já cadastradas, mas sem par nas lojas fictícias que as telas do painel ainda usam. */
+const semPainel = computed(() => eu.value?.lojas.filter(l => !minhasLojas.value.some(m => m.slug === l.slug)) ?? [])
 </script>
 
 <template>
   <div>
     <h1 class="text-3xl">Minhas lojas</h1>
-    <p v-if="!minhasLojas.length" class="cartao mt-6 p-8 text-nevoa">Você ainda não faz parte de nenhuma loja. Peça o acesso a quem é dono dela.</p>
+    <p v-if="!eu?.lojas.length" class="cartao mt-6 p-8 text-nevoa">Você ainda não faz parte de nenhuma loja. Peça o acesso a quem é dono dela.</p>
     <ul class="mt-6 space-y-4">
       <li v-for="l in minhasLojas" :key="l.id" class="cartao p-5">
         <div class="flex flex-wrap items-center gap-4">
@@ -25,6 +27,11 @@ const { avisosDaLoja, naoLidas, minhasLojas, acessoA } = useAcesso()
           <MedidorUso rotulo="Usuários da equipe" :usado="uso(l).usuarios" :limite="uso(l).limiteUsuarios" />
         </div>
         <p class="mt-4 flex flex-wrap items-center gap-3 text-sm">Plano {{ plano(l.licenca.planoId)?.nome }} <SeloLicenca :licenca="l.licenca" /></p>
+      </li>
+      <li v-for="l in semPainel" :key="l.id" class="cartao p-5">
+        <h2 class="text-xl">{{ l.nome }}</h2>
+        <p class="text-sm text-nevoa">{{ l.cargo }}</p>
+        <p class="mt-3">A loja está cadastrada. O painel dela ainda está sendo preparado.</p>
       </li>
     </ul>
   </div>

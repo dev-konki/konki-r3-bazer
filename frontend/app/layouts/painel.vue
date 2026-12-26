@@ -20,7 +20,6 @@ const semRecurso = computed(() => !!loja.value && !!atual.value?.recurso && !tem
 function contador(i: Secao) {
   if (i.para === '/admin/moderacao') return dados.value.denuncias.filter(d => d.situacao === 'aberta').length
   if (i.para === '/admin/suporte') return dados.value.chamados.filter(c => c.situacao === 'aberto').length
-  if (i.para === '/admin/lojas') return dados.value.lojas.filter(l => l.situacao === 'pendente').length
   if (loja.value && i.para.endsWith('/avisos')) return naoLidas(loja.value.id) + avisosDaLoja(loja.value).length
   return 0
 }

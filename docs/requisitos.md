@@ -12,6 +12,9 @@
   - Cada loja acessa apenas os próprios produtos.
   - Ao cadastrar uma empresa, o dono é reconhecido pelo e-mail. Se não tiver conta, ela é criada e ele recebe o convite. Se já tiver, a empresa aparece no painel dele, sem novo convite; se o convite anterior ainda estiver pendente, recebe outro.
   - Dono, empresa e loja são gravados juntos: ou tudo, ou nada. Se o envio do convite falhar, o cadastro continua e o convite pode ser reenviado.
+  - A plataforma pode trocar o dono da empresa. A troca vale para todas as lojas dela, e o antigo dono perde o acesso na hora. Se o novo dono era da equipe, sai dela, porque já tem acesso total.
+  - A plataforma pode desativar uma loja. Ela sai da vitrine, mas o dono continua no painel e nada é apagado.
+  - Uma loja nova só aparece na vitrine depois de ter licença.
 
 ### Equipe
 

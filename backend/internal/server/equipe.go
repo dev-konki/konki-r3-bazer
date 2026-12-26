@@ -30,21 +30,23 @@ type convidado struct {
 	ConviteEnviado bool `json:"conviteEnviado"`
 }
 
-func (s *Servidor) enviarConvite(r *http.Request, m contas.Membro) convidado {
-	c := convidado{Membro: m}
-	if !m.ConvitePendente {
-		return c
+// enviarConvite só escreve a quem ainda não entrou. Devolve se o e-mail saiu.
+func (s *Servidor) enviarConvite(r *http.Request, p contas.Pessoa) bool {
+	if !p.ConvitePendente {
+		return false
 	}
-	identidade, err := s.Convidador.Convidar(r.Context(), m.ID, m.Nome, m.Email)
+	identidade, err := s.Convidador.Convidar(r.Context(), p.ID, p.Nome, p.Email)
 	if err == nil {
-		err = s.Contas.Vincular(r.Context(), m.ID, identidade)
+		err = s.Contas.Vincular(r.Context(), p.ID, identidade)
 	}
 	if err != nil {
-		slog.Error("enviar convite", "usuario", m.ID, "error", err)
-		return c
+		slog.Error("enviar convite", "usuario", p.ID, "error", err)
 	}
-	c.ConviteEnviado = true
-	return c
+	return err == nil
+}
+
+func (s *Servidor) convidarMembro(r *http.Request, m contas.Membro) convidado {
+	return convidado{m, s.enviarConvite(r, contas.Pessoa{ID: m.ID, Nome: m.Nome, Email: m.Email, ConvitePendente: m.ConvitePendente})}
 }
 
 func (s *Servidor) convidar(w http.ResponseWriter, r *http.Request, u contas.Usuario, l contas.Acesso) error {
@@ -56,7 +58,7 @@ func (s *Servidor) convidar(w http.ResponseWriter, r *http.Request, u contas.Usu
 	if err != nil {
 		return err
 	}
-	writeJSON(w, http.StatusCreated, s.enviarConvite(r, m))
+	writeJSON(w, http.StatusCreated, s.convidarMembro(r, m))
 	return nil
 }
 
@@ -65,7 +67,7 @@ func (s *Servidor) reenviarConvite(w http.ResponseWriter, r *http.Request, u con
 	if err != nil {
 		return err
 	}
-	writeJSON(w, http.StatusOK, s.enviarConvite(r, m))
+	writeJSON(w, http.StatusOK, s.convidarMembro(r, m))
 	return nil
 }
 

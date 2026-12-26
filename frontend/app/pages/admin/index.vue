@@ -6,7 +6,7 @@ const { notificacoesDe } = useAcesso()
 const pendentes = computed(() => dados.value.lojas.filter(l => l.situacao === 'pendente'))
 const vencendo = computed(() => dados.value.lojas.filter(l => l.situacao === 'ativa' && l.licenca.diasRestantes <= 30).sort((a, b) => a.licenca.diasRestantes - b.licenca.diasRestantes))
 const porPlano = computed(() => dados.value.planos.map(p => ({ nome: p.nome, valor: dados.value.lojas.filter(l => l.licenca.planoId === p.id).length, para: '/admin/licencas' })))
-const cheias = computed(() => dados.value.lojas.map(l => ({ nome: l.nome, valor: Math.round(uso(l).publicados / Math.max(1, uso(l).limiteProdutos) * 100), para: `/admin/lojas/${l.id}` })).sort((a, b) => b.valor - a.valor))
+const cheias = computed(() => dados.value.lojas.map(l => ({ nome: l.nome, valor: Math.round(uso(l).publicados / Math.max(1, uso(l).limiteProdutos) * 100), para: `/admin/lojas?busca=${encodeURIComponent(l.nome)}` })).sort((a, b) => b.valor - a.valor))
 const novas = computed(() => notificacoesDe('admin').filter(n => !n.lida))
 </script>
 
@@ -16,7 +16,7 @@ const novas = computed(() => notificacoesDe('admin').filter(n => !n.lida))
     <Numeros
       class="mt-6" :itens="[
         { nome: 'Lojas cadastradas', valor: dados.lojas.length, para: '/admin/lojas' }, { nome: 'Lojas na vitrine', valor: lojasVisiveis.length },
-        { nome: 'Aguardando aprovação', valor: pendentes.length, para: '/admin/lojas?situacao=pendente' }, { nome: 'Produtos', valor: dados.produtos.length, para: '/admin/produtos' },
+        { nome: 'Aguardando aprovação', valor: pendentes.length }, { nome: 'Produtos', valor: dados.produtos.length, para: '/admin/produtos' },
         { nome: 'Clientes', valor: dados.clientes.length, para: '/admin/usuarios' }, { nome: 'Denúncias abertas', valor: dados.denuncias.filter(d => d.situacao === 'aberta').length, para: '/admin/moderacao' },
         { nome: 'Atendimentos abertos', valor: dados.chamados.filter(c => c.situacao === 'aberto').length, para: '/admin/suporte' }, { nome: 'Licenças a vencer em 30 dias', valor: vencendo.length, para: '/admin/licencas' },
       ]"

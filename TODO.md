@@ -24,7 +24,7 @@ Um item só é marcado quando funciona com dados reais e tem testes no backend. 
 
 - [x] Categorias e subcategorias
 - [x] Planos, com os limites de produtos e de usuários
-- [ ] Empresas e lojas, com o convite do dono
+- [x] Empresas e lojas, com o convite do dono
 - [ ] Licenças: início, renovação com o preço atual do plano, e tolerância _(confirmar os 7 dias)_
 
 ### 3. Administração da loja
