@@ -1,5 +1,10 @@
 export const formatosImagem = 'image/jpeg,image/png,image/webp'
-export const tamanhoMaximoMb = 5
+export const tamanhoMaximoMb = 10
+
+/** Endereço de uma imagem guardada, a partir da chave que a API devolve. */
+export function urlImagem(chave: string, lado: 400 | 900 | 1600) {
+  return `/imagens/${chave}/${lado}.jpg`
+}
 
 /** Motivo da recusa, ou vazio se a imagem serve. */
 export function recusarImagem(a: File) {

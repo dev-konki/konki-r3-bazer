@@ -138,6 +138,9 @@ export interface UsoDaLoja {
   id: string
   slug: string
   nome: string
+  cor: string
+  /** Chave da imagem, ou vazio. */
+  logo: string
   cidade: string
   uf: string
   ativa: boolean

@@ -257,3 +257,27 @@ func (e *Empresas) MudarExibicao(ctx context.Context, ator, loja string, x Exibi
 	})
 	return database.Traduzir(err, "", "")
 }
+
+// Logo devolve a chave da imagem, ou vazio.
+func (e *Empresas) Logo(ctx context.Context, loja string) (chave string, err error) {
+	err = e.db.QueryRow(ctx, `SELECT COALESCE(logo, '') FROM lojas WHERE id = $1`, loja).Scan(&chave)
+	return chave, database.Traduzir(err, "", "")
+}
+
+// TrocarLogo devolve a chave anterior, para quem chama apagar o arquivo. Uma chave vazia tira o logo.
+func (e *Empresas) TrocarLogo(ctx context.Context, ator, loja, chave string) (anterior string, err error) {
+	err = pgx.BeginFunc(ctx, e.db, func(tx pgx.Tx) error {
+		if err := tx.QueryRow(ctx, `SELECT COALESCE(logo, '') FROM lojas WHERE id = $1 FOR UPDATE`, loja).Scan(&anterior); err != nil {
+			return err
+		}
+		if anterior == chave {
+			return nil
+		}
+		if _, err := tx.Exec(ctx, `UPDATE lojas SET logo = NULLIF($2, '') WHERE id = $1`, loja, chave); err != nil {
+			return err
+		}
+		return auditoria.Registrar(ctx, tx, auditoria.Registro{Usuario: ator, Loja: loja, Acao: "loja.mudou_logo", Alvo: loja,
+			De: dados{"logo": anterior}, Para: dados{"logo": chave}})
+	})
+	return anterior, database.Traduzir(err, "", "")
+}

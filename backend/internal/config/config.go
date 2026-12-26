@@ -22,6 +22,17 @@ type Zitadel struct {
 	APIToken   string
 }
 
+// Armazem é o serviço S3 das imagens.
+type Armazem struct{ URL, Chave, Segredo, Balde string }
+
+func LoadArmazem() (Armazem, error) {
+	var a Armazem
+	err := obrigatorias(map[string]*string{
+		"S3_URL": &a.URL, "S3_ACCESS_KEY": &a.Chave, "S3_SECRET_KEY": &a.Segredo, "S3_BUCKET": &a.Balde,
+	})
+	return a, err
+}
+
 func Load() (Config, error) {
 	cfg := Config{Port: os.Getenv("API_PORT")}
 	if cfg.Port == "" {

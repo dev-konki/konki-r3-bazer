@@ -31,11 +31,12 @@ Um item só é marcado quando funciona com dados reais e tem testes no backend. 
 
 - [x] Lojas do dono, com uso e situação da licença
 - [x] Dados da loja: identificação, contatos, localização e exibição
-- [ ] Armazenamento de imagens no RustFS ([decisão 0004](docs/decisoes/0004-imagens-no-rustfs.md))
+- [x] Armazenamento de imagens no RustFS ([decisão 0004](docs/decisoes/0004-imagens-no-rustfs.md))
 - [ ] Produtos: cadastro, edição, tags e variações
 - [ ] Tags sugeridas pela plataforma
 - [ ] Fotos dos produtos
-- [ ] Logotipo e fotos da loja
+- [x] Logotipo da loja
+- [ ] Fotos da loja
 - [ ] Publicação, com o limite do plano
 - [ ] Revisão dos publicados ao mudar para um plano menor: a loja escolhe quais ficam; sem escolha, ficam os publicados mais recentemente
 
@@ -57,7 +58,8 @@ Um item só é marcado quando funciona com dados reais e tem testes no backend. 
 - [ ] Cadastrar os planos de verdade em `/admin/planos` _(definir tipos, limites e preços)_
 - [ ] Termos de uso e política de privacidade
 - [ ] Hospedagem, HTTPS, segredos e servidor de e-mail da produção
-- [ ] Backup dos dois bancos, o nosso e o do Zitadel
+- [ ] RustFS: chave própria para a API, sem ser a de administração, e conferência dos avisos de segurança
+- [ ] Backup dos dois bancos, o nosso e o do Zitadel, e das imagens
 
 ## Segunda versão
 

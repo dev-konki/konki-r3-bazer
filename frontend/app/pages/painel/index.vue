@@ -14,7 +14,8 @@ const entrada = (slug: string) => secoesDe(slug)[0]?.itens[0]?.para
     <ul v-else class="mt-6 space-y-4">
       <li v-for="l in lojas" :key="l.id" class="cartao p-5">
         <div class="flex flex-wrap items-center justify-between gap-4">
-          <div>
+          <LojaMarca :loja="{ nome: l.nome, cor: l.cor, logo: l.logo ? urlImagem(l.logo, 400) : undefined }" />
+          <div class="min-w-0 flex-1">
             <h2 class="text-xl">{{ l.nome }}</h2>
             <p class="text-sm text-nevoa">{{ l.cidade }}, {{ l.uf }} · {{ acessoA(l.slug)?.cargo }}</p>
           </div>

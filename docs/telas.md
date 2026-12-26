@@ -30,7 +30,7 @@ Os painéis pedem login. As contas de teste estão em [contas-de-teste.md](conta
 | `/painel/[loja]/colecoes` | Coleções |
 | `/painel/[loja]/imagens` | Imagens e armazenamento |
 | `/painel/[loja]/importar` | Importação com conferência de erros, e exportação em CSV |
-| `/painel/[loja]/dados` | Identificação, contatos e localização da loja |
+| `/painel/[loja]/dados` | Logotipo, identificação, contatos e localização da loja |
 | `/painel/[loja]/banners` | Banners e lançamentos |
 | `/painel/[loja]/campanhas` | Campanhas próprias da loja, e indicação de produtos para as campanhas do site |
 | `/painel/[loja]/promocoes` | Promoções por período, na loja toda, por categoria ou em produtos escolhidos |

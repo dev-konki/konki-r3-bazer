@@ -3,6 +3,12 @@ version: "3"
 # .env.zitadel é gerado por `task identidade:configurar`.
 dotenv: [".env", ".env.zitadel"]
 
+# Os mesmos valores de desenvolvimento do docker-compose.yml, para os testes.
+env:
+  S3_URL: 'http://localhost:{{.S3_PORT | default "9000"}}'
+  S3_ACCESS_KEY: '{{.S3_ACCESS_KEY | default "konki-dev"}}'
+  S3_SECRET_KEY: '{{.S3_SECRET_KEY | default "konki-dev-2026"}}'
+
 includes:
   backend:
     taskfile: ./backend/Taskfile.yml
@@ -51,6 +57,11 @@ tasks:
     cmds:
       - docker compose up -d --wait db
 
+  imagens:up:
+    desc: Sobe o RustFS, que guarda as imagens, e espera ficar pronto
+    cmds:
+      - docker compose up -d --wait rustfs
+
   db:down:
     desc: Para e remove todos os containers (mantém os dados)
     cmds:
@@ -95,8 +106,8 @@ tasks:
   check:
     desc: Roda as verificações do backend e do frontend
     cmds:
-      # Os testes de acesso usam o PostgreSQL.
-      - task: db:up
+      # Os testes usam o PostgreSQL e o RustFS.
+      - docker compose up -d --wait db rustfs
       - task: check:tudo
 
   check:tudo:

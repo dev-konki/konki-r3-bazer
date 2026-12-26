@@ -11,6 +11,7 @@ import (
 	"konkilojaslocais/backend/internal/catalogo"
 	"konkilojaslocais/backend/internal/contas"
 	"konkilojaslocais/backend/internal/empresas"
+	"konkilojaslocais/backend/internal/imagens"
 	"konkilojaslocais/backend/internal/licencas"
 	"konkilojaslocais/backend/internal/planos"
 )
@@ -37,6 +38,7 @@ type Servidor struct {
 	Planos     *planos.Planos
 	Empresas   *empresas.Empresas
 	Licencas   *licencas.Licencas
+	Imagens    *imagens.Imagens
 	Tokens     Verificador
 	Convidador Convidador
 }
@@ -87,6 +89,9 @@ func (s *Servidor) Rotas() http.Handler {
 	mux.HandleFunc("GET /lojas/{loja}/dados", s.naLoja(contas.EditarLoja, s.verDados))
 	mux.HandleFunc("PUT /lojas/{loja}/dados", s.naLoja(contas.EditarLoja, s.mudarDados))
 	mux.HandleFunc("PUT /lojas/{loja}/exibicao", s.naLoja(contas.EditarLoja, s.mudarExibicao))
+	mux.HandleFunc("PUT /lojas/{loja}/logo", s.naLoja(contas.EditarLoja, s.enviarLogo))
+	mux.HandleFunc("DELETE /lojas/{loja}/logo", s.naLoja(contas.EditarLoja, s.tirarLogo))
+	mux.HandleFunc("GET /imagens/{caminho...}", s.verImagem)
 	return mux
 }
 

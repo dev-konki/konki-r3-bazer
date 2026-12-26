@@ -22,6 +22,7 @@ import (
 	"konkilojaslocais/backend/internal/catalogo"
 	"konkilojaslocais/backend/internal/contas"
 	"konkilojaslocais/backend/internal/empresas"
+	"konkilojaslocais/backend/internal/imagens"
 	"konkilojaslocais/backend/internal/licencas"
 	"konkilojaslocais/backend/internal/planos"
 	"konkilojaslocais/backend/internal/regras"
@@ -121,6 +122,7 @@ type cenario struct {
 	db      *pgxpool.Pool
 	api     http.Handler
 	correio *correio
+	armazem *armazem
 }
 
 // Uma loja com dona, gerente e editor, limite de 4 pessoas, e outra loja de outro dono.
@@ -145,8 +147,9 @@ func novoCenario(t *testing.T) *cenario {
 		t.Fatal(err)
 	}
 	c := &correio{}
-	s := &Servidor{DB: db, Contas: contas.Novas(db), Catalogo: catalogo.Novo(db), Planos: planos.Novos(db), Empresas: empresas.Novas(db), Licencas: licencas.Novas(db), Tokens: tokenComOID{}, Convidador: c}
-	return &cenario{t, db, s.Rotas(), c}
+	a := &armazem{arquivos: map[string][]byte{}}
+	s := &Servidor{DB: db, Contas: contas.Novas(db), Catalogo: catalogo.Novo(db), Planos: planos.Novos(db), Empresas: empresas.Novas(db), Licencas: licencas.Novas(db), Imagens: imagens.Novas(a), Tokens: tokenComOID{}, Convidador: c}
+	return &cenario{t, db, s.Rotas(), c, a}
 }
 
 func (c *cenario) pedir(quem, metodo, caminho, corpo string, quer int) map[string]any {

@@ -16,6 +16,7 @@ import (
 	"konkilojaslocais/backend/internal/contas"
 	"konkilojaslocais/backend/internal/database"
 	"konkilojaslocais/backend/internal/empresas"
+	"konkilojaslocais/backend/internal/imagens"
 	"konkilojaslocais/backend/internal/licencas"
 	"konkilojaslocais/backend/internal/planos"
 	"konkilojaslocais/backend/internal/server"
@@ -48,6 +49,15 @@ func run() error {
 		return err
 	}
 
+	arm, err := config.LoadArmazem()
+	if err != nil {
+		return err
+	}
+	armazem, err := imagens.NovoS3(arm.URL, arm.Chave, arm.Segredo, arm.Balde)
+	if err != nil {
+		return err
+	}
+
 	db, err := database.Connect(ctx, cfg.DatabaseURL)
 	if err != nil {
 		return err
@@ -61,6 +71,7 @@ func run() error {
 		Planos:   planos.Novos(db),
 		Empresas: empresas.Novas(db),
 		Licencas: licencas.Novas(db),
+		Imagens:  imagens.Novas(armazem),
 		Tokens:   autenticacao.Novo(context.Background(), rede, zit.Issuer, zit.ProjectID),
 		Convidador: &zitadel.Cliente{
 			Issuer: zit.Issuer, Token: zit.APIToken, OrgID: zit.OrgID, LoginURL: zit.LoginURL, HTTP: rede,

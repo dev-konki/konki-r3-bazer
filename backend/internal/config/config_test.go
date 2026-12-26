@@ -44,3 +44,21 @@ func TestLoadZitadel(t *testing.T) {
 		})
 	}
 }
+
+func TestLoadArmazem(t *testing.T) {
+	nomes := []string{"S3_URL", "S3_ACCESS_KEY", "S3_SECRET_KEY", "S3_BUCKET"}
+	for _, nome := range nomes {
+		t.Setenv(nome, nome)
+	}
+	if a, err := LoadArmazem(); err != nil || a != (Armazem{"S3_URL", "S3_ACCESS_KEY", "S3_SECRET_KEY", "S3_BUCKET"}) {
+		t.Errorf("LoadArmazem() = %+v, %v", a, err)
+	}
+	for _, nome := range nomes {
+		t.Run("sem "+nome, func(t *testing.T) {
+			t.Setenv(nome, "")
+			if _, err := LoadArmazem(); err == nil || !strings.Contains(err.Error(), nome) {
+				t.Errorf("erro = %v, esperado um que cite %s", err, nome)
+			}
+		})
+	}
+}

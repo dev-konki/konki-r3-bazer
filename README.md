@@ -13,7 +13,7 @@ backend/             API em Go
 frontend/            Nuxt
   app/               páginas e componentes
   server/            login, sessão e repasse dos pedidos à API Go
-docker-compose.yml   ambiente de desenvolvimento: site, API, PostgreSQL, Zitadel e Mailpit
+docker-compose.yml   ambiente de desenvolvimento: site, API, PostgreSQL, RustFS, Zitadel e Mailpit
 Taskfile.yml         tarefas do projeto
 TODO.md              funcionalidades pendentes, na ordem
 ```

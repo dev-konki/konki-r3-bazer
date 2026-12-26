@@ -86,6 +86,8 @@ export interface DadosDaLoja {
 
 export interface RespostaDados {
   dados: DadosDaLoja
+  /** Chave da imagem, ou vazio. */
+  logo: string
   exibicao: { exibir: boolean, ocultos: CampoPublico[] }
   segmentos: string[]
 }
