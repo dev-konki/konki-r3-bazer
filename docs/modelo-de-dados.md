@@ -31,7 +31,7 @@ usuarios ──< empresas ──< lojas ──< licencas >── planos
 | `categorias`, `subcategorias` | Classificação da plataforma | o produto aponta só para a subcategoria |
 | `produtos` | Produtos da loja | `variacoes`, `caracteristicas` e as chaves das `tags` ficam no próprio produto |
 | `tags` | Nome exibido de cada tag | a chave, sem acento, junta as grafias; `sugerida` marca as da plataforma |
-| `produto_imagens` | Fotos do produto | |
+| `produto_imagens` | Fotos do produto | chave no RustFS, ordem (a primeira é a principal) e a opção da variação que mostra |
 
 A view `lojas_visiveis` traz as lojas ativas, exibidas e com licença vigente ou em tolerância. Toda consulta do cliente deve partir dela.
 

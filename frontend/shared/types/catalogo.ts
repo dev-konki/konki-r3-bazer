@@ -428,17 +428,30 @@ export interface CamposProduto {
   caracteristicas: { nome: string, valor: string }[]
   variacoes: Variacao[]
 }
+export interface FotoGerida {
+  id: string
+  /** Chave da imagem guardada. */
+  arquivo: string
+  /** Opção da variação que a foto mostra, ou vazio. */
+  opcao: string
+}
 /** Produto como a loja o vê, já vindo da API. */
 export interface ProdutoGerido extends CamposProduto {
   id: string
   slug: string
   publicado: boolean
+  /** A primeira é a principal. */
+  fotos: FotoGerida[]
 }
 export interface PaginaProdutos {
   /** Com os filtros. */
   total: number
   porPagina: number
-  produtos: (Pick<ProdutoGerido, 'id' | 'nome' | 'referencia' | 'precoCentavos' | 'disponivel' | 'publicado'> & { subcategoria: string })[]
+  produtos: (Pick<ProdutoGerido, 'id' | 'nome' | 'referencia' | 'precoCentavos' | 'disponivel' | 'publicado'> & {
+    subcategoria: string
+    /** Chave da principal, ou vazio. */
+    foto: string
+  })[]
 }
 
 /** Tag como a plataforma a vê. */

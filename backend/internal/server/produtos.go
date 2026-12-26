@@ -5,6 +5,7 @@ import (
 	"strconv"
 
 	"konkilojaslocais/backend/internal/contas"
+	"konkilojaslocais/backend/internal/imagens"
 	"konkilojaslocais/backend/internal/produtos"
 )
 
@@ -46,7 +47,14 @@ func (s *Servidor) mudarProduto(w http.ResponseWriter, r *http.Request, u contas
 }
 
 func (s *Servidor) excluirProduto(w http.ResponseWriter, r *http.Request, u contas.Usuario, l contas.Acesso) error {
-	return feito(w, s.Produtos.Excluir(r.Context(), u.ID, l.ID, r.PathValue("id"), l.Pode(contas.PublicarProdutos)))
+	fotos, err := s.Produtos.Excluir(r.Context(), u.ID, l.ID, r.PathValue("id"), l.Pode(contas.PublicarProdutos))
+	if err != nil {
+		return err
+	}
+	for _, f := range fotos {
+		s.Imagens.Apagar(r.Context(), f.Arquivo, imagens.Foto)
+	}
+	return feito(w, nil)
 }
 
 func (s *Servidor) tagsDaLoja(w http.ResponseWriter, r *http.Request, _ contas.Usuario, l contas.Acesso) error {

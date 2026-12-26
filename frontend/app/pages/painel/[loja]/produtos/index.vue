@@ -60,7 +60,9 @@ async function excluir() {
       <p class="mt-4 text-sm text-nevoa" role="status">{{ contar(data.total, 'produto', 'produtos') }}</p>
       <ul class="cartao mt-2 divide-y divide-linha" :aria-busy="status === 'pending'">
         <li v-for="p in data.produtos" :key="p.id" class="flex flex-wrap items-center gap-x-4 gap-y-1 p-4">
-          <div class="min-w-0 flex-1 basis-60">
+          <img v-if="p.foto" :src="urlImagem(p.foto, 400)" alt="" loading="lazy" class="aspect-4/5 w-14 rounded bg-linha object-cover">
+          <span v-else class="grid aspect-4/5 w-14 place-items-center rounded bg-parede text-center text-xs text-nevoa">Sem foto</span>
+          <div class="min-w-0 flex-1 basis-40">
             <NuxtLink :to="`/painel/${loja.slug}/produtos/${p.id}`" class="font-medium break-words underline underline-offset-4">{{ p.nome }}</NuxtLink>
             <p class="text-sm break-words text-nevoa">{{ [p.referencia, p.subcategoria, p.precoCentavos === null ? 'Sem preço' : formatarPreco(p.precoCentavos)].filter(Boolean).join(' · ') }}</p>
             <p class="text-sm">{{ p.publicado ? 'Publicado' : 'Rascunho' }}<template v-if="!p.disponivel">, indisponível</template></p>
@@ -77,7 +79,7 @@ async function excluir() {
     <p v-else class="cartao mt-4 p-8 text-nevoa">{{ filtrando ? 'Nenhum produto encontrado.' : 'Nenhum produto ainda. Cadastre o primeiro.' }}</p>
 
     <Janela v-model="confirmar" :titulo="`Excluir ${excluindo?.nome}?`">
-      <p class="mt-3">O produto é apagado de vez.</p>
+      <p class="mt-3">O produto e as fotos são apagados de vez.</p>
       <div class="mt-5 flex gap-3">
         <button class="botao bg-alerta hover:bg-alerta" :disabled="ocupado" @click="excluir">Excluir</button>
         <button class="botao-leve" @click="confirmar = false">Cancelar</button>

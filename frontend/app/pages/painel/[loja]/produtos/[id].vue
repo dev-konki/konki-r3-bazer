@@ -66,11 +66,12 @@ async function salvar() {
     variacoes: form.variacoes.map(v => ({ nome: v.nome, valores: lerLista(v.valores) })),
   }
   ocupado.value = true
-  const certo = await api(novo ? caminho : `${caminho}/${id}`, { method: novo ? 'POST' : 'PUT', body }) !== undefined
+  const r = await api<{ id: string } | null>(novo ? caminho : `${caminho}/${id}`, { method: novo ? 'POST' : 'PUT', body })
   ocupado.value = false
-  if (!certo) return
-  avisar(novo ? 'Produto salvo como rascunho' : 'Produto salvo')
-  await navigateTo(`/painel/${loja.slug}/produtos`)
+  if (r === undefined) return
+  avisar(novo ? 'Rascunho salvo. Agora adicione as fotos.' : 'Produto salvo')
+  // As fotos precisam do produto já salvo. Voltar não deve abrir o cadastro de novo.
+  await navigateTo(`/painel/${loja.slug}/produtos${r ? `/${r.id}` : ''}`, { replace: novo })
 }
 </script>
 
@@ -81,6 +82,8 @@ async function salvar() {
     <p v-if="o" class="mt-1 text-nevoa">{{ o.publicado ? 'Publicado. O que você salvar aparece na hora na vitrine.' : 'Rascunho. Ainda não aparece na vitrine.' }}</p>
 
     <div class="mt-6 space-y-6">
+      <FotosProduto v-if="o" :caminho="`${caminho}/${id}`" :iniciais="o.fotos" :opcoes="[...new Set(o.variacoes.flatMap(v => v.valores))]" />
+      <p v-else class="cartao p-5 text-nevoa">As fotos entram depois de salvar o rascunho.</p>
       <section class="cartao grid gap-4 p-5 sm:grid-cols-2">
         <label class="font-medium sm:col-span-2">Nome <input v-model="form.nome" required maxlength="120" class="campo mt-1"></label>
         <label class="font-medium">Marca (opcional) <input v-model="form.marca" maxlength="60" class="campo mt-1"></label>

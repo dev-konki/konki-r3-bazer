@@ -21,7 +21,8 @@ type Produto struct {
 	ID   string `json:"id"`
 	Slug string `json:"slug"`
 	Campos
-	Publicado bool `json:"publicado"`
+	Publicado bool   `json:"publicado"`
+	Fotos     []Foto `json:"fotos"` // a primeira é a principal
 }
 
 // Resumo é o que a lista do painel mostra.
@@ -33,6 +34,7 @@ type Resumo struct {
 	PrecoCentavos *int64 `json:"precoCentavos"`
 	Disponivel    bool   `json:"disponivel"`
 	Publicado     bool   `json:"publicado"`
+	Foto          string `json:"foto"` // a principal, ou vazio
 }
 
 type Pagina struct {
@@ -69,7 +71,8 @@ func (p *Produtos) Listar(ctx context.Context, loja string, f Filtro) (Pagina, e
 		return pagina, err
 	}
 	linhas, err := p.db.Query(ctx, `
-		SELECT p.id, p.nome, p.referencia, s.nome, p.preco_centavos, p.disponivel, p.publicado
+		SELECT p.id, p.nome, p.referencia, s.nome, p.preco_centavos, p.disponivel, p.publicado,
+			COALESCE((SELECT arquivo FROM produto_imagens i WHERE i.produto_id = p.id ORDER BY i.ordem, i.id LIMIT 1), '')
 		FROM produtos p JOIN subcategorias s ON s.id = p.subcategoria_id `+onde+`
 		ORDER BY p.criado_em DESC, p.id DESC LIMIT $4 OFFSET $5`,
 		loja, termos, f.Situacao, PorPagina, (min(max(f.Pagina, 1), 1_000_000)-1)*PorPagina)
@@ -89,10 +92,12 @@ func ler(ctx context.Context, db consultavel, loja, id, trava string) (x Produto
 	err = db.QueryRow(ctx, `
 		SELECT p.id, p.slug, p.nome, p.descricao, p.marca, p.referencia, p.subcategoria_id, p.preco_centavos, p.disponivel,
 			ARRAY(SELECT t.nome FROM unnest(p.tags) WITH ORDINALITY u (chave, n) JOIN tags t USING (chave) ORDER BY n),
-			p.caracteristicas, p.variacoes, p.publicado, p.publicado_em IS NOT NULL
+			p.caracteristicas, p.variacoes, p.publicado, p.publicado_em IS NOT NULL,
+			COALESCE((SELECT jsonb_agg(jsonb_build_object('id', i.id, 'arquivo', i.arquivo, 'opcao', i.opcao) ORDER BY i.ordem, i.id)
+				FROM produto_imagens i WHERE i.produto_id = p.id), '[]')
 		FROM produtos p WHERE p.loja_id = $1 AND p.id::text = $2 `+trava, loja, id).
 		Scan(&x.ID, &x.Slug, &x.Nome, &x.Descricao, &x.Marca, &x.Referencia, &x.SubcategoriaID, &x.PrecoCentavos, &x.Disponivel,
-			&x.Tags, &x.Caracteristicas, &x.Variacoes, &x.Publicado, &jaPublicado)
+			&x.Tags, &x.Caracteristicas, &x.Variacoes, &x.Publicado, &jaPublicado, &x.Fotos)
 	return x, jaPublicado, err
 }
 
@@ -175,18 +180,24 @@ func (p *Produtos) Mudar(ctx context.Context, ator, loja, id string, c Campos) e
 			c.Disponivel, chaves, caracteristicas, variacoes, c.busca()); err != nil {
 			return err
 		}
+		// A foto de uma opção que saiu passa a valer para todas.
+		if _, err := tx.Exec(ctx, `UPDATE produto_imagens SET opcao = '' WHERE produto_id = $1 AND opcao <> '' AND opcao <> ALL ($2)`, id, c.opcoes()); err != nil {
+			return err
+		}
 		return auditoria.Registrar(ctx, tx, auditoria.Registro{Usuario: ator, Loja: loja, Acao: "produto.mudou", Alvo: id, De: antes, Para: depois})
 	})
 	return database.Traduzir(err, "", "")
 }
 
 // Excluir apaga de vez. Um produto na vitrine só sai por quem pode publicar.
-func (p *Produtos) Excluir(ctx context.Context, ator, loja, id string, podePublicar bool) error {
-	err := pgx.BeginFunc(ctx, p.db, func(tx pgx.Tx) error {
+// Devolve as fotos, para quem chama apagar os arquivos.
+func (p *Produtos) Excluir(ctx context.Context, ator, loja, id string, podePublicar bool) (fotos []Foto, err error) {
+	err = pgx.BeginFunc(ctx, p.db, func(tx pgx.Tx) error {
 		x, _, err := ler(ctx, tx, loja, id, "FOR UPDATE OF p")
 		if err != nil {
 			return err
 		}
+		fotos = x.Fotos
 		if x.Publicado && !podePublicar {
 			return regras.Recusa("Este produto está publicado. Só quem pode publicar o exclui.")
 		}
@@ -195,7 +206,7 @@ func (p *Produtos) Excluir(ctx context.Context, ator, loja, id string, podePubli
 		}
 		return auditoria.Registrar(ctx, tx, auditoria.Registro{Usuario: ator, Loja: loja, Acao: "produto.excluiu", Alvo: id, De: x})
 	})
-	return database.Traduzir(err, "", "")
+	return fotos, database.Traduzir(err, "", "")
 }
 
 func (c Campos) busca() string { return paraBusca(c.Nome + " " + c.Marca + " " + c.Referencia) }

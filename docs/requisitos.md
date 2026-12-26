@@ -57,6 +57,7 @@
   - Ao digitar, a loja vê como sugestão as tags da plataforma e as que ela já usa. As de outras lojas não aparecem.
   - Só nome e subcategoria são obrigatórios. Sem preço, a vitrine mostra "Consulte".
   - Todo produto nasce como rascunho.
+  - Cada produto tem até 8 fotos, em qualquer plano. A primeira é a principal, e cada uma pode ser ligada a uma opção das variações, como a cor.
   - O endereço da página acompanha o nome até a primeira publicação. Depois não muda, para não quebrar links.
   - Só quem pode publicar exclui um produto publicado.
   - A publicação tem prazo, em dias, definido pela plataforma. A loja pode tirar o produto antes. No fim do prazo, ele sai da vitrine sozinho. O objetivo é manter a vitrine atual e as lojas atentas ao que publicam.

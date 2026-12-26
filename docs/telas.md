@@ -26,7 +26,7 @@ Os painéis pedem login. As contas de teste estão em [contas-de-teste.md](conta
 |---|---|
 | `/painel` | Lojas do dono, com uso e situação da licença |
 | `/painel/[loja]/produtos` | Produtos: publicar, destacar, ordenar, duplicar, excluir e alterar vários |
-| `/painel/[loja]/produtos/[id]` | Cadastro e edição, com fotos, opções de aceitar promoções e cupons, características, variações e SKUs (`novo` para cadastrar) |
+| `/painel/[loja]/produtos/[id]` | Cadastro e edição, com fotos, tags, características e variações (`novo` para cadastrar) |
 | `/painel/[loja]/colecoes` | Coleções |
 | `/painel/[loja]/imagens` | Imagens e armazenamento |
 | `/painel/[loja]/importar` | Importação com conferência de erros, e exportação em CSV |
@@ -79,7 +79,7 @@ Os painéis pedem login. As contas de teste estão em [contas-de-teste.md](conta
 - Envio de e-mails, fora convite e recuperação de senha
 - Exclusão automática dos telefones quando o cupom vence
 - Distância até a loja (valores fixos)
-- Armazenamento, redimensionamento e miniaturas das imagens
+- Imagens dos banners e das campanhas
 - Importação de `.xlsx` (só CSV)
 - Categorias personalizadas por loja (existe só o limite)
 - Lojas e produtos novos não abrem por link direto, porque somem ao recarregar

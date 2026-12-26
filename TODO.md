@@ -34,7 +34,7 @@ Um item só é marcado quando funciona com dados reais e tem testes no backend. 
 - [x] Armazenamento de imagens no RustFS ([decisão 0004](docs/decisoes/0004-imagens-no-rustfs.md))
 - [x] Produtos: cadastro, edição, tags e variações
 - [x] Tags sugeridas pela plataforma
-- [ ] Fotos dos produtos
+- [x] Fotos dos produtos
 - [x] Logotipo da loja
 - [ ] Fotos da loja
 - [ ] Publicação, com o limite do plano e prazo na vitrine: 60 dias, ajustável, com renovação nos últimos 7 ou depois do fim
