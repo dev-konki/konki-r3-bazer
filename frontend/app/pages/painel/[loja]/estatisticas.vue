@@ -6,7 +6,7 @@ const { produtosDaLoja } = useDados()
 const produtos = computed(() => produtosDaLoja(loja.id))
 const soma = (m: keyof Metricas) => produtos.value.reduce((s, p) => s + p.metricas[m], 0)
 const ranking = (m: keyof Metricas) => [...produtos.value].sort((a, b) => b.metricas[m] - a.metricas[m]).slice(0, 5)
-  .filter(p => p.metricas[m]).map(p => ({ nome: p.nome, valor: p.metricas[m], para: `/painel/${loja.id}/produtos/${p.id}` }))
+  .filter(p => p.metricas[m]).map(p => ({ nome: p.nome, valor: p.metricas[m] }))
 const cupons = computed(() => loja.cupons.filter(c => c.usos).map(c => ({ nome: c.codigo, valor: c.usos })).sort((a, b) => b.valor - a.valor).slice(0, 5))
 const semanas = computed(() => [0.08, 0.1, 0.09, 0.12, 0.13, 0.14, 0.16, 0.18]
   .map((f, i) => ({ nome: `S${i + 1}`, valor: Math.round(loja.metricas.visitas * f) })))

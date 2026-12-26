@@ -112,12 +112,3 @@ func TestConferirSite(t *testing.T) {
 		}
 	}
 }
-
-func TestDiferencas(t *testing.T) {
-	de, para := validos(), validos()
-	para.Nome = "Outra"
-	antes, depois, err := diferencas(&de, &para)
-	if err != nil || len(antes) != 1 || antes["nome"] != "Loja" || len(depois) != 1 || depois["nome"] != "Outra" {
-		t.Errorf("= %v, %v, %v", antes, depois, err)
-	}
-}

@@ -413,3 +413,30 @@ export interface Configuracoes {
   avisoReprovacao: boolean
   avisoPlano: boolean
 }
+
+/** O que a loja preenche no cadastro de um produto. */
+export interface CamposProduto {
+  nome: string
+  descricao: string
+  marca: string
+  referencia: string
+  subcategoriaId: string
+  /** Nulo quando a loja prefere informar o preço no contato. */
+  precoCentavos: number | null
+  disponivel: boolean
+  tags: string[]
+  caracteristicas: { nome: string, valor: string }[]
+  variacoes: Variacao[]
+}
+/** Produto como a loja o vê, já vindo da API. */
+export interface ProdutoGerido extends CamposProduto {
+  id: string
+  slug: string
+  publicado: boolean
+}
+export interface PaginaProdutos {
+  /** Com os filtros. */
+  total: number
+  porPagina: number
+  produtos: (Pick<ProdutoGerido, 'id' | 'nome' | 'referencia' | 'precoCentavos' | 'disponivel' | 'publicado'> & { subcategoria: string })[]
+}

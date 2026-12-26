@@ -13,13 +13,15 @@ import (
 )
 
 const (
-	EditarLoja      = "loja.editar"
-	GerenciarEquipe = "equipe.gerenciar"
+	EditarLoja       = "loja.editar"
+	GerenciarEquipe  = "equipe.gerenciar"
+	EditarProdutos   = "produtos.editar"
+	PublicarProdutos = "produtos.publicar"
 )
 
 // Permissoes possíveis. Também estão na restrição de loja_usuarios.
 var Permissoes = []string{
-	"produtos.editar", "produtos.publicar", EditarLoja,
+	EditarProdutos, PublicarProdutos, EditarLoja,
 	"descontos.gerenciar", GerenciarEquipe, "relatorios.ver",
 }
 

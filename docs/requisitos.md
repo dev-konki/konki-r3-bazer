@@ -53,7 +53,19 @@
 - **O que faz:** cadastra e mantém os produtos da loja.
 - **Regras:**
   - Todo produto pertence a uma loja e a uma única subcategoria.
-  - O produto pode ter tags para classificações adicionais.
+  - O produto pode ter até 10 tags, digitadas livremente. Grafias que só diferem em acento, maiúscula, espaço ou hífen são a mesma tag, e vale a acentuada ou a escolhida pela plataforma.
+  - Ao digitar, a loja vê como sugestão as tags da plataforma e as que ela já usa. As de outras lojas não aparecem.
+  - Só nome e subcategoria são obrigatórios. Sem preço, a vitrine mostra "Consulte".
+  - Todo produto nasce como rascunho.
+  - O endereço da página acompanha o nome até a primeira publicação. Depois não muda, para não quebrar links.
+  - Só quem pode publicar exclui um produto publicado.
+  - A publicação tem prazo, em dias, definido pela plataforma. A loja pode tirar o produto antes. No fim do prazo, ele sai da vitrine sozinho. O objetivo é manter a vitrine atual e as lojas atentas ao que publicam.
+    - O prazo é de 60 dias, igual para todas as lojas e ajustável pela plataforma. A mudança vale para as próximas publicações e renovações.
+    - No fim, o produto libera a vaga no plano e vai para "Prazo encerrado". Nada é apagado, e o endereço continua o mesmo.
+    - A renovação abre 7 dias antes do fim, vale para vários produtos de uma vez e exige a permissão de publicar. Editar não estende o prazo.
+    - A loja é avisada 7 dias antes, no painel e por e-mail.
+    - Fora da vitrine, a página do produto avisa e leva à loja.
+    - A renovação conta como publicação recente na mudança para um plano menor.
   - A loja decide se cadastra produtos separados ou um só, indicando as variações (cor, modelo etc.). Cada cadastro conta como 1 produto.
   - Só produtos publicados contam no limite da licença.
 
@@ -149,7 +161,7 @@
 2. O dono conta no limite de usuários? _Proposta: não._
 3. Quais permissões o dono pode dar? _Implementado: editar produtos, publicar produtos, editar os dados da loja, criar promoções e cupons, gerenciar a equipe e ver relatórios._
 4. O que acontece se a loja mudar para uma licença menor que a quantidade de produtos publicados? _Decidido: os produtos publicados são revisados, e a loja escolhe quais continuam publicados. Os demais ficam despublicados, sem perder nada. Se ela não escolher até o plano menor começar, ficam no ar os publicados mais recentemente, até o limite. A loja é avisada e pode trocar a seleção depois._
-5. As tags são livres? _Proposta: sim, digitadas pela loja._
+5. As tags são livres? **Sim, digitadas pela loja.** O sistema junta as grafias da mesma tag.
 6. A busca considera cidade ou distância?
 7. A página da loja fica em um caminho (`/lojas/nome`), subdomínio ou domínio próprio? _Proposta: caminho._
 8. Quais são os tipos de licença, com limites e preços?

@@ -21,7 +21,7 @@ function remover(p: Produto, id: string) {
     </div>
     <section v-for="p in produtos" :key="p.id" class="cartao mt-4 p-5">
       <div class="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 class="text-lg"><NuxtLink :to="`/painel/${loja.id}/produtos/${p.id}`" class="underline underline-offset-4">{{ p.nome }}</NuxtLink></h2>
+        <h2 class="text-lg">{{ p.nome }}</h2>
         <span class="text-sm text-nevoa">{{ contar(p.fotos.length, 'imagem', 'imagens') }}, {{ formatarNumero(kb(p)) }} KB</span>
       </div>
       <ul class="mt-3 flex flex-wrap gap-4">

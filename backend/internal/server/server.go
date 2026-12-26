@@ -14,6 +14,7 @@ import (
 	"konkilojaslocais/backend/internal/imagens"
 	"konkilojaslocais/backend/internal/licencas"
 	"konkilojaslocais/backend/internal/planos"
+	"konkilojaslocais/backend/internal/produtos"
 )
 
 // Pinger é atendido por *pgxpool.Pool.
@@ -39,6 +40,7 @@ type Servidor struct {
 	Empresas   *empresas.Empresas
 	Licencas   *licencas.Licencas
 	Imagens    *imagens.Imagens
+	Produtos   *produtos.Produtos
 	Tokens     Verificador
 	Convidador Convidador
 }
@@ -92,6 +94,14 @@ func (s *Servidor) Rotas() http.Handler {
 	mux.HandleFunc("PUT /lojas/{loja}/logo", s.naLoja(contas.EditarLoja, s.enviarLogo))
 	mux.HandleFunc("DELETE /lojas/{loja}/logo", s.naLoja(contas.EditarLoja, s.tirarLogo))
 	mux.HandleFunc("GET /imagens/{caminho...}", s.verImagem)
+
+	mux.HandleFunc("GET /categorias", s.autenticado(s.categoriasParaLojas))
+	mux.HandleFunc("GET /lojas/{loja}/tags", s.naLoja(contas.EditarProdutos, s.tagsDaLoja))
+	mux.HandleFunc("GET /lojas/{loja}/produtos", s.naLoja(contas.EditarProdutos, s.listarProdutos))
+	mux.HandleFunc("POST /lojas/{loja}/produtos", s.naLoja(contas.EditarProdutos, s.criarProduto))
+	mux.HandleFunc("GET /lojas/{loja}/produtos/{id}", s.naLoja(contas.EditarProdutos, s.verProduto))
+	mux.HandleFunc("PUT /lojas/{loja}/produtos/{id}", s.naLoja(contas.EditarProdutos, s.mudarProduto))
+	mux.HandleFunc("DELETE /lojas/{loja}/produtos/{id}", s.naLoja(contas.EditarProdutos, s.excluirProduto))
 	return mux
 }
 

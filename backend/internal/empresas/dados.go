@@ -2,9 +2,7 @@ package empresas
 
 import (
 	"context"
-	"encoding/json"
 	"net/url"
-	"reflect"
 	"regexp"
 	"slices"
 	"strings"
@@ -180,27 +178,6 @@ func conferirSite(texto string) (string, bool) {
 	return u.String(), true
 }
 
-// diferencas devolve só os campos que mudaram, para a auditoria.
-func diferencas(de, para any) (antes, depois dados, err error) {
-	var a, b dados
-	for origem, destino := range map[any]*dados{de: &a, para: &b} {
-		texto, err := json.Marshal(origem)
-		if err != nil {
-			return nil, nil, err
-		}
-		if err := json.Unmarshal(texto, destino); err != nil {
-			return nil, nil, err
-		}
-	}
-	antes, depois = dados{}, dados{}
-	for k := range b {
-		if !reflect.DeepEqual(a[k], b[k]) {
-			antes[k], depois[k] = a[k], b[k]
-		}
-	}
-	return antes, depois, nil
-}
-
 // MudarDados grava todos os campos de uma vez. O endereço da página não muda com o nome, para não quebrar links.
 func (e *Empresas) MudarDados(ctx context.Context, ator, loja string, d Dados) error {
 	err := pgx.BeginFunc(ctx, e.db, func(tx pgx.Tx) error {
@@ -214,7 +191,7 @@ func (e *Empresas) MudarDados(ctx context.Context, ator, loja string, d Dados) e
 		if d == de {
 			return nil
 		}
-		antes, depois, err := diferencas(&de, &d)
+		antes, depois, err := auditoria.Diferencas(de, d)
 		if err != nil {
 			return err
 		}

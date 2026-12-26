@@ -13,7 +13,7 @@ export function secoesDaLoja(slug: string): GrupoSecoes[] {
   const b = `/painel/${slug}`
   return [
     { nome: 'Catálogo', itens: [
-      { nome: 'Produtos', para: `${b}/produtos`, permissao: 'produtos.editar' },
+      { nome: 'Produtos', para: `${b}/produtos`, permissao: 'produtos.editar', pronta: true },
       { nome: 'Coleções', para: `${b}/colecoes`, permissao: 'produtos.editar', recurso: 'colecoes' },
       { nome: 'Imagens', para: `${b}/imagens`, permissao: 'produtos.editar' },
       { nome: 'Importar e exportar', para: `${b}/importar`, permissao: 'produtos.editar', recurso: 'importacao' },

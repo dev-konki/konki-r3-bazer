@@ -29,7 +29,8 @@ usuarios ──< empresas ──< lojas ──< licencas >── planos
 | `planos` | Tipos de licença | limites de produtos e de usuários, preço e período de cobrança (1, 3 ou 12 meses) |
 | `licencas` | Plano contratado por uma loja | preço e período contratados, início, fim e dias de tolerância; períodos não se sobrepõem |
 | `categorias`, `subcategorias` | Classificação da plataforma | o produto aponta só para a subcategoria |
-| `produtos` | Produtos da loja | `tags` e `variacoes` ficam no próprio produto |
+| `produtos` | Produtos da loja | `variacoes`, `caracteristicas` e as chaves das `tags` ficam no próprio produto |
+| `tags` | Nome exibido de cada tag | a chave, sem acento, junta as grafias; `sugerida` marca as da plataforma |
 | `produto_imagens` | Fotos do produto | |
 
 A view `lojas_visiveis` traz as lojas ativas, exibidas e com licença vigente ou em tolerância. Toda consulta do cliente deve partir dela.
@@ -38,7 +39,7 @@ A view `lojas_visiveis` traz as lojas ativas, exibidas e com licença vigente ou
 
 - Limites de produtos publicados e de usuários, verificados na mesma transação da alteração.
 - Permissões da equipe e acesso do dono às lojas da empresa.
-- Tags gravadas em minúsculas e sem repetição.
+- Tags gravadas em minúsculas e sem repetição, mesmo com outra grafia.
 
 ## Separação entre lojas
 

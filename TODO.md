@@ -32,12 +32,12 @@ Um item só é marcado quando funciona com dados reais e tem testes no backend. 
 - [x] Lojas do dono, com uso e situação da licença
 - [x] Dados da loja: identificação, contatos, localização e exibição
 - [x] Armazenamento de imagens no RustFS ([decisão 0004](docs/decisoes/0004-imagens-no-rustfs.md))
-- [ ] Produtos: cadastro, edição, tags e variações
+- [x] Produtos: cadastro, edição, tags e variações
 - [ ] Tags sugeridas pela plataforma
 - [ ] Fotos dos produtos
 - [x] Logotipo da loja
 - [ ] Fotos da loja
-- [ ] Publicação, com o limite do plano
+- [ ] Publicação, com o limite do plano e prazo na vitrine: 60 dias, ajustável, com renovação nos últimos 7 ou depois do fim
 - [ ] Revisão dos publicados ao mudar para um plano menor: a loja escolhe quais ficam; sem escolha, ficam os publicados mais recentemente
 
 ### 4. Vitrine
@@ -51,6 +51,7 @@ Um item só é marcado quando funciona com dados reais e tem testes no backend. 
 
 - [ ] Vencimento da licença
 - [ ] Limites perto do fim
+- [ ] Produtos perto do fim do prazo na vitrine, no painel e por e-mail, 7 dias antes
 
 ### 6. Publicação
 
@@ -90,3 +91,4 @@ Ainda não estão na divisão em versões:
 - [ ] Usuários da plataforma em `/admin/usuarios` (hoje administradores são convidados por `task identidade:admin`)
 - [ ] Funcionalidades por plano, com exceções por loja
 - [ ] Escolha do que aparece na página da loja
+- [ ] Produtos: ordem no catálogo, destaque, selo de lançamento, duplicar, mudar vários de uma vez e código (SKU) por variação
