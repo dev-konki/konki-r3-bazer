@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"konkilojaslocais/backend/internal/catalogo"
+	"konkilojaslocais/backend/internal/configuracoes"
 	"konkilojaslocais/backend/internal/contas"
 	"konkilojaslocais/backend/internal/empresas"
 	"konkilojaslocais/backend/internal/imagens"
@@ -34,17 +35,18 @@ type Convidador interface {
 }
 
 type Servidor struct {
-	DB         Pinger
-	Contas     *contas.Contas
-	Catalogo   *catalogo.Catalogo
-	Planos     *planos.Planos
-	Empresas   *empresas.Empresas
-	Licencas   *licencas.Licencas
-	Imagens    *imagens.Imagens
-	Produtos   *produtos.Produtos
-	Vitrine    *vitrine.Vitrine
-	Tokens     Verificador
-	Convidador Convidador
+	DB            Pinger
+	Contas        *contas.Contas
+	Catalogo      *catalogo.Catalogo
+	Planos        *planos.Planos
+	Empresas      *empresas.Empresas
+	Licencas      *licencas.Licencas
+	Imagens       *imagens.Imagens
+	Produtos      *produtos.Produtos
+	Vitrine       *vitrine.Vitrine
+	Configuracoes *configuracoes.Configuracoes
+	Tokens        Verificador
+	Convidador    Convidador
 }
 
 func (s *Servidor) Rotas() http.Handler {

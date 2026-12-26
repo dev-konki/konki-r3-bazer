@@ -20,8 +20,8 @@ const nomeDa = (s: SecaoPublica) => secoes.value.some(x => x !== s && x.nome ===
 const escolhida = (s?: SecaoPublica) => s ? filtro.value.categoria === s.categoria && filtro.value.sub === s.sub : !filtro.value.categoria && !filtro.value.sub
 
 const capa = computed(() => loja.value.fotos[0])
-const onde = computed(() => [loja.value.endereco, loja.value.bairro, `${loja.value.cidade}, ${loja.value.uf}`].filter(Boolean).join(' · '))
-const resumo = computed(() => loja.value.descricao.slice(0, 160) || `${loja.value.nome}, em ${loja.value.cidade}, ${loja.value.uf}`)
+const onde = computed(() => [loja.value.endereco, loja.value.bairro].filter(Boolean).join(' · '))
+const resumo = computed(() => loja.value.descricao.slice(0, 160) || [loja.value.nome, loja.value.cidade].filter(Boolean).join(', em '))
 const { origin } = useRequestURL()
 useSeoMeta({
   title: () => loja.value.nome, description: resumo,
@@ -39,7 +39,7 @@ useSeoMeta({
           <LojaMarca :loja="{ nome: loja.nome, cor: loja.cor, logo: loja.logo ? urlImagem(loja.logo, 400) : undefined }" class="mb-4" />
           <h1 class="text-4xl font-bold break-words sm:text-5xl">{{ loja.nome }}</h1>
           <p v-if="loja.descricao" class="mt-3 max-w-xl text-lg break-words whitespace-pre-line">{{ loja.descricao }}</p>
-          <p class="mt-3">{{ onde }}</p>
+          <p v-if="onde" class="mt-3">{{ onde }}</p>
         </div>
         <div>
           <LojaContatos :loja="loja" />

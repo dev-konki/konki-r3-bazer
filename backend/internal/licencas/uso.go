@@ -15,8 +15,6 @@ type Uso struct {
 	Nome   string `json:"nome"`
 	Cor    string `json:"cor"`
 	Logo   string `json:"logo"` // chave da imagem, ou vazio
-	Cidade string `json:"cidade"`
-	UF     string `json:"uf"`
 	Ativa  bool   `json:"ativa"`
 	Exibir bool   `json:"exibir"` // escolha da própria loja
 	// Ativa, exibida e com licença vigente ou em tolerância.
@@ -30,7 +28,7 @@ type Uso struct {
 // Usos devolve as lojas informadas. Quem chama já conferiu que a pessoa as acessa.
 func (s *Licencas) Usos(ctx context.Context, lojas []string) ([]Uso, error) {
 	linhas, err := s.db.Query(ctx, `
-		SELECT l.id, l.slug, l.nome, l.cor, COALESCE(l.logo, ''), l.cidade, l.uf, l.ativa, l.exibir,
+		SELECT l.id, l.slug, l.nome, l.cor, COALESCE(l.logo, ''), l.ativa, l.exibir,
 			EXISTS (SELECT 1 FROM lojas_visiveis v WHERE v.id = l.id),
 			(SELECT count(*) FROM produtos p WHERE p.loja_id = l.id AND p.publicado_ate >= `+database.Hoje+`),
 			(SELECT count(*) FROM loja_usuarios lu WHERE lu.loja_id = l.id)
@@ -40,7 +38,7 @@ func (s *Licencas) Usos(ctx context.Context, lojas []string) ([]Uso, error) {
 		return nil, err
 	}
 	usos, err := pgx.CollectRows(linhas, func(l pgx.CollectableRow) (x Uso, err error) {
-		return x, l.Scan(&x.ID, &x.Slug, &x.Nome, &x.Cor, &x.Logo, &x.Cidade, &x.UF, &x.Ativa, &x.Exibir, &x.NaVitrine, &x.Publicados, &x.Usuarios)
+		return x, l.Scan(&x.ID, &x.Slug, &x.Nome, &x.Cor, &x.Logo, &x.Ativa, &x.Exibir, &x.NaVitrine, &x.Publicados, &x.Usuarios)
 	})
 	if err != nil {
 		return nil, err

@@ -187,18 +187,18 @@ func TestPublicadoNaoFicaSemFoto(t *testing.T) {
 
 func TestPrazoDaPlataforma(t *testing.T) {
 	c := cenarioVitrine(t)
-	for _, r := range [][2]string{{"GET", ""}, {"PUT", `{"diasPublicacao":30}`}} {
+	for _, r := range [][2]string{{"GET", ""}, {"PUT", `{"diasPublicacao":30,"cidade":"Campinas","uf":"sp"}`}} {
 		c.pedir("", r[0], rotaConfig, r[1], 401)
 		c.pedir(dona, r[0], rotaConfig, r[1], 403)
 	}
 	a, b := c.comFoto("A"), c.comFoto("B")
 	c.publicar(a)
 	for _, dias := range []string{"14", "366", "0"} {
-		c.pedir(admin, "PUT", rotaConfig, `{"diasPublicacao":`+dias+`}`, 422)
+		c.pedir(admin, "PUT", rotaConfig, `{"diasPublicacao":`+dias+`,"cidade":"Campinas","uf":"SP"}`, 422)
 	}
-	c.pedir(admin, "PUT", rotaConfig, `{"diasPublicacao":30}`, 204)
-	c.pedir(admin, "PUT", rotaConfig, `{"diasPublicacao":30}`, 204)
-	if x := c.pedir(admin, "GET", rotaConfig, "", 200); x["diasPublicacao"] != 30.0 {
+	c.pedir(admin, "PUT", rotaConfig, `{"diasPublicacao":30,"cidade":"Campinas","uf":"sp"}`, 204)
+	c.pedir(admin, "PUT", rotaConfig, `{"diasPublicacao":30,"cidade":"Campinas","uf":"sp"}`, 204)
+	if x := c.pedir(admin, "GET", rotaConfig, "", 200); x["diasPublicacao"] != 30.0 || x["cidade"] != "Campinas" || x["uf"] != "SP" {
 		t.Errorf("configurações = %v", x)
 	}
 	// Quem já estava na vitrine mantém a data.

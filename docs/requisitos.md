@@ -23,7 +23,7 @@
 - **Regras:**
   - Mudar o nome não muda o endereço da página, para não quebrar links já divulgados.
   - A loja pode se esconder dos clientes sem apagar nada. Isso é separado da desativação, que é da plataforma: uma não desfaz a outra.
-  - Também pode esconder os preços e cada contato. A cidade sempre aparece.
+  - Também pode esconder os preços e cada contato.
   - O logotipo é opcional. Sem ele, aparece a inicial do nome na cor da loja.
   - A loja pode ter até 6 fotos, da fachada e do interior, em qualquer plano. A primeira é a capa da página.
   - O CNPJ é opcional e tem os dígitos conferidos, inclusive no formato com letras.
@@ -170,7 +170,7 @@
 3. Quais permissões o dono pode dar? _Implementado: editar produtos, publicar produtos, editar os dados da loja, criar promoções e cupons, gerenciar a equipe e ver relatórios._
 4. O que acontece se a loja mudar para uma licença menor que a quantidade de produtos publicados? _Decidido: os produtos publicados são revisados, e a loja escolhe quais continuam publicados. Os demais ficam despublicados, sem perder nada. Se ela não escolher até o plano menor começar, ficam no ar os publicados mais recentemente, até o limite. A loja é avisada e pode trocar a seleção até lá; depois, tira um e publica outro. Só entram na conta os produtos cujo prazo chega ao começo do plano menor. Diminuir o limite de um plano em uso não tira produtos de ninguém._
 5. As tags são livres? **Sim, digitadas pela loja.** O sistema junta as grafias da mesma tag.
-6. A busca considera cidade ou distância? _Decidido: nenhuma das duas. A plataforma atende uma única cidade, e a expansão para outras está fora do escopo._
+6. A busca considera cidade ou distância? _Decidido: nenhuma das duas. A plataforma atende uma única cidade, definida em `/admin/configuracoes`, e a expansão para outras está fora do escopo._
 7. A página da loja fica em um caminho (`/lojas/nome`), subdomínio ou domínio próprio? _Proposta: caminho._
 8. Quais são os tipos de licença, com limites e preços?
 

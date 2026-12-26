@@ -35,8 +35,6 @@ type Dados struct {
 	Site        string `json:"site"`
 	Endereco    string `json:"endereco"`
 	Bairro      string `json:"bairro"`
-	Cidade      string `json:"cidade"`
-	UF          string `json:"uf"`
 }
 
 // Exibicao é o que os clientes veem.
@@ -45,11 +43,11 @@ type Exibicao struct {
 	Ocultos []string `json:"ocultos"`
 }
 
-const colunasDados = `nome, razao_social, cnpj, segmento, cor, descricao, whatsapp, telefone, instagram, site, endereco, bairro, cidade, uf`
+const colunasDados = `nome, razao_social, cnpj, segmento, cor, descricao, whatsapp, telefone, instagram, site, endereco, bairro`
 
 func (d *Dados) campos() []any {
 	return []any{&d.Nome, &d.RazaoSocial, &d.CNPJ, &d.Segmento, &d.Cor, &d.Descricao, &d.Whatsapp, &d.Telefone,
-		&d.Instagram, &d.Site, &d.Endereco, &d.Bairro, &d.Cidade, &d.UF}
+		&d.Instagram, &d.Site, &d.Endereco, &d.Bairro}
 }
 
 func (e *Empresas) Dados(ctx context.Context, loja string) (d Dados, x Exibicao, err error) {
@@ -86,8 +84,6 @@ func (d *Dados) conferir(atual Dados) error {
 		opcional(&d.Telefone, 20, "Informe um telefone válido, com DDD."),
 		opcional(&d.Endereco, 200, "O endereço pode ter até 200 letras."),
 		opcional(&d.Bairro, 100, "O bairro pode ter até 100 letras."),
-		conferirTexto(&d.Cidade, 100, "Informe a cidade."),
-		conferirUF(&d.UF),
 	} {
 		if err != nil {
 			return err
@@ -196,7 +192,7 @@ func (e *Empresas) MudarDados(ctx context.Context, ator, loja string, d Dados) e
 			return err
 		}
 		if _, err := tx.Exec(ctx, `
-			UPDATE lojas SET (`+colunasDados+`) = ($2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15)
+			UPDATE lojas SET (`+colunasDados+`) = ($2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
 			WHERE id = $1`, append([]any{loja}, d.campos()...)...); err != nil {
 			return err
 		}

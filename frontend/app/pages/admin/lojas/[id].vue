@@ -73,7 +73,6 @@ async function trocar() {
         <div><dt class="text-sm text-nevoa">Endereço da página</dt><dd class="break-all">/lojas/{{ loja.slug }}</dd></div>
         <div><dt class="text-sm text-nevoa">WhatsApp</dt><dd class="tabular-nums">+{{ loja.whatsapp }}</dd></div>
         <div><dt class="text-sm text-nevoa">Endereço</dt><dd>{{ loja.endereco || 'Não informado' }}</dd></div>
-        <div><dt class="text-sm text-nevoa">Cidade</dt><dd>{{ loja.cidade }}, {{ loja.uf }}</dd></div>
       </dl>
     </section>
     <Janela v-model="aberta" titulo="Trocar dono">

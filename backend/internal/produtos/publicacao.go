@@ -176,27 +176,3 @@ func uso(ctx context.Context, db consultavel, loja string) (publicados int, limi
 		FROM produtos p WHERE p.loja_id = $1 AND p.publicado_ate IS NOT NULL`, loja).Scan(&publicados, &limite, &acabando)
 	return publicados, limite, acabando, err
 }
-
-// Prazo em dias das próximas publicações e renovações.
-func (p *Produtos) Prazo(ctx context.Context) (dias int, err error) {
-	err = p.db.QueryRow(ctx, `SELECT dias_publicacao FROM configuracoes`).Scan(&dias)
-	return dias, err
-}
-
-// MudarPrazo não mexe no que já está publicado.
-func (p *Produtos) MudarPrazo(ctx context.Context, ator string, dias int) error {
-	if dias < 15 || dias > 365 {
-		return regras.Recusa("O prazo deve ficar entre 15 e 365 dias.")
-	}
-	return pgx.BeginFunc(ctx, p.db, func(tx pgx.Tx) error {
-		var antes int
-		if err := tx.QueryRow(ctx, `SELECT dias_publicacao FROM configuracoes FOR UPDATE`).Scan(&antes); err != nil || antes == dias {
-			return err
-		}
-		if _, err := tx.Exec(ctx, `UPDATE configuracoes SET dias_publicacao = $1`, dias); err != nil {
-			return err
-		}
-		return auditoria.Registrar(ctx, tx, auditoria.Registro{Usuario: ator, Acao: "configuracao.mudou",
-			De: map[string]any{"diasPublicacao": antes}, Para: map[string]any{"diasPublicacao": dias}})
-	})
-}

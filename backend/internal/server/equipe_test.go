@@ -20,6 +20,7 @@ import (
 	"github.com/pressly/goose/v3"
 
 	"konkilojaslocais/backend/internal/catalogo"
+	"konkilojaslocais/backend/internal/configuracoes"
 	"konkilojaslocais/backend/internal/contas"
 	"konkilojaslocais/backend/internal/empresas"
 	"konkilojaslocais/backend/internal/imagens"
@@ -137,9 +138,9 @@ func novoCenario(t *testing.T) *cenario {
 		INSERT INTO identidades (emissor, sujeito, usuario_id) SELECT 'https://provedor', 'sub-' || id, id FROM usuarios;
 		INSERT INTO empresas (id, nome, owner_id) VALUES
 			('01900000-0000-7000-8000-0000000000e1', 'A', '`+dona+`'), ('01900000-0000-7000-8000-0000000000e2', 'B', '`+outroDon+`');
-		INSERT INTO lojas (id, empresa_id, nome, slug, whatsapp, cidade, uf) VALUES
-			('`+loja+`', '01900000-0000-7000-8000-0000000000e1', 'Loja', 'loja', '5511999999999', 'X', 'SP'),
-			('`+outra+`', '01900000-0000-7000-8000-0000000000e2', 'Outra', 'outra', '5511999999999', 'X', 'SP');
+		INSERT INTO lojas (id, empresa_id, nome, slug, whatsapp) VALUES
+			('`+loja+`', '01900000-0000-7000-8000-0000000000e1', 'Loja', 'loja', '5511999999999'),
+			('`+outra+`', '01900000-0000-7000-8000-0000000000e2', 'Outra', 'outra', '5511999999999');
 		INSERT INTO planos (nome, limite_produtos, limite_usuarios, preco_centavos, periodo_meses) VALUES ('P', 1, 4, 0, 1);
 		INSERT INTO licencas (loja_id, plano_id, preco_centavos, periodo_meses, inicio, fim) SELECT l.id, p.id, p.preco_centavos, p.periodo_meses, current_date - 1, current_date + 1 FROM lojas l, planos p;
 		INSERT INTO loja_usuarios (loja_id, usuario_id, cargo, permissoes) VALUES
@@ -150,7 +151,7 @@ func novoCenario(t *testing.T) *cenario {
 	}
 	c := &correio{}
 	a := &armazem{arquivos: map[string][]byte{}}
-	s := &Servidor{DB: db, Contas: contas.Novas(db), Catalogo: catalogo.Novo(db), Planos: planos.Novos(db), Empresas: empresas.Novas(db), Licencas: licencas.Novas(db), Imagens: imagens.Novas(a), Produtos: produtos.Novos(db), Vitrine: vitrine.Nova(db), Tokens: tokenComOID{}, Convidador: c}
+	s := &Servidor{DB: db, Contas: contas.Novas(db), Catalogo: catalogo.Novo(db), Planos: planos.Novos(db), Empresas: empresas.Novas(db), Licencas: licencas.Novas(db), Imagens: imagens.Novas(a), Produtos: produtos.Novos(db), Vitrine: vitrine.Nova(db), Configuracoes: configuracoes.Novas(db), Tokens: tokenComOID{}, Convidador: c}
 	return &cenario{t, db, s.Rotas(), c, a}
 }
 

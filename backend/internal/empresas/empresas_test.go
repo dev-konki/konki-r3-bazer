@@ -11,7 +11,7 @@ import (
 func nova() NovaLoja {
 	return NovaLoja{
 		Empresa: &NovaEmpresa{Nome: "Moda Sul", Dono: NovoDono{Nome: "Ana Lima", Email: "ana@x.com"}},
-		Nome:    "Loja da Ana", Whatsapp: "(11) 98888-7777", Cidade: "Campinas", UF: "SP",
+		Nome:    "Loja da Ana", Whatsapp: "(11) 98888-7777",
 	}
 }
 
@@ -31,10 +31,6 @@ func TestConferirLoja(t *testing.T) {
 		"nome longo":          {func(n *NovaLoja) { n.Nome = strings.Repeat("a", 101) }, true},
 		"nome sem letras":     {func(n *NovaLoja) { n.Nome = "***" }, true},
 		"nome só no endereço": {func(n *NovaLoja) { n.Nome, n.Slug = "***", "tres-estrelas" }, false},
-		"sem cidade":          {func(n *NovaLoja) { n.Cidade = "" }, true},
-		"estado inexistente":  {func(n *NovaLoja) { n.UF = "XX" }, true},
-		"estado incompleto":   {func(n *NovaLoja) { n.UF = "S" }, true},
-		"estado com espaço":   {func(n *NovaLoja) { n.UF = "P " }, true},
 		"sem WhatsApp":        {func(n *NovaLoja) { n.Whatsapp = "" }, true},
 		"endereço longo":      {func(n *NovaLoja) { n.Endereco = strings.Repeat("a", 201) }, true},
 	}
@@ -53,11 +49,11 @@ func TestConferirLoja(t *testing.T) {
 
 func TestConferirLojaArrumaOsDados(t *testing.T) {
 	n := nova()
-	n.Nome, n.UF, n.Empresa.Dono.Email = "  Bella   Moda ", " sp ", " Ana@X.com "
+	n.Nome, n.Empresa.Dono.Email = "  Bella   Moda ", " Ana@X.com "
 	if err := n.conferir(); err != nil {
 		t.Fatal(err)
 	}
-	if n.Nome != "Bella Moda" || n.Slug != "bella-moda" || n.UF != "SP" || n.Whatsapp != "5511988887777" || n.Empresa.Dono.Email != "ana@x.com" {
+	if n.Nome != "Bella Moda" || n.Slug != "bella-moda" || n.Whatsapp != "5511988887777" || n.Empresa.Dono.Email != "ana@x.com" {
 		t.Errorf("= %+v, dono %+v", n, n.Empresa.Dono)
 	}
 	n.Slug = "Bella Moda Centro"

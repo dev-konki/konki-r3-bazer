@@ -17,7 +17,7 @@ const entrada = (slug: string) => secoesDe(slug)[0]?.itens[0]?.para
           <LojaMarca :loja="{ nome: l.nome, cor: l.cor, logo: l.logo ? urlImagem(l.logo, 400) : undefined }" />
           <div class="min-w-0 flex-1">
             <h2 class="text-xl">{{ l.nome }}</h2>
-            <p class="text-sm text-nevoa">{{ l.cidade }}, {{ l.uf }} · {{ acessoA(l.slug)?.cargo }}</p>
+            <p class="text-sm text-nevoa">{{ acessoA(l.slug)?.cargo }}</p>
           </div>
           <NuxtLink v-if="entrada(l.slug)" :to="entrada(l.slug)" class="botao-leve" :aria-label="`Abrir ${l.nome}`">Abrir loja</NuxtLink>
         </div>

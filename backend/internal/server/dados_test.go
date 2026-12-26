@@ -10,7 +10,7 @@ const (
 	rotaDados    = "/lojas/" + loja + "/dados"
 	rotaExibicao = "/lojas/" + loja + "/exibicao"
 	dadosBons    = `{"nome":"Loja Nova","razaoSocial":"","cnpj":"11.222.333/0001-81","segmento":"Streetwear","cor":"#112233","descricao":"Oi",
-		"whatsapp":"(11) 98888-7777","telefone":"","instagram":"@Loja","site":"loja.com.br","endereco":"Rua A, 1","bairro":"Centro","cidade":"Campinas","uf":"sp"}`
+		"whatsapp":"(11) 98888-7777","telefone":"","instagram":"@Loja","site":"loja.com.br","endereco":"Rua A, 1","bairro":"Centro"}`
 )
 
 func TestQuemMexeNosDadosDaLoja(t *testing.T) {
@@ -37,7 +37,7 @@ func TestMudarDadosDaLoja(t *testing.T) {
 	c.pedir(dona, "PUT", rotaDados, `{"nome":"Só o nome"}`, 422)
 	d := c.pedir(dona, "GET", rotaDados, "", 200)["dados"].(map[string]any)
 	for campo, quer := range map[string]string{
-		"nome": "Loja Nova", "cnpj": "11222333000181", "whatsapp": "5511988887777", "instagram": "loja", "site": "https://loja.com.br", "uf": "SP", "bairro": "Centro",
+		"nome": "Loja Nova", "cnpj": "11222333000181", "whatsapp": "5511988887777", "instagram": "loja", "site": "https://loja.com.br", "bairro": "Centro",
 	} {
 		if d[campo] != quer {
 			t.Errorf("%s = %v, esperado %q", campo, d[campo], quer)

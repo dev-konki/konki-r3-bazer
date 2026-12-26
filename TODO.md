@@ -57,6 +57,7 @@ Um item só é marcado quando funciona com dados reais e tem testes no backend. 
 
 - [ ] Esconder as telas que ainda são protótipo
 - [ ] Cadastrar os planos de verdade em `/admin/planos` _(definir tipos, limites e preços)_
+- [ ] Informar a cidade atendida em `/admin/configuracoes`
 - [ ] Termos de uso e política de privacidade
 - [ ] Hospedagem, HTTPS, segredos e servidor de e-mail da produção
 - [ ] RustFS: chave própria para a API, sem ser a de administração, e conferência dos avisos de segurança
@@ -73,7 +74,7 @@ Um item só é marcado quando funciona com dados reais e tem testes no backend. 
 - [ ] Relatórios da plataforma
 - [ ] Favoritos
 - [ ] Moderação: denúncias e análise de produtos
-- [ ] Configurações da plataforma, além do prazo na vitrine
+- [ ] Configurações da plataforma, além da cidade e do prazo na vitrine
 - [ ] Tela de auditoria
 - [ ] Faturas e cobrança das licenças, com gateway de pagamento substituível. O que será preciso está na [decisão 0003](docs/decisoes/0003-cobranca-independente-do-gateway.md)
 

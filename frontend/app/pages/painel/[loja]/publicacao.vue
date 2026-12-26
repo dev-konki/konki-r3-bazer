@@ -10,7 +10,7 @@ const campos: [CampoPublico, string, string][] = [
   ['precos', 'Preços', 'Desligado, todos os produtos mostram "Consulte".'],
   ['whatsapp', 'WhatsApp', 'O botão principal de contato.'],
   ['telefone', 'Telefone', ''], ['instagram', 'Instagram', ''], ['site', 'Site', ''],
-  ['endereco', 'Endereço', 'A cidade continua aparecendo.'],
+  ['endereco', 'Endereço', 'Junto com o bairro.'],
 ]
 const mostra = (c: CampoPublico) => !data.value?.exibicao.ocultos.includes(c)
 const semContato = computed(() => !!data.value && !(['whatsapp', 'telefone', 'instagram', 'site'] as const).some(c => mostra(c) && data.value!.dados[c]))

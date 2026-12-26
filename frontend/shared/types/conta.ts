@@ -47,8 +47,6 @@ export interface LojaGerida {
   slug: string
   whatsapp: string
   endereco: string
-  cidade: string
-  uf: string
   ativa: boolean
   /** Escolha da própria loja. */
   exibir: boolean
@@ -80,8 +78,6 @@ export interface DadosDaLoja {
   site: string
   endereco: string
   bairro: string
-  cidade: string
-  uf: string
 }
 
 export interface RespostaDados {

@@ -36,27 +36,6 @@ func (s *Servidor) tirarDaVitrine(w http.ResponseWriter, r *http.Request, u cont
 	return nil
 }
 
-type configuracoes struct {
-	DiasPublicacao int `json:"diasPublicacao"`
-}
-
-func (s *Servidor) verConfiguracoes(w http.ResponseWriter, r *http.Request, _ contas.Usuario) error {
-	dias, err := s.Produtos.Prazo(r.Context())
-	if err != nil {
-		return err
-	}
-	writeJSON(w, http.StatusOK, configuracoes{dias})
-	return nil
-}
-
-func (s *Servidor) mudarConfiguracoes(w http.ResponseWriter, r *http.Request, u contas.Usuario) error {
-	var corpo configuracoes
-	if err := ler(w, r, &corpo); err != nil {
-		return err
-	}
-	return feito(w, s.Produtos.MudarPrazo(r.Context(), u.ID, corpo.DiasPublicacao))
-}
-
 func (s *Servidor) verRevisao(w http.ResponseWriter, r *http.Request, _ contas.Usuario, l contas.Acesso) error {
 	revisao, err := s.Produtos.Revisao(r.Context(), l.ID)
 	if err != nil {

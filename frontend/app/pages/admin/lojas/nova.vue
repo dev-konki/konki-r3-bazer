@@ -4,7 +4,7 @@ useHead({ title: 'Cadastrar loja' })
 const { avisar } = useAviso()
 const api = useApi()
 const { data: empresas, error, refresh } = await useFetch<EmpresaGerida[]>('/api/admin/empresas')
-const form = reactive({ empresaId: '', empresa: '', dono: '', email: '', nome: '', slug: '', whatsapp: '', endereco: '', cidade: '', uf: '' })
+const form = reactive({ empresaId: '', empresa: '', dono: '', email: '', nome: '', slug: '', whatsapp: '', endereco: '' })
 const slug = computed(() => criarSlug(form.slug || form.nome))
 const ocupado = ref(false)
 
@@ -52,8 +52,6 @@ async function salvar() {
       </label>
       <label class="font-medium sm:col-span-6">WhatsApp, com DDD <input v-model="form.whatsapp" type="tel" required placeholder="(11) 98888-7777" class="campo mt-1"></label>
       <label class="font-medium sm:col-span-6">Endereço <input v-model="form.endereco" maxlength="200" class="campo mt-1"></label>
-      <label class="font-medium sm:col-span-5">Cidade <input v-model="form.cidade" required maxlength="100" class="campo mt-1"></label>
-      <label class="font-medium">UF <input v-model="form.uf" required maxlength="2" class="campo mt-1 uppercase"></label>
     </section>
     <p class="mt-4 text-nevoa">A loja só aparece na vitrine depois de ter uma licença.</p>
     <button class="botao mt-4" :disabled="ocupado">Cadastrar loja</button>

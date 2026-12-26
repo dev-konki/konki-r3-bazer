@@ -72,8 +72,6 @@ async function trocarLogo(arquivo?: File) {
         <h2 class="text-lg sm:col-span-6">Localização</h2>
         <label class="font-medium sm:col-span-4">Endereço (opcional) <input v-model="form.endereco" maxlength="200" class="campo mt-1"></label>
         <label class="font-medium sm:col-span-2">Bairro (opcional) <input v-model="form.bairro" maxlength="100" class="campo mt-1"></label>
-        <label class="font-medium sm:col-span-5">Cidade <input v-model="form.cidade" required maxlength="100" class="campo mt-1"></label>
-        <label class="font-medium">UF <input v-model="form.uf" required maxlength="2" class="campo mt-1 uppercase"></label>
       </section>
       <button class="botao mt-6" :disabled="ocupado">Salvar</button>
     </form>

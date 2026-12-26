@@ -47,16 +47,18 @@ const lojasDeTeste = `
 	SELECT novas.id, s.nome, lower(s.nome), s.ordem
 	FROM novas JOIN c USING (slug), unnest(c.subcategorias) WITH ORDINALITY s (nome, ordem);
 
+	UPDATE configuracoes SET cidade = 'Vila Serena', uf = 'SP' WHERE cidade = '';
+
 	INSERT INTO empresas (id, nome, owner_id) VALUES
 		('01900000-0000-7000-8000-0000000000e1', 'Grupo Horizonte', '01900000-0000-7000-8000-000000000002'),
 		('01900000-0000-7000-8000-0000000000e2', 'Alfaia Confecções', '01900000-0000-7000-8000-000000000003')
 	ON CONFLICT DO NOTHING;
 
-	INSERT INTO lojas (id, empresa_id, nome, slug, whatsapp, cidade, uf) VALUES
-		('01900000-0000-7000-8000-0000000000a1', '01900000-0000-7000-8000-0000000000e1', 'Ateliê Aurora', 'atelie-aurora', '5500900000001', 'Vila Serena', 'SP'),
-		('01900000-0000-7000-8000-0000000000a2', '01900000-0000-7000-8000-0000000000e1', 'Trilho Street', 'trilho-street', '5500900000002', 'Vila Serena', 'SP'),
-		('01900000-0000-7000-8000-0000000000a3', '01900000-0000-7000-8000-0000000000e1', 'Primeiro Passo', 'primeiro-passo', '5500900000003', 'Porto Claro', 'SP'),
-		('01900000-0000-7000-8000-0000000000a4', '01900000-0000-7000-8000-0000000000e2', 'Alfaia', 'alfaia', '5500900000004', 'Porto Claro', 'SP')
+	INSERT INTO lojas (id, empresa_id, nome, slug, whatsapp) VALUES
+		('01900000-0000-7000-8000-0000000000a1', '01900000-0000-7000-8000-0000000000e1', 'Ateliê Aurora', 'atelie-aurora', '5500900000001'),
+		('01900000-0000-7000-8000-0000000000a2', '01900000-0000-7000-8000-0000000000e1', 'Trilho Street', 'trilho-street', '5500900000002'),
+		('01900000-0000-7000-8000-0000000000a3', '01900000-0000-7000-8000-0000000000e1', 'Primeiro Passo', 'primeiro-passo', '5500900000003'),
+		('01900000-0000-7000-8000-0000000000a4', '01900000-0000-7000-8000-0000000000e2', 'Alfaia', 'alfaia', '5500900000004')
 	ON CONFLICT DO NOTHING;
 
 	INSERT INTO licencas (loja_id, plano_id, preco_centavos, periodo_meses, inicio, fim)

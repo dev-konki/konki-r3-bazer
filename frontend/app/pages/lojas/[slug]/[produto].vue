@@ -11,7 +11,7 @@ const evento = useRequestEvent()
 if (!produto && evento) setResponseStatus(evento, 404)
 
 const { origin } = useRequestURL()
-const descricao = produto?.descricao.slice(0, 160) || `${produto?.nome ?? 'Produto'} na ${loja.nome}, em ${loja.cidade}, ${loja.uf}`
+const descricao = produto?.descricao.slice(0, 160) || `${produto?.nome ?? 'Produto'} na ${loja.nome}`
 useSeoMeta({
   title: produto ? `${produto.nome}, ${loja.nome}` : 'Produto fora da vitrine', description: descricao,
   ogTitle: produto?.nome, ogDescription: descricao, ogType: 'website', ogImage: produto?.foto ? origin + urlImagem(produto.foto, 900) : undefined,
@@ -75,7 +75,7 @@ function escolher(i: number, opcao: string) {
         <NuxtLink :to="`/lojas/${loja.slug}`" class="mt-8 flex items-center gap-4 border-t border-linha pt-6">
           <LojaMarca :loja="{ nome: loja.nome, cor: loja.cor, logo: loja.logo ? urlImagem(loja.logo, 400) : undefined }" />
           <span><span class="block font-medium underline underline-offset-4">{{ loja.nome }}</span>
-            <span class="text-sm text-nevoa">{{ [loja.endereco, loja.cidade].filter(Boolean).join(', ') }}</span></span>
+            <span class="text-sm text-nevoa">{{ [loja.endereco, loja.bairro].filter(Boolean).join(', ') }}</span></span>
         </NuxtLink>
       </div>
     </div>

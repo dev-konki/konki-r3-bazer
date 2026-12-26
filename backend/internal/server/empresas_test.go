@@ -16,7 +16,7 @@ const (
 )
 
 func lojaNova(empresa, nome string) string {
-	return fmt.Sprintf(`{%s,"nome":%q,"whatsapp":"11988887777","endereco":"Rua A, 1","cidade":"Campinas","uf":"SP"}`, empresa, nome)
+	return fmt.Sprintf(`{%s,"nome":%q,"whatsapp":"11988887777","endereco":"Rua A, 1"}`, empresa, nome)
 }
 
 func empresaNova(email string) string {

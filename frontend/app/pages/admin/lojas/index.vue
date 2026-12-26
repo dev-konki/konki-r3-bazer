@@ -12,7 +12,7 @@ const filtros: Record<string, (l: LojaGerida) => boolean> = {
   convite: l => l.empresa.dono.convitePendente,
 }
 const achadas = computed(() => (lojas.value ?? []).filter(l =>
-  semAcento(`${l.nome} ${l.cidade} ${l.empresa.nome} ${l.empresa.dono.nome} ${l.empresa.dono.email}`).includes(semAcento(busca.value.trim()))
+  semAcento(`${l.nome} ${l.empresa.nome} ${l.empresa.dono.nome} ${l.empresa.dono.email}`).includes(semAcento(busca.value.trim()))
   && (filtros[situacao.value]?.(l) ?? true)))
 </script>
 
@@ -25,7 +25,7 @@ const achadas = computed(() => (lojas.value ?? []).filter(l =>
     <p v-if="error" role="alert" class="cartao mt-6 p-8">Não deu para carregar as lojas. <button class="min-h-11 text-anil underline underline-offset-4" @click="refresh()">Tentar de novo</button></p>
     <template v-else>
       <div class="mt-6 grid gap-3 sm:grid-cols-[1fr_16rem]">
-        <input v-model="busca" type="search" class="campo" placeholder="Loja, empresa, dono ou cidade" aria-label="Buscar lojas">
+        <input v-model="busca" type="search" class="campo" placeholder="Loja, empresa ou dono" aria-label="Buscar lojas">
         <select v-model="situacao" class="campo" aria-label="Situação">
           <option value="">Todas as situações</option>
           <option value="vitrine">Na vitrine</option>
@@ -39,7 +39,7 @@ const achadas = computed(() => (lojas.value ?? []).filter(l =>
         <li v-for="l in achadas" :key="l.id" class="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 p-5">
           <div class="min-w-48 flex-1">
             <NuxtLink :to="`/admin/lojas/${l.id}`" class="font-medium underline underline-offset-4">{{ l.nome }}</NuxtLink>
-            <p class="text-sm text-nevoa">{{ l.empresa.nome }} · {{ l.cidade }}, {{ l.uf }}</p>
+            <p class="text-sm text-nevoa">{{ l.empresa.nome }}</p>
           </div>
           <div class="text-sm">
             <p :class="!l.naVitrine && 'font-medium text-alerta'">{{ situacaoLoja(l) }}</p>

@@ -28,8 +28,6 @@ type Loja struct {
 	Slug       string  `json:"slug"`
 	Whatsapp   string  `json:"whatsapp"`
 	Endereco   string  `json:"endereco"`
-	Cidade     string  `json:"cidade"`
-	UF         string  `json:"uf"`
 	Ativa      bool    `json:"ativa"`
 	Empresa    Empresa `json:"empresa"`
 	Exibir     bool    `json:"exibir"`     // escolha da própria loja
@@ -69,7 +67,7 @@ func (e *Empresas) Listar(ctx context.Context) ([]Empresa, error) {
 // Lojas devolve todas, ou só a do id informado.
 func (e *Empresas) Lojas(ctx context.Context, id string) ([]Loja, error) {
 	linhas, err := e.db.Query(ctx, `
-		SELECT l.id, l.nome, l.slug, l.whatsapp, l.endereco, l.cidade, l.uf, l.ativa, l.exibir,
+		SELECT l.id, l.nome, l.slug, l.whatsapp, l.endereco, l.ativa, l.exibir,
 			EXISTS (SELECT 1 FROM lojas_licenciadas x WHERE x.loja_id = l.id),
 			EXISTS (SELECT 1 FROM lojas_visiveis v WHERE v.id = l.id), `+colunasEmpresa+`
 		FROM lojas l JOIN empresas e ON e.id = l.empresa_id JOIN usuarios u ON u.id = e.owner_id
@@ -79,7 +77,7 @@ func (e *Empresas) Lojas(ctx context.Context, id string) ([]Loja, error) {
 		return nil, err
 	}
 	return pgx.CollectRows(linhas, func(l pgx.CollectableRow) (x Loja, err error) {
-		campos := []any{&x.ID, &x.Nome, &x.Slug, &x.Whatsapp, &x.Endereco, &x.Cidade, &x.UF, &x.Ativa, &x.Exibir, &x.Licenciada, &x.NaVitrine}
+		campos := []any{&x.ID, &x.Nome, &x.Slug, &x.Whatsapp, &x.Endereco, &x.Ativa, &x.Exibir, &x.Licenciada, &x.NaVitrine}
 		return x, l.Scan(append(campos, x.Empresa.campos()...)...)
 	})
 }
@@ -117,23 +115,12 @@ type NovaLoja struct {
 	Slug     string `json:"slug"`
 	Whatsapp string `json:"whatsapp"`
 	Endereco string `json:"endereco"`
-	Cidade   string `json:"cidade"`
-	UF       string `json:"uf"`
 }
 
 func conferirTexto(texto *string, maximo int, recusa regras.Recusa) error {
 	*texto = strings.Join(strings.Fields(*texto), " ")
 	if *texto == "" || utf8.RuneCountInString(*texto) > maximo {
 		return recusa
-	}
-	return nil
-}
-
-const estados = " AC AL AM AP BA CE DF ES GO MA MG MS MT PA PB PE PI PR RJ RN RO RR RS SC SE SP TO "
-
-func conferirUF(uf *string) error {
-	if *uf = strings.ToUpper(strings.TrimSpace(*uf)); len(*uf) != 2 || !strings.Contains(estados, " "+*uf+" ") {
-		return regras.Recusa("Informe a sigla do estado, como SP.")
 	}
 	return nil
 }
@@ -158,12 +145,6 @@ func (n *NovaLoja) conferir() error {
 	}
 	if n.Slug = slug.Criar(n.Slug); n.Slug == "" || len(n.Slug) > 100 {
 		return regras.Recusa("O endereço da página precisa de letras ou números, com até 100 caracteres.")
-	}
-	if err := conferirTexto(&n.Cidade, 100, "Informe a cidade."); err != nil {
-		return err
-	}
-	if err := conferirUF(&n.UF); err != nil {
-		return err
 	}
 	if n.Endereco = strings.Join(strings.Fields(n.Endereco), " "); utf8.RuneCountInString(n.Endereco) > 200 {
 		return regras.Recusa("O endereço pode ter até 200 letras.")
@@ -213,9 +194,9 @@ func (e *Empresas) CriarLoja(ctx context.Context, ator string, n NovaLoja) (Loja
 		}
 		// O SELECT não acha nada se a empresa informada não existe.
 		if err := tx.QueryRow(ctx, `
-			INSERT INTO lojas (empresa_id, nome, slug, whatsapp, endereco, cidade, uf)
-			SELECT id, $2, $3, $4, $5, $6, $7 FROM empresas WHERE id::text = $1 RETURNING id`,
-			empresa, n.Nome, n.Slug, n.Whatsapp, n.Endereco, n.Cidade, n.UF).Scan(&id); err != nil {
+			INSERT INTO lojas (empresa_id, nome, slug, whatsapp, endereco)
+			SELECT id, $2, $3, $4, $5 FROM empresas WHERE id::text = $1 RETURNING id`,
+			empresa, n.Nome, n.Slug, n.Whatsapp, n.Endereco).Scan(&id); err != nil {
 			return err
 		}
 		return auditoria.Registrar(ctx, tx, auditoria.Registro{Usuario: ator, Loja: id, Acao: "loja.criou", Alvo: id,

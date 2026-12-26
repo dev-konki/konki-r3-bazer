@@ -9,7 +9,7 @@ import (
 )
 
 func validos() Dados {
-	return Dados{Nome: "Loja", Cor: "#5b7a99", Whatsapp: "5511988887777", Cidade: "Campinas", UF: "SP"}
+	return Dados{Nome: "Loja", Cor: "#5b7a99", Whatsapp: "5511988887777"}
 }
 
 func TestConferirDados(t *testing.T) {
@@ -19,8 +19,6 @@ func TestConferirDados(t *testing.T) {
 	}{
 		"só o obrigatório":       {func(*Dados) {}, false},
 		"sem nome":               {func(d *Dados) { d.Nome = " " }, true},
-		"sem cidade":             {func(d *Dados) { d.Cidade = "" }, true},
-		"estado inexistente":     {func(d *Dados) { d.UF = "XX" }, true},
 		"sem WhatsApp":           {func(d *Dados) { d.Whatsapp = "" }, true},
 		"segmento da lista":      {func(d *Dados) { d.Segmento = "Streetwear" }, false},
 		"segmento desconhecido":  {func(d *Dados) { d.Segmento = "Pneus" }, true},

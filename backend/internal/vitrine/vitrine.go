@@ -25,7 +25,7 @@ type Loja struct {
 	Site      string   `json:"site"`
 	Endereco  string   `json:"endereco"`
 	Bairro    string   `json:"bairro"`
-	Cidade    string   `json:"cidade"`
+	Cidade    string   `json:"cidade"` // a mesma para todas, das configurações
 	UF        string   `json:"uf"`
 	Fotos     []string `json:"fotos"` // chaves das imagens; a primeira é a capa
 }
@@ -124,8 +124,8 @@ func (v *Vitrine) loja(ctx context.Context, slug string) (id string, l Loja, err
 			CASE WHEN 'site' = ANY (ocultos) THEN '' ELSE site END,
 			CASE WHEN 'endereco' = ANY (ocultos) THEN '' ELSE endereco END,
 			CASE WHEN 'endereco' = ANY (ocultos) THEN '' ELSE bairro END,
-			cidade, uf, ARRAY(SELECT arquivo FROM loja_imagens i WHERE i.loja_id = l.id ORDER BY i.ordem, i.id)
-		FROM lojas_visiveis l WHERE slug = $1`, slug).
+			c.cidade, c.uf, ARRAY(SELECT arquivo FROM loja_imagens i WHERE i.loja_id = l.id ORDER BY i.ordem, i.id)
+		FROM lojas_visiveis l, configuracoes c WHERE slug = $1`, slug).
 		Scan(&id, &l.Slug, &l.Nome, &l.Cor, &l.Logo, &l.Descricao, &l.Whatsapp, &l.Telefone, &l.Instagram, &l.Site,
 			&l.Endereco, &l.Bairro, &l.Cidade, &l.UF, &l.Fotos)
 	return id, l, database.Traduzir(err, "", "")

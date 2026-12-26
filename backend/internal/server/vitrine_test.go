@@ -44,8 +44,12 @@ func TestVitrineMostraALojaERespeitaOQueElaEsconde(t *testing.T) {
 			t.Errorf("%s escondido = %v", campo, l[campo])
 		}
 	}
-	if l["cidade"] == "" {
-		t.Error("a cidade sumiu")
+	if l["cidade"] != "" {
+		t.Errorf("cidade ainda não configurada = %v", l["cidade"])
+	}
+	c.executar(`UPDATE configuracoes SET cidade = 'Vila Serena', uf = 'SP'`)
+	if l = c.ver("")["loja"].(map[string]any); l["cidade"] != "Vila Serena" || l["uf"] != "SP" {
+		t.Errorf("cidade = %v, %v", l["cidade"], l["uf"])
 	}
 	c.publicar(c.comFoto("A"))
 	if p := c.ver("/produtos/a")["produto"].(map[string]any); p["precoCentavos"] != nil {
