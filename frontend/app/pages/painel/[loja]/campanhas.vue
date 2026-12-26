@@ -4,7 +4,7 @@ import { emDias } from '~/mocks/dados'
 definePageMeta({ layout: 'painel' })
 useHead({ title: 'Campanhas' })
 const loja = useLojaDoPainel()
-const { dados, produtosDaLoja } = useDados()
+const { dados, produtosDaLoja, limite, emUso, semVaga, temRecurso, plano } = useDados()
 const { registrar } = useAcoes()
 const { avisar } = useAviso()
 
@@ -14,6 +14,7 @@ const daLoja = (c: Campanha) => produtosDaLoja(loja.id).filter(p => c.produtos.i
 const opcoes = (c?: Campanha) => produtosDaLoja(loja.id).filter(p => p.publicado || c?.produtos.includes(p.id))
 
 // Campanhas da própria loja
+const incluida = computed(() => temRecurso(loja, 'campanhas'))
 const vazia = (): Campanha => ({ id: '', titulo: '', texto: '', inicio: emDias(0), fim: emDias(15), ativa: true, produtos: [] })
 const form = ref(vazia())
 const editando = ref(false)
@@ -24,6 +25,7 @@ function editar(c?: Campanha) {
 }
 function salvar() {
   const atual = original.value
+  if (semVaga(loja, 'campanhas', form.value, atual)) return avisar('Limite de campanhas do plano atingido')
   if (atual) Object.assign(atual, form.value)
   else loja.campanhas.push({ ...form.value, id: novoId(`${criarSlug(form.value.titulo) || 'campanha'}-`) })
   registrar(atual ? 'Editou a campanha da loja' : 'Criou a campanha da loja', form.value.titulo, { lojaId: loja.id })
@@ -66,32 +68,36 @@ function indicar(c: CampanhaSite, ids: string[]) {
     <section class="mt-6">
       <div class="flex flex-wrap items-center justify-between gap-4">
         <h2 class="text-2xl">Da sua loja</h2>
-        <button class="botao" :disabled="!publicados.length" @click="editar()">Criar campanha</button>
+        <button v-if="incluida" class="botao" :disabled="!publicados.length || emUso(loja, 'campanhas') >= limite(loja, 'campanhas')" @click="editar()">Criar campanha</button>
       </div>
       <p class="mt-1 text-nevoa">Aparecem no topo da página da {{ loja.nome }} e têm link próprio para divulgar.</p>
-      <ul class="mt-4 space-y-4">
-        <li v-for="c in loja.campanhas" :key="c.id" class="cartao p-5">
-          <div class="flex items-start justify-between gap-4">
-            <div>
-              <h3 class="text-xl">{{ c.titulo }}</h3>
-              <p>{{ c.texto }}</p>
-              <p class="mt-1 text-sm text-nevoa">{{ situacaoPeriodo(c) }} · {{ formatarData(c.inicio) }} a {{ formatarData(c.fim) }}</p>
+      <p v-if="!incluida" class="cartao mt-4 p-5">Campanhas próprias não estão no plano {{ plano(loja.licenca.planoId)?.nome }}. As do site, abaixo, são livres.</p>
+      <template v-else>
+        <MedidorUso rotulo="Campanhas no plano, sem contar as encerradas" :usado="emUso(loja, 'campanhas')" :limite="limite(loja, 'campanhas')" class="cartao mt-4 p-5" />
+        <ul class="mt-4 space-y-4">
+          <li v-for="c in loja.campanhas" :key="c.id" class="cartao p-5">
+            <div class="flex items-start justify-between gap-4">
+              <div>
+                <h3 class="text-xl">{{ c.titulo }}</h3>
+                <p>{{ c.texto }}</p>
+                <p class="mt-1 text-sm text-nevoa">{{ situacaoPeriodo(c) }} · {{ formatarData(c.inicio) }} a {{ formatarData(c.fim) }}</p>
+              </div>
+              <Interruptor v-model="c.ativa" :rotulo="`Campanha ${c.titulo} ativa`" />
             </div>
-            <Interruptor v-model="c.ativa" :rotulo="`Campanha ${c.titulo} ativa`" />
-          </div>
-          <CampanhaProdutos v-if="daLoja(c).length" :produtos="daLoja(c)" />
-          <p v-else class="mt-4">Sem produtos. Escolha pelo menos um para a campanha aparecer.</p>
-          <div class="mt-4 flex flex-wrap gap-3">
-            <button class="botao-leve" :aria-label="`Editar ${c.titulo}`" @click="editar(c)">Editar</button>
-            <template v-if="situacaoPeriodo(c) === 'No ar'">
-              <NuxtLink :to="`/campanhas/${c.id}`" class="botao-leve">Ver campanha</NuxtLink>
-              <BotaoCompartilhar :titulo="`${c.titulo}, ${loja.nome}`" :caminho="`/campanhas/${c.id}`" />
-            </template>
-            <button class="botao-leve text-alerta" :aria-label="`Excluir ${c.titulo}`" @click="excluir(c)">Excluir</button>
-          </div>
-        </li>
-      </ul>
-      <p v-if="!loja.campanhas.length" class="cartao p-5 text-nevoa">Nenhuma campanha própria ainda.</p>
+            <CampanhaProdutos v-if="daLoja(c).length" :produtos="daLoja(c)" />
+            <p v-else class="mt-4">Sem produtos. Escolha pelo menos um para a campanha aparecer.</p>
+            <div class="mt-4 flex flex-wrap gap-3">
+              <button class="botao-leve" :aria-label="`Editar ${c.titulo}`" @click="editar(c)">Editar</button>
+              <template v-if="situacaoPeriodo(c) === 'No ar'">
+                <NuxtLink :to="`/campanhas/${c.id}`" class="botao-leve">Ver campanha</NuxtLink>
+                <BotaoCompartilhar :titulo="`${c.titulo}, ${loja.nome}`" :caminho="`/campanhas/${c.id}`" />
+              </template>
+              <button class="botao-leve text-alerta" :aria-label="`Excluir ${c.titulo}`" @click="excluir(c)">Excluir</button>
+            </div>
+          </li>
+        </ul>
+        <p v-if="!loja.campanhas.length" class="cartao p-5 text-nevoa">Nenhuma campanha própria ainda.</p>
+      </template>
     </section>
 
     <section class="mt-10">

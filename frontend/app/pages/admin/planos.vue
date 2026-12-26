@@ -6,7 +6,7 @@ const { registrar } = useAcoes()
 const { avisar } = useAviso()
 const lojasNo = (id: string) => dados.value.lojas.filter(l => l.licenca.planoId === id).length
 const aberta = ref(false)
-const vazio = (): Plano => ({ id: '', nome: '', ativo: true, precoCentavos: 0, periodo: 'mês', recursos: [], limites: { produtos: 20, usuarios: 3, imagens: 5, armazenamentoMb: 300, lojas: 3, categorias: 0, importacao: 0, colecoes: 3 } })
+const vazio = (): Plano => ({ id: '', nome: '', ativo: true, precoCentavos: 0, periodo: 'mês', recursos: [], limites: { produtos: 20, usuarios: 3, imagens: 5, armazenamentoMb: 300, lojas: 3, categorias: 0, importacao: 0, colecoes: 3, campanhas: 2, promocoes: 2, cupons: 2 } })
 const form = ref(vazio())
 const preco = ref('')
 function abrir(p?: Plano) {

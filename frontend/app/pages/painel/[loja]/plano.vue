@@ -2,7 +2,7 @@
 definePageMeta({ layout: 'painel' })
 useHead({ title: 'Plano' })
 const loja = useLojaDoPainel()
-const { dados, plano, limite, uso, temRecurso } = useDados()
+const { dados, plano, limite, uso, emUso, temRecurso } = useDados()
 const { notificar } = useAcoes()
 const { avisar } = useAviso()
 const atual = computed(() => plano(loja.licenca.planoId))
@@ -28,6 +28,7 @@ function pedir(p: Plano) {
       <MedidorUso rotulo="Usuários da equipe" :usado="uso(loja).usuarios" :limite="uso(loja).limiteUsuarios" />
       <MedidorUso rotulo="Armazenamento em MB" :usado="uso(loja).armazenamento" :limite="uso(loja).limiteArmazenamento" />
       <MedidorUso rotulo="Coleções" :usado="loja.colecoes.length" :limite="limite(loja, 'colecoes')" />
+      <MedidorUso v-for="q in (['campanhas', 'promocoes', 'cupons'] as const).filter(q => temRecurso(loja, q))" :key="q" :rotulo="nomesLimites[q]" :usado="emUso(loja, q)" :limite="limite(loja, q)" />
       <MedidorUso rotulo="Lojas da empresa" :usado="irmas" :limite="limite(loja, 'lojas')" />
     </section>
     <section class="cartao mt-6 p-5">

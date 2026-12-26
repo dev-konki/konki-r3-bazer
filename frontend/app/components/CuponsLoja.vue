@@ -1,7 +1,7 @@
 <script setup lang="ts">
-defineProps<{ cupons: Cupom[] }>()
+defineProps<{ cupons: (Cupom | CupomSite)[] }>()
 const { avisar } = useAviso()
-const { descreverAlcance } = useDados()
+const { dados, descreverAlcance } = useDados()
 async function copiar(codigo: string) {
   try {
     await navigator.clipboard.writeText(codigo)
@@ -20,6 +20,7 @@ async function copiar(codigo: string) {
         <div>
           <p class="font-titulo text-xl font-semibold">{{ c.codigo }}</p>
           <p class="font-medium">{{ descreverDesconto(c.desconto) }}</p>
+          <p v-if="'lojas' in c" class="text-sm">Cupom da {{ dados.configuracoes.nome }}</p>
           <p class="text-sm text-nevoa">{{ condicoesCupom(c, descreverAlcance(c)) }}</p>
         </div>
         <button type="button" class="botao-leve" :aria-label="`Copiar o cupom ${c.codigo}`" @click="copiar(c.codigo)">Copiar</button>

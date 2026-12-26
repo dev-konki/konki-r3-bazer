@@ -59,10 +59,13 @@ export function useDados() {
   }
   /** Preço antes da promoção. Nulo quando não há promoção à vista. */
   const precoAntes = (p: Produto) => precoPublico(p) !== null && promocaoDe(p) ? p.precoCentavos : null
+  /** Os próprios e os da plataforma de que a loja participa. */
+  const cuponsDaLoja = (l: Loja): (Cupom | CupomSite)[] =>
+    temRecurso(l, 'cupons') ? [...l.cupons, ...dados.value.cupons.filter(c => c.lojas.includes(l.id))] : []
   const cuponsPublicos = (l: Loja) =>
-    temRecurso(l, 'cupons') ? l.cupons.filter(c => c.publico && situacaoCupom(c) === 'Valendo') : []
+    cuponsDaLoja(l).filter(c => c.publico && situacaoCupom(c) === 'Valendo')
   const acharCupom = (l: Loja, codigo: string) =>
-    temRecurso(l, 'cupons') ? l.cupons.find(c => c.codigo === lerCodigo(codigo)) : undefined
+    cuponsDaLoja(l).find(c => c.codigo === lerCodigo(codigo))
   /** Por que o cupom não pode ser usado, ou vazio se pode. */
   function problemaCupom(c: Cupom, p?: Produto) {
     const situacao = situacaoCupom(c)
@@ -81,7 +84,7 @@ export function useDados() {
   const campanhasDe = (espaco: CampanhaSite['espaco']) =>
     dados.value.campanhas.filter(c => c.espaco === espaco && campanhaVisivel(c))
   /** Campanhas da própria loja. Aparecem só na página dela. */
-  const campanhasDaLoja = (l: Loja) => l.campanhas.filter(campanhaVisivel)
+  const campanhasDaLoja = (l: Loja) => temRecurso(l, 'campanhas') ? l.campanhas.filter(campanhaVisivel) : []
   const avaliacoesDe = (lojaId: string) => dados.value.avaliacoes.filter(a => a.lojaId === lojaId && a.visivel)
   const nota = (lojaId: string) => {
     const l = avaliacoesDe(lojaId)
@@ -99,6 +102,11 @@ export function useDados() {
     if (!estado || estado === 'desligado' || estado === 'descontinuado') return false
     return l.licenca.recursos[id] ?? (estado === 'ativo' && !!plano(l.licenca.planoId)?.recursos.includes(id))
   }
+  /** Campanhas, promoções e cupons próprios. Os encerrados não ocupam o limite. */
+  const emUso = (l: Loja, qual: 'campanhas' | 'promocoes' | 'cupons') => l[qual].filter(x => situacaoPeriodo(x) !== 'Encerrada').length
+  /** Criar, ou reabrir um encerrado, passaria do limite do plano? */
+  const semVaga = (l: Loja, qual: 'campanhas' | 'promocoes' | 'cupons', novo: { inicio: string, fim: string, ativa: boolean }, atual?: typeof novo) =>
+    (!atual || situacaoPeriodo(atual) === 'Encerrada') && situacaoPeriodo(novo) !== 'Encerrada' && emUso(l, qual) >= limite(l, qual)
   const armazenamentoMb = (lojaId: string) =>
     Math.round(produtosDaLoja(lojaId).flatMap(p => p.fotos).reduce((s, f) => s + f.tamanhoKb, 0) / 102.4) / 10
   const uso = (l: Loja) => ({
@@ -112,7 +120,7 @@ export function useDados() {
 
   return {
     dados, loja, produto, empresa, plano, categoriaDe, subcategoria, categoriasAtivas,
-    lojaVisivel, lojasVisiveis, produtosVisiveis, precoPublico, precoAntes, promocaoDe, valeNoProduto, entraNaPromocao, descreverAlcance, cuponsPublicos, acharCupom, problemaCupom, ehNovidade, produtosDaCampanha, campanhasDe, campanhasDaLoja, avaliacoesDe, nota,
-    produtosDaLoja, limite, temRecurso, uso,
+    lojaVisivel, lojasVisiveis, produtosVisiveis, precoPublico, precoAntes, promocaoDe, valeNoProduto, entraNaPromocao, descreverAlcance, cuponsDaLoja, cuponsPublicos, acharCupom, problemaCupom, ehNovidade, produtosDaCampanha, campanhasDe, campanhasDaLoja, avaliacoesDe, nota,
+    produtosDaLoja, limite, temRecurso, uso, emUso, semVaga,
   }
 }

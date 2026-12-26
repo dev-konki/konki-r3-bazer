@@ -12,6 +12,7 @@ export interface Dados {
   avaliacoes: Avaliacao[]
   denuncias: Denuncia[]
   campanhas: CampanhaSite[]
+  cupons: CupomSite[]
   auditoria: Registro[]
   notificacoes: Notificacao[]
   chamados: Chamado[]
@@ -84,7 +85,7 @@ const pessoa = (id: string, nome: string, cargo: string, permissoes: Permissao[]
   id, nome, cargo, permissoes, email: `${criarSlug(nome.split(' ')[0]!)}@exemplo.com`, bloqueado: false, convitePendente: false,
 })
 
-const todosRecursos = ['skus', 'importacao', 'colecoes', 'banners', 'promocoes', 'cupons', 'estatisticas']
+const todosRecursos = ['skus', 'importacao', 'colecoes', 'banners', 'campanhas', 'promocoes', 'cupons', 'estatisticas']
 
 export const dadosIniciais: Dados = {
   categorias: [
@@ -106,18 +107,19 @@ export const dadosIniciais: Dados = {
     { id: 'importacao', nome: 'Importação e exportação', descricao: 'Cadastro e atualização de produtos por CSV.', estado: 'ativo' },
     { id: 'colecoes', nome: 'Coleções', descricao: 'Grupos de produtos com link próprio.', estado: 'ativo' },
     { id: 'banners', nome: 'Banners da loja', descricao: 'Avisos e lançamentos no topo da página da loja.', estado: 'ativo' },
+    { id: 'campanhas', nome: 'Campanhas da loja', descricao: 'Campanhas próprias, na página da loja e por link. Participar das campanhas do site é livre.', estado: 'ativo' },
     { id: 'promocoes', nome: 'Promoções', descricao: 'Preço com desconto na vitrine, por período.', estado: 'ativo' },
     { id: 'cupons', nome: 'Cupons de desconto', descricao: 'Códigos que o consumidor apresenta à loja.', estado: 'ativo' },
     { id: 'estatisticas', nome: 'Estatísticas', descricao: 'Visitas, cliques e produtos mais vistos.', estado: 'ativo' },
     { id: 'provador', nome: 'Provador virtual', descricao: 'Teste com poucas lojas, liberado uma a uma.', estado: 'experimental' },
   ],
   planos: [
-    { id: 'arara', nome: 'Arara', ativo: true, periodo: 'mês', precoCentavos: 4990, recursos: ['skus', 'colecoes', 'promocoes'],
-      limites: { produtos: 5, usuarios: 2, imagens: 4, armazenamentoMb: 100, lojas: 3, categorias: 0, importacao: 0, colecoes: 2 } },
+    { id: 'arara', nome: 'Arara', ativo: true, periodo: 'mês', precoCentavos: 4990, recursos: ['skus', 'colecoes', 'campanhas', 'promocoes'],
+      limites: { produtos: 5, usuarios: 2, imagens: 4, armazenamentoMb: 100, lojas: 3, categorias: 0, importacao: 0, colecoes: 2, campanhas: 1, promocoes: 1, cupons: 0 } },
     { id: 'vitrine', nome: 'Vitrine', ativo: true, periodo: 'mês', precoCentavos: 9990, recursos: todosRecursos,
-      limites: { produtos: 50, usuarios: 5, imagens: 8, armazenamentoMb: 1000, lojas: 5, categorias: 5, importacao: 100, colecoes: 10 } },
+      limites: { produtos: 50, usuarios: 5, imagens: 8, armazenamentoMb: 1000, lojas: 5, categorias: 5, importacao: 100, colecoes: 10, campanhas: 5, promocoes: 5, cupons: 5 } },
     { id: 'galeria', nome: 'Galeria', ativo: true, periodo: 'mês', precoCentavos: 24990, recursos: todosRecursos,
-      limites: { produtos: 300, usuarios: 15, imagens: 12, armazenamentoMb: 5000, lojas: 20, categorias: 20, importacao: 1000, colecoes: 50 } },
+      limites: { produtos: 300, usuarios: 15, imagens: 12, armazenamentoMb: 5000, lojas: 20, categorias: 20, importacao: 1000, colecoes: 50, campanhas: 30, promocoes: 30, cupons: 30 } },
   ],
   empresas: [
     { id: 'e1', nome: 'Grupo Horizonte', dono: 'Helena Prado', email: 'helena@exemplo.com' },
@@ -155,8 +157,8 @@ export const dadosIniciais: Dados = {
       campanhas: [{ id: 'semana-rua', titulo: 'Semana da rua', texto: 'Camiseta e cargo para montar o look inteiro.', inicio: emDias(-2), fim: emDias(12), ativa: true, produtos: ['p7', 'p8'] }],
       promocoes: [{ id: 'pr1', nome: 'Troca de estação', desconto: { tipo: 'percentual', quanto: 20 }, alcance: 'produtos', categorias: [], subcategorias: [], produtos: ['p9', 'p10'], inicio: emDias(-3), fim: emDias(10), ativa: true }],
       cupons: [
-        { id: 'cp1', codigo: 'RUA10', desconto: { tipo: 'percentual', quanto: 10 }, alcance: 'loja', categorias: [], subcategorias: [], produtos: [], inicio: emDias(-20), fim: emDias(25), ativa: true, minimoCentavos: 10000, limiteUsos: 50, usos: 18, publico: true, comPromocao: false },
-        { id: 'cp2', codigo: 'VOLTA30', desconto: { tipo: 'valor', quanto: 3000 }, alcance: 'loja', categorias: [], subcategorias: [], produtos: [], inicio: emDias(-5), fim: emDias(40), ativa: true, minimoCentavos: 15000, limiteUsos: 20, usos: 4, publico: false, comPromocao: true },
+        { id: 'cp1', codigo: 'RUA10', desconto: { tipo: 'percentual', quanto: 10 }, alcance: 'loja', categorias: [], subcategorias: [], produtos: [], inicio: emDias(-20), fim: emDias(25), ativa: true, minimoCentavos: 10000, limiteUsos: 50, usos: 18, limitePorPessoa: 1, usosPorTelefone: {}, publico: true, comPromocao: false },
+        { id: 'cp2', codigo: 'VOLTA30', desconto: { tipo: 'valor', quanto: 3000 }, alcance: 'loja', categorias: [], subcategorias: [], produtos: [], inicio: emDias(-5), fim: emDias(40), ativa: true, minimoCentavos: 15000, limiteUsos: 20, usos: 4, limitePorPessoa: null, usosPorTelefone: {}, publico: false, comPromocao: true },
       ],
     }),
     novaLoja({
@@ -215,6 +217,9 @@ export const dadosIniciais: Dados = {
   campanhas: [
     { id: 'festas', titulo: 'Roupa para as festas', texto: 'Peças das lojas da região para o fim de ano.', espaco: 'inicio-topo', inicio: emDias(-10), fim: emDias(20), ativa: true, maximoPorLoja: 4, produtos: ['p5', 'p1', 'p15', 'p16'] },
     { id: 'algodao', titulo: 'Tudo em algodão', texto: 'Camisetas, camisas e shorts para o dia a dia.', espaco: 'inicio-meio', inicio: emDias(-5), fim: emDias(40), ativa: true, maximoPorLoja: 3, produtos: ['p7', 'p13', 'p15'] },
+  ],
+  cupons: [
+    { id: 'cs1', codigo: 'KONKI5', desconto: { tipo: 'percentual', quanto: 5 }, alcance: 'loja', categorias: [], subcategorias: [], produtos: [], inicio: emDias(-6), fim: emDias(30), ativa: true, minimoCentavos: null, limiteUsos: 500, usos: 9, limitePorPessoa: 1, usosPorTelefone: {}, publico: true, comPromocao: true, lojas: ['alfaia'], usosPorLoja: { alfaia: 9 } },
   ],
   auditoria: [
     { id: 'r1', quando: 'há 2 dias', quem: 'Rita Campos', acao: 'Cadastrou a loja', alvo: 'Brisa', lojaId: 'brisa' },

@@ -1,6 +1,6 @@
 # Telas
 
-> **Situação: proposta.** O protótipo mostra o sistema inteiro para discussão, inclusive itens fora da primeira versão. Usa dados fictícios de `frontend/app/mocks/dados.ts`. As alterações valem até recarregar a página, e nada chega à API.
+> **Situação: proposta.** O protótipo mostra o sistema inteiro para discussão, inclusive itens fora da primeira versão, definida em [visao-geral.md](visao-geral.md). Usa dados fictícios de `frontend/app/mocks/dados.ts`. As alterações valem até recarregar a página, e nada chega à API.
 
 A faixa no topo troca entre consumidor, dono e administrador. No painel da loja, "Usar como" mostra o que cada pessoa da equipe consegue fazer.
 
@@ -34,7 +34,7 @@ A faixa no topo troca entre consumidor, dono e administrador. No painel da loja,
 | `/painel/[loja]/banners` | Banners e lançamentos |
 | `/painel/[loja]/campanhas` | Campanhas próprias da loja, e indicação de produtos para as campanhas do site |
 | `/painel/[loja]/promocoes` | Promoções por período, na loja toda, por categoria ou em produtos escolhidos |
-| `/painel/[loja]/cupons` | Conferência e registro de uso; criação de cupons para quem tem permissão |
+| `/painel/[loja]/cupons` | Conferência e registro de uso; criação de cupons e adesão aos da plataforma, para quem tem permissão |
 | `/painel/[loja]/publicacao` | O que aparece para o consumidor |
 | `/painel/[loja]/estatisticas` | Visitas, cliques e compartilhamentos |
 | `/painel/[loja]/equipe` | Convites, perfis e permissões |
@@ -58,7 +58,7 @@ A faixa no topo troca entre consumidor, dono e administrador. No painel da loja,
 | `/admin/licencas` | Vencimentos, renovação e histórico |
 | `/admin/funcionalidades` | Situação de cada funcionalidade e planos que a incluem |
 | `/admin/campanhas` | Campanhas do site por espaço e período, com as lojas participantes; consulta das campanhas das lojas; lojas e produtos em destaque |
-| `/admin/descontos` | Consulta das promoções e dos cupons das lojas |
+| `/admin/descontos` | Cupons da plataforma, e consulta das promoções e dos cupons das lojas |
 | `/admin/relatorios` | Crescimento, acessos e uso |
 | `/admin/categorias` | Categorias, subcategorias e tags sugeridas |
 | `/admin/auditoria` | Alterações com valor anterior e novo, e sessões |
@@ -76,6 +76,7 @@ A faixa no topo troca entre consumidor, dono e administrador. No painel da loja,
 
 - Login, senhas, bloqueio de acesso e sessões
 - Envio de e-mails
+- Exclusão automática dos telefones quando o cupom vence
 - Distância até a loja (valores fixos)
 - Armazenamento, redimensionamento e miniaturas das imagens
 - Importação de `.xlsx` (só CSV)

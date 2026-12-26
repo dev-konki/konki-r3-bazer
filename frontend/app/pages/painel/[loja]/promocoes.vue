@@ -4,7 +4,7 @@ import { emDias } from '~/mocks/dados'
 definePageMeta({ layout: 'painel' })
 useHead({ title: 'Promoções' })
 const loja = useLojaDoPainel()
-const { produtosDaLoja, valeNoProduto, entraNaPromocao, descreverAlcance } = useDados()
+const { produtosDaLoja, valeNoProduto, entraNaPromocao, descreverAlcance, limite, emUso, semVaga } = useDados()
 const { registrar } = useAcoes()
 const { avisar } = useAviso()
 const comPreco = computed(() => produtosDaLoja(loja.id).filter(p => p.precoCentavos !== null))
@@ -29,6 +29,7 @@ const erro = computed(() => {
 })
 function salvar() {
   const atual = loja.promocoes.find(r => r.id === form.value.id)
+  if (semVaga(loja, 'promocoes', form.value, atual)) return avisar('Limite de promoções do plano atingido')
   if (atual) Object.assign(atual, form.value)
   else loja.promocoes.push({ ...form.value, id: novoId('pr') })
   registrar(atual ? 'Editou a promoção' : 'Criou a promoção', form.value.nome, { lojaId: loja.id, para: descreverDesconto(form.value.desconto) })
@@ -46,10 +47,11 @@ function excluir(r: Promocao) {
   <div>
     <div class="flex flex-wrap items-center justify-between gap-4">
       <h1 class="text-3xl">Promoções</h1>
-      <button class="botao" @click="abrir()">Criar promoção</button>
+      <button class="botao" :disabled="emUso(loja, 'promocoes') >= limite(loja, 'promocoes')" @click="abrir()">Criar promoção</button>
     </div>
     <p class="mt-1 text-nevoa">O preço muda na vitrine durante o período e volta sozinho no fim. Se duas valerem para o mesmo produto, fica o menor preço.</p>
-    <ul class="mt-6 space-y-4">
+    <MedidorUso rotulo="Promoções no plano, sem contar as encerradas" :usado="emUso(loja, 'promocoes')" :limite="limite(loja, 'promocoes')" class="cartao mt-6 p-5" />
+    <ul class="mt-4 space-y-4">
       <li v-for="r in loja.promocoes" :key="r.id" class="cartao p-5">
         <div class="flex items-start justify-between gap-4">
           <div>
@@ -72,7 +74,7 @@ function excluir(r: Promocao) {
         </div>
       </li>
     </ul>
-    <p v-if="!loja.promocoes.length" class="cartao p-8 text-nevoa">Nenhuma promoção ainda.</p>
+    <p v-if="!loja.promocoes.length" class="cartao mt-4 p-8 text-nevoa">Nenhuma promoção ainda.</p>
     <Janela v-model="aberta" :titulo="form.id ? 'Editar promoção' : 'Criar promoção'">
       <form class="mt-4 grid grid-cols-2 gap-4" @submit.prevent="salvar">
         <label class="col-span-2 font-medium">Nome <input v-model="form.nome" required maxlength="60" class="campo mt-1"></label>

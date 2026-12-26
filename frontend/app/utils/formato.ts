@@ -87,6 +87,9 @@ export const nomesLimites: Record<Limite, string> = {
   categorias: 'Categorias personalizadas',
   importacao: 'Linhas por importação',
   colecoes: 'Coleções',
+  campanhas: 'Campanhas da loja',
+  promocoes: 'Promoções',
+  cupons: 'Cupons',
 }
 
 export const nomesSituacaoLoja: Record<SituacaoLoja, string> = {

@@ -65,7 +65,10 @@
 
 - **Quem usa:** loja
 - **O que faz:** a loja cria campanhas próprias, com período e produtos dela, divulgadas na página da loja e por link.
-- **Regras:** não aparecem no restante do site.
+- **Regras:**
+  - Não aparecem no restante do site.
+  - Existem ao lado dos banners, que são avisos sem período nem produtos.
+  - A disponibilidade e a quantidade dependem do plano. Participar das campanhas do site é livre.
 
 ### Promoções
 
@@ -77,6 +80,7 @@
   - Por categoria, a loja escolhe categorias inteiras ou só algumas subcategorias. Produtos que entrarem depois também valem.
   - No cadastro, a loja indica se o produto aceita promoções. Quando não aceita, fica fora de todas, inclusive as da loja toda.
   - Produto sem preço não entra em promoção.
+  - A disponibilidade e a quantidade dependem do plano. As encerradas não contam.
 
 ### Cupons de desconto
 
@@ -88,12 +92,15 @@
   - Pode aparecer na página da loja ou funcionar só para quem tem o código.
   - A loja decide se o cupom soma com promoções.
   - No cadastro, a loja indica se o produto aceita cupons. Quando não aceita, recusa todos. É uma escolha separada da de promoções.
+  - O cupom pode ter limite por pessoa. A loja pede o telefone ao registrar o uso, e os telefones são apagados assim que o cupom vence.
+  - A disponibilidade e a quantidade dependem do plano. Os vencidos não contam.
+  - A plataforma também cria cupons. Cada loja que tem cupons no plano decide se aceita, e os limites somam todas as lojas. O desconto é pago pela loja.
   - Criar promoções e cupons exige uma permissão própria. Conferir cupom e registrar uso está aberto a toda a equipe.
 
 ### Licenças
 
 - **Quem usa:** plataforma
-- **O que faz:** define quantos produtos publicados e usuários cada loja pode ter.
+- **O que faz:** define quantos produtos publicados, usuários, campanhas, promoções e cupons cada loja pode ter.
 - **Regras:**
   - Ao vencer, a loja tem alguns dias de tolerância.
   - Depois da tolerância, a página e os produtos ficam escondidos. Nada é apagado, e tudo volta com a renovação.
@@ -111,14 +118,9 @@
 
 ### Levantadas pelo protótipo
 
-9. O consumidor terá conta? E avaliações de lojas? _No protótipo, as duas podem ser desligadas._
-10. Existe aprovação de lojas se só a plataforma as cadastra? Ou haverá autocadastro?
-11. A plataforma analisa os produtos antes de publicar? _No protótipo, vem desligado._
-12. As lojas poderão ter categorias personalizadas? Hoje a regra diz que só a plataforma as define.
-13. Quais telas do protótipo entram na primeira versão?
-14. Como a página inicial vai destacar as melhores lojas e os melhores produtos? _Será trabalhada de outra forma. Até lá, o protótipo mantém os destaques escolhidos pela plataforma._
-15. As campanhas da loja estão em todos os planos? Têm limite de quantidade? _No protótipo, estão em todos e sem limite._
-16. Os banners da loja continuam, ou as campanhas próprias os substituem? _No protótipo, existem os dois._
-17. Haverá cupons da plataforma, válidos em várias lojas? Quem pagaria o desconto? _No protótipo, só a loja cria cupons._
-18. Promoções e cupons variam por plano? _No protótipo, promoções estão em todos, e cupons a partir do Vitrine._
-19. O cupom pode ter limite por consumidor? _Depende de o consumidor ter conta ou se identificar. No protótipo, há só o limite total._
+9. Existe aprovação de lojas se só a plataforma as cadastra? Ou haverá autocadastro?
+10. A plataforma analisa os produtos antes de publicar? _No protótipo, vem desligado._
+11. As lojas poderão ter categorias personalizadas? Hoje a regra diz que só a plataforma as define.
+12. Como a página inicial vai destacar as melhores lojas e os melhores produtos? _Será trabalhada de outra forma. Até lá, o protótipo mantém os destaques escolhidos pela plataforma._
+13. Quantas campanhas, promoções e cupons cada plano permite? _Os números do protótipo são exemplos._
+14. Em que versão entram as telas ainda sem posição? _Lista em [visao-geral.md](visao-geral.md)._

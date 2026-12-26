@@ -1,8 +1,8 @@
 <script setup lang="ts">
 const rota = useRoute()
-const { dados, lojasVisiveis, produtosDaCampanha } = useDados()
+const { dados, lojasVisiveis, produtosDaCampanha, temRecurso } = useDados()
 /** Preenchida quando a campanha é de uma loja só. */
-const loja = computed(() => lojasVisiveis.value.find(l => l.campanhas.some(c => c.id === rota.params.id)))
+const loja = computed(() => lojasVisiveis.value.find(l => temRecurso(l, 'campanhas') && l.campanhas.some(c => c.id === rota.params.id)))
 const campanha = computed(() => (loja.value?.campanhas ?? dados.value.campanhas).find(c => c.id === rota.params.id && situacaoPeriodo(c) === 'No ar'))
 if (!campanha.value) throw createError({ statusCode: 404, message: 'Campanha não encontrada', fatal: true })
 useSeoMeta({ title: () => campanha.value?.titulo, description: () => campanha.value?.texto })

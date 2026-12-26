@@ -80,7 +80,7 @@ export interface Produto {
   cor: string
 }
 
-export type Limite = 'produtos' | 'usuarios' | 'imagens' | 'armazenamentoMb' | 'lojas' | 'categorias' | 'importacao' | 'colecoes'
+export type Limite = 'produtos' | 'usuarios' | 'imagens' | 'armazenamentoMb' | 'lojas' | 'categorias' | 'importacao' | 'colecoes' | 'campanhas' | 'promocoes' | 'cupons'
 
 export interface Plano {
   id: string
@@ -255,11 +255,20 @@ export interface Cupom extends RegraDesconto {
   codigo: string
   minimoCentavos: number | null
   limiteUsos: number | null
+  limitePorPessoa: number | null
+  /** Usos por telefone. Só é guardado quando há limite por pessoa. */
+  usosPorTelefone: Record<string, number>
   usos: number
   /** Aparece na página da loja. Senão, só funciona para quem digitar o código. */
   publico: boolean
   /** Soma com o preço de promoção. */
   comPromocao: boolean
+}
+
+/** Cupom da plataforma. Vale nas lojas que aceitarem participar. */
+export interface CupomSite extends Cupom {
+  lojas: string[]
+  usosPorLoja: Record<string, number>
 }
 
 export interface Registro {

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /** Desconto, período e produtos: a parte comum de promoções e cupons. */
 const regra = defineModel<Promocao | Cupom>({ required: true })
-const props = defineProps<{ produtos: Produto[] }>()
+const props = defineProps<{ produtos: Produto[], semProdutos?: boolean }>()
 const { categoriasAtivas, categoriaDe } = useDados()
 /** Só as categorias em que a loja tem produto, mais as já escolhidas. */
 const categorias = computed(() => categoriasAtivas.value.map(c => ({
@@ -28,7 +28,7 @@ watch([texto, () => regra.value.desconto.tipo], () => {
   <label class="font-medium">Início <input v-model="regra.inicio" type="date" required class="campo mt-1"></label>
   <label class="font-medium">Fim <input v-model="regra.fim" type="date" required :min="regra.inicio" class="campo mt-1"></label>
   <label class="col-span-2 font-medium">Vale para
-    <select v-model="regra.alcance" class="campo mt-1"><option value="loja">Loja toda</option><option value="categorias">Categorias</option><option value="produtos">Produtos específicos</option></select>
+    <select v-model="regra.alcance" class="campo mt-1"><option value="loja">{{ semProdutos ? 'Todos os produtos' : 'Loja toda' }}</option><option value="categorias">Categorias</option><option v-if="!semProdutos" value="produtos">Produtos específicos</option></select>
   </label>
   <fieldset v-if="regra.alcance === 'categorias'" class="col-span-2">
     <legend class="font-medium">Categorias</legend>

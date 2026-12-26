@@ -1,6 +1,6 @@
 <script setup lang="ts">
 const rota = useRoute('lojas-slug-produto')
-const { lojasVisiveis, produtosVisiveis, categoriaDe, subcategoria, precoPublico, temRecurso } = useDados()
+const { lojasVisiveis, produtosVisiveis, categoriaDe, subcategoria, precoPublico, temRecurso, cuponsDaLoja } = useDados()
 const { marcarVisto } = useConsumidor()
 const loja = computed(() => lojasVisiveis.value.find(l => l.slug === rota.params.slug))
 const produto = computed(() => produtosVisiveis.value.find(p => p.lojaId === loja.value?.id && p.slug === rota.params.produto))
@@ -71,7 +71,7 @@ const outros = computed(() => produtosVisiveis.value.filter(p => p.lojaId === lo
           </div>
         </dl>
         <p v-if="sku" class="mt-3 text-sm text-nevoa">Código {{ sku.codigo }}</p>
-        <CupomProduto v-if="temRecurso(loja, 'cupons') && loja.cupons.length" v-model="cupom" :loja="loja" :produto="produto" class="mt-6" />
+        <CupomProduto v-if="cuponsDaLoja(loja).length" v-model="cupom" :loja="loja" :produto="produto" class="mt-6" />
         <LojaContatos :loja="loja" :produto="produto" :escolha="escolha.filter(Boolean).join(', ')" :cupom="cupom?.codigo" class="mt-8" />
         <div class="mt-2 flex gap-2">
           <BotaoFavorito tipo="produtos" :id="produto.id" :nome="produto.nome" />
