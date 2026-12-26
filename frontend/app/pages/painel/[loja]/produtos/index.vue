@@ -21,6 +21,7 @@ watch([busca, situacao], () => { pagina.value = 1 }, { flush: 'sync' })
 const { data, error, status, refresh } = await useFetch<PaginaProdutos>(`/api${caminho}`, {
   query: { busca, situacao, pagina }, immediate: pode('produtos.editar'),
 })
+const { data: revisao } = await useFetch<RevisaoVitrine>(`/api/lojas/${loja.id}/vitrine/revisao`, { immediate: pode('produtos.publicar') })
 const ocupado = ref(false)
 const paginas = computed(() => Math.max(1, Math.ceil((data.value?.total ?? 0) / (data.value?.porPagina ?? 1))))
 const filtrando = computed(() => busca.value !== '' || situacao.value !== '')
@@ -75,6 +76,10 @@ async function excluir() {
         <button class="min-h-11 underline underline-offset-4" @click="situacao = 'vencendo'">Ver e renovar</button>
       </p>
     </template>
+    <p v-if="revisao?.necessaria" class="mt-4 rounded-md bg-etiqueta px-4 py-3">
+      Em {{ formatarData(revisao.inicio) }} começa o plano {{ revisao.plano }}, que aceita {{ contar(revisao.limite, 'produto', 'produtos') }} na vitrine.
+      <NuxtLink :to="`/painel/${loja.slug}/produtos/revisao`" class="underline underline-offset-4">{{ revisao.escolheu ? 'Rever a escolha' : 'Escolher os que ficam' }}</NuxtLink>
+    </p>
     <div class="mt-6 grid gap-3 sm:grid-cols-[1fr_14rem]">
       <input v-model="digitado" type="search" maxlength="100" class="campo" placeholder="Nome, marca ou referência" aria-label="Buscar produtos da loja">
       <select v-model="situacao" class="campo" aria-label="Mostrar">

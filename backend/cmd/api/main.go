@@ -85,6 +85,8 @@ func run() error {
 		ReadHeaderTimeout: 5 * time.Second,
 	}
 
+	go ajustarVitrines(ctx, api.Produtos)
+
 	errCh := make(chan error, 1)
 	go func() {
 		slog.Info("api no ar", "addr", srv.Addr)
@@ -103,4 +105,20 @@ func run() error {
 	shutdownCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
 	return srv.Shutdown(shutdownCtx)
+}
+
+// ajustarVitrines aplica o limite das licenças que começaram. Ao abrir a API e a cada 5 minutos.
+func ajustarVitrines(ctx context.Context, p *produtos.Produtos) {
+	for {
+		if n, err := p.AjustarAoPlano(ctx); err != nil && ctx.Err() == nil {
+			slog.Error("ajustar vitrines ao plano", "error", err)
+		} else if n > 0 {
+			slog.Info("vitrines ajustadas ao plano", "produtos", n)
+		}
+		select {
+		case <-ctx.Done():
+			return
+		case <-time.After(5 * time.Minute):
+		}
+	}
 }

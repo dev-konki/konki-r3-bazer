@@ -56,3 +56,23 @@ func (s *Servidor) mudarConfiguracoes(w http.ResponseWriter, r *http.Request, u 
 	}
 	return feito(w, s.Produtos.MudarPrazo(r.Context(), u.ID, corpo.DiasPublicacao))
 }
+
+func (s *Servidor) verRevisao(w http.ResponseWriter, r *http.Request, _ contas.Usuario, l contas.Acesso) error {
+	revisao, err := s.Produtos.Revisao(r.Context(), l.ID)
+	if err != nil {
+		return err
+	}
+	writeJSON(w, http.StatusOK, revisao)
+	return nil
+}
+
+func (s *Servidor) escolherQuemFica(w http.ResponseWriter, r *http.Request, u contas.Usuario, l contas.Acesso) error {
+	var corpo struct {
+		escolhidos
+		LicencaID string `json:"licencaId"`
+	}
+	if err := ler(w, r, &corpo); err != nil {
+		return err
+	}
+	return feito(w, s.Produtos.Escolher(r.Context(), u.ID, l.ID, corpo.LicencaID, corpo.IDs))
+}

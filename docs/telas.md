@@ -28,6 +28,7 @@ Os painéis pedem login. As contas de teste estão em [contas-de-teste.md](conta
 | `/painel/[loja]/produtos` | Produtos: publicar, destacar, ordenar, duplicar, excluir e alterar vários |
 | `/painel/[loja]/produtos/[id]` | Cadastro e edição, com fotos, tags, características e variações (`novo` para cadastrar) |
 | `/painel/[loja]/colecoes` | Coleções |
+| `/painel/[loja]/produtos/revisao` | Escolha dos produtos que ficam quando começa um plano menor |
 | `/painel/[loja]/imagens` | Imagens e armazenamento |
 | `/painel/[loja]/importar` | Importação com conferência de erros, e exportação em CSV |
 | `/painel/[loja]/dados` | Logotipo, identificação, contatos e localização da loja |

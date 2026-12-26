@@ -478,3 +478,14 @@ export interface TagGerida {
   sugerida: boolean
   produtos: number
 }
+
+/** O que fica na vitrine quando a próxima licença começar. */
+export interface RevisaoVitrine {
+  necessaria: boolean
+  licencaId: string
+  plano: string
+  inicio: string
+  limite: number
+  escolheu: boolean
+  produtos: { id: string, nome: string, foto: string, publicadoEm: string, fica: boolean }[]
+}

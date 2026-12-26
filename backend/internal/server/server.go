@@ -108,6 +108,8 @@ func (s *Servidor) Rotas() http.Handler {
 	mux.HandleFunc("PUT /lojas/{loja}/produtos/{id}", s.naLoja(contas.EditarProdutos, s.mudarProduto))
 	mux.HandleFunc("DELETE /lojas/{loja}/produtos/{id}", s.naLoja(contas.EditarProdutos, s.excluirProduto))
 	mux.HandleFunc("POST /lojas/{loja}/vitrine/publicar", s.naLoja(contas.PublicarProdutos, s.publicarProdutos))
+	mux.HandleFunc("GET /lojas/{loja}/vitrine/revisao", s.naLoja(contas.PublicarProdutos, s.verRevisao))
+	mux.HandleFunc("PUT /lojas/{loja}/vitrine/revisao", s.naLoja(contas.PublicarProdutos, s.escolherQuemFica))
 	mux.HandleFunc("POST /lojas/{loja}/vitrine/tirar", s.naLoja(contas.PublicarProdutos, s.tirarDaVitrine))
 	mux.HandleFunc("POST /lojas/{loja}/produtos/{id}/fotos", s.naLoja(contas.EditarProdutos, s.enviarFoto))
 	mux.HandleFunc("PUT /lojas/{loja}/produtos/{id}/fotos", s.naLoja(contas.EditarProdutos, s.arrumarFotos))

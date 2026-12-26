@@ -162,7 +162,7 @@
 1. Quantos dias de tolerância? _Implementado: 7, ajustável em cada licença._
 2. O dono conta no limite de usuários? _Proposta: não._
 3. Quais permissões o dono pode dar? _Implementado: editar produtos, publicar produtos, editar os dados da loja, criar promoções e cupons, gerenciar a equipe e ver relatórios._
-4. O que acontece se a loja mudar para uma licença menor que a quantidade de produtos publicados? _Decidido: os produtos publicados são revisados, e a loja escolhe quais continuam publicados. Os demais ficam despublicados, sem perder nada. Se ela não escolher até o plano menor começar, ficam no ar os publicados mais recentemente, até o limite. A loja é avisada e pode trocar a seleção depois._
+4. O que acontece se a loja mudar para uma licença menor que a quantidade de produtos publicados? _Decidido: os produtos publicados são revisados, e a loja escolhe quais continuam publicados. Os demais ficam despublicados, sem perder nada. Se ela não escolher até o plano menor começar, ficam no ar os publicados mais recentemente, até o limite. A loja é avisada e pode trocar a seleção até lá; depois, tira um e publica outro. Só entram na conta os produtos cujo prazo chega ao começo do plano menor. Diminuir o limite de um plano em uso não tira produtos de ninguém._
 5. As tags são livres? **Sim, digitadas pela loja.** O sistema junta as grafias da mesma tag.
 6. A busca considera cidade ou distância?
 7. A página da loja fica em um caminho (`/lojas/nome`), subdomínio ou domínio próprio? _Proposta: caminho._
