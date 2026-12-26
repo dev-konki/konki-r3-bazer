@@ -41,23 +41,11 @@ func NovoS3(endereco, chave, segredo, balde string) (*S3, error) {
 	return &S3{c, balde}, err
 }
 
+// Guardar precisa do balde, criado por Preparar: a chave da API não pode criar.
 func (s *S3) Guardar(ctx context.Context, chave string, conteudo []byte) error {
-	gravar := func() error {
-		_, err := s.cliente.PutObject(ctx, s.balde, chave, bytes.NewReader(conteudo), int64(len(conteudo)),
-			minio.PutObjectOptions{ContentType: "image/jpeg"})
-		return err
-	}
-	err := gravar()
-	if minio.ToErrorResponse(err).Code != minio.NoSuchBucket {
-		return err
-	}
-	// Primeira imagem de todas. Outro envio pode ter criado o balde agora mesmo.
-	if err := s.cliente.MakeBucket(ctx, s.balde, minio.MakeBucketOptions{}); err != nil {
-		if existe, _ := s.cliente.BucketExists(ctx, s.balde); !existe {
-			return err
-		}
-	}
-	return gravar()
+	_, err := s.cliente.PutObject(ctx, s.balde, chave, bytes.NewReader(conteudo), int64(len(conteudo)),
+		minio.PutObjectOptions{ContentType: "image/jpeg"})
+	return err
 }
 
 func (s *S3) Abrir(ctx context.Context, chave string) (io.ReadCloser, error) {

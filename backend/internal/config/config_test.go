@@ -45,6 +45,18 @@ func TestLoadZitadel(t *testing.T) {
 	}
 }
 
+func TestLoadAdminArmazem(t *testing.T) {
+	t.Setenv("RUSTFS_ADMIN_KEY", "a")
+	t.Setenv("RUSTFS_ADMIN_SECRET", "b")
+	if c, s, err := LoadAdminArmazem(); err != nil || c != "a" || s != "b" {
+		t.Errorf("= %q %q %v", c, s, err)
+	}
+	t.Setenv("RUSTFS_ADMIN_SECRET", "")
+	if _, _, err := LoadAdminArmazem(); err == nil || !strings.Contains(err.Error(), "RUSTFS_ADMIN_SECRET") {
+		t.Errorf("sem segredo = %v", err)
+	}
+}
+
 func TestLoadArmazem(t *testing.T) {
 	nomes := []string{"S3_URL", "S3_ACCESS_KEY", "S3_SECRET_KEY", "S3_BUCKET"}
 	for _, nome := range nomes {

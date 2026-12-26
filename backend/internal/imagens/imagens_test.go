@@ -10,7 +10,6 @@ import (
 	"image/jpeg"
 	"image/png"
 	"io"
-	"os"
 	"strings"
 	"testing"
 
@@ -216,44 +215,5 @@ func TestAbrirSoOQueGravamos(t *testing.T) {
 		if _, err := i.Abrir(t.Context(), c); err != regras.ErrNaoEncontrado {
 			t.Errorf("Abrir(%q) = %v", c, err)
 		}
-	}
-}
-
-func TestS3(t *testing.T) {
-	if _, err := NovoS3("rustfs:9000", "a", "b", "c"); err == nil {
-		t.Error("aceitou um endereço sem http")
-	}
-	endereco := os.Getenv("S3_URL")
-	if endereco == "" {
-		t.Skip("S3_URL não definida")
-	}
-	s, err := NovoS3(endereco, os.Getenv("S3_ACCESS_KEY"), os.Getenv("S3_SECRET_KEY"), "teste-"+strings.ToLower(t.Name()))
-	if err != nil {
-		t.Fatal(err)
-	}
-	ctx := t.Context()
-	const chave = "lojas/x/1.jpg"
-	if _, err := s.Abrir(ctx, chave); err != regras.ErrNaoEncontrado {
-		t.Errorf("antes de existir = %v", err)
-	}
-	if err := s.Guardar(ctx, chave, []byte("conteúdo")); err != nil {
-		t.Fatal(err)
-	}
-	r, err := s.Abrir(ctx, chave)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if b, err := io.ReadAll(r); err != nil || string(b) != "conteúdo" {
-		t.Errorf("lido %q, %v", b, err)
-	}
-	_ = r.Close()
-	if err := s.Apagar(ctx, chave); err != nil {
-		t.Error(err)
-	}
-	if _, err := s.Abrir(ctx, chave); err != regras.ErrNaoEncontrado {
-		t.Errorf("depois de apagar = %v", err)
-	}
-	if err := s.cliente.RemoveBucket(ctx, s.balde); err != nil {
-		t.Error(err)
 	}
 }

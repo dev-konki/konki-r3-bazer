@@ -6,8 +6,10 @@ dotenv: [".env", ".env.zitadel"]
 # Os mesmos valores de desenvolvimento do docker-compose.yml, para os testes e os dados de teste.
 env:
   S3_URL: 'http://localhost:{{.S3_PORT | default "9000"}}'
-  S3_ACCESS_KEY: '{{.S3_ACCESS_KEY | default "konki-dev"}}'
-  S3_SECRET_KEY: '{{.S3_SECRET_KEY | default "konki-dev-2026"}}'
+  S3_ACCESS_KEY: '{{.S3_ACCESS_KEY | default "konki-api"}}'
+  S3_SECRET_KEY: '{{.S3_SECRET_KEY | default "konki-api-dev-2026"}}'
+  RUSTFS_ADMIN_KEY: '{{.RUSTFS_ADMIN_KEY | default "konki-dev"}}'
+  RUSTFS_ADMIN_SECRET: '{{.RUSTFS_ADMIN_SECRET | default "konki-dev-2026"}}'
   S3_BUCKET: '{{.S3_BUCKET | default "imagens"}}'
 
 includes:
@@ -45,6 +47,7 @@ tasks:
       - task: db:up
       - task: identidade:up
       - task: identidade:configurar
+      - task: imagens:configurar
       - task: backend:migrate
       - task: dev:apps
 
@@ -62,6 +65,13 @@ tasks:
     desc: Sobe o RustFS, que guarda as imagens, e espera ficar pronto
     cmds:
       - docker compose up -d --wait rustfs
+
+  imagens:configurar:
+    desc: Cria no RustFS o lugar das imagens e a chave de serviço da API, com acesso só a elas
+    dir: backend
+    cmds:
+      - task: imagens:up
+      - go run ./cmd/imagens
 
   db:down:
     desc: Para e remove todos os containers (mantém os dados)
@@ -96,7 +106,7 @@ tasks:
     desc: Cria contas, lojas e produtos de teste (só em desenvolvimento)
     dir: backend
     cmds:
-      - task: imagens:up
+      - task: imagens:configurar
       - go run ./cmd/identidade dados-de-teste
 
   identidade:admin:

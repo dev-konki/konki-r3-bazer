@@ -67,11 +67,12 @@ A versão `v0.1.0` marca as etapas 1 a 6 prontas. Falta a publicação.
 ### 7. Publicação
 
 - [x] Esconder as telas que ainda são protótipo. Em desenvolvimento, `PROTOTIPO=true` no `.env` volta a mostrá-las
+- [ ] **Próxima atividade:** rascunho dos termos de uso e da política de privacidade, com base no que o sistema faz e com os dados da empresa a preencher. Depois, revisão por um advogado. As páginas e os links do rodapé estão escondidos até os textos existirem
 - [ ] Cadastrar os planos de verdade em `/admin/planos` _(definir tipos, limites e preços)_
 - [ ] Informar a cidade atendida em `/admin/configuracoes`
-- [ ] Termos de uso e política de privacidade. As páginas e os links do rodapé estão escondidos até os textos existirem
 - [ ] Hospedagem, HTTPS, segredos e servidor de e-mail da produção
-- [ ] RustFS: chave própria para a API, sem ser a de administração, e conferência dos avisos de segurança
+- [x] RustFS: chave de serviço para a API, com acesso só às imagens
+- [ ] RustFS: conferência dos avisos de segurança, logo antes de publicar
 - [ ] Backup dos dois bancos, o nosso e o do Zitadel, e das imagens
 
 ## Segunda versão

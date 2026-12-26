@@ -35,6 +35,12 @@ func LoadArmazem() (Armazem, error) {
 	return a, err
 }
 
+// LoadAdminArmazem lê a credencial de administração do RustFS. Só a preparação usa; a API nunca a recebe.
+func LoadAdminArmazem() (chave, segredo string, err error) {
+	err = obrigatorias(map[string]*string{"RUSTFS_ADMIN_KEY": &chave, "RUSTFS_ADMIN_SECRET": &segredo})
+	return chave, segredo, err
+}
+
 // Email é o servidor SMTP dos avisos. Usuario e Senha são opcionais.
 type Email struct {
 	Endereco, Usuario, Senha string
