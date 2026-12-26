@@ -4,6 +4,8 @@ import (
 	"context"
 
 	"github.com/jackc/pgx/v5"
+
+	"konkilojaslocais/backend/internal/database"
 )
 
 // Uso resume, para quem trabalha na loja, a situação dela e quanto do plano já foi usado.
@@ -30,7 +32,7 @@ func (s *Licencas) Usos(ctx context.Context, lojas []string) ([]Uso, error) {
 	linhas, err := s.db.Query(ctx, `
 		SELECT l.id, l.slug, l.nome, l.cor, COALESCE(l.logo, ''), l.cidade, l.uf, l.ativa, l.exibir,
 			EXISTS (SELECT 1 FROM lojas_visiveis v WHERE v.id = l.id),
-			(SELECT count(*) FROM produtos p WHERE p.loja_id = l.id AND p.publicado),
+			(SELECT count(*) FROM produtos p WHERE p.loja_id = l.id AND p.publicado_ate >= `+database.Hoje+`),
 			(SELECT count(*) FROM loja_usuarios lu WHERE lu.loja_id = l.id)
 		FROM lojas l WHERE l.id = ANY($1::text[]::uuid[])
 		ORDER BY lower(l.nome), l.id`, lojas)

@@ -95,6 +95,8 @@ func (s *Servidor) Rotas() http.Handler {
 	mux.HandleFunc("DELETE /lojas/{loja}/logo", s.naLoja(contas.EditarLoja, s.tirarLogo))
 	mux.HandleFunc("GET /imagens/{caminho...}", s.verImagem)
 
+	mux.HandleFunc("GET /admin/configuracoes", s.naPlataforma(s.verConfiguracoes))
+	mux.HandleFunc("PUT /admin/configuracoes", s.naPlataforma(s.mudarConfiguracoes))
 	mux.HandleFunc("GET /admin/tags", s.naPlataforma(s.listarTags))
 	mux.HandleFunc("PUT /admin/tags", s.naPlataforma(s.sugerirTag))
 	mux.HandleFunc("DELETE /admin/tags/{chave}", s.naPlataforma(s.esquecerTag))
@@ -105,6 +107,8 @@ func (s *Servidor) Rotas() http.Handler {
 	mux.HandleFunc("GET /lojas/{loja}/produtos/{id}", s.naLoja(contas.EditarProdutos, s.verProduto))
 	mux.HandleFunc("PUT /lojas/{loja}/produtos/{id}", s.naLoja(contas.EditarProdutos, s.mudarProduto))
 	mux.HandleFunc("DELETE /lojas/{loja}/produtos/{id}", s.naLoja(contas.EditarProdutos, s.excluirProduto))
+	mux.HandleFunc("POST /lojas/{loja}/vitrine/publicar", s.naLoja(contas.PublicarProdutos, s.publicarProdutos))
+	mux.HandleFunc("POST /lojas/{loja}/vitrine/tirar", s.naLoja(contas.PublicarProdutos, s.tirarDaVitrine))
 	mux.HandleFunc("POST /lojas/{loja}/produtos/{id}/fotos", s.naLoja(contas.EditarProdutos, s.enviarFoto))
 	mux.HandleFunc("PUT /lojas/{loja}/produtos/{id}/fotos", s.naLoja(contas.EditarProdutos, s.arrumarFotos))
 	mux.HandleFunc("DELETE /lojas/{loja}/produtos/{id}/fotos/{foto}", s.naLoja(contas.EditarProdutos, s.tirarFoto))

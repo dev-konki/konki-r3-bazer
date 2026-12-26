@@ -435,11 +435,23 @@ export interface FotoGerida {
   /** Opção da variação que a foto mostra, ou vazio. */
   opcao: string
 }
+export interface SituacaoVitrine {
+  publicado: boolean
+  /** Nulo no rascunho, negativo com o prazo encerrado, zero no último dia. */
+  diasRestantes: number | null
+  podeRenovar: boolean
+}
+export interface ResultadoPublicacao {
+  publicados: number
+  renovados: number
+  semFoto: number
+  semVaga: number
+  cedo: number
+}
 /** Produto como a loja o vê, já vindo da API. */
-export interface ProdutoGerido extends CamposProduto {
+export interface ProdutoGerido extends CamposProduto, SituacaoVitrine {
   id: string
   slug: string
-  publicado: boolean
   /** A primeira é a principal. */
   fotos: FotoGerida[]
 }
@@ -447,7 +459,12 @@ export interface PaginaProdutos {
   /** Com os filtros. */
   total: number
   porPagina: number
-  produtos: (Pick<ProdutoGerido, 'id' | 'nome' | 'referencia' | 'precoCentavos' | 'disponivel' | 'publicado'> & {
+  /** Da loja toda, sem os filtros. */
+  publicados: number
+  /** Nulo sem licença. */
+  limite: number | null
+  vencendo: number
+  produtos: (Pick<ProdutoGerido, 'id' | 'nome' | 'referencia' | 'precoCentavos' | 'disponivel'> & SituacaoVitrine & {
     subcategoria: string
     /** Chave da principal, ou vazio. */
     foto: string

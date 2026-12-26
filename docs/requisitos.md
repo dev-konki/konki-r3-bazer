@@ -60,6 +60,7 @@
   - Cada produto tem até 8 fotos, em qualquer plano. A primeira é a principal, e cada uma pode ser ligada a uma opção das variações, como a cor.
   - O endereço da página acompanha o nome até a primeira publicação. Depois não muda, para não quebrar links.
   - Só quem pode publicar exclui um produto publicado.
+  - Para publicar, o produto precisa de pelo menos uma foto, e a loja, de licença e de vaga no plano.
   - A publicação tem prazo, em dias, definido pela plataforma. A loja pode tirar o produto antes. No fim do prazo, ele sai da vitrine sozinho. O objetivo é manter a vitrine atual e as lojas atentas ao que publicam.
     - O prazo é de 60 dias, igual para todas as lojas e ajustável pela plataforma. A mudança vale para as próximas publicações e renovações.
     - No fim, o produto libera a vaga no plano e vai para "Prazo encerrado". Nada é apagado, e o endereço continua o mesmo.

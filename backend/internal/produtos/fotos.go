@@ -94,8 +94,12 @@ func (p *Produtos) ArrumarFotos(ctx context.Context, ator, loja, id string, foto
 // TirarFoto devolve a chave, para quem chama apagar o arquivo.
 func (p *Produtos) TirarFoto(ctx context.Context, ator, loja, id, foto string) (arquivo string, err error) {
 	err = pgx.BeginFunc(ctx, p.db, func(tx pgx.Tx) error {
-		if _, _, err := ler(ctx, tx, loja, id, "FOR UPDATE OF p"); err != nil {
+		x, _, err := ler(ctx, tx, loja, id, "FOR UPDATE OF p")
+		if err != nil {
 			return err
+		}
+		if x.Publicado && len(x.Fotos) == 1 && x.Fotos[0].ID == foto {
+			return regras.Recusa("Um produto publicado precisa de uma foto. Adicione outra antes, ou tire o produto da vitrine.")
 		}
 		if err := tx.QueryRow(ctx, `DELETE FROM produto_imagens WHERE produto_id = $1 AND id::text = $2 RETURNING arquivo`, id, foto).Scan(&arquivo); err != nil {
 			return err

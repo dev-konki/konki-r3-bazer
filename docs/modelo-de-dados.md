@@ -29,7 +29,8 @@ usuarios ──< empresas ──< lojas ──< licencas >── planos
 | `planos` | Tipos de licença | limites de produtos e de usuários, preço e período de cobrança (1, 3 ou 12 meses) |
 | `licencas` | Plano contratado por uma loja | preço e período contratados, início, fim e dias de tolerância; períodos não se sobrepõem |
 | `categorias`, `subcategorias` | Classificação da plataforma | o produto aponta só para a subcategoria |
-| `produtos` | Produtos da loja | `variacoes`, `caracteristicas` e as chaves das `tags` ficam no próprio produto |
+| `produtos` | Produtos da loja | `variacoes`, `caracteristicas` e as chaves das `tags` ficam no próprio produto; `publicado_ate` é o último dia na vitrine, então o prazo encerra sozinho |
+| `configuracoes` | Regras ajustadas pela plataforma | uma linha só; hoje, os dias na vitrine |
 | `tags` | Nome exibido de cada tag | a chave, sem acento, junta as grafias; `sugerida` marca as da plataforma |
 | `produto_imagens` | Fotos do produto | chave no RustFS, ordem (a primeira é a principal) e a opção da variação que mostra |
 

@@ -54,9 +54,10 @@ function usarTag(t: string) {
   campoTags.value?.focus()
 }
 
+const podePublicar = !!o && (!o.publicado || o.podeRenovar) && pode('produtos.publicar')
 const erroPreco = ref('')
 const ocupado = ref(false)
-async function salvar() {
+async function salvar(publicar: boolean) {
   const precoCentavos = lerPreco(form.preco)
   erroPreco.value = Number.isNaN(precoCentavos) ? 'Digite um valor como 89,90' : ''
   if (erroPreco.value) return document.getElementById('preco')?.focus()
@@ -67,19 +68,25 @@ async function salvar() {
   }
   ocupado.value = true
   const r = await api<{ id: string } | null>(novo ? caminho : `${caminho}/${id}`, { method: novo ? 'POST' : 'PUT', body })
+  const p = r !== undefined && publicar ? await api<ResultadoPublicacao>(`/lojas/${loja.id}/vitrine/publicar`, { method: 'POST', body: { ids: [id] } }) : null
   ocupado.value = false
-  if (r === undefined) return
-  avisar(novo ? 'Rascunho salvo. Agora adicione as fotos.' : 'Produto salvo')
+  if (r === undefined || p === undefined) return
+  if (p) {
+    avisar(resumoPublicacao(p))
+    // O que foi digitado já está salvo. Fica na página para adicionar a foto.
+    if (p.semFoto) return
+  }
+  else avisar(novo ? 'Rascunho salvo. Agora adicione as fotos.' : 'Produto salvo')
   // As fotos precisam do produto já salvo. Voltar não deve abrir o cadastro de novo.
   await navigateTo(`/painel/${loja.slug}/produtos${r ? `/${r.id}` : ''}`, { replace: novo })
 }
 </script>
 
 <template>
-  <form @submit.prevent="salvar">
+  <form @submit.prevent="salvar(($event as SubmitEvent).submitter?.getAttribute('value') === 'publicar')">
     <NuxtLink :to="`/painel/${loja.slug}/produtos`" class="text-anil underline underline-offset-4">Voltar aos produtos</NuxtLink>
     <h1 class="mt-3 text-3xl break-words">{{ o?.nome ?? 'Cadastrar produto' }}</h1>
-    <p v-if="o" class="mt-1 text-nevoa">{{ o.publicado ? 'Publicado. O que você salvar aparece na hora na vitrine.' : 'Rascunho. Ainda não aparece na vitrine.' }}</p>
+    <p v-if="o" class="mt-1 text-nevoa">{{ situacaoNaVitrine(o) }}.<template v-if="o.publicado"> O que você salvar aparece na hora.</template></p>
 
     <div class="mt-6 space-y-6">
       <FotosProduto v-if="o" :caminho="`${caminho}/${id}`" :iniciais="o.fotos" :opcoes="[...new Set(o.variacoes.flatMap(v => v.valores))]" />
@@ -143,6 +150,9 @@ async function salvar() {
       </section>
     </div>
 
-    <button class="botao mt-6" :disabled="ocupado">{{ novo ? 'Salvar rascunho' : 'Salvar' }}</button>
+    <div class="mt-6 flex flex-wrap gap-3">
+      <button :class="podePublicar ? 'botao-leve' : 'botao'" :disabled="ocupado">{{ o?.publicado ? 'Salvar' : 'Salvar rascunho' }}</button>
+      <button v-if="podePublicar" value="publicar" class="botao" :disabled="ocupado">{{ o?.podeRenovar ? 'Salvar e renovar' : 'Salvar e publicar' }}</button>
+    </div>
   </form>
 </template>

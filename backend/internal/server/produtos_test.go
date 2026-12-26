@@ -193,7 +193,7 @@ func TestListaDeProdutos(t *testing.T) {
 	c := cenarioProdutos(t)
 	c.criarProduto("Camisa de Verão", "")
 	saia := c.criarProduto("Saia", "")
-	c.executar(`UPDATE produtos SET publicado = true, disponivel = false WHERE id = '` + saia + `'`)
+	c.executar(`UPDATE produtos SET publicado_ate = current_date + 5, disponivel = false WHERE id = '` + saia + `'`)
 	for filtro, quer := range map[string][]string{
 		"": {"Saia", "Camisa de Verão"}, "?busca=VERAO+camisa": {"Camisa de Verão"}, "?busca=%25": {"Saia", "Camisa de Verão"}, "?busca=nada": nil,
 		"?situacao=publicados": {"Saia"}, "?situacao=rascunhos": {"Camisa de Verão"}, "?situacao=indisponiveis": {"Saia"}, "?pagina=2": nil, "?pagina=-1": {"Saia", "Camisa de Verão"},
@@ -214,7 +214,7 @@ func TestListaDeProdutos(t *testing.T) {
 func TestExcluirProduto(t *testing.T) {
 	c := cenarioProdutos(t)
 	a, b := c.criarProduto("A", ""), c.criarProduto("B", "")
-	c.executar(`UPDATE produtos SET publicado = true WHERE id = '` + b + `'`)
+	c.executar(`UPDATE produtos SET publicado_ate = current_date + 5 WHERE id = '` + b + `'`)
 	c.pedir(editor, "DELETE", rotaProdutos+"/"+a, "", 204)
 	c.pedir(editor, "DELETE", rotaProdutos+"/"+b, "", 422) // o editor do cenário não publica
 	c.pedir(dona, "DELETE", rotaProdutos+"/"+b, "", 204)

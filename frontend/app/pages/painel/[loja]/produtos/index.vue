@@ -21,13 +21,32 @@ watch([busca, situacao], () => { pagina.value = 1 }, { flush: 'sync' })
 const { data, error, status, refresh } = await useFetch<PaginaProdutos>(`/api${caminho}`, {
   query: { busca, situacao, pagina }, immediate: pode('produtos.editar'),
 })
+const ocupado = ref(false)
 const paginas = computed(() => Math.max(1, Math.ceil((data.value?.total ?? 0) / (data.value?.porPagina ?? 1))))
 const filtrando = computed(() => busca.value !== '' || situacao.value !== '')
+
+const marcados = ref<string[]>([])
+const escolhidos = computed(() => data.value?.produtos.filter(p => marcados.value.includes(p.id)) ?? [])
+const tudo = computed({
+  get: () => escolhidos.value.length > 0 && escolhidos.value.length === data.value?.produtos.length,
+  set: (v) => { marcados.value = v ? data.value!.produtos.map(p => p.id) : [] },
+})
+async function naVitrine(acao: 'publicar' | 'tirar', ids: string[]) {
+  ocupado.value = true
+  const r = await api<ResultadoPublicacao & { tirados: number }>(`/lojas/${loja.id}/vitrine/${acao}`, { method: 'POST', body: { ids } })
+  if (r) {
+    avisar(acao === 'publicar' ? resumoPublicacao(r) : `${contar(r.tirados, 'produto saiu', 'produtos saíram')} da vitrine`)
+    marcados.value = []
+  }
+  await refresh()
+  // Num filtro como "Saem em até 7 dias", a última página pode ter ficado vazia.
+  if (!data.value?.produtos.length && pagina.value > 1) pagina.value = paginas.value
+  ocupado.value = false
+}
 
 type Item = PaginaProdutos['produtos'][number]
 const excluindo = ref<Item>()
 const confirmar = computed({ get: () => !!excluindo.value, set: (v) => { if (!v) excluindo.value = undefined } })
-const ocupado = ref(false)
 async function excluir() {
   ocupado.value = true
   if (await api(`${caminho}/${excluindo.value!.id}`, { method: 'DELETE' }) !== undefined) avisar('Produto excluído')
@@ -45,11 +64,24 @@ async function excluir() {
       <h1 class="text-3xl">Produtos</h1>
       <NuxtLink :to="`/painel/${loja.slug}/produtos/novo`" class="botao">Cadastrar produto</NuxtLink>
     </div>
+    <template v-if="data">
+      <div v-if="data.limite !== null" class="cartao mt-6 p-5">
+        <MedidorUso rotulo="Produtos na vitrine" :usado="data.publicados" :limite="data.limite" />
+        <p v-if="data.publicados >= data.limite" class="mt-3 text-sm">Você chegou ao limite do plano. Ainda dá para cadastrar rascunhos.</p>
+      </div>
+      <p v-else class="mt-6 rounded-md bg-etiqueta px-4 py-3">A loja está sem licença. Os produtos podem ser editados, mas não publicados.</p>
+      <p v-if="data.vencendo && situacao !== 'vencendo'" class="mt-4 rounded-md bg-etiqueta px-4 py-3">
+        {{ contar(data.vencendo, 'produto sai', 'produtos saem') }} da vitrine em até 7 dias.
+        <button class="min-h-11 underline underline-offset-4" @click="situacao = 'vencendo'">Ver e renovar</button>
+      </p>
+    </template>
     <div class="mt-6 grid gap-3 sm:grid-cols-[1fr_14rem]">
       <input v-model="digitado" type="search" maxlength="100" class="campo" placeholder="Nome, marca ou referência" aria-label="Buscar produtos da loja">
       <select v-model="situacao" class="campo" aria-label="Mostrar">
         <option value="">Todos</option>
-        <option value="publicados">Publicados</option>
+        <option value="publicados">Na vitrine</option>
+        <option value="vencendo">Saem em até 7 dias</option>
+        <option value="encerrados">Prazo encerrado</option>
         <option value="rascunhos">Rascunhos</option>
         <option value="indisponiveis">Indisponíveis</option>
       </select>
@@ -57,16 +89,28 @@ async function excluir() {
 
     <p v-if="error" role="alert" class="cartao mt-4 p-8">Não deu para carregar os produtos. <button class="min-h-11 text-anil underline underline-offset-4" @click="refresh()">Tentar de novo</button></p>
     <template v-else-if="data?.produtos.length">
-      <p class="mt-4 text-sm text-nevoa" role="status">{{ contar(data.total, 'produto', 'produtos') }}</p>
+      <div class="mt-4 flex min-h-12 flex-wrap items-center gap-x-4 gap-y-2">
+        <label v-if="pode('produtos.publicar')" class="flex min-h-11 items-center gap-3 pl-4"><input v-model="tudo" type="checkbox" class="size-4 accent-anil"> {{ escolhidos.length ? contar(escolhidos.length, 'selecionado', 'selecionados') : 'Selecionar todos' }}</label>
+        <template v-if="escolhidos.length">
+          <button class="botao-leve" :disabled="ocupado" @click="naVitrine('publicar', escolhidos.map(p => p.id))">Publicar ou renovar</button>
+          <button class="botao-leve" :disabled="ocupado" @click="naVitrine('tirar', escolhidos.map(p => p.id))">Tirar da vitrine</button>
+        </template>
+        <p v-else class="text-sm text-nevoa">{{ contar(data.total, 'produto', 'produtos') }}</p>
+      </div>
       <ul class="cartao mt-2 divide-y divide-linha" :aria-busy="status === 'pending'">
         <li v-for="p in data.produtos" :key="p.id" class="flex flex-wrap items-center gap-x-4 gap-y-1 p-4">
+          <input v-if="pode('produtos.publicar')" v-model="marcados" type="checkbox" :value="p.id" class="size-4 shrink-0 accent-anil" :aria-label="`Selecionar ${p.nome}`">
           <img v-if="p.foto" :src="urlImagem(p.foto, 400)" alt="" loading="lazy" class="aspect-4/5 w-14 rounded bg-linha object-cover">
           <span v-else class="grid aspect-4/5 w-14 place-items-center rounded bg-parede text-center text-xs text-nevoa">Sem foto</span>
-          <div class="min-w-0 flex-1 basis-40">
+          <div class="min-w-0 flex-1 basis-36">
             <NuxtLink :to="`/painel/${loja.slug}/produtos/${p.id}`" class="font-medium break-words underline underline-offset-4">{{ p.nome }}</NuxtLink>
             <p class="text-sm break-words text-nevoa">{{ [p.referencia, p.subcategoria, p.precoCentavos === null ? 'Sem preço' : formatarPreco(p.precoCentavos)].filter(Boolean).join(' · ') }}</p>
-            <p class="text-sm">{{ p.publicado ? 'Publicado' : 'Rascunho' }}<template v-if="!p.disponivel">, indisponível</template></p>
+            <p class="text-sm"><span :class="p.podeRenovar && 'font-semibold text-alerta'">{{ situacaoNaVitrine(p) }}</span><template v-if="!p.disponivel">, indisponível</template></p>
           </div>
+          <template v-if="pode('produtos.publicar')">
+            <button v-if="!p.publicado || p.podeRenovar" class="min-h-11 text-sm text-anil underline underline-offset-4" :disabled="ocupado" :aria-label="`${p.podeRenovar ? 'Renovar' : 'Publicar'} ${p.nome}`" @click="naVitrine('publicar', [p.id])">{{ p.podeRenovar ? 'Renovar' : 'Publicar' }}</button>
+            <button v-if="p.publicado" class="min-h-11 text-sm text-anil underline underline-offset-4" :disabled="ocupado" :aria-label="`Tirar ${p.nome} da vitrine`" @click="naVitrine('tirar', [p.id])">Tirar da vitrine</button>
+          </template>
           <button v-if="!p.publicado || pode('produtos.publicar')" class="min-h-11 text-sm text-alerta underline underline-offset-4" :aria-label="`Excluir ${p.nome}`" @click="excluindo = p">Excluir</button>
         </li>
       </ul>

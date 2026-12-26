@@ -37,7 +37,7 @@ Um item só é marcado quando funciona com dados reais e tem testes no backend. 
 - [x] Fotos dos produtos
 - [x] Logotipo da loja
 - [ ] Fotos da loja
-- [ ] Publicação, com o limite do plano e prazo na vitrine: 60 dias, ajustável, com renovação nos últimos 7 ou depois do fim
+- [x] Publicação, com o limite do plano e prazo na vitrine: 60 dias, ajustável, com renovação nos últimos 7 ou depois do fim
 - [ ] Revisão dos publicados ao mudar para um plano menor: a loja escolhe quais ficam; sem escolha, ficam os publicados mais recentemente
 
 ### 4. Vitrine
@@ -73,7 +73,7 @@ Um item só é marcado quando funciona com dados reais e tem testes no backend. 
 - [ ] Relatórios da plataforma
 - [ ] Favoritos
 - [ ] Moderação: denúncias e análise de produtos
-- [ ] Configurações da plataforma
+- [ ] Configurações da plataforma, além do prazo na vitrine
 - [ ] Tela de auditoria
 - [ ] Faturas e cobrança das licenças, com gateway de pagamento substituível. O que será preciso está na [decisão 0003](docs/decisoes/0003-cobranca-independente-do-gateway.md)
 

@@ -31,9 +31,9 @@ func TestUsoDaLoja(t *testing.T) {
 	c.executar(`
 		INSERT INTO categorias (nome, slug) VALUES ('C', 'c');
 		INSERT INTO subcategorias (categoria_id, nome, slug) SELECT id, 'S', 's' FROM categorias;
-		INSERT INTO produtos (loja_id, subcategoria_id, nome, slug, publicado)
-			SELECT l::uuid, s.id, 'X', x, x <> 'rascunho' FROM subcategorias s,
-			(VALUES ('` + loja + `', 'a'), ('` + loja + `', 'b'), ('` + loja + `', 'rascunho'), ('` + outra + `', 'a')) v (l, x)`)
+		INSERT INTO produtos (loja_id, subcategoria_id, nome, slug, publicado_ate)
+			SELECT l::uuid, s.id, 'X', x, CASE x WHEN 'rascunho' THEN NULL WHEN 'encerrado' THEN current_date - 5 ELSE current_date + 5 END FROM subcategorias s,
+			(VALUES ('` + loja + `', 'a'), ('` + loja + `', 'b'), ('` + loja + `', 'rascunho'), ('` + loja + `', 'encerrado'), ('` + outra + `', 'a')) v (l, x)`)
 	ver := func() licencas.Uso {
 		t.Helper()
 		var lojas []licencas.Uso

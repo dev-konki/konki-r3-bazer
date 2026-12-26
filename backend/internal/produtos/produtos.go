@@ -21,8 +21,8 @@ type Produto struct {
 	ID   string `json:"id"`
 	Slug string `json:"slug"`
 	Campos
-	Publicado bool   `json:"publicado"`
-	Fotos     []Foto `json:"fotos"` // a primeira é a principal
+	Publicacao
+	Fotos []Foto `json:"fotos"` // a primeira é a principal
 }
 
 // Resumo é o que a lista do painel mostra.
@@ -33,14 +33,18 @@ type Resumo struct {
 	Subcategoria  string `json:"subcategoria"`
 	PrecoCentavos *int64 `json:"precoCentavos"`
 	Disponivel    bool   `json:"disponivel"`
-	Publicado     bool   `json:"publicado"`
 	Foto          string `json:"foto"` // a principal, ou vazio
+	Publicacao
 }
 
 type Pagina struct {
 	Total     int      `json:"total"` // com os filtros
 	PorPagina int      `json:"porPagina"`
 	Produtos  []Resumo `json:"produtos"`
+	// Da loja toda, sem os filtros.
+	Publicados int  `json:"publicados"`
+	Limite     *int `json:"limite"` // nulo sem licença
+	Vencendo   int  `json:"vencendo"`
 }
 
 type Produtos struct{ db *pgxpool.Pool }
@@ -51,13 +55,17 @@ const PorPagina = 50
 
 type Filtro struct {
 	Busca    string // nome, marca ou referência
-	Situacao string // "publicados", "rascunhos", "indisponiveis" ou vazio
+	Situacao string // "publicados", "vencendo", "encerrados", "rascunhos", "indisponiveis" ou vazio
 	Pagina   int    // a partir de 1
 }
 
 // Listar devolve uma página, dos mais novos aos mais antigos.
 func (p *Produtos) Listar(ctx context.Context, loja string, f Filtro) (Pagina, error) {
 	pagina := Pagina{PorPagina: PorPagina, Produtos: []Resumo{}}
+	var err error
+	if pagina.Publicados, pagina.Limite, pagina.Vencendo, err = uso(ctx, p.db, loja); err != nil {
+		return pagina, err
+	}
 	// Só sobram letras, números e espaços: nada que o LIKE interprete.
 	termos := []string{}
 	for _, t := range strings.Fields(paraBusca(f.Busca)) {
@@ -65,14 +73,17 @@ func (p *Produtos) Listar(ctx context.Context, loja string, f Filtro) (Pagina, e
 	}
 	const onde = `
 		WHERE p.loja_id = $1 AND p.busca LIKE ALL ($2::text[])
-		  AND CASE $3 WHEN 'publicados' THEN p.publicado WHEN 'rascunhos' THEN NOT p.publicado
+		  AND CASE $3 WHEN 'publicados' THEN ` + naVitrine + ` WHEN 'vencendo' THEN ` + vencendo + `
+			WHEN 'encerrados' THEN p.publicado_ate IS NOT NULL AND NOT ` + naVitrine + `
+			WHEN 'rascunhos' THEN p.publicado_ate IS NULL
 			WHEN 'indisponiveis' THEN NOT p.disponivel ELSE true END`
 	if err := p.db.QueryRow(ctx, `SELECT count(*) FROM produtos p `+onde, loja, termos, f.Situacao).Scan(&pagina.Total); err != nil {
 		return pagina, err
 	}
 	linhas, err := p.db.Query(ctx, `
-		SELECT p.id, p.nome, p.referencia, s.nome, p.preco_centavos, p.disponivel, p.publicado,
-			COALESCE((SELECT arquivo FROM produto_imagens i WHERE i.produto_id = p.id ORDER BY i.ordem, i.id LIMIT 1), '')
+		SELECT p.id, p.nome, p.referencia, s.nome, p.preco_centavos, p.disponivel,
+			COALESCE((SELECT arquivo FROM produto_imagens i WHERE i.produto_id = p.id ORDER BY i.ordem, i.id LIMIT 1), ''),
+			`+naVitrine+`, `+restantes+`, `+vencendo+`
 		FROM produtos p JOIN subcategorias s ON s.id = p.subcategoria_id `+onde+`
 		ORDER BY p.criado_em DESC, p.id DESC LIMIT $4 OFFSET $5`,
 		loja, termos, f.Situacao, PorPagina, (min(max(f.Pagina, 1), 1_000_000)-1)*PorPagina)
@@ -92,12 +103,12 @@ func ler(ctx context.Context, db consultavel, loja, id, trava string) (x Produto
 	err = db.QueryRow(ctx, `
 		SELECT p.id, p.slug, p.nome, p.descricao, p.marca, p.referencia, p.subcategoria_id, p.preco_centavos, p.disponivel,
 			ARRAY(SELECT t.nome FROM unnest(p.tags) WITH ORDINALITY u (chave, n) JOIN tags t USING (chave) ORDER BY n),
-			p.caracteristicas, p.variacoes, p.publicado, p.publicado_em IS NOT NULL,
+			p.caracteristicas, p.variacoes, `+naVitrine+`, `+restantes+`, `+vencendo+`, p.publicado_em IS NOT NULL,
 			COALESCE((SELECT jsonb_agg(jsonb_build_object('id', i.id, 'arquivo', i.arquivo, 'opcao', i.opcao) ORDER BY i.ordem, i.id)
 				FROM produto_imagens i WHERE i.produto_id = p.id), '[]')
 		FROM produtos p WHERE p.loja_id = $1 AND p.id::text = $2 `+trava, loja, id).
 		Scan(&x.ID, &x.Slug, &x.Nome, &x.Descricao, &x.Marca, &x.Referencia, &x.SubcategoriaID, &x.PrecoCentavos, &x.Disponivel,
-			&x.Tags, &x.Caracteristicas, &x.Variacoes, &x.Publicado, &jaPublicado, &x.Fotos)
+			&x.Tags, &x.Caracteristicas, &x.Variacoes, &x.Publicado, &x.DiasRestantes, &x.PodeRenovar, &jaPublicado, &x.Fotos)
 	return x, jaPublicado, err
 }
 
@@ -147,6 +158,9 @@ func (p *Produtos) Mudar(ctx context.Context, ator, loja, id string, c Campos) e
 		return err
 	}
 	err := pgx.BeginFunc(ctx, p.db, func(tx pgx.Tx) error {
+		if err := travarLoja(ctx, tx, loja); err != nil {
+			return err
+		}
 		de, jaPublicado, err := ler(ctx, tx, loja, id, "FOR UPDATE OF p")
 		if err != nil {
 			return err
@@ -237,7 +251,7 @@ func conferirSubcategoria(ctx context.Context, tx pgx.Tx, id, atual string) erro
 func enderecoLivre(ctx context.Context, tx pgx.Tx, loja, id, nome string) (string, error) {
 	base := slug.Criar(nome)
 	// Trava a loja: dois produtos iguais ao mesmo tempo não podem ficar com o mesmo endereço.
-	if _, err := tx.Exec(ctx, `SELECT 1 FROM lojas WHERE id = $1 FOR UPDATE`, loja); err != nil {
+	if err := travarLoja(ctx, tx, loja); err != nil {
 		return "", err
 	}
 	linhas, err := tx.Query(ctx, `
