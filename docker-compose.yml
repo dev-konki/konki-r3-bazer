@@ -207,6 +207,7 @@ services:
     environment:
       NUXT_API_BASE: http://api:8080
       NUXT_OIDC_URL_INTERNA: http://zitadel:8080
+      PROTOTIPO: ${PROTOTIPO:-false}
     ports:
       - "127.0.0.1:3000:3000"
     volumes:

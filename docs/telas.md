@@ -1,8 +1,8 @@
 # Telas
 
-> **Situação: proposta.** O protótipo mostra o sistema inteiro para discussão, inclusive itens fora da primeira versão, definida em [visao-geral.md](visao-geral.md). Usa dados fictícios de `frontend/app/mocks/dados.ts`. As alterações valem até recarregar a página, e nada chega à API. As exceções são o início, a busca, a lista de lojas, as páginas da loja e do produto, o login, de clientes e lojistas, "Minhas lojas", os produtos, os dados, a publicação, a equipe, o plano e os avisos no painel, e as categorias e tags, a cidade e o prazo na vitrine, os planos, as lojas e as licenças da administração, que já funcionam de verdade. As demais telas ainda mostram dados fictícios.
+> As telas marcadas com _(protótipo)_ são propostas, com dados fictícios de `frontend/app/mocks/dados.ts`. Elas ficam escondidas: fora do menu, e o endereço responde "não encontrado". Para vê-las em desenvolvimento, ponha `PROTOTIPO=true` no `.env` e rode `docker compose up -d frontend`. Nelas, as alterações valem até recarregar a página, e nada chega à API. A lista está em `frontend/nuxt.config.ts`.
 
-Os painéis pedem login. As contas de teste estão em [contas-de-teste.md](contas-de-teste.md); cada uma vê só o que pode. Toda loja do banco abre no painel, com as partes que já funcionam: dados, publicação, equipe e plano. As demais partes só aparecem nas quatro lojas de teste, que também existem nos dados fictícios.
+Os painéis pedem login. As contas de teste estão em [contas-de-teste.md](contas-de-teste.md); cada uma vê só o que pode. Com o protótipo ligado, as partes propostas do painel da loja só aparecem nas quatro lojas de teste, que também existem nos dados fictícios.
 
 ## Cliente
 
@@ -13,11 +13,11 @@ Os painéis pedem login. As contas de teste estão em [contas-de-teste.md](conta
 | `/lojas` | Lojas por nome, segmento e bairro |
 | `/lojas/[loja]` | Página da loja: capa, fotos, contatos e produtos, com filtro por subcategoria. Banners, promoções, cupons, coleções e avaliações voltam na segunda versão |
 | `/lojas/[loja]/[produto]` | Fotos, variações, características, contatos e compartilhar. Se o produto saiu da vitrine, avisa e leva à loja |
-| `/campanhas/[id]` | Produtos de uma campanha do site ou de uma loja |
-| `/favoritos` | Produtos e lojas salvos, sem precisar de conta |
-| `/entrar` | Escolha entre entrar como cliente ou como lojista. O login, o cadastro e a recuperação de senha ficam no Zitadel |
-| `/conta` | Preferências, buscas salvas e histórico |
-| `/termos`, `/privacidade` | Apoio |
+| `/campanhas/[id]` | _(protótipo)_ Produtos de uma campanha do site ou de uma loja |
+| `/favoritos` | _(protótipo)_ Produtos e lojas salvos, sem precisar de conta |
+| `/entrar` | Entrada do lojista. Com o protótipo ligado, escolha entre cliente e lojista. O login, o cadastro e a recuperação de senha ficam no Zitadel |
+| `/conta` | _(protótipo)_ Preferências, buscas salvas e histórico |
+| `/termos`, `/privacidade` | _(protótipo)_ Textos legais |
 
 ## Loja
 
@@ -26,43 +26,44 @@ Os painéis pedem login. As contas de teste estão em [contas-de-teste.md](conta
 | `/painel` | Lojas do dono, com uso e situação da licença |
 | `/painel/[loja]/produtos` | Produtos: publicar, destacar, ordenar, duplicar, excluir e alterar vários |
 | `/painel/[loja]/produtos/[id]` | Cadastro e edição, com fotos, tags, características e variações (`novo` para cadastrar) |
-| `/painel/[loja]/colecoes` | Coleções |
+| `/painel/[loja]/colecoes` | _(protótipo)_ Coleções |
 | `/painel/[loja]/produtos/revisao` | Escolha dos produtos que ficam quando começa um plano menor |
-| `/painel/[loja]/imagens` | Imagens e armazenamento |
-| `/painel/[loja]/importar` | Importação com conferência de erros, e exportação em CSV |
+| `/painel/[loja]/imagens` | _(protótipo)_ Imagens e armazenamento |
+| `/painel/[loja]/importar` | _(protótipo)_ Importação com conferência de erros, e exportação em CSV |
 | `/painel/[loja]/dados` | Logotipo, fotos, identificação, contatos e localização da loja |
-| `/painel/[loja]/banners` | Banners e lançamentos |
-| `/painel/[loja]/campanhas` | Campanhas próprias da loja, e indicação de produtos para as campanhas do site |
-| `/painel/[loja]/promocoes` | Promoções por período, na loja toda, por categoria ou em produtos escolhidos |
-| `/painel/[loja]/cupons` | Conferência e registro de uso; criação de cupons e adesão aos da plataforma, para quem tem permissão |
+| `/painel/[loja]/banners` | _(protótipo)_ Banners e lançamentos |
+| `/painel/[loja]/campanhas` | _(protótipo)_ Campanhas próprias da loja, e indicação de produtos para as campanhas do site |
+| `/painel/[loja]/promocoes` | _(protótipo)_ Promoções por período, na loja toda, por categoria ou em produtos escolhidos |
+| `/painel/[loja]/cupons` | _(protótipo)_ Conferência e registro de uso; criação de cupons e adesão aos da plataforma, para quem tem permissão |
 | `/painel/[loja]/publicacao` | Se a loja aparece e o que o cliente vê dela |
-| `/painel/[loja]/estatisticas` | Visitas, cliques e compartilhamentos |
+| `/painel/[loja]/estatisticas` | _(protótipo)_ Visitas, cliques e compartilhamentos |
 | `/painel/[loja]/equipe` | Convites, perfis e permissões |
 | `/painel/[loja]/plano` | Uso, situação e histórico das licenças |
 | `/painel/[loja]/avisos` | O que pede atenção agora: licença, prazo dos produtos, troca de plano e limite |
-| `/painel/[loja]/suporte` | Atendimentos |
+| `/painel/[loja]/suporte` | _(protótipo)_ Atendimentos |
 
 ## Plataforma
 
 | Endereço | Tela |
 |---|---|
-| `/admin` | Resumo |
+| `/admin` | Leva a `/admin/lojas` |
+| `/admin/resumo` | _(protótipo)_ Resumo |
 | `/admin/lojas` | Lojas, com busca e situação |
 | `/admin/lojas/nova` | Cadastro de loja, em empresa nova ou existente |
 | `/admin/lojas/[id]` | Situação, licenças, empresa, convite e troca do dono, e dados da loja |
-| `/admin/usuarios` | Donos, equipes, administradores e clientes |
-| `/admin/produtos` | Produtos de todas as lojas, denunciados e duplicados |
-| `/admin/moderacao` | Denúncias, produtos em análise e avaliações |
-| `/admin/suporte` | Atendimentos e comunicados |
+| `/admin/usuarios` | _(protótipo)_ Donos, equipes, administradores e clientes |
+| `/admin/produtos` | _(protótipo)_ Produtos de todas as lojas, denunciados e duplicados |
+| `/admin/moderacao` | _(protótipo)_ Denúncias, produtos em análise e avaliações |
+| `/admin/suporte` | _(protótipo)_ Atendimentos e comunicados |
 | `/admin/planos` | Planos, limites, preços e periodicidade |
 | `/admin/licencas` | Vencimentos de todas as lojas |
-| `/admin/funcionalidades` | Situação de cada funcionalidade e planos que a incluem |
-| `/admin/campanhas` | Campanhas do site por espaço e período, com as lojas participantes; consulta das campanhas das lojas; lojas e produtos em destaque |
-| `/admin/descontos` | Cupons da plataforma, e consulta das promoções e dos cupons das lojas |
-| `/admin/relatorios` | Crescimento, acessos e uso |
+| `/admin/funcionalidades` | _(protótipo)_ Situação de cada funcionalidade e planos que a incluem |
+| `/admin/campanhas` | _(protótipo)_ Campanhas do site por espaço e período, com as lojas participantes; consulta das campanhas das lojas; lojas e produtos em destaque |
+| `/admin/descontos` | _(protótipo)_ Cupons da plataforma, e consulta das promoções e dos cupons das lojas |
+| `/admin/relatorios` | _(protótipo)_ Crescimento, acessos e uso |
 | `/admin/categorias` | Categorias, subcategorias e tags sugeridas |
-| `/admin/auditoria` | Alterações com valor anterior e novo, e sessões |
-| `/admin/configuracoes` | Identidade, regras gerais, avisos e textos legais |
+| `/admin/auditoria` | _(protótipo)_ Alterações com valor anterior e novo, e sessões |
+| `/admin/configuracoes` | Cidade atendida e dias na vitrine. _(protótipo)_ Identidade, regras gerais, avisos e textos legais |
 
 ## Como o acesso é decidido no protótipo
 

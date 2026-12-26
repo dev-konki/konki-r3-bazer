@@ -15,7 +15,7 @@ Entre em http://localhost:3000/entrar, como lojista. A senha de todas é `Konki-
 
 Para criá-las, rode `task identidade:teste` com o `task dev` no ar. Contas que já existem não são alteradas.
 
-Para testar um cliente, escolha "Entrar como cliente" e crie a conta. O código de confirmação chega ao Mailpit.
+Para testar um cliente, ligue o protótipo (`PROTOTIPO=true` no `.env` e `docker compose up -d frontend`), escolha "Entrar como cliente" e crie a conta. O código de confirmação chega ao Mailpit.
 
 Para testar um convite, use a tela **Equipe**. Para convidar quem administra a plataforma, rode `task identidade:admin -- "Nome" email`.
 

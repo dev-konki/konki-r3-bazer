@@ -1,6 +1,6 @@
 /** O que a pessoa que entrou pode fazer na loja aberta. */
 export function useAcesso() {
-  const { dados, loja } = useDados()
+  const ficticios = __PROTOTIPO__ ? useDados() : null
   const eu = useEu()
   const rota = useRouter().currentRoute
   const acessoA = (slug: string) => eu.value?.lojas.find(l => l.slug === slug)
@@ -11,11 +11,9 @@ export function useAcesso() {
   function secoesDe(slug: string) {
     const l = acessoA(slug)
     return secoesDaLoja(slug)
-      .map(g => ({ ...g, itens: g.itens.filter(i => (i.pronta || loja(slug)) && podeEm(l, i.permissao)) }))
+      .map(g => ({ ...g, itens: g.itens.filter(i => (i.pronta || ficticios?.loja(slug)) && podeEm(l, i.permissao)) }))
       .filter(g => g.itens.length)
   }
 
-  const notificacoesDe = (destino: string) => dados.value.notificacoes.filter(n => n.destino === destino)
-
-  return { eu, acesso, acessoA, secoesDe, pode, notificacoesDe }
+  return { eu, acesso, acessoA, secoesDe, pode }
 }

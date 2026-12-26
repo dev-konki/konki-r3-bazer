@@ -1,24 +1,26 @@
 <script setup lang="ts">
 const rota = useRoute()
-const { dados, loja: acharLoja, temRecurso, plano } = useDados()
+const marca = useMarca()
+/** As lojas fictícias, para as partes que ainda são protótipo. */
+const ficticios = __PROTOTIPO__ ? useDados() : null
 const { eu, acesso, secoesDe, pode } = useAcesso()
 const { data: avisos, refresh: atualizarAvisos } = useAvisosDaLoja()
 
 const admin = computed(() => rota.path.startsWith('/admin'))
-const loja = computed(() => acharLoja(String((rota.params as Record<string, string>).loja ?? '')))
+const loja = computed(() => ficticios?.loja(String((rota.params as Record<string, string>).loja ?? '')))
 const grupos = computed(() => {
-  if (admin.value) return secoesDoAdmin
+  if (admin.value) return secoesDoAdmin.map(g => ({ ...g, itens: g.itens.filter(i => i.pronta || __PROTOTIPO__) })).filter(g => g.itens.length)
   return acesso.value ? secoesDaLoja(acesso.value.slug) : []
 })
 const visiveis = computed(() => acesso.value && !admin.value ? secoesDe(acesso.value.slug) : grupos.value)
-const ehAtual = (para: string) => para === '/admin' ? rota.path === para : rota.path === para || rota.path.startsWith(`${para}/`)
+const ehAtual = (para: string) => rota.path === para || rota.path.startsWith(`${para}/`)
 const atual = computed(() => grupos.value.flatMap(g => g.itens).find(i => ehAtual(i.para)))
 
 const semPermissao = computed(() => !!atual.value && !pode(atual.value.permissao))
-const semRecurso = computed(() => !!loja.value && !!atual.value?.recurso && !temRecurso(loja.value, atual.value.recurso))
+const semRecurso = computed(() => !!loja.value && !!atual.value?.recurso && !ficticios!.temRecurso(loja.value, atual.value.recurso))
 function contador(i: Secao) {
-  if (i.para === '/admin/moderacao') return dados.value.denuncias.filter(d => d.situacao === 'aberta').length
-  if (i.para === '/admin/suporte') return dados.value.chamados.filter(c => c.situacao === 'aberto').length
+  if (i.para === '/admin/moderacao') return ficticios?.dados.value.denuncias.filter(d => d.situacao === 'aberta').length
+  if (i.para === '/admin/suporte') return ficticios?.dados.value.chamados.filter(c => c.situacao === 'aberto').length
   if (!admin.value && i.para.endsWith('/avisos')) return avisos.value.length
   return 0
 }
@@ -44,7 +46,7 @@ function trocar(e: Event) {
     <aside class="border-b border-linha bg-white md:border-r md:border-b-0">
       <div class="flex items-center justify-between gap-4 p-4 md:px-5 md:pt-5">
         <div>
-          <NuxtLink :to="admin ? '/admin' : '/painel'" class="font-titulo text-2xl font-bold tracking-tight">{{ dados.configuracoes.nome }}</NuxtLink>
+          <NuxtLink :to="admin ? '/admin' : '/painel'" class="font-titulo text-2xl font-bold tracking-tight">{{ marca.nome }}</NuxtLink>
           <p class="text-sm text-nevoa">{{ admin ? 'Administração' : 'Painel do lojista' }}</p>
         </div>
         <button v-if="grupos.length" type="button" class="botao-leve md:hidden" :aria-expanded="menu" aria-controls="menu-painel" @click="menu = !menu">
@@ -89,7 +91,7 @@ function trocar(e: Event) {
           <p class="mt-2 text-nevoa">Você não tem a permissão "{{ nomesPermissoes[atual!.permissao!] }}". O dono pode liberar em Equipe.</p>
         </div>
         <div v-else-if="semRecurso && loja" class="cartao p-8">
-          <h1 class="text-2xl">{{ atual?.nome }} não está no plano {{ plano(loja.licenca.planoId)?.nome }}</h1>
+          <h1 class="text-2xl">{{ atual?.nome }} não está no plano {{ ficticios?.plano(loja.licenca.planoId)?.nome }}</h1>
           <p class="mt-2 text-nevoa">Compare os planos e peça a mudança. Nada do que você já cadastrou se perde.</p>
           <NuxtLink v-if="pode('loja.editar')" :to="`/painel/${loja.id}/plano`" class="botao mt-5">Ver planos</NuxtLink>
         </div>

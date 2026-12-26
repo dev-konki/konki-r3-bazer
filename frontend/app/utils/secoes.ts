@@ -3,7 +3,7 @@ export interface Secao {
   para: string
   permissao?: Permissao
   recurso?: string
-  /** Já usa a API: abre para qualquer loja, e não só para as fictícias. */
+  /** Já usa a API. As outras são protótipo: ver PROTOTIPO em nuxt.config.ts. */
   pronta?: boolean
 }
 export interface GrupoSecoes { nome: string, itens: Secao[] }
@@ -38,24 +38,24 @@ export function secoesDaLoja(slug: string): GrupoSecoes[] {
 
 export const secoesDoAdmin: GrupoSecoes[] = [
   { nome: 'Operação', itens: [
-    { nome: 'Resumo', para: '/admin' },
-    { nome: 'Lojas', para: '/admin/lojas' },
+    { nome: 'Resumo', para: '/admin/resumo' },
+    { nome: 'Lojas', para: '/admin/lojas', pronta: true },
     { nome: 'Usuários', para: '/admin/usuarios' },
     { nome: 'Produtos', para: '/admin/produtos' },
     { nome: 'Moderação', para: '/admin/moderacao' },
     { nome: 'Suporte', para: '/admin/suporte' },
   ] },
   { nome: 'Comercial', itens: [
-    { nome: 'Planos', para: '/admin/planos' },
-    { nome: 'Licenças', para: '/admin/licencas' },
+    { nome: 'Planos', para: '/admin/planos', pronta: true },
+    { nome: 'Licenças', para: '/admin/licencas', pronta: true },
     { nome: 'Funcionalidades', para: '/admin/funcionalidades' },
     { nome: 'Campanhas e destaques', para: '/admin/campanhas' },
     { nome: 'Promoções e cupons', para: '/admin/descontos' },
     { nome: 'Relatórios', para: '/admin/relatorios' },
   ] },
   { nome: 'Sistema', itens: [
-    { nome: 'Categorias e tags', para: '/admin/categorias' },
+    { nome: 'Categorias e tags', para: '/admin/categorias', pronta: true },
     { nome: 'Auditoria', para: '/admin/auditoria' },
-    { nome: 'Configurações', para: '/admin/configuracoes' },
+    { nome: 'Configurações', para: '/admin/configuracoes', pronta: true },
   ] },
 ]

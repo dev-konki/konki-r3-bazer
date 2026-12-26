@@ -56,10 +56,10 @@ Um item só é marcado quando funciona com dados reais e tem testes no backend. 
 
 ### 6. Publicação
 
-- [ ] Esconder as telas que ainda são protótipo
+- [x] Esconder as telas que ainda são protótipo. Em desenvolvimento, `PROTOTIPO=true` no `.env` volta a mostrá-las
 - [ ] Cadastrar os planos de verdade em `/admin/planos` _(definir tipos, limites e preços)_
 - [ ] Informar a cidade atendida em `/admin/configuracoes`
-- [ ] Termos de uso e política de privacidade
+- [ ] Termos de uso e política de privacidade. As páginas e os links do rodapé estão escondidos até os textos existirem
 - [ ] Hospedagem, HTTPS, segredos e servidor de e-mail da produção
 - [ ] RustFS: chave própria para a API, sem ser a de administração, e conferência dos avisos de segurança
 - [ ] Backup dos dois bancos, o nosso e o do Zitadel, e das imagens

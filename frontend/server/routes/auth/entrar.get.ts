@@ -2,10 +2,11 @@ import * as oidc from 'openid-client'
 
 /** Leva à tela de login do Zitadel, na organização dos lojistas ou na dos clientes. */
 export default defineEventHandler(async (event) => {
-  const { siteUrl, oidc: { projectId, orgLojistas, orgClientes } } = useRuntimeConfig(event)
+  const { siteUrl, prototipo, oidc: { projectId, orgLojistas, orgClientes } } = useRuntimeConfig(event)
   const config = await configOidc(event)
   const { como: pedido, para } = getQuery(event)
   const como: TipoConta = pedido === 'cliente' ? 'cliente' : 'lojista'
+  if (como === 'cliente' && !prototipo) throw createError({ statusCode: 404, message: 'Página não encontrada' })
   const verificador = oidc.randomPKCECodeVerifier()
   const estado = oidc.randomState()
   const nonce = oidc.randomNonce()

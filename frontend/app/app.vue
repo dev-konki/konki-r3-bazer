@@ -1,6 +1,5 @@
 <script setup lang="ts">
-const { dados } = useDados()
-const marca = computed(() => dados.value.configuracoes)
+const marca = useMarca()
 useHead({
   titleTemplate: titulo => titulo ? `${titulo} · ${marca.value.nome}` : `${marca.value.nome} · Lojas de roupa perto de você`,
   htmlAttrs: { style: () => `--color-anil: ${marca.value.corPrincipal}; --color-anil-escuro: color-mix(in oklab, ${marca.value.corPrincipal} 78%, black)` },
