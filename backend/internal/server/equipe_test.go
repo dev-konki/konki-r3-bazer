@@ -21,6 +21,7 @@ import (
 
 	"konkilojaslocais/backend/internal/catalogo"
 	"konkilojaslocais/backend/internal/contas"
+	"konkilojaslocais/backend/internal/planos"
 	"konkilojaslocais/backend/internal/regras"
 	"konkilojaslocais/backend/migrations"
 )
@@ -133,8 +134,8 @@ func novoCenario(t *testing.T) *cenario {
 		INSERT INTO lojas (id, empresa_id, nome, slug, whatsapp, cidade, uf) VALUES
 			('`+loja+`', '01900000-0000-7000-8000-0000000000e1', 'Loja', 'loja', '5511999999999', 'X', 'SP'),
 			('`+outra+`', '01900000-0000-7000-8000-0000000000e2', 'Outra', 'outra', '5511999999999', 'X', 'SP');
-		INSERT INTO planos (nome, limite_produtos, limite_usuarios, preco_centavos) VALUES ('P', 1, 4, 0);
-		INSERT INTO licencas (loja_id, plano_id, inicio, fim) SELECT l.id, p.id, current_date - 1, current_date + 1 FROM lojas l, planos p;
+		INSERT INTO planos (nome, limite_produtos, limite_usuarios, preco_centavos, periodo_meses) VALUES ('P', 1, 4, 0, 1);
+		INSERT INTO licencas (loja_id, plano_id, preco_centavos, periodo_meses, inicio, fim) SELECT l.id, p.id, p.preco_centavos, p.periodo_meses, current_date - 1, current_date + 1 FROM lojas l, planos p;
 		INSERT INTO loja_usuarios (loja_id, usuario_id, cargo, permissoes) VALUES
 			('`+loja+`', '`+gerente+`', 'Gerente', '{produtos.editar,equipe.gerenciar}'),
 			('`+loja+`', '`+editor+`', 'Editor', '{produtos.editar}')`)
@@ -142,7 +143,7 @@ func novoCenario(t *testing.T) *cenario {
 		t.Fatal(err)
 	}
 	c := &correio{}
-	s := &Servidor{DB: db, Contas: contas.Novas(db), Catalogo: catalogo.Novo(db), Tokens: tokenComOID{}, Convidador: c}
+	s := &Servidor{DB: db, Contas: contas.Novas(db), Catalogo: catalogo.Novo(db), Planos: planos.Novos(db), Tokens: tokenComOID{}, Convidador: c}
 	return &cenario{t, db, s.Rotas(), c}
 }
 

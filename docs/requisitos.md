@@ -104,6 +104,16 @@
   - A plataforma também cria cupons. Cada loja que tem cupons no plano decide se aceita, e os limites somam todas as lojas. O desconto é pago pela loja.
   - Criar promoções e cupons exige uma permissão própria. Conferir cupom e registrar uso está aberto a toda a equipe.
 
+### Planos
+
+- **Quem usa:** plataforma
+- **O que faz:** cadastra os planos, com nome, preço, período de cobrança (mês, trimestre ou ano) e limites de produtos publicados e de usuários.
+- **Regras:**
+  - O limite de usuários não conta o dono.
+  - Um plano não é excluído, só desativado: deixa de ser oferecido, mas continua valendo para quem já o tem.
+  - Mudar um limite vale na hora para as lojas que já têm o plano. Diminuir não apaga nada, só impede novos produtos e usuários.
+  - Mudar o preço ou o período não afeta quem já contratou: a loja mantém o valor contratado até a renovação.
+
 ### Licenças
 
 - **Quem usa:** plataforma

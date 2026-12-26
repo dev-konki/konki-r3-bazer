@@ -23,9 +23,9 @@ Um item só é marcado quando funciona com dados reais e tem testes no backend. 
 ### 2. Administração da plataforma
 
 - [x] Categorias e subcategorias
-- [ ] Planos, com os limites de produtos e de usuários _(definir tipos e preços)_
+- [x] Planos, com os limites de produtos e de usuários
 - [ ] Empresas e lojas, com o convite do dono
-- [ ] Licenças: início, renovação e tolerância _(confirmar os 7 dias)_
+- [ ] Licenças: início, renovação com o preço atual do plano, e tolerância _(confirmar os 7 dias)_
 
 ### 3. Administração da loja
 
@@ -52,6 +52,7 @@ Um item só é marcado quando funciona com dados reais e tem testes no backend. 
 ### 6. Publicação
 
 - [ ] Esconder as telas que ainda são protótipo
+- [ ] Cadastrar os planos de verdade em `/admin/planos` _(definir tipos, limites e preços)_
 - [ ] Termos de uso e política de privacidade
 - [ ] Hospedagem, HTTPS, segredos e servidor de e-mail da produção
 - [ ] Backup dos dois bancos, o nosso e o do Zitadel
@@ -69,6 +70,7 @@ Um item só é marcado quando funciona com dados reais e tem testes no backend. 
 - [ ] Moderação: denúncias e análise de produtos
 - [ ] Configurações da plataforma
 - [ ] Tela de auditoria
+- [ ] Faturas e cobrança das licenças, com gateway de pagamento substituível. O que será preciso está na ([decisão 0003](docs/decisoes/0003-cobranca-independente-do-gateway.md))
 
 ## Mais adiante
 
@@ -79,7 +81,7 @@ Um item só é marcado quando funciona com dados reais e tem testes no backend. 
 
 ## Sem versão definida
 
-Estão no protótipo, mas não na divisão em versões:
+Ainda não estão na divisão em versões:
 
 - [ ] Usuários da plataforma em `/admin/usuarios` (hoje administradores são convidados por `task identidade:admin`)
 - [ ] Funcionalidades por plano, com exceções por loja

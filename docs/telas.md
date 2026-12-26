@@ -1,6 +1,6 @@
 # Telas
 
-> **Situação: proposta.** O protótipo mostra o sistema inteiro para discussão, inclusive itens fora da primeira versão, definida em [visao-geral.md](visao-geral.md). Usa dados fictícios de `frontend/app/mocks/dados.ts`. As alterações valem até recarregar a página, e nada chega à API. As exceções são o login, de clientes e lojistas, a tela de equipe e as categorias da administração, que já funcionam de verdade. A vitrine e o cadastro de produtos ainda mostram as categorias fictícias.
+> **Situação: proposta.** O protótipo mostra o sistema inteiro para discussão, inclusive itens fora da primeira versão, definida em [visao-geral.md](visao-geral.md). Usa dados fictícios de `frontend/app/mocks/dados.ts`. As alterações valem até recarregar a página, e nada chega à API. As exceções são o login, de clientes e lojistas, a tela de equipe, e as categorias e os planos da administração, que já funcionam de verdade. As demais telas ainda mostram categorias e planos fictícios.
 
 Os painéis pedem login. As contas de teste estão em [contas-de-teste.md](contas-de-teste.md); cada uma vê só o que pode. Enquanto as lojas são fictícias, só abrem no painel as que têm o mesmo slug no banco.
 

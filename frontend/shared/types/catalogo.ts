@@ -97,6 +97,20 @@ export interface Plano {
   recursos: string[]
 }
 
+/** Plano já vindo da API. Os outros limites e as funcionalidades ainda são do protótipo. */
+export interface PlanoGerido {
+  id: string
+  nome: string
+  /** Só os publicados contam. */
+  limiteProdutos: number
+  /** Sem contar o dono. */
+  limiteUsuarios: number
+  precoCentavos: number
+  periodoMeses: 1 | 3 | 12
+  ativo: boolean
+  lojas: number
+}
+
 export interface Recurso {
   id: string
   nome: string

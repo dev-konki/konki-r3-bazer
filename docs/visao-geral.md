@@ -19,7 +19,7 @@ A plataforma é **apenas uma vitrine**: não há compra, pagamento nem entrega. 
 
 Licenças por loja. Cada tipo de licença define a quantidade de produtos publicados e de usuários da equipe.
 
-_A definir: tipos de licença, limites, preços e período de cobrança. Serão cadastrados no próprio sistema._
+_A definir: quais planos, com que limites e preços. São cadastrados em `/admin/planos`._
 
 ## Primeira versão
 
@@ -32,6 +32,7 @@ _A definir: tipos de licença, limites, preços e período de cobrança. Serão 
 - Contato com a loja pelo WhatsApp
 - Avisos da loja: só vencimento da licença e limites
 - Auditoria: só o registro das alterações, sem tela
+- Licenças controladas à mão pela plataforma: o pagamento é combinado por fora
 
 ### Não entra
 
@@ -46,13 +47,10 @@ _A definir: tipos de licença, limites, preços e período de cobrança. Serão 
 - Favoritos
 - Moderação
 - Configurações da plataforma e tela de auditoria
+- Faturas e pagamento online das licenças
 
 ### Mais adiante
 
 - Conta do cliente e avaliações
 - Importação e exportação de produtos
 - Suporte dentro do sistema
-
-### Proposto, a confirmar
-
-- Licenças controladas manualmente, sem pagamento online

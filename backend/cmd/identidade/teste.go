@@ -27,8 +27,8 @@ var pessoas = []struct {
 
 // As lojas têm o mesmo slug das fictícias do protótipo, que ainda preenchem as telas.
 const lojasDeTeste = `
-	INSERT INTO planos (nome, limite_produtos, limite_usuarios, preco_centavos) VALUES
-		('Arara', 5, 2, 4990), ('Vitrine', 50, 5, 9990)
+	INSERT INTO planos (nome, limite_produtos, limite_usuarios, preco_centavos, periodo_meses) VALUES
+		('Arara', 5, 2, 4990, 1), ('Vitrine', 50, 5, 9990, 1), ('Galeria', 300, 15, 24990, 1)
 	ON CONFLICT DO NOTHING;
 
 	WITH c (nome, slug, ordem, subcategorias) AS (VALUES
@@ -57,8 +57,8 @@ const lojasDeTeste = `
 		('01900000-0000-7000-8000-0000000000a4', '01900000-0000-7000-8000-0000000000e2', 'Alfaia', 'alfaia', '5500900000004', 'Porto Claro', 'SP')
 	ON CONFLICT DO NOTHING;
 
-	INSERT INTO licencas (loja_id, plano_id, inicio, fim)
-	SELECT l.id, p.id, current_date - 30, current_date + 335
+	INSERT INTO licencas (loja_id, plano_id, preco_centavos, periodo_meses, inicio, fim)
+	SELECT l.id, p.id, p.preco_centavos, p.periodo_meses, current_date - 30, current_date + 335
 	FROM lojas l JOIN planos p ON p.nome = CASE WHEN l.slug IN ('trilho-street', 'alfaia') THEN 'Vitrine' ELSE 'Arara' END
 	WHERE l.slug IN ('atelie-aurora', 'trilho-street', 'primeiro-passo', 'alfaia')
 	  AND NOT EXISTS (SELECT 1 FROM licencas x WHERE x.loja_id = l.id);

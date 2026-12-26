@@ -1,70 +1,73 @@
 <script setup lang="ts">
 definePageMeta({ layout: 'painel' })
 useHead({ title: 'Planos' })
-const { dados } = useDados()
-const { registrar } = useAcoes()
 const { avisar } = useAviso()
-const lojasNo = (id: string) => dados.value.lojas.filter(l => l.licenca.planoId === id).length
+const api = useApi()
+const caminho = '/admin/planos'
+const { data: planos, error, refresh } = await useFetch<PlanoGerido[]>(`/api${caminho}`)
+const periodos = { 1: 'mês', 3: 'trimestre', 12: 'ano' }
+
+const ocupado = ref(false)
+async function enviar(rota: string, method: 'POST' | 'PATCH', body: object) {
+  ocupado.value = true
+  const certo = await api(rota, { method, body }) !== undefined
+  await refresh()
+  ocupado.value = false
+  return certo
+}
+
 const aberta = ref(false)
-const vazio = (): Plano => ({ id: '', nome: '', ativo: true, precoCentavos: 0, periodo: 'mês', recursos: [], limites: { produtos: 20, usuarios: 3, imagens: 5, armazenamentoMb: 300, lojas: 3, categorias: 0, importacao: 0, colecoes: 3, campanhas: 2, promocoes: 2, cupons: 2 } })
-const form = ref(vazio())
+const vazio = { nome: '', limiteProdutos: 20, limiteUsuarios: 3, periodoMeses: 1 as PlanoGerido['periodoMeses'] }
+const atual = ref<PlanoGerido>()
+const form = ref({ ...vazio })
 const preco = ref('')
-function abrir(p?: Plano) {
-  form.value = p ? { ...p, limites: { ...p.limites }, recursos: [...p.recursos] } : vazio()
+function abrir(p?: PlanoGerido) {
+  atual.value = p
+  form.value = p ? { nome: p.nome, limiteProdutos: p.limiteProdutos, limiteUsuarios: p.limiteUsuarios, periodoMeses: p.periodoMeses } : { ...vazio }
   preco.value = p ? escreverPreco(p.precoCentavos) : ''
   aberta.value = true
 }
-function salvar() {
-  const centavos = lerPreco(preco.value)
-  if (centavos === null || Number.isNaN(centavos)) return avisar('Digite um preço como 99,90')
-  form.value.precoCentavos = centavos
-  const atual = dados.value.planos.find(p => p.id === form.value.id)
-  if (atual) {
-    for (const [l, n] of Object.entries(form.value.limites)) if (atual.limites[l as Limite] !== n) registrar(`Mudou o limite: ${nomesLimites[l as Limite]}`, `Plano ${atual.nome}`, { de: String(atual.limites[l as Limite]), para: String(n) })
-    if (atual.precoCentavos !== centavos) registrar('Mudou o preço do plano', atual.nome, { de: formatarPreco(atual.precoCentavos), para: formatarPreco(centavos) })
-    Object.assign(atual, form.value)
-  }
-  else {
-    dados.value.planos.push({ ...form.value, id: novoId('pl') })
-    registrar('Criou o plano', form.value.nome)
-  }
+async function salvar() {
+  const precoCentavos = lerPreco(preco.value)
+  if (precoCentavos === null || Number.isNaN(precoCentavos)) return avisar('Digite um preço como 99,90')
+  const dados = { ...form.value, precoCentavos }
+  if (!await (atual.value ? enviar(`${caminho}/${atual.value.id}`, 'PATCH', dados) : enviar(caminho, 'POST', dados))) return
   aberta.value = false
   avisar('Plano salvo')
-}
-function ativar(p: Plano, valor: boolean) {
-  p.ativo = valor
-  registrar(valor ? 'Ativou o plano' : 'Desativou o plano', p.nome)
 }
 </script>
 
 <template>
   <div>
-    <div class="flex flex-wrap items-center justify-between gap-4"><h1 class="text-3xl">Planos</h1><button class="botao" @click="abrir()">Criar plano</button></div>
-    <p class="mt-1 text-nevoa">Nomes, limites e preços de exemplo. Um plano desativado continua valendo para quem já o tem.</p>
+    <div class="flex flex-wrap items-center justify-between gap-4"><h1 class="text-3xl">Planos</h1><button v-if="planos" class="botao" @click="abrir()">Criar plano</button></div>
+    <p class="mt-1 text-nevoa">Um plano desativado não é oferecido a novas lojas, mas continua valendo para quem já o tem.</p>
+    <p v-if="error" role="alert" class="cartao mt-6 p-8">Não deu para carregar os planos. <button class="min-h-11 text-anil underline underline-offset-4" @click="refresh()">Tentar de novo</button></p>
+    <p v-else-if="planos && !planos.length" class="cartao mt-6 p-5 text-nevoa">Nenhum plano ainda. Uma loja precisa de um para ter licença.</p>
     <ul class="mt-6 space-y-4">
-      <li v-for="p in dados.planos" :key="p.id" class="cartao p-5">
+      <li v-for="p in planos" :key="p.id" class="cartao p-5">
         <div class="flex items-start justify-between gap-4">
-          <div><h2 class="text-xl">{{ p.nome }}</h2><p>{{ formatarPreco(p.precoCentavos) }} por {{ p.periodo }} · {{ contar(lojasNo(p.id), 'loja', 'lojas') }}</p></div>
-          <Interruptor :model-value="p.ativo" :rotulo="`Oferecer o plano ${p.nome}`" @update:model-value="ativar(p, $event)" />
+          <div>
+            <h2 class="text-xl">{{ p.nome }}<span v-if="!p.ativo" class="font-sans text-base font-normal text-nevoa"> · desativado</span></h2>
+            <p>{{ p.precoCentavos ? `${formatarPreco(p.precoCentavos)} por ${periodos[p.periodoMeses]}` : 'Gratuito' }} · {{ contar(p.lojas, 'loja', 'lojas') }}</p>
+          </div>
+          <Interruptor :model-value="p.ativo" :disabled="ocupado" :rotulo="`Oferecer o plano ${p.nome}`" @update:model-value="enviar(`${caminho}/${p.id}`, 'PATCH', { ativo: $event })" />
         </div>
         <dl class="mt-4 grid grid-cols-2 gap-x-6 gap-y-2 text-sm sm:grid-cols-4">
-          <div v-for="(nome, l) in nomesLimites" :key="l"><dt class="text-nevoa">{{ nome }}</dt><dd class="font-medium tabular-nums">{{ formatarNumero(p.limites[l]) }}</dd></div>
+          <div><dt class="text-nevoa">Produtos publicados</dt><dd class="font-medium tabular-nums">{{ formatarNumero(p.limiteProdutos) }}</dd></div>
+          <div><dt class="text-nevoa">Usuários, além do dono</dt><dd class="font-medium tabular-nums">{{ formatarNumero(p.limiteUsuarios) }}</dd></div>
         </dl>
-        <p class="mt-4 text-sm">Inclui: {{ dados.recursos.filter(r => p.recursos.includes(r.id)).map(r => r.nome).join(', ') || 'nenhuma funcionalidade extra' }}</p>
-        <button class="botao-leve mt-4" @click="abrir(p)">Editar</button>
+        <button class="botao-leve mt-4" :disabled="ocupado" :aria-label="`Editar ${p.nome}`" @click="abrir(p)">Editar</button>
       </li>
     </ul>
-    <Janela v-model="aberta" :titulo="form.id ? `Editar ${form.nome}` : 'Criar plano'">
+    <Janela v-model="aberta" :titulo="atual ? `Editar ${atual.nome}` : 'Criar plano'">
       <form class="mt-4 grid grid-cols-2 gap-4" @submit.prevent="salvar">
-        <label class="col-span-2 font-medium">Nome <input v-model="form.nome" required class="campo mt-1"></label>
+        <label class="col-span-2 font-medium">Nome <input v-model="form.nome" required maxlength="40" class="campo mt-1"></label>
         <label class="font-medium">Preço em reais <input v-model="preco" required inputmode="decimal" class="campo mt-1"></label>
-        <label class="font-medium">Cobrança a cada <select v-model="form.periodo" class="campo mt-1"><option>mês</option><option>trimestre</option><option>ano</option></select></label>
-        <label v-for="(nome, l) in nomesLimites" :key="l" class="flex flex-col justify-end text-sm font-medium">{{ nome }} <input v-model.number="form.limites[l]" type="number" min="0" required class="campo mt-1"></label>
-        <fieldset class="col-span-2">
-          <legend class="font-medium">Funcionalidades</legend>
-          <label v-for="r in dados.recursos.filter(r => r.estado === 'ativo')" :key="r.id" class="flex min-h-11 items-center gap-3"><input v-model="form.recursos" type="checkbox" :value="r.id" class="size-4 accent-anil"> {{ r.nome }}</label>
-        </fieldset>
-        <button class="botao justify-self-start">Salvar</button>
+        <label class="font-medium">Cobrança a cada <select v-model="form.periodoMeses" class="campo mt-1"><option v-for="(nome, meses) in periodos" :key="meses" :value="Number(meses)">{{ nome }}</option></select></label>
+        <label class="flex flex-col justify-end font-medium">Produtos publicados <input v-model.number="form.limiteProdutos" type="number" min="1" max="1000000" required class="campo mt-1"></label>
+        <label class="flex flex-col justify-end font-medium">Usuários, além do dono <input v-model.number="form.limiteUsuarios" type="number" min="0" max="10000" required class="campo mt-1"></label>
+        <p v-if="atual?.lojas" class="col-span-2 rounded-md bg-etiqueta px-4 py-3 text-sm">Os limites mudam na hora para {{ contar(atual.lojas, 'loja', 'lojas') }}. Diminuir não apaga nada, só impede novos. O preço novo só vale na renovação de cada uma.</p>
+        <button class="botao justify-self-start" :disabled="ocupado">Salvar</button>
       </form>
     </Janela>
   </div>

@@ -3,7 +3,6 @@ package catalogo
 
 import (
 	"context"
-	"errors"
 	"maps"
 	"slices"
 	"strings"
@@ -11,11 +10,11 @@ import (
 	"unicode/utf8"
 
 	"github.com/jackc/pgx/v5"
-	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"golang.org/x/text/unicode/norm"
 
 	"konkilojaslocais/backend/internal/auditoria"
+	"konkilojaslocais/backend/internal/database"
 	"konkilojaslocais/backend/internal/regras"
 )
 
@@ -86,7 +85,7 @@ func (c *Catalogo) CriarCategoria(ctx context.Context, ator, nome string) (id st
 		}
 		return auditoria.Registrar(ctx, tx, auditoria.Registro{Usuario: ator, Acao: "categoria.criou", Alvo: id, Para: dados{"nome": nome}})
 	})
-	return id, traduzir(err, categoriaRepetida, "")
+	return id, database.Traduzir(err, categoriaRepetida, "")
 }
 
 // MudancaCategoria altera só os campos informados.
@@ -122,7 +121,7 @@ func (c *Catalogo) MudarCategoria(ctx context.Context, ator, id string, m Mudanc
 		}
 		return auditoria.Registrar(ctx, tx, auditoria.Registro{Usuario: ator, Acao: "categoria.mudou", Alvo: id, De: de, Para: para})
 	})
-	return traduzir(err, categoriaRepetida, "")
+	return database.Traduzir(err, categoriaRepetida, "")
 }
 
 func (c *Catalogo) ExcluirCategoria(ctx context.Context, ator, id string) error {
@@ -168,7 +167,7 @@ func (c *Catalogo) CriarSubcategoria(ctx context.Context, ator, categoria, nome 
 		return auditoria.Registrar(ctx, tx, auditoria.Registro{Usuario: ator, Acao: "subcategoria.criou", Alvo: id,
 			Para: dados{"nome": nome, "categoriaId": categoria}})
 	})
-	return id, traduzir(err, subcategoriaRepetida, "")
+	return id, database.Traduzir(err, subcategoriaRepetida, "")
 }
 
 // MudancaSubcategoria altera só os campos informados. Os produtos acompanham a subcategoria.
@@ -209,7 +208,7 @@ func (c *Catalogo) MudarSubcategoria(ctx context.Context, ator, id string, m Mud
 		}
 		return auditoria.Registrar(ctx, tx, auditoria.Registro{Usuario: ator, Acao: "subcategoria.mudou", Alvo: id, De: de, Para: para})
 	})
-	return traduzir(err, subcategoriaRepetida, "")
+	return database.Traduzir(err, subcategoriaRepetida, "")
 }
 
 func (c *Catalogo) ExcluirSubcategoria(ctx context.Context, ator, id string) error {
@@ -228,24 +227,7 @@ func (c *Catalogo) excluir(ctx context.Context, ator, id, tipo, sql string, emUs
 		}
 		return auditoria.Registrar(ctx, tx, auditoria.Registro{Usuario: ator, Acao: tipo + ".excluiu", Alvo: id, De: dados{"nome": nome}})
 	})
-	return traduzir(err, "", emUso)
-}
-
-// traduzir troca as recusas do banco pelas nossas.
-func traduzir(err error, repetido, emUso regras.Recusa) error {
-	if errors.Is(err, pgx.ErrNoRows) {
-		return regras.ErrNaoEncontrado
-	}
-	var pg *pgconn.PgError
-	if errors.As(err, &pg) {
-		switch {
-		case pg.Code == "23505" && repetido != "": // unique_violation
-			return repetido
-		case pg.Code == "23503" && emUso != "": // foreign_key_violation
-			return emUso
-		}
-	}
-	return err
+	return database.Traduzir(err, "", emUso)
 }
 
 // conferirNome devolve o nome sem espaços sobrando e o slug, que não deixa dois nomes iguais a menos de acentos.

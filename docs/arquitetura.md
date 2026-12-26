@@ -18,6 +18,7 @@ Navegador → Nuxt (:3000) → API Go (:8080) → PostgreSQL (:5432)
 
 ## A definir
 
+- Gateway de pagamento. A cobrança não dependerá dele: ver [decisoes/0003-cobranca-independente-do-gateway.md](decisoes/0003-cobranca-independente-do-gateway.md)
 - Servidor de e-mail da produção
 - Armazenamento de imagens e arquivos
 - Hospedagem e deploy

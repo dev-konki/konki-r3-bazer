@@ -26,8 +26,8 @@ usuarios ──< empresas ──< lojas ──< licencas >── planos
 | `lojas` | Lojas de uma empresa | `slug` único, usado no endereço da página |
 | `loja_usuarios` | Equipe de cada loja | cargo livre, lista de permissões e bloqueio |
 | `auditoria` | Quem alterou o quê | gravada na mesma transação da alteração |
-| `planos` | Tipos de licença | limites de produtos e de usuários |
-| `licencas` | Plano contratado por uma loja | início, fim e dias de tolerância; períodos não se sobrepõem |
+| `planos` | Tipos de licença | limites de produtos e de usuários, preço e período de cobrança (1, 3 ou 12 meses) |
+| `licencas` | Plano contratado por uma loja | preço e período contratados, início, fim e dias de tolerância; períodos não se sobrepõem |
 | `categorias`, `subcategorias` | Classificação da plataforma | o produto aponta só para a subcategoria |
 | `produtos` | Produtos da loja | `tags` e `variacoes` ficam no próprio produto |
 | `produto_imagens` | Fotos do produto | |

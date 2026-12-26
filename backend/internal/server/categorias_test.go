@@ -37,16 +37,22 @@ func (c *cenario) criar(caminho, nome string) string {
 	return id
 }
 
-func (c *cenario) categorias() []catalogo.Categoria {
+// listar lê como admin uma rota que devolve uma lista.
+func (c *cenario) listar(rota string, destino any) {
 	c.t.Helper()
-	req := httptest.NewRequest("GET", rotaCategorias, nil)
+	req := httptest.NewRequest("GET", rota, nil)
 	req.Header.Set("Authorization", "Bearer "+admin)
 	rec := httptest.NewRecorder()
 	c.api.ServeHTTP(rec, req)
-	var lista []catalogo.Categoria
-	if err := json.Unmarshal(rec.Body.Bytes(), &lista); err != nil || rec.Code != 200 || lista == nil {
-		c.t.Fatalf("listar = %d, %v: %s", rec.Code, err, rec.Body)
+	// Vazia, tem de ser [] e não null.
+	if err := json.Unmarshal(rec.Body.Bytes(), destino); err != nil || rec.Code != 200 || rec.Body.Bytes()[0] != '[' {
+		c.t.Fatalf("GET %s = %d, %v: %s", rota, rec.Code, err, rec.Body)
 	}
+}
+
+func (c *cenario) categorias() (lista []catalogo.Categoria) {
+	c.t.Helper()
+	c.listar(rotaCategorias, &lista)
 	return lista
 }
 

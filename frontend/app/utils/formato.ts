@@ -11,7 +11,8 @@ export function formatarNumero(n: number) {
 
 /** Converte "1.089,90" em centavos. Vazio vira nulo; valor inválido, NaN. */
 export function lerPreco(texto: string) {
-  const limpo = texto.trim().replace(/\./g, '').replace(',', '.')
+  // "99.90" também é decimal. Em "1.500", o ponto separa os milhares.
+  const limpo = texto.trim().replace(/^(\d+)\.(\d{1,2})$/, '$1,$2').replace(/\./g, '').replace(',', '.')
   if (limpo === '') return null
   const centavos = Math.round(Number(limpo) * 100)
   return centavos >= 0 ? centavos : NaN

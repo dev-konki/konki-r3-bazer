@@ -10,6 +10,7 @@ import (
 
 	"konkilojaslocais/backend/internal/catalogo"
 	"konkilojaslocais/backend/internal/contas"
+	"konkilojaslocais/backend/internal/planos"
 )
 
 // Pinger é atendido por *pgxpool.Pool.
@@ -31,6 +32,7 @@ type Servidor struct {
 	DB         Pinger
 	Contas     *contas.Contas
 	Catalogo   *catalogo.Catalogo
+	Planos     *planos.Planos
 	Tokens     Verificador
 	Convidador Convidador
 }
@@ -57,6 +59,10 @@ func (s *Servidor) Rotas() http.Handler {
 	mux.HandleFunc("POST /admin/categorias/{id}/subcategorias", s.naPlataforma(s.criarSubcategoria))
 	mux.HandleFunc("PATCH /admin/subcategorias/{id}", s.naPlataforma(s.mudarSubcategoria))
 	mux.HandleFunc("DELETE /admin/subcategorias/{id}", s.naPlataforma(s.excluirSubcategoria))
+
+	mux.HandleFunc("GET /admin/planos", s.naPlataforma(s.listarPlanos))
+	mux.HandleFunc("POST /admin/planos", s.naPlataforma(s.criarPlano))
+	mux.HandleFunc("PATCH /admin/planos/{id}", s.naPlataforma(s.mudarPlano))
 	return mux
 }
 
