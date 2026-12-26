@@ -95,6 +95,9 @@ func (s *Servidor) Rotas() http.Handler {
 	mux.HandleFunc("DELETE /lojas/{loja}/logo", s.naLoja(contas.EditarLoja, s.tirarLogo))
 	mux.HandleFunc("GET /imagens/{caminho...}", s.verImagem)
 
+	mux.HandleFunc("GET /admin/tags", s.naPlataforma(s.listarTags))
+	mux.HandleFunc("PUT /admin/tags", s.naPlataforma(s.sugerirTag))
+	mux.HandleFunc("DELETE /admin/tags/{chave}", s.naPlataforma(s.esquecerTag))
 	mux.HandleFunc("GET /categorias", s.autenticado(s.categoriasParaLojas))
 	mux.HandleFunc("GET /lojas/{loja}/tags", s.naLoja(contas.EditarProdutos, s.tagsDaLoja))
 	mux.HandleFunc("GET /lojas/{loja}/produtos", s.naLoja(contas.EditarProdutos, s.listarProdutos))

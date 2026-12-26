@@ -440,3 +440,11 @@ export interface PaginaProdutos {
   porPagina: number
   produtos: (Pick<ProdutoGerido, 'id' | 'nome' | 'referencia' | 'precoCentavos' | 'disponivel' | 'publicado'> & { subcategoria: string })[]
 }
+
+/** Tag como a plataforma a vê. */
+export interface TagGerida {
+  chave: string
+  nome: string
+  sugerida: boolean
+  produtos: number
+}

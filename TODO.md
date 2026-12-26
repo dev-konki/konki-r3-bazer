@@ -33,7 +33,7 @@ Um item só é marcado quando funciona com dados reais e tem testes no backend. 
 - [x] Dados da loja: identificação, contatos, localização e exibição
 - [x] Armazenamento de imagens no RustFS ([decisão 0004](docs/decisoes/0004-imagens-no-rustfs.md))
 - [x] Produtos: cadastro, edição, tags e variações
-- [ ] Tags sugeridas pela plataforma
+- [x] Tags sugeridas pela plataforma
 - [ ] Fotos dos produtos
 - [x] Logotipo da loja
 - [ ] Fotos da loja

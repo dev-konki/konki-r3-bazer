@@ -1,7 +1,6 @@
 <script setup lang="ts">
 definePageMeta({ layout: 'painel' })
 useHead({ title: 'Categorias e tags' })
-const { dados } = useDados()
 const { avisar } = useAviso()
 const api = useApi()
 const caminho = '/admin/categorias'
@@ -37,13 +36,22 @@ function mover(i: number, passo: number) {
   return enviar(`${caminho}/ordem`, 'PUT', { ids })
 }
 
-// Tags: ainda são do protótipo.
+const caminhoTags = '/admin/tags'
+const { data: tags, error: semTags, refresh: refreshTags } = await useFetch<TagGerida[]>(`/api${caminhoTags}`)
+const sugeridas = computed(() => tags.value?.filter(t => t.sugerida) ?? [])
+const usadas = computed(() => tags.value?.filter(t => !t.sugerida) ?? [])
 const novaTag = ref('')
-const usosDaTag = (t: string) => dados.value.produtos.filter(p => p.tags.includes(t)).length
-function criarTag() {
-  const t = novaTag.value.trim().toLowerCase()
-  if (!t || dados.value.tags.includes(t)) return avisar('Essa tag já existe.')
-  dados.value.tags = [...dados.value.tags, t].sort((a, b) => a.localeCompare(b))
+async function enviarTag(rota: string, opcoes: { method: 'PUT' | 'DELETE', body?: { nome: string } }) {
+  ocupado.value = true
+  const certo = await api(rota, opcoes) !== undefined
+  await refreshTags()
+  ocupado.value = false
+  return certo
+}
+const sugerir = (nome: string) => enviarTag(caminhoTags, { method: 'PUT', body: { nome } })
+async function criarTag() {
+  if (!await sugerir(novaTag.value)) return
+  avisar('Tag sugerida às lojas')
   novaTag.value = ''
 }
 </script>
@@ -83,11 +91,25 @@ function criarTag() {
     </section>
     <section class="cartao mt-8 p-5">
       <h2 class="text-xl">Tags sugeridas</h2>
-      <p class="text-sm text-nevoa">Aparecem como sugestão no cadastro de produtos. A loja ainda pode digitar outras. <strong>Protótipo:</strong> as tags ainda não são gravadas.</p>
-      <ul class="mt-3 flex flex-wrap gap-2">
-        <li v-for="t in dados.tags" :key="t"><button class="min-h-11 rounded border border-linha px-3 hover:border-tinta" :aria-label="`Remover a tag ${t}`" @click="dados.tags = dados.tags.filter(x => x !== t)">{{ t }} <span class="text-sm text-nevoa">{{ usosDaTag(t) }}</span> ×</button></li>
-      </ul>
-      <form class="mt-4 flex gap-2" @submit.prevent="criarTag"><input v-model="novaTag" required class="campo" placeholder="Nova tag" aria-label="Nova tag"><button class="botao-leve">Adicionar</button></form>
+      <p class="text-sm text-nevoa">Aparecem no cadastro de produtos. A loja ainda pode digitar outras. Para corrigir um acento, digite a tag de novo do jeito certo: os produtos que a usam mudam junto.</p>
+      <p v-if="semTags" role="alert" class="mt-3">Não deu para carregar as tags. <button class="min-h-11 text-anil underline underline-offset-4" @click="refreshTags()">Tentar de novo</button></p>
+      <template v-else>
+        <form class="mt-4 flex gap-2" @submit.prevent="criarTag">
+          <input v-model="novaTag" required maxlength="31" class="campo" placeholder="Nova tag" aria-label="Nova tag">
+          <button class="botao-leve" :disabled="ocupado">Sugerir</button>
+        </form>
+        <ul v-if="sugeridas.length" class="mt-4 flex flex-wrap gap-2">
+          <li v-for="t in sugeridas" :key="t.chave"><button class="min-h-11 rounded border border-linha px-3 hover:border-tinta" :disabled="ocupado" :aria-label="`Deixar de sugerir ${t.nome}`" @click="enviarTag(`${caminhoTags}/${t.chave}`, { method: 'DELETE' })">{{ t.nome }} <span class="text-sm text-nevoa">{{ t.produtos }}</span> ×</button></li>
+        </ul>
+        <p v-else class="mt-4 text-nevoa">Nenhuma tag sugerida ainda.</p>
+        <template v-if="usadas.length">
+          <h3 class="mt-6 font-semibold">Mais usadas pelas lojas</h3>
+          <p class="text-sm text-nevoa">Escolha as que valem para todas.</p>
+          <ul class="mt-3 flex flex-wrap gap-2">
+            <li v-for="t in usadas" :key="t.chave"><button class="min-h-11 rounded border border-linha px-3 hover:border-tinta" :disabled="ocupado" :aria-label="`Sugerir ${t.nome}`" @click="sugerir(t.nome)">+ {{ t.nome }} <span class="text-sm text-nevoa">{{ t.produtos }}</span></button></li>
+          </ul>
+        </template>
+      </template>
     </section>
   </div>
 </template>

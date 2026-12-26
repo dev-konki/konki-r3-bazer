@@ -4,6 +4,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
+	"konkilojaslocais/backend/internal/catalogo"
 	"konkilojaslocais/backend/internal/regras"
 	"konkilojaslocais/backend/internal/slug"
 )
@@ -76,14 +77,12 @@ func (c *Campos) conferir() error {
 func (c *Campos) conferirTags() error {
 	tags, vistas := []string{}, map[string]bool{}
 	for _, t := range c.Tags {
-		limpar(&t)
-		if t == "" {
+		if strings.TrimSpace(t) == "" {
 			continue
 		}
-		t = strings.ToLower(strings.TrimPrefix(t, "#"))
-		chave := slug.Criar(t)
-		if chave == "" || !cabe(t, 30) {
-			return regras.Recusa("Cada tag precisa de letras ou números, com até 30 no total.")
+		t, chave, err := catalogo.ConferirTag(t)
+		if err != nil {
+			return err
 		}
 		if !vistas[chave] {
 			vistas[chave] = true
