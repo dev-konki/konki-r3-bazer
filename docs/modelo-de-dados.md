@@ -24,6 +24,7 @@ usuarios ──< empresas ──< lojas ──< licencas >── planos
 | `identidades` | Conta de cada pessoa no provedor de login | par emissor (`iss`) e sujeito (`sub`) do OpenID Connect; uma por provedor |
 | `empresas` | Quem contrata a plataforma | `owner_id` obrigatório: não existe empresa sem dono |
 | `lojas` | Lojas de uma empresa | `slug` único, usado no endereço da página; `ativa` é da plataforma, `exibir` e `ocultos` são da loja |
+| `loja_imagens` | Fotos da fachada e do interior | chave no RustFS e ordem; a primeira é a capa |
 | `loja_usuarios` | Equipe de cada loja | cargo livre, lista de permissões e bloqueio |
 | `auditoria` | Quem alterou o quê | gravada na mesma transação da alteração |
 | `planos` | Tipos de licença | limites de produtos e de usuários, preço e período de cobrança (1, 3 ou 12 meses) |

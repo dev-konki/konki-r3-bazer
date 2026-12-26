@@ -36,7 +36,7 @@ Um item só é marcado quando funciona com dados reais e tem testes no backend. 
 - [x] Tags sugeridas pela plataforma
 - [x] Fotos dos produtos
 - [x] Logotipo da loja
-- [ ] Fotos da loja
+- [x] Fotos da loja
 - [x] Publicação, com o limite do plano e prazo na vitrine: 60 dias, ajustável, com renovação nos últimos 7 ou depois do fim
 - [x] Revisão dos publicados ao mudar para um plano menor: a loja escolhe quais ficam; sem escolha, ficam os publicados mais recentemente
 

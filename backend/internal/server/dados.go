@@ -16,7 +16,11 @@ func (s *Servidor) verDados(w http.ResponseWriter, r *http.Request, _ contas.Usu
 	if err != nil {
 		return err
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"dados": d, "logo": logo, "exibicao": x, "segmentos": empresas.Segmentos})
+	fotos, err := s.Empresas.Fotos(r.Context(), l.ID)
+	if err != nil {
+		return err
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"dados": d, "logo": logo, "fotos": fotos, "exibicao": x, "segmentos": empresas.Segmentos})
 	return nil
 }
 

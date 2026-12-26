@@ -89,7 +89,7 @@ async function salvar(publicar: boolean) {
     <p v-if="o" class="mt-1 text-nevoa">{{ situacaoNaVitrine(o) }}.<template v-if="o.publicado"> O que você salvar aparece na hora.</template></p>
 
     <div class="mt-6 space-y-6">
-      <FotosProduto v-if="o" :caminho="`${caminho}/${id}`" :iniciais="o.fotos" :opcoes="[...new Set(o.variacoes.flatMap(v => v.valores))]" />
+      <EditorFotos v-if="o" :caminho="`${caminho}/${id}`" :iniciais="o.fotos" :maximo="8" primeira="principal" ajuda="A primeira é a principal e aparece na vitrine." :opcoes="[...new Set(o.variacoes.flatMap(v => v.valores))]" />
       <p v-else class="cartao p-5 text-nevoa">As fotos entram depois de salvar o rascunho.</p>
       <section class="cartao grid gap-4 p-5 sm:grid-cols-2">
         <label class="font-medium sm:col-span-2">Nome <input v-model="form.nome" required maxlength="120" class="campo mt-1"></label>

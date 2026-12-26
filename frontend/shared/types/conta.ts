@@ -88,6 +88,8 @@ export interface RespostaDados {
   dados: DadosDaLoja
   /** Chave da imagem, ou vazio. */
   logo: string
+  /** A primeira é a capa. */
+  fotos: FotoGerida[]
   exibicao: { exibir: boolean, ocultos: CampoPublico[] }
   segmentos: string[]
 }

@@ -25,6 +25,7 @@
   - A loja pode se esconder dos clientes sem apagar nada. Isso é separado da desativação, que é da plataforma: uma não desfaz a outra.
   - Também pode esconder os preços e cada contato. A cidade sempre aparece.
   - O logotipo é opcional. Sem ele, aparece a inicial do nome na cor da loja.
+  - A loja pode ter até 6 fotos, da fachada e do interior, em qualquer plano. A primeira é a capa da página.
   - O CNPJ é opcional e tem os dígitos conferidos, inclusive no formato com letras.
 
 ### Equipe

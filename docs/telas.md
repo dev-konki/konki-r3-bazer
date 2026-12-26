@@ -1,6 +1,6 @@
 # Telas
 
-> **Situação: proposta.** O protótipo mostra o sistema inteiro para discussão, inclusive itens fora da primeira versão, definida em [visao-geral.md](visao-geral.md). Usa dados fictícios de `frontend/app/mocks/dados.ts`. As alterações valem até recarregar a página, e nada chega à API. As exceções são o login, de clientes e lojistas, "Minhas lojas", os dados, a publicação, a equipe e o plano no painel, e as categorias, os planos, as lojas e as licenças da administração, que já funcionam de verdade. As demais telas ainda mostram dados fictícios.
+> **Situação: proposta.** O protótipo mostra o sistema inteiro para discussão, inclusive itens fora da primeira versão, definida em [visao-geral.md](visao-geral.md). Usa dados fictícios de `frontend/app/mocks/dados.ts`. As alterações valem até recarregar a página, e nada chega à API. As exceções são o login, de clientes e lojistas, "Minhas lojas", os produtos, os dados, a publicação, a equipe e o plano no painel, e as categorias e tags, o prazo na vitrine, os planos, as lojas e as licenças da administração, que já funcionam de verdade. As demais telas ainda mostram dados fictícios.
 
 Os painéis pedem login. As contas de teste estão em [contas-de-teste.md](contas-de-teste.md); cada uma vê só o que pode. Toda loja do banco abre no painel, com as partes que já funcionam: dados, publicação, equipe e plano. As demais partes só aparecem nas quatro lojas de teste, que também existem nos dados fictícios.
 
@@ -31,7 +31,7 @@ Os painéis pedem login. As contas de teste estão em [contas-de-teste.md](conta
 | `/painel/[loja]/produtos/revisao` | Escolha dos produtos que ficam quando começa um plano menor |
 | `/painel/[loja]/imagens` | Imagens e armazenamento |
 | `/painel/[loja]/importar` | Importação com conferência de erros, e exportação em CSV |
-| `/painel/[loja]/dados` | Logotipo, identificação, contatos e localização da loja |
+| `/painel/[loja]/dados` | Logotipo, fotos, identificação, contatos e localização da loja |
 | `/painel/[loja]/banners` | Banners e lançamentos |
 | `/painel/[loja]/campanhas` | Campanhas próprias da loja, e indicação de produtos para as campanhas do site |
 | `/painel/[loja]/promocoes` | Promoções por período, na loja toda, por categoria ou em produtos escolhidos |

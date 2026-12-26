@@ -47,6 +47,7 @@ async function trocarLogo(arquivo?: File) {
           <button v-if="data?.logo" type="button" class="botao-leve" :disabled="ocupado" @click="trocarLogo()">Remover logotipo</button>
         </div>
       </section>
+      <EditorFotos v-if="data" :caminho="`/lojas/${loja.id}`" :iniciais="data.fotos" :maximo="6" primeira="capa" ajuda="Mostre a fachada e o interior. A primeira é a capa da página." deitadas class="mt-6" />
       <section class="cartao mt-6 grid gap-4 p-5 sm:grid-cols-6">
         <h2 class="text-lg sm:col-span-6">Identificação</h2>
         <label class="font-medium sm:col-span-6">Nome da loja <input v-model="form.nome" required maxlength="100" class="campo mt-1">

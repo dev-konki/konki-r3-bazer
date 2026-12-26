@@ -432,8 +432,8 @@ export interface FotoGerida {
   id: string
   /** Chave da imagem guardada. */
   arquivo: string
-  /** Opção da variação que a foto mostra, ou vazio. */
-  opcao: string
+  /** Opção da variação que a foto mostra, ou vazio. Só nos produtos. */
+  opcao?: string
 }
 export interface SituacaoVitrine {
   publicado: boolean
