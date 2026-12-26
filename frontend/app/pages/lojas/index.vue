@@ -1,42 +1,37 @@
 <script setup lang="ts">
 useHead({ title: 'Lojas' })
-const { lojasVisiveis } = useDados()
-const { eu } = useCliente()
-const f = reactive({ q: '', segmento: '', cidade: eu.value.cidade, regiao: '', perto: false })
-const unicos = (l: string[]) => [...new Set(l.filter(Boolean))].sort((a, b) => a.localeCompare(b))
-const segmentos = computed(() => unicos(lojasVisiveis.value.map(l => l.segmento)))
-const cidades = computed(() => unicos(lojasVisiveis.value.map(l => l.cidade)))
-const regioes = computed(() => unicos(lojasVisiveis.value.filter(l => !f.cidade || l.cidade === f.cidade).map(l => l.regiao)))
-const lojas = computed(() => {
-  const lista = lojasVisiveis.value.filter(l =>
-    semAcento(`${l.nome} ${l.descricao}`).includes(semAcento(f.q.trim()))
-    && (!f.segmento || l.segmento === f.segmento) && (!f.cidade || l.cidade === f.cidade) && (!f.regiao || l.regiao === f.regiao))
-  return f.perto ? [...lista].sort((a, b) => a.distanciaKm - b.distanciaKm) : lista
-})
+const { data, error, refresh } = await useFetch<LojaNaLista[]>('/api/vitrine/lojas')
+const f = reactive({ q: '', segmento: '', bairro: '' })
+/** "Centro" e "centro" são um só. */
+const unicos = (l: string[]) => [...new Map(l.filter(Boolean).map(x => [x.toLowerCase(), x])).values()].sort((a, b) => a.localeCompare(b, 'pt-BR'))
+const segmentos = computed(() => unicos((data.value ?? []).map(l => l.segmento)))
+const bairros = computed(() => unicos((data.value ?? []).map(l => l.bairro)))
+const lojas = computed(() => (data.value ?? []).filter(l =>
+  semAcento(l.nome).includes(semAcento(f.q.trim()))
+  && (!f.segmento || l.segmento === f.segmento)
+  && (!f.bairro || l.bairro.toLowerCase() === f.bairro.toLowerCase())))
 </script>
 
 <template>
   <div class="conteudo pt-8">
     <h1 class="text-3xl">Lojas</h1>
-    <div class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-      <label class="text-sm font-medium">Nome <input v-model="f.q" type="search" class="campo mt-1"></label>
-      <label class="text-sm font-medium">Segmento
-        <select v-model="f.segmento" class="campo mt-1"><option value="">Todos</option><option v-for="s in segmentos" :key="s">{{ s }}</option></select>
-      </label>
-      <label class="text-sm font-medium">Cidade
-        <select v-model="f.cidade" class="campo mt-1" @change="f.regiao = ''"><option value="">Todas</option><option v-for="c in cidades" :key="c">{{ c }}</option></select>
-      </label>
-      <label class="text-sm font-medium">Região
-        <select v-model="f.regiao" class="campo mt-1"><option value="">Todas</option><option v-for="r in regioes" :key="r">{{ r }}</option></select>
-      </label>
-    </div>
-    <div class="mt-3 flex flex-wrap items-center gap-x-6">
-      <label class="flex min-h-11 items-center gap-3"><input v-model="f.perto" type="checkbox" class="size-4 accent-anil"> Mais próximas primeiro</label>
-      <p v-if="f.perto" class="text-sm text-nevoa">Distâncias de exemplo. O protótipo não usa a sua localização.</p>
-    </div>
-    <div v-if="lojas.length" class="mt-4 grid gap-4 md:grid-cols-2">
-      <LojaCartao v-for="l in lojas" :key="l.id" :loja="l" :distancia="f.perto" />
-    </div>
-    <p v-else class="cartao mt-4 p-8">Nenhuma loja com esses filtros. Tente outra cidade ou segmento.</p>
+    <p v-if="error" role="alert" class="mt-4">Não deu para carregar as lojas. <button class="min-h-11 text-anil underline underline-offset-4" @click="refresh()">Tentar de novo</button></p>
+    <p v-else-if="!data?.length" class="cartao mt-4 p-8">Ainda não há lojas na vitrine.</p>
+    <template v-else>
+      <div class="mt-4 grid gap-3 sm:grid-cols-3">
+        <label class="text-sm font-medium">Nome <input v-model="f.q" type="search" class="campo mt-1"></label>
+        <label v-if="segmentos.length" class="text-sm font-medium">Segmento
+          <select v-model="f.segmento" class="campo mt-1"><option value="">Todos</option><option v-for="s in segmentos" :key="s">{{ s }}</option></select>
+        </label>
+        <label v-if="bairros.length" class="text-sm font-medium">Bairro
+          <select v-model="f.bairro" class="campo mt-1"><option value="">Todos</option><option v-for="b in bairros" :key="b">{{ b }}</option></select>
+        </label>
+      </div>
+      <p class="mt-4" aria-live="polite">{{ contar(lojas.length, 'loja', 'lojas') }}</p>
+      <div v-if="lojas.length" class="mt-4 grid gap-4 md:grid-cols-2">
+        <CartaoLoja v-for="l in lojas" :key="l.slug" :loja="l" />
+      </div>
+      <p v-else class="cartao mt-4 p-8">Nenhuma loja com esses filtros. Tente outro nome, segmento ou bairro.</p>
+    </template>
   </div>
 </template>

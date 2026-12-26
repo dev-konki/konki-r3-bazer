@@ -72,6 +72,12 @@ function escolher(i: number, opcao: string) {
             <div v-if="produto.referencia" class="flex justify-between gap-6 py-2"><dt class="text-nevoa">Referência</dt><dd>{{ produto.referencia }}</dd></div>
           </dl>
         </section>
+        <section v-if="produto.tags.length" class="mt-8">
+          <h2 class="text-lg">Tags</h2>
+          <ul class="mt-2 flex flex-wrap gap-2">
+            <li v-for="t in produto.tags" :key="t.valor"><NuxtLink :to="{ path: '/buscar', query: { tag: t.valor } }" class="flex min-h-11 items-center rounded border border-linha bg-white px-3 hover:border-tinta">{{ t.nome }}</NuxtLink></li>
+          </ul>
+        </section>
         <NuxtLink :to="`/lojas/${loja.slug}`" class="mt-8 flex items-center gap-4 border-t border-linha pt-6">
           <LojaMarca :loja="{ nome: loja.nome, cor: loja.cor, logo: loja.logo ? urlImagem(loja.logo, 400) : undefined }" />
           <span><span class="block font-medium underline underline-offset-4">{{ loja.nome }}</span>
@@ -88,7 +94,7 @@ function escolher(i: number, opcao: string) {
     <section v-if="outros.length" class="mt-14">
       <h2 class="text-2xl">Mais de {{ loja.nome }}</h2>
       <div class="mt-4 grid grid-cols-2 gap-x-4 gap-y-8 lg:grid-cols-4">
-        <CartaoVitrine v-for="p in outros" :key="p.slug" :produto="p" :loja="loja.slug" />
+        <CartaoVitrine v-for="p in outros" :key="p.slug" :produto="p" />
       </div>
     </section>
   </div>

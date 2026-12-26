@@ -24,9 +24,29 @@ func (s *Servidor) lojaNaVitrine(r *http.Request) (any, error) {
 }
 
 func (s *Servidor) produtosNaVitrine(r *http.Request) (any, error) {
+	return s.Vitrine.Produtos(r.Context(), r.PathValue("loja"), filtroDe(r))
+}
+
+// filtroDe ignora números inválidos: o endereço pode ter sido editado à mão.
+func filtroDe(r *http.Request) vitrine.Filtro {
 	q := r.URL.Query()
 	pagina, _ := strconv.Atoi(q.Get("pagina"))
-	return s.Vitrine.Produtos(r.Context(), r.PathValue("loja"), vitrine.Filtro{Categoria: q.Get("categoria"), Sub: q.Get("sub"), Pagina: pagina})
+	minimo, _ := strconv.ParseInt(q.Get("min"), 10, 64)
+	maximo, _ := strconv.ParseInt(q.Get("max"), 10, 64)
+	return vitrine.Filtro{Texto: q.Get("q"), Loja: q.Get("loja"), Categoria: q.Get("categoria"), Sub: q.Get("sub"),
+		Bairro: q.Get("bairro"), Tag: q.Get("tag"), Min: minimo, Max: maximo, Pagina: pagina}
+}
+
+func (s *Servidor) buscarNaVitrine(r *http.Request) (any, error) {
+	return s.Vitrine.Buscar(r.Context(), filtroDe(r))
+}
+
+func (s *Servidor) filtrosDaVitrine(r *http.Request) (any, error) {
+	return s.Vitrine.Opcoes(r.Context())
+}
+
+func (s *Servidor) lojasNaVitrine(r *http.Request) (any, error) {
+	return s.Vitrine.Lojas(r.Context())
 }
 
 func (s *Servidor) produtoNaVitrine(r *http.Request) (any, error) {

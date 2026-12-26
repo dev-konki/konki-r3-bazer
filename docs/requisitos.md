@@ -86,6 +86,11 @@
 
 - **Quem usa:** cliente
 - **O que faz:** localiza produtos em todas as lojas ou em uma loja específica.
+- **Regras:**
+  - Procura no nome, marca, referência, tags, categoria e nome da loja, sem depender de acento. Todas as palavras precisam aparecer.
+  - Filtros: categoria, subcategoria, loja, bairro, tag e faixa de preço. Só oferece opções que têm produto na vitrine.
+  - Quem esconde o preço fica fora do filtro de preço; quem esconde o endereço, fora do filtro de bairro.
+  - Os resultados vêm dos publicados ou renovados mais recentemente aos mais antigos, 24 por página.
 
 ### Contato
 

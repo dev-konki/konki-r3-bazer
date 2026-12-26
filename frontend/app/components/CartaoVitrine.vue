@@ -1,9 +1,9 @@
 <script setup lang="ts">
-defineProps<{ produto: CartaoPublico, loja: string }>()
+defineProps<{ produto: CartaoPublico, mostrarLoja?: boolean }>()
 </script>
 
 <template>
-  <NuxtLink :to="`/lojas/${loja}/${produto.slug}`" class="group block">
+  <NuxtLink :to="`/lojas/${produto.loja}/${produto.slug}`" class="group block">
     <div class="relative">
       <img
         v-if="produto.foto" :src="urlImagem(produto.foto, 400)" :srcset="`${urlImagem(produto.foto, 400)} 1x, ${urlImagem(produto.foto, 900)} 2x`"
@@ -13,7 +13,7 @@ defineProps<{ produto: CartaoPublico, loja: string }>()
       <EtiquetaPreco :centavos="produto.precoCentavos" class="absolute bottom-3 left-3" />
     </div>
     <p class="mt-3 font-medium break-words underline-offset-4 group-hover:underline">{{ produto.nome }}</p>
-    <p v-if="produto.marca" class="text-sm text-nevoa">{{ produto.marca }}</p>
+    <p v-if="produto.marca || mostrarLoja" class="text-sm break-words text-nevoa">{{ [produto.marca, mostrarLoja && produto.nomeLoja].filter(Boolean).join(' · ') }}</p>
     <p v-if="!produto.disponivel" class="text-sm font-medium text-alerta">Indisponível</p>
   </NuxtLink>
 </template>

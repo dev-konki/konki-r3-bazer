@@ -52,6 +52,8 @@ type Cartao struct {
 	// Nulo quando o preço é informado no contato.
 	PrecoCentavos *int64 `json:"precoCentavos"`
 	Disponivel    bool   `json:"disponivel"`
+	Loja          string `json:"loja"` // slug
+	NomeLoja      string `json:"nomeLoja"`
 }
 
 type Lista struct {
@@ -83,6 +85,7 @@ type Produto struct {
 	Caracteristicas []Par      `json:"caracteristicas"`
 	Variacoes       []Variacao `json:"variacoes"`
 	Fotos           []Foto     `json:"fotos"`
+	Tags            []Opcao    `json:"tags"`
 }
 
 type PaginaDoProduto struct {
@@ -99,17 +102,11 @@ func Nova(db *pgxpool.Pool) *Vitrine { return &Vitrine{db} }
 const (
 	porPagina = 24
 
-	// Produtos da loja $1 que o cliente pode ver. Quem usa já conferiu que a loja está visível.
-	visiveis = `
-		FROM produtos p
-		JOIN lojas l ON l.id = p.loja_id
-		JOIN subcategorias s ON s.id = p.subcategoria_id
-		JOIN categorias c ON c.id = s.categoria_id AND c.ativa
-		WHERE p.loja_id = $1 AND p.publicado_ate >= ` + database.Hoje
+	hoje = database.Hoje
 
 	cartao = `p.slug, p.nome, p.marca,
 		COALESCE((SELECT arquivo FROM produto_imagens i WHERE i.produto_id = p.id ORDER BY i.ordem, i.id LIMIT 1), ''),
-		CASE WHEN NOT 'precos' = ANY (l.ocultos) THEN p.preco_centavos END, p.disponivel`
+		` + precoPublico + `, p.disponivel, l.slug, l.nome`
 
 	recentes = ` ORDER BY p.publicado_em DESC NULLS LAST, p.id DESC `
 )
@@ -132,44 +129,22 @@ func (v *Vitrine) loja(ctx context.Context, slug string) (id string, l Loja, err
 }
 
 func (v *Vitrine) Loja(ctx context.Context, slug string) (p PaginaDaLoja, err error) {
-	id, l, err := v.loja(ctx, slug)
+	_, l, err := v.loja(ctx, slug)
 	if err != nil {
 		return p, err
 	}
 	p.Loja = l
-	linhas, err := v.db.Query(ctx, `
-		SELECT c.slug, c.nome, s.slug, s.nome, count(*) `+visiveis+`
-		GROUP BY c.id, s.id ORDER BY c.ordem, c.id, s.ordem, s.id`, id)
-	if err != nil {
-		return p, err
-	}
-	p.Secoes, err = pgx.CollectRows(linhas, pgx.RowToStructByPos[Secao])
+	p.Secoes, err = v.secoes(ctx, slug)
 	return p, err
 }
 
-type Filtro struct {
-	Categoria, Sub string // slugs, ou vazio
-	Pagina         int    // a partir de 1
-}
-
-// Produtos devolve uma página, dos publicados ou renovados mais recentemente aos mais antigos.
+// Produtos da loja. Uma loja que não está visível não é uma busca vazia: não existe.
 func (v *Vitrine) Produtos(ctx context.Context, slug string, f Filtro) (Lista, error) {
-	lista := Lista{PorPagina: porPagina, Produtos: []Cartao{}}
-	id, _, err := v.loja(ctx, slug)
-	if err != nil {
-		return lista, err
+	if _, _, err := v.loja(ctx, slug); err != nil {
+		return Lista{}, err
 	}
-	const filtrados = visiveis + ` AND ($2 = '' OR c.slug = $2) AND ($3 = '' OR s.slug = $3)`
-	if err := v.db.QueryRow(ctx, `SELECT count(*) `+filtrados, id, f.Categoria, f.Sub).Scan(&lista.Total); err != nil {
-		return lista, err
-	}
-	linhas, err := v.db.Query(ctx, `SELECT `+cartao+filtrados+recentes+`LIMIT $4 OFFSET $5`,
-		id, f.Categoria, f.Sub, porPagina, (min(max(f.Pagina, 1), 1_000_000)-1)*porPagina)
-	if err != nil {
-		return lista, err
-	}
-	lista.Produtos, err = pgx.CollectRows(linhas, pgx.RowToStructByPos[Cartao])
-	return lista, err
+	f.Loja = slug
+	return v.Buscar(ctx, f)
 }
 
 func (v *Vitrine) Produto(ctx context.Context, slugLoja, slugProduto string) (p PaginaDoProduto, err error) {
@@ -183,9 +158,11 @@ func (v *Vitrine) Produto(ctx context.Context, slugLoja, slugProduto string) (p 
 	err = v.db.QueryRow(ctx, `
 		SELECT p.id, `+cartao+`, p.descricao, p.referencia, c.slug, c.nome, s.slug, s.nome, p.caracteristicas, p.variacoes,
 			COALESCE((SELECT jsonb_agg(jsonb_build_object('arquivo', i.arquivo, 'opcao', i.opcao) ORDER BY i.ordem, i.id)
-				FROM produto_imagens i WHERE i.produto_id = p.id), '[]')`+visiveis+` AND p.slug = $2`, loja, slugProduto).
-		Scan(&id, &x.Slug, &x.Nome, &x.Marca, &x.Foto, &x.PrecoCentavos, &x.Disponivel, &x.Descricao, &x.Referencia,
-			&x.Secao.Categoria, &x.Secao.NomeCategoria, &x.Secao.Sub, &x.Secao.Nome, &x.Caracteristicas, &x.Variacoes, &x.Fotos)
+				FROM produto_imagens i WHERE i.produto_id = p.id), '[]'),
+			ARRAY(SELECT jsonb_build_object('valor', t.chave, 'nome', t.nome) FROM unnest(p.tags) WITH ORDINALITY u (chave, n) JOIN tags t USING (chave) ORDER BY n)`+
+		origem+` AND p.loja_id = $1 AND p.slug = $2`, loja, slugProduto).
+		Scan(&id, &x.Slug, &x.Nome, &x.Marca, &x.Foto, &x.PrecoCentavos, &x.Disponivel, &x.Loja, &x.NomeLoja, &x.Descricao, &x.Referencia,
+			&x.Secao.Categoria, &x.Secao.NomeCategoria, &x.Secao.Sub, &x.Secao.Nome, &x.Caracteristicas, &x.Variacoes, &x.Fotos, &x.Tags)
 	switch {
 	case err == nil:
 		p.Produto = &x
@@ -203,7 +180,7 @@ func (v *Vitrine) Produto(ctx context.Context, slugLoja, slugProduto string) (p 
 			return p, regras.ErrNaoEncontrado
 		}
 	}
-	linhas, err := v.db.Query(ctx, `SELECT `+cartao+visiveis+` AND p.id::text <> $2`+recentes+`LIMIT 4`, loja, id)
+	linhas, err := v.db.Query(ctx, `SELECT `+cartao+origem+` AND p.loja_id = $1 AND p.id::text <> $2`+recentes+`LIMIT 4`, loja, id)
 	if err != nil {
 		return p, err
 	}

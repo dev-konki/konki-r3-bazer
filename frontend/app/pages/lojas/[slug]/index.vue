@@ -52,6 +52,7 @@ useSeoMeta({
         <li v-for="(f, i) in loja.fotos.slice(1)" :key="f" class="shrink-0"><img :src="urlImagem(f, 900)" :alt="`${loja.nome}, foto ${i + 2}`" loading="lazy" class="h-48 rounded-lg object-cover"></li>
       </ul>
       <h2 id="produtos" class="scroll-mt-4 text-2xl">Produtos</h2>
+      <CampoBusca v-if="secoes.length" :loja="loja.slug" dica="Buscar nesta loja" class="mt-4 max-w-md" />
       <nav v-if="secoes.length > 1" class="mt-4 flex flex-wrap gap-2" aria-label="Filtrar por subcategoria">
         <NuxtLink
           v-for="s in [undefined, ...secoes]" :key="s ? `${s.categoria}/${s.sub}` : ''"
@@ -62,7 +63,7 @@ useSeoMeta({
       <p v-if="semLista" role="alert" class="mt-6">Não deu para carregar os produtos. <button class="min-h-11 text-anil underline underline-offset-4" @click="refresh()">Tentar de novo</button></p>
       <template v-else-if="lista?.produtos.length">
         <div class="mt-6 grid grid-cols-2 gap-x-4 gap-y-8 lg:grid-cols-4">
-          <CartaoVitrine v-for="p in lista.produtos" :key="p.slug" :produto="p" :loja="loja.slug" />
+          <CartaoVitrine v-for="p in lista.produtos" :key="p.slug" :produto="p" />
         </div>
         <nav v-if="paginas > 1" aria-label="Páginas" class="mt-10 flex flex-wrap items-center gap-4">
           <NuxtLink v-if="filtro.pagina > 1" :to="naPagina(filtro.pagina - 1)" rel="prev" class="botao-leve">Anterior</NuxtLink>

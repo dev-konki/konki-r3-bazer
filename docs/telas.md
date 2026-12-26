@@ -1,6 +1,6 @@
 # Telas
 
-> **Situação: proposta.** O protótipo mostra o sistema inteiro para discussão, inclusive itens fora da primeira versão, definida em [visao-geral.md](visao-geral.md). Usa dados fictícios de `frontend/app/mocks/dados.ts`. As alterações valem até recarregar a página, e nada chega à API. As exceções são as páginas da loja e do produto, o login, de clientes e lojistas, "Minhas lojas", os produtos, os dados, a publicação, a equipe e o plano no painel, e as categorias e tags, a cidade e o prazo na vitrine, os planos, as lojas e as licenças da administração, que já funcionam de verdade. As demais telas ainda mostram dados fictícios.
+> **Situação: proposta.** O protótipo mostra o sistema inteiro para discussão, inclusive itens fora da primeira versão, definida em [visao-geral.md](visao-geral.md). Usa dados fictícios de `frontend/app/mocks/dados.ts`. As alterações valem até recarregar a página, e nada chega à API. As exceções são a busca, a lista de lojas, as páginas da loja e do produto, o login, de clientes e lojistas, "Minhas lojas", os produtos, os dados, a publicação, a equipe e o plano no painel, e as categorias e tags, a cidade e o prazo na vitrine, os planos, as lojas e as licenças da administração, que já funcionam de verdade. As demais telas ainda mostram dados fictícios.
 
 Os painéis pedem login. As contas de teste estão em [contas-de-teste.md](contas-de-teste.md); cada uma vê só o que pode. Toda loja do banco abre no painel, com as partes que já funcionam: dados, publicação, equipe e plano. As demais partes só aparecem nas quatro lojas de teste, que também existem nos dados fictícios.
 
@@ -9,8 +9,8 @@ Os painéis pedem login. As contas de teste estão em [contas-de-teste.md](conta
 | Endereço | Tela |
 |---|---|
 | `/` | Início: campanhas, categorias, destaques, novidades, mais vistos, coleções e lojas |
-| `/buscar` | Busca com filtros (preço, promoção, marca, categoria, cidade, loja), ordenação e busca salva |
-| `/lojas` | Lojas por nome, segmento, cidade, região e distância |
+| `/buscar` | Busca por nome, marca, referência e tags, com filtros de categoria, preço, loja, bairro e tag |
+| `/lojas` | Lojas por nome, segmento e bairro |
 | `/lojas/[loja]` | Página da loja: capa, fotos, contatos e produtos, com filtro por subcategoria. Banners, promoções, cupons, coleções e avaliações voltam na segunda versão |
 | `/lojas/[loja]/[produto]` | Fotos, variações, características, contatos e compartilhar. Se o produto saiu da vitrine, avisa e leva à loja |
 | `/campanhas/[id]` | Produtos de uma campanha do site ou de uma loja |
@@ -78,7 +78,6 @@ Os painéis pedem login. As contas de teste estão em [contas-de-teste.md](conta
 - Bloqueio de acesso e sessões em `/admin`
 - Envio de e-mails, fora convite e recuperação de senha
 - Exclusão automática dos telefones quando o cupom vence
-- Distância até a loja (valores fixos)
 - Imagens dos banners e das campanhas
 - Importação de `.xlsx` (só CSV)
 - Categorias personalizadas por loja (existe só o limite)

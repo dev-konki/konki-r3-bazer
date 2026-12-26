@@ -4,19 +4,20 @@ const termo = ref(props.inicial ?? '')
 watch(() => props.inicial, (v) => { termo.value = v ?? '' })
 
 const rota = useRoute()
-function buscar() {
-  const atual = rota.path === '/buscar' ? rota.query : {}
-  return navigateTo({ path: '/buscar', query: {
-    ...atual,
-    q: termo.value.trim() || undefined,
-    loja: props.loja ?? atual.loja,
-  } })
-}
+/** Em /buscar, um texto novo mantém os filtros e volta à primeira página. */
+const mantidos = computed(() => {
+  const { q, pagina, ...filtros } = rota.path === '/buscar' ? rota.query : {}
+  return Object.fromEntries(Object.entries({ ...filtros, ...(props.loja && { loja: props.loja }) })
+    .filter((x): x is [string, string] => typeof x[1] === 'string' && x[1] !== ''))
+})
+const buscar = () => navigateTo({ path: '/buscar', query: { ...mantidos.value, q: termo.value.trim() || undefined } })
 </script>
 
 <template>
-  <form role="search" class="flex w-full gap-2" @submit.prevent="buscar">
-    <input v-model="termo" type="search" class="campo" :placeholder="dica ?? 'Vestido, jeans, algodão'" :aria-label="dica ?? 'Buscar produtos'">
+  <!-- O action e os nomes fazem a busca funcionar antes de o JavaScript carregar. -->
+  <form role="search" action="/buscar" class="flex w-full gap-2" @submit.prevent="buscar">
+    <input v-for="(valor, nome) in mantidos" :key="nome" type="hidden" :name="String(nome)" :value="valor">
+    <input v-model="termo" name="q" type="search" class="campo" :placeholder="dica ?? 'Vestido, jeans, algodão'" :aria-label="dica ?? 'Buscar produtos'">
     <button class="botao">Buscar</button>
   </form>
 </template>

@@ -31,6 +31,22 @@ export interface CartaoPublico {
   foto: string
   precoCentavos: number | null
   disponivel: boolean
+  /** Slug da loja. */
+  loja: string
+  nomeLoja: string
+}
+export interface Opcao { valor: string, nome: string }
+/** Só o que tem algum produto na vitrine. */
+export interface FiltrosPublicos { secoes: SecaoPublica[], lojas: Opcao[], bairros: Opcao[], tags: Opcao[] }
+export interface LojaNaLista {
+  slug: string
+  nome: string
+  cor: string
+  logo: string
+  descricao: string
+  segmento: string
+  bairro: string
+  produtos: number
 }
 export interface ListaPublica { total: number, porPagina: number, produtos: CartaoPublico[] }
 export interface ProdutoPublico extends CartaoPublico {
@@ -40,6 +56,7 @@ export interface ProdutoPublico extends CartaoPublico {
   caracteristicas: { nome: string, valor: string }[]
   variacoes: Variacao[]
   fotos: { arquivo: string, opcao: string }[]
+  tags: Opcao[]
 }
 /** O produto vem nulo quando já esteve na vitrine e saiu. */
 export interface PaginaDoProduto { loja: LojaPublica, produto: ProdutoPublico | null, outros: CartaoPublico[] }
