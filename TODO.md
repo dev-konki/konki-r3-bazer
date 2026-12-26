@@ -45,7 +45,7 @@ Um item só é marcado quando funciona com dados reais e tem testes no backend. 
 - [x] Página da loja
 - [x] Página do produto, com contato pelo WhatsApp
 - [x] Busca em todas as lojas ou em uma só, com filtros, sem cidade nem distância: a plataforma atende uma única cidade
-- [ ] Página inicial, só com o que é da primeira versão
+- [x] Página inicial, só com o que é da primeira versão
 
 ### 5. Avisos da loja
 

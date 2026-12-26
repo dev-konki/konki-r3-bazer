@@ -53,6 +53,7 @@ func (s *Servidor) Rotas() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /health", health(s.DB))
 
+	mux.HandleFunc("GET /vitrine/inicio", publica(s.inicioDaVitrine))
 	mux.HandleFunc("GET /vitrine/produtos", publica(s.buscarNaVitrine))
 	mux.HandleFunc("GET /vitrine/filtros", publica(s.filtrosDaVitrine))
 	mux.HandleFunc("GET /vitrine/lojas", publica(s.lojasNaVitrine))

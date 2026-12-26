@@ -37,6 +37,10 @@ func filtroDe(r *http.Request) vitrine.Filtro {
 		Bairro: q.Get("bairro"), Tag: q.Get("tag"), Min: minimo, Max: maximo, Pagina: pagina}
 }
 
+func (s *Servidor) inicioDaVitrine(r *http.Request) (any, error) {
+	return s.Vitrine.Inicio(r.Context())
+}
+
 func (s *Servidor) buscarNaVitrine(r *http.Request) (any, error) {
 	return s.Vitrine.Buscar(r.Context(), filtroDe(r))
 }

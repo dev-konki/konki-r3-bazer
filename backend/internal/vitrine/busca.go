@@ -35,6 +35,8 @@ const (
 	precoPublico  = `CASE WHEN NOT 'precos' = ANY (l.ocultos) THEN p.preco_centavos END`
 	bairroPublico = `CASE WHEN 'endereco' = ANY (l.ocultos) THEN '' ELSE l.bairro END`
 
+	cartaoDaLoja = `l.slug, l.nome, l.cor, COALESCE(l.logo, ''), l.descricao, l.segmento, ` + bairroPublico + `, COALESCE(n.produtos, 0)`
+
 	filtros = `
 		AND ` + texto + ` LIKE ALL ($1::text[])
 		AND ($2 = '' OR l.slug = $2) AND ($3 = '' OR c.slug = $3) AND ($4 = '' OR s.slug = $4)
@@ -132,7 +134,7 @@ type LojaNaLista struct {
 func (v *Vitrine) Lojas(ctx context.Context) ([]LojaNaLista, error) {
 	linhas, err := v.db.Query(ctx, `
 		WITH n AS (SELECT p.loja_id, count(*) AS produtos `+origem+` GROUP BY p.loja_id)
-		SELECT l.slug, l.nome, l.cor, COALESCE(l.logo, ''), l.descricao, l.segmento, `+bairroPublico+`, COALESCE(n.produtos, 0)
+		SELECT `+cartaoDaLoja+`
 		FROM lojas_visiveis l LEFT JOIN n ON n.loja_id = l.id ORDER BY lower(l.nome), l.slug`)
 	if err != nil {
 		return nil, err
