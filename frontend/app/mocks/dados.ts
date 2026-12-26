@@ -29,26 +29,26 @@ type Resumo = [
 ]
 
 const resumos: Resumo[] = [
-  ['aurora', 'vestidos', 'Vestido midi de linho', 18990, 'vestido', '#c8553d', ['linho', 'verão'], { Tamanho: ['P', 'M', 'G'] }],
-  ['aurora', 'saias', 'Saia evasê jeans', 12990, 'saia', '#3f6296', ['jeans'], { Tamanho: ['36', '38', '40', '42'] }],
-  ['aurora', 'blusas', 'Camisa de viscose', 11990, 'camisa', '#7a9e7e', ['trabalho'], { Tamanho: ['P', 'M', 'G'], Cor: ['Verde', 'Branca'] }],
-  ['aurora', 'bolsas', 'Bolsa estruturada', 15990, 'bolsa', '#8a5a44', ['couro sintético'], { Cor: ['Caramelo', 'Preta'] }],
-  ['aurora', 'vestidos', 'Vestido de festa longo', null, 'vestido', '#5b2a86', ['festa'], { Tamanho: ['P', 'M'] }],
-  ['aurora', 'blusas', 'Camiseta canelada', 5990, 'camiseta', '#d98fa5', ['básico'], { Tamanho: ['P', 'M', 'G'] }, false],
-  ['trilho', 'camisetas', 'Camiseta oversized', 8990, 'camiseta', '#e0a526', ['streetwear', 'algodão'], { Tamanho: ['M', 'G', 'GG'], Cor: ['Mostarda', 'Preta', 'Branca'] }],
-  ['trilho', 'calcas', 'Calça cargo', 17990, 'calca', '#5f6b4e', ['streetwear'], { Tamanho: ['38', '40', '42', '44'] }],
-  ['trilho', 'casacos', 'Jaqueta corta-vento', 21990, 'jaqueta', '#2f7f86', ['inverno'], { Tamanho: ['M', 'G', 'GG'] }],
-  ['trilho', 'camisetas', 'Camiseta estampada', 7990, 'camiseta', '#b8433f', ['streetwear'], { Tamanho: ['P', 'M', 'G'] }],
-  ['passo', 'infantil-meninas', 'Vestido infantil', 7490, 'vestido', '#e58a3c', ['verão'], { Idade: ['2', '4', '6', '8'] }],
-  ['passo', 'infantil-meninos', 'Short de moletom', 4990, 'short', '#4a6fa5', ['básico', 'algodão'], { Idade: ['4', '6', '8', '10'] }],
-  ['passo', 'infantil-meninos', 'Camiseta infantil', 3990, 'camiseta', '#57a773', ['algodão'], { Idade: ['2', '4', '6'] }],
+  ['atelie-aurora', 'vestidos', 'Vestido midi de linho', 18990, 'vestido', '#c8553d', ['linho', 'verão'], { Tamanho: ['P', 'M', 'G'] }],
+  ['atelie-aurora', 'saias', 'Saia evasê jeans', 12990, 'saia', '#3f6296', ['jeans'], { Tamanho: ['36', '38', '40', '42'] }],
+  ['atelie-aurora', 'blusas', 'Camisa de viscose', 11990, 'camisa', '#7a9e7e', ['trabalho'], { Tamanho: ['P', 'M', 'G'], Cor: ['Verde', 'Branca'] }],
+  ['atelie-aurora', 'bolsas', 'Bolsa estruturada', 15990, 'bolsa', '#8a5a44', ['couro sintético'], { Cor: ['Caramelo', 'Preta'] }],
+  ['atelie-aurora', 'vestidos', 'Vestido de festa longo', null, 'vestido', '#5b2a86', ['festa'], { Tamanho: ['P', 'M'] }],
+  ['atelie-aurora', 'blusas', 'Camiseta canelada', 5990, 'camiseta', '#d98fa5', ['básico'], { Tamanho: ['P', 'M', 'G'] }, false],
+  ['trilho-street', 'camisetas', 'Camiseta oversized', 8990, 'camiseta', '#e0a526', ['streetwear', 'algodão'], { Tamanho: ['M', 'G', 'GG'], Cor: ['Mostarda', 'Preta', 'Branca'] }],
+  ['trilho-street', 'calcas', 'Calça cargo', 17990, 'calca', '#5f6b4e', ['streetwear'], { Tamanho: ['38', '40', '42', '44'] }],
+  ['trilho-street', 'casacos', 'Jaqueta corta-vento', 21990, 'jaqueta', '#2f7f86', ['inverno'], { Tamanho: ['M', 'G', 'GG'] }],
+  ['trilho-street', 'camisetas', 'Camiseta estampada', 7990, 'camiseta', '#b8433f', ['streetwear'], { Tamanho: ['P', 'M', 'G'] }],
+  ['primeiro-passo', 'infantil-meninas', 'Vestido infantil', 7490, 'vestido', '#e58a3c', ['verão'], { Idade: ['2', '4', '6', '8'] }],
+  ['primeiro-passo', 'infantil-meninos', 'Short de moletom', 4990, 'short', '#4a6fa5', ['básico', 'algodão'], { Idade: ['4', '6', '8', '10'] }],
+  ['primeiro-passo', 'infantil-meninos', 'Camiseta infantil', 3990, 'camiseta', '#57a773', ['algodão'], { Idade: ['2', '4', '6'] }],
   ['alfaia', 'calcas', 'Calça de alfaiataria', 22990, 'calca', '#4b4e6d', ['trabalho'], { Tamanho: ['38', '40', '42', '44'] }],
   ['alfaia', 'camisas', 'Camisa social', 16990, 'camisa', '#8fb3d9', ['trabalho', 'algodão'], { Tamanho: ['P', 'M', 'G', 'GG'], Cor: ['Azul', 'Branca'] }],
   ['alfaia', 'casacos', 'Blazer de lã fria', 45990, 'jaqueta', '#6b4f3f', ['trabalho', 'festa'], { Tamanho: ['48', '50', '52'] }],
 ]
 
 const marcas: Record<string, string[]> = {
-  aurora: ['Aurora', 'Linho & Cia'], trilho: ['Trilho', 'Asfalto'], passo: ['Pingo'], alfaia: ['Alfaia', 'Corte Fino'],
+  'atelie-aurora': ['Aurora', 'Linho & Cia'], 'trilho-street': ['Trilho', 'Asfalto'], 'primeiro-passo': ['Pingo'], alfaia: ['Alfaia', 'Corte Fino'],
   brisa: ['Brisa'],
 }
 
@@ -128,7 +128,7 @@ export const dadosIniciais: Dados = {
   ],
   lojas: [
     novaLoja({
-      id: 'aurora', empresaId: 'e1', nome: 'Ateliê Aurora', slug: 'atelie-aurora', cor: '#c8553d', segmento: 'Moda feminina',
+      id: 'atelie-aurora', empresaId: 'e1', nome: 'Ateliê Aurora', slug: 'atelie-aurora', cor: '#c8553d', segmento: 'Moda feminina',
       descricao: 'Moda feminina em tecidos leves, com ajustes feitos na própria loja.', destaque: true, criadaHaDias: 210,
       whatsapp: '5500900000001', telefone: '(00) 3000-0001', instagram: 'atelieaurora.exemplo', site: 'https://aurora.example',
       endereco: 'Rua das Palmeiras, 120', regiao: 'Centro', cidade: 'Vila Serena', uf: 'SP', distanciaKm: 1.2,
@@ -142,7 +142,7 @@ export const dadosIniciais: Dados = {
       colecoes: [{ id: 'verao', nome: 'Verão leve', descricao: 'Linho e viscose para os dias quentes.', produtos: ['p1', 'p3'], publica: true }],
     }),
     novaLoja({
-      id: 'trilho', empresaId: 'e1', nome: 'Trilho Street', slug: 'trilho-street', cor: '#2f7f86', segmento: 'Streetwear',
+      id: 'trilho-street', empresaId: 'e1', nome: 'Trilho Street', slug: 'trilho-street', cor: '#2f7f86', segmento: 'Streetwear',
       descricao: 'Streetwear de marcas independentes da região.', destaque: true, criadaHaDias: 95,
       whatsapp: '5500900000002', telefone: '(00) 3000-0002', instagram: 'trilhostreet.exemplo',
       endereco: 'Av. Central, 845', regiao: 'Centro', cidade: 'Vila Serena', uf: 'SP', distanciaKm: 2.8,
@@ -162,7 +162,7 @@ export const dadosIniciais: Dados = {
       ],
     }),
     novaLoja({
-      id: 'passo', empresaId: 'e1', nome: 'Primeiro Passo', slug: 'primeiro-passo', cor: '#e58a3c', segmento: 'Moda infantil',
+      id: 'primeiro-passo', empresaId: 'e1', nome: 'Primeiro Passo', slug: 'primeiro-passo', cor: '#e58a3c', segmento: 'Moda infantil',
       descricao: 'Roupas infantis confortáveis, do bebê aos 10 anos.', criadaHaDias: 40,
       whatsapp: '5500900000003', endereco: 'Rua do Mercado, 33', regiao: 'Porto Velho', cidade: 'Porto Claro', uf: 'SP', distanciaKm: 14.5,
       metricas: { visitas: 720, whatsapp: 64, links: 12, compartilhamentos: 9 },
@@ -206,13 +206,13 @@ export const dadosIniciais: Dados = {
     }
   }),
   avaliacoes: [
-    { id: 'a1', lojaId: 'aurora', autor: 'Marina', nota: 5, texto: 'Fizeram a barra do vestido na hora.', quando: 'há 4 dias', visivel: true },
-    { id: 'a2', lojaId: 'aurora', autor: 'Joana', nota: 4, texto: 'Peças bonitas, loja pequena. Vale ligar antes.', quando: 'há 12 dias', visivel: true },
-    { id: 'a3', lojaId: 'trilho', autor: 'Igor', nota: 5, texto: 'Responderam rápido e separaram o tamanho para mim.', quando: 'há 6 dias', visivel: true },
+    { id: 'a1', lojaId: 'atelie-aurora', autor: 'Marina', nota: 5, texto: 'Fizeram a barra do vestido na hora.', quando: 'há 4 dias', visivel: true },
+    { id: 'a2', lojaId: 'atelie-aurora', autor: 'Joana', nota: 4, texto: 'Peças bonitas, loja pequena. Vale ligar antes.', quando: 'há 12 dias', visivel: true },
+    { id: 'a3', lojaId: 'trilho-street', autor: 'Igor', nota: 5, texto: 'Responderam rápido e separaram o tamanho para mim.', quando: 'há 6 dias', visivel: true },
   ],
   denuncias: [
     { id: 'd1', tipo: 'produto', alvoId: 'p10', motivo: 'Preço diferente na loja', texto: 'Na loja estava mais caro.', quando: 'há 1 dia', situacao: 'aberta' },
-    { id: 'd2', tipo: 'loja', alvoId: 'passo', motivo: 'Endereço ou contato errado', texto: 'O número da rua mudou.', quando: 'há 3 dias', situacao: 'aberta' },
+    { id: 'd2', tipo: 'loja', alvoId: 'primeiro-passo', motivo: 'Endereço ou contato errado', texto: 'O número da rua mudou.', quando: 'há 3 dias', situacao: 'aberta' },
   ],
   campanhas: [
     { id: 'festas', titulo: 'Roupa para as festas', texto: 'Peças das lojas da região para o fim de ano.', espaco: 'inicio-topo', inicio: emDias(-10), fim: emDias(20), ativa: true, maximoPorLoja: 4, produtos: ['p5', 'p1', 'p15', 'p16'] },
@@ -223,15 +223,15 @@ export const dadosIniciais: Dados = {
   ],
   auditoria: [
     { id: 'r1', quando: 'há 2 dias', quem: 'Rita Campos', acao: 'Cadastrou a loja', alvo: 'Brisa', lojaId: 'brisa' },
-    { id: 'r2', quando: 'há 5 dias', quem: 'Rita Campos', acao: 'Mudou o plano', alvo: 'Trilho Street', lojaId: 'trilho', de: 'Arara', para: 'Vitrine' },
-    { id: 'r3', quando: 'há 8 dias', quem: 'Helena Prado', acao: 'Mudou o preço', alvo: 'Saia evasê jeans', lojaId: 'aurora', de: 'R$ 139,90', para: 'R$ 129,90' },
+    { id: 'r2', quando: 'há 5 dias', quem: 'Rita Campos', acao: 'Mudou o plano', alvo: 'Trilho Street', lojaId: 'trilho-street', de: 'Arara', para: 'Vitrine' },
+    { id: 'r3', quando: 'há 8 dias', quem: 'Helena Prado', acao: 'Mudou o preço', alvo: 'Saia evasê jeans', lojaId: 'atelie-aurora', de: 'R$ 139,90', para: 'R$ 129,90' },
   ],
   notificacoes: [
-    { id: 'n1', destino: 'aurora', titulo: 'Comunicado da plataforma', texto: 'Agora dá para criar coleções com link próprio.', quando: 'há 3 dias', lida: false },
+    { id: 'n1', destino: 'atelie-aurora', titulo: 'Comunicado da plataforma', texto: 'Agora dá para criar coleções com link próprio.', quando: 'há 3 dias', lida: false },
     { id: 'n2', destino: 'admin', titulo: 'Loja aguardando aprovação', texto: 'Brisa foi cadastrada e precisa de revisão.', quando: 'há 2 dias', lida: false },
   ],
   chamados: [
-    { id: 'c1', lojaId: 'aurora', tipo: 'Dúvida', assunto: 'Como trocar a foto principal?', situacao: 'aberto', mensagens: [
+    { id: 'c1', lojaId: 'atelie-aurora', tipo: 'Dúvida', assunto: 'Como trocar a foto principal?', situacao: 'aberto', mensagens: [
       { de: 'Bianca Lopes', texto: 'A foto que aparece na vitrine não é a que eu queria.', quando: 'há 1 dia' },
     ] },
   ],

@@ -3,11 +3,17 @@ export function useAcesso() {
   const { dados, loja } = useDados()
   const eu = useEu()
   const rota = useRouter().currentRoute
-  /** As telas ainda usam as lojas fictícias. O slug é o que liga cada uma à loja da API. */
-  const acessoA = (lojaId: string) => eu.value?.lojas.find(l => l.slug === loja(lojaId)?.slug)
+  const acessoA = (slug: string) => eu.value?.lojas.find(l => l.slug === slug)
   const acesso = computed(() => acessoA(String((rota.value.params as Record<string, string>).loja ?? '')))
-  const pode = (p?: Permissao) => !p || !!acesso.value && (acesso.value.dono || acesso.value.permissoes.includes(p))
-  const minhasLojas = computed(() => dados.value.lojas.filter(l => acessoA(l.id)))
+  const podeEm = (l?: AcessoLoja, p?: Permissao) => !p || !!l && (l.dono || l.permissoes.includes(p))
+  const pode = (p?: Permissao) => podeEm(acesso.value, p)
+  /** As partes do painel que abrem para a pessoa. As que ainda são protótipo só existem nas lojas fictícias. */
+  function secoesDe(slug: string) {
+    const l = acessoA(slug)
+    return secoesDaLoja(slug)
+      .map(g => ({ ...g, itens: g.itens.filter(i => (i.pronta || loja(slug)) && podeEm(l, i.permissao)) }))
+      .filter(g => g.itens.length)
+  }
 
   /** Avisos calculados na hora, somados às notificações recebidas. */
   function avisosDaLoja(l: Loja) {
@@ -26,5 +32,5 @@ export function useAcesso() {
   const notificacoesDe = (destino: string) => dados.value.notificacoes.filter(n => n.destino === destino)
   const naoLidas = (destino: string) => notificacoesDe(destino).filter(n => !n.lida).length
 
-  return { eu, acesso, acessoA, minhasLojas, pode, avisosDaLoja, notificacoesDe, naoLidas }
+  return { eu, acesso, acessoA, secoesDe, pode, avisosDaLoja, notificacoesDe, naoLidas }
 }

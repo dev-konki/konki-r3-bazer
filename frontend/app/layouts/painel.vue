@@ -1,17 +1,15 @@
 <script setup lang="ts">
 const rota = useRoute()
 const { dados, loja: acharLoja, temRecurso, plano } = useDados()
-const { eu, minhasLojas, pode, naoLidas, avisosDaLoja } = useAcesso()
+const { eu, acesso, secoesDe, pode, naoLidas, avisosDaLoja } = useAcesso()
 
 const admin = computed(() => rota.path.startsWith('/admin'))
 const loja = computed(() => acharLoja(String((rota.params as Record<string, string>).loja ?? '')))
 const grupos = computed(() => {
   if (admin.value) return secoesDoAdmin
-  return loja.value ? secoesDaLoja(loja.value.id) : []
+  return acesso.value ? secoesDaLoja(acesso.value.slug) : []
 })
-const visiveis = computed(() => grupos.value
-  .map(g => ({ ...g, itens: g.itens.filter(i => pode(i.permissao)) }))
-  .filter(g => g.itens.length))
+const visiveis = computed(() => acesso.value && !admin.value ? secoesDe(acesso.value.slug) : grupos.value)
 const ehAtual = (para: string) => para === '/admin' ? rota.path === para : rota.path === para || rota.path.startsWith(`${para}/`)
 const atual = computed(() => grupos.value.flatMap(g => g.itens).find(i => ehAtual(i.para)))
 
@@ -28,8 +26,11 @@ const atalho = 'flex min-h-11 items-center underline underline-offset-4 md:min-h
 const menu = ref(false)
 watch(() => rota.path, () => { menu.value = false })
 function trocar(e: Event) {
-  const secao = rota.path.split('/')[3] ?? 'produtos'
-  return navigateTo(`/painel/${(e.target as HTMLSelectElement).value}/${secao}`)
+  const slug = (e.target as HTMLSelectElement).value
+  const itens = secoesDe(slug).flatMap(g => g.itens)
+  // Na outra loja, a pessoa pode não ter a mesma parte do painel.
+  const igual = itens.find(i => i.para === `/painel/${slug}/${rota.path.split('/')[3]}`)
+  return navigateTo((igual ?? itens[0])?.para ?? '/painel')
 }
 </script>
 
@@ -46,10 +47,10 @@ function trocar(e: Event) {
         </button>
       </div>
       <div id="menu-painel" class="px-4 pb-5 md:block md:px-3" :class="!menu && 'hidden'">
-        <div v-if="loja" class="space-y-3 md:px-2">
+        <div v-if="acesso" class="space-y-3 md:px-2">
           <label class="block text-sm font-medium">Loja
-            <select class="campo mt-1" :value="loja.id" @change="trocar">
-              <option v-for="l in minhasLojas" :key="l.id" :value="l.id">{{ l.nome }}</option>
+            <select class="campo mt-1" :value="acesso.slug" @change="trocar">
+              <option v-for="l in eu?.lojas" :key="l.id" :value="l.slug">{{ l.nome }}</option>
             </select>
           </label>
         </div>

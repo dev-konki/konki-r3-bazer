@@ -21,3 +21,14 @@ export function diaSeguinte(iso: string) {
   d.setUTCDate(d.getUTCDate() + 1)
   return d.toISOString().slice(0, 10)
 }
+
+/** O que quem trabalha na loja precisa saber, ou vazio se está tudo certo. */
+export function alertaDaLoja(l: UsoDaLoja) {
+  if (!l.ativa) return 'A plataforma desativou esta loja. Ela não aparece para os clientes, mas nada foi apagado.'
+  if (l.atual?.situacao === 'tolerancia') return 'A licença venceu. Fale com a plataforma e renove antes que a loja saia da vitrine.'
+  if (l.naVitrine) return ''
+  if (l.proxima) return `A loja entra na vitrine em ${formatarData(l.proxima.inicio)}, quando a licença começar.`
+  return l.atual
+    ? 'A licença venceu e a loja saiu da vitrine. Nada foi apagado, e tudo volta com a renovação.'
+    : 'A loja ainda não tem licença e não aparece para os clientes. Fale com a plataforma.'
+}

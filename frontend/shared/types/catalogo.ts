@@ -122,11 +122,31 @@ export interface LicencaGerida {
   inicio: string
   fim: string
   diasTolerancia: number
+  limiteProdutos: number
+  limiteUsuarios: number
   /** Até o fim. Negativo depois dele. */
   diasRestantes: number
   situacao: 'futura' | 'vigente' | 'tolerancia' | 'encerrada'
   ultima: boolean
   podeDesfazer: boolean
+}
+
+/** O preço só vem para quem edita a loja. */
+export type LicencaEmUso = Omit<LicencaGerida, 'precoCentavos'> & { precoCentavos?: number }
+
+export interface UsoDaLoja {
+  id: string
+  slug: string
+  nome: string
+  cidade: string
+  uf: string
+  ativa: boolean
+  naVitrine: boolean
+  publicados: number
+  /** Sem contar o dono. */
+  usuarios: number
+  atual: LicencaEmUso | null
+  proxima: LicencaEmUso | null
 }
 
 export interface LicencaDaLoja {

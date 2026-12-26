@@ -12,11 +12,14 @@ import (
 	"konkilojaslocais/backend/internal/regras"
 )
 
-const GerenciarEquipe = "equipe.gerenciar"
+const (
+	EditarLoja      = "loja.editar"
+	GerenciarEquipe = "equipe.gerenciar"
+)
 
 // Permissoes possíveis. Também estão na restrição de loja_usuarios.
 var Permissoes = []string{
-	"produtos.editar", "produtos.publicar", "loja.editar",
+	"produtos.editar", "produtos.publicar", EditarLoja,
 	"descontos.gerenciar", GerenciarEquipe, "relatorios.ver",
 }
 

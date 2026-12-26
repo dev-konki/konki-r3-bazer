@@ -128,6 +128,7 @@
   - Só uma licença futura por vez.
   - A plataforma pode mudar o fim e a tolerância da última licença. Para trocar de plano no meio do período, encerra a atual e contrata outra.
   - Uma licença contratada por engano pode ser desfeita no mesmo dia ou antes de começar.
+  - Quem trabalha na loja vê o uso e a situação da licença. O preço e o histórico, só o dono e quem edita os dados da loja.
   - Ao vencer, a loja tem 7 dias de tolerância, ajustáveis em cada licença, de 0 a 30.
   - Depois da tolerância, a página e os produtos ficam escondidos. Nada é apagado, e tudo volta com a renovação.
 

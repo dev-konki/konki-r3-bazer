@@ -40,8 +40,13 @@ func (c *cenario) criar(caminho, nome string) string {
 // listar lê como admin uma rota que devolve uma lista.
 func (c *cenario) listar(rota string, destino any) {
 	c.t.Helper()
+	c.listarComo(admin, rota, destino)
+}
+
+func (c *cenario) listarComo(quem, rota string, destino any) {
+	c.t.Helper()
 	req := httptest.NewRequest("GET", rota, nil)
-	req.Header.Set("Authorization", "Bearer "+admin)
+	req.Header.Set("Authorization", "Bearer "+quem)
 	rec := httptest.NewRecorder()
 	c.api.ServeHTTP(rec, req)
 	// Vazia, tem de ser [] e não null.

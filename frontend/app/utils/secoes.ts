@@ -3,11 +3,14 @@ export interface Secao {
   para: string
   permissao?: Permissao
   recurso?: string
+  /** Já usa a API: abre para qualquer loja, e não só para as fictícias. */
+  pronta?: boolean
 }
 export interface GrupoSecoes { nome: string, itens: Secao[] }
 
-export function secoesDaLoja(id: string): GrupoSecoes[] {
-  const b = `/painel/${id}`
+/** O slug é também o id das lojas fictícias. */
+export function secoesDaLoja(slug: string): GrupoSecoes[] {
+  const b = `/painel/${slug}`
   return [
     { nome: 'Catálogo', itens: [
       { nome: 'Produtos', para: `${b}/produtos`, permissao: 'produtos.editar' },
@@ -25,8 +28,8 @@ export function secoesDaLoja(id: string): GrupoSecoes[] {
       { nome: 'Estatísticas', para: `${b}/estatisticas`, permissao: 'relatorios.ver', recurso: 'estatisticas' },
     ] },
     { nome: 'Conta', itens: [
-      { nome: 'Equipe', para: `${b}/equipe`, permissao: 'equipe.gerenciar' },
-      { nome: 'Plano', para: `${b}/plano`, permissao: 'loja.editar' },
+      { nome: 'Equipe', para: `${b}/equipe`, permissao: 'equipe.gerenciar', pronta: true },
+      { nome: 'Plano', para: `${b}/plano`, permissao: 'loja.editar', pronta: true },
       { nome: 'Avisos', para: `${b}/avisos` },
       { nome: 'Suporte', para: `${b}/suporte` },
     ] },

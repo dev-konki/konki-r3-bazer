@@ -1,0 +1,15 @@
+<script setup lang="ts">
+const props = defineProps<{ loja: UsoDaLoja }>()
+/** Com a licença encerrada, não há limite para comparar. */
+const noAr = computed(() => props.loja.atual?.situacao === 'vigente' || props.loja.atual?.situacao === 'tolerancia')
+</script>
+
+<template>
+  <div>
+    <p v-if="alertaDaLoja(loja)" class="mb-5 rounded-md bg-etiqueta px-4 py-3">{{ alertaDaLoja(loja) }}</p>
+    <div v-if="loja.atual && noAr" class="grid gap-5 sm:grid-cols-2">
+      <MedidorUso rotulo="Produtos publicados" :usado="loja.publicados" :limite="loja.atual.limiteProdutos" />
+      <MedidorUso rotulo="Usuários da equipe" :usado="loja.usuarios" :limite="loja.atual.limiteUsuarios" />
+    </div>
+  </div>
+</template>

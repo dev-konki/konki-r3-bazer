@@ -1,0 +1,52 @@
+package licencas
+
+import (
+	"context"
+
+	"github.com/jackc/pgx/v5"
+)
+
+// Uso resume, para quem trabalha na loja, a situação dela e quanto do plano já foi usado.
+type Uso struct {
+	ID     string `json:"id"`
+	Slug   string `json:"slug"`
+	Nome   string `json:"nome"`
+	Cidade string `json:"cidade"`
+	UF     string `json:"uf"`
+	Ativa  bool   `json:"ativa"`
+	// Ativa e com licença vigente ou em tolerância.
+	NaVitrine  bool     `json:"naVitrine"`
+	Publicados int      `json:"publicados"`
+	Usuarios   int      `json:"usuarios"` // sem contar o dono
+	Atual      *Licenca `json:"atual"`
+	Proxima    *Licenca `json:"proxima"`
+}
+
+// Usos devolve as lojas informadas. Quem chama já conferiu que a pessoa as acessa.
+func (s *Licencas) Usos(ctx context.Context, lojas []string) ([]Uso, error) {
+	linhas, err := s.db.Query(ctx, `
+		SELECT l.id, l.slug, l.nome, l.cidade, l.uf, l.ativa,
+			EXISTS (SELECT 1 FROM lojas_visiveis v WHERE v.id = l.id),
+			(SELECT count(*) FROM produtos p WHERE p.loja_id = l.id AND p.publicado),
+			(SELECT count(*) FROM loja_usuarios lu WHERE lu.loja_id = l.id)
+		FROM lojas l WHERE l.id = ANY($1::text[]::uuid[])
+		ORDER BY lower(l.nome), l.id`, lojas)
+	if err != nil {
+		return nil, err
+	}
+	usos, err := pgx.CollectRows(linhas, func(l pgx.CollectableRow) (x Uso, err error) {
+		return x, l.Scan(&x.ID, &x.Slug, &x.Nome, &x.Cidade, &x.UF, &x.Ativa, &x.NaVitrine, &x.Publicados, &x.Usuarios)
+	})
+	if err != nil {
+		return nil, err
+	}
+	correntes, err := s.correntes(ctx, lojas)
+	if err != nil {
+		return nil, err
+	}
+	for i := range usos {
+		c := correntes[usos[i].ID]
+		usos[i].Atual, usos[i].Proxima = c.atual, c.proxima
+	}
+	return usos, nil
+}

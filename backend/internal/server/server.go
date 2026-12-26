@@ -81,6 +81,9 @@ func (s *Servidor) Rotas() http.Handler {
 	mux.HandleFunc("DELETE /admin/licencas/{id}", s.naPlataforma(s.desfazerLicenca))
 	mux.HandleFunc("GET /admin/lojas/{id}/licencas", s.naPlataforma(s.historicoLicencas))
 	mux.HandleFunc("POST /admin/lojas/{id}/licencas", s.naPlataforma(s.contratarLicenca))
+
+	mux.HandleFunc("GET /eu/lojas", s.autenticado(s.minhasLojas))
+	mux.HandleFunc("GET /lojas/{loja}/licencas", s.naLoja(contas.EditarLoja, s.licencasDaLoja))
 	return mux
 }
 

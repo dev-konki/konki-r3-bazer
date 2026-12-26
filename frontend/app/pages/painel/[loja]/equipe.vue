@@ -1,7 +1,6 @@
 <script setup lang="ts">
 definePageMeta({ layout: 'painel' })
 useHead({ title: 'Equipe' })
-useLojaDoPainel()
 const { eu, acesso, pode } = useAcesso()
 const { avisar } = useAviso()
 const api = useApi()

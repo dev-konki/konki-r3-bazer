@@ -27,14 +27,17 @@ const (
 
 // Licenca com as datas no formato 2026-12-31. O fim está incluído.
 type Licenca struct {
-	ID             string   `json:"id"`
-	PlanoID        string   `json:"planoId"`
-	Plano          string   `json:"plano"`
-	PrecoCentavos  int64    `json:"precoCentavos"` // contratado, mesmo que o plano mude
-	PeriodoMeses   int      `json:"periodoMeses"`
-	Inicio         string   `json:"inicio"`
-	Fim            string   `json:"fim"`
-	DiasTolerancia int      `json:"diasTolerancia"`
+	ID             string `json:"id"`
+	PlanoID        string `json:"planoId"`
+	Plano          string `json:"plano"`
+	PrecoCentavos  int64  `json:"precoCentavos"` // contratado, mesmo que o plano mude
+	PeriodoMeses   int    `json:"periodoMeses"`
+	Inicio         string `json:"inicio"`
+	Fim            string `json:"fim"`
+	DiasTolerancia int    `json:"diasTolerancia"`
+	// Do plano hoje: mudar o plano vale na hora.
+	LimiteProdutos int      `json:"limiteProdutos"`
+	LimiteUsuarios int      `json:"limiteUsuarios"`
 	DiasRestantes  int      `json:"diasRestantes"` // até o fim; negativo depois dele
 	Situacao       Situacao `json:"situacao"`
 	// Só a última pode mudar, para não deixar buracos nem sobrepor períodos.
@@ -62,7 +65,7 @@ const (
 	posterior  = `EXISTS (SELECT 1 FROM licencas x WHERE x.loja_id = li.loja_id AND x.inicio > li.inicio)`
 	consulta   = `
 		SELECT li.loja_id, li.id, p.id, p.nome, li.preco_centavos, li.periodo_meses, li.inicio::text, li.fim::text,
-			li.dias_tolerancia, li.fim - ` + database.Hoje + `,
+			li.dias_tolerancia, p.limite_produtos, p.limite_usuarios, li.fim - ` + database.Hoje + `,
 			CASE
 				WHEN li.inicio > ` + database.Hoje + ` THEN 'futura'
 				WHEN li.fim >= ` + database.Hoje + ` THEN 'vigente'
@@ -78,7 +81,7 @@ const (
 
 func ler(l pgx.CollectableRow) (loja string, x Licenca, err error) {
 	err = l.Scan(&loja, &x.ID, &x.PlanoID, &x.Plano, &x.PrecoCentavos, &x.PeriodoMeses, &x.Inicio, &x.Fim,
-		&x.DiasTolerancia, &x.DiasRestantes, &x.Situacao, &x.Ultima, &x.PodeDesfazer)
+		&x.DiasTolerancia, &x.LimiteProdutos, &x.LimiteUsuarios, &x.DiasRestantes, &x.Situacao, &x.Ultima, &x.PodeDesfazer)
 	return loja, x, err
 }
 
@@ -94,32 +97,44 @@ func (s *Licencas) Listar(ctx context.Context) ([]DaLoja, error) {
 	if err != nil {
 		return nil, err
 	}
-	porID := map[string]*DaLoja{}
-	for i := range lojas {
-		porID[lojas[i].LojaID] = &lojas[i]
+	correntes, err := s.correntes(ctx, nil)
+	if err != nil {
+		return nil, err
 	}
-	linhas, err = s.db.Query(ctx, consulta+`
-		WHERE li.inicio > `+database.Hoje+` OR li.inicio = (
-			SELECT max(x.inicio) FROM licencas x WHERE x.loja_id = li.loja_id AND x.inicio <= `+database.Hoje+`)`)
+	for i := range lojas {
+		c := correntes[lojas[i].LojaID]
+		lojas[i].Atual, lojas[i].Proxima = c.atual, c.proxima
+	}
+	slices.SortStableFunc(lojas, func(a, b DaLoja) int { return cmp.Compare(a.fim(), b.fim()) })
+	return lojas, nil
+}
+
+type corrente struct{ atual, proxima *Licenca }
+
+// correntes devolve, por loja, a última licença que começou e a próxima. Sem lojas informadas, de todas.
+func (s *Licencas) correntes(ctx context.Context, lojas []string) (map[string]corrente, error) {
+	linhas, err := s.db.Query(ctx, consulta+`
+		WHERE ($1::text[] IS NULL OR li.loja_id = ANY($1::text[]::uuid[])) AND (li.inicio > `+database.Hoje+` OR li.inicio = (
+			SELECT max(x.inicio) FROM licencas x WHERE x.loja_id = li.loja_id AND x.inicio <= `+database.Hoje+`))`, lojas)
 	if err != nil {
 		return nil, err
 	}
 	defer linhas.Close()
+	r := map[string]corrente{}
 	for linhas.Next() {
-		id, li, err := ler(linhas)
+		loja, li, err := ler(linhas)
 		if err != nil {
 			return nil, err
 		}
-		switch l := porID[id]; {
-		case l == nil: // loja criada entre as duas consultas
-		case li.Situacao == Futura:
-			l.Proxima = &li
-		default:
-			l.Atual = &li
+		c := r[loja]
+		if li.Situacao == Futura {
+			c.proxima = &li
+		} else {
+			c.atual = &li
 		}
+		r[loja] = c
 	}
-	slices.SortStableFunc(lojas, func(a, b DaLoja) int { return cmp.Compare(a.fim(), b.fim()) })
-	return lojas, linhas.Err()
+	return r, linhas.Err()
 }
 
 func (l DaLoja) fim() string {

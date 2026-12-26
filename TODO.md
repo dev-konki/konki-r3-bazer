@@ -29,7 +29,7 @@ Um item só é marcado quando funciona com dados reais e tem testes no backend. 
 
 ### 3. Administração da loja
 
-- [ ] Lojas do dono, com uso e situação da licença
+- [x] Lojas do dono, com uso e situação da licença
 - [ ] Dados da loja: identificação, contatos, localização e exibição
 - [ ] Armazenamento de imagens no RustFS ([decisão 0004](docs/decisoes/0004-imagens-no-rustfs.md))
 - [ ] Produtos: cadastro, edição, tags e variações
@@ -71,7 +71,7 @@ Um item só é marcado quando funciona com dados reais e tem testes no backend. 
 - [ ] Moderação: denúncias e análise de produtos
 - [ ] Configurações da plataforma
 - [ ] Tela de auditoria
-- [ ] Faturas e cobrança das licenças, com gateway de pagamento substituível. O que será preciso está na ([decisão 0003](docs/decisoes/0003-cobranca-independente-do-gateway.md))
+- [ ] Faturas e cobrança das licenças, com gateway de pagamento substituível. O que será preciso está na [decisão 0003](docs/decisoes/0003-cobranca-independente-do-gateway.md)
 
 ## Mais adiante
 

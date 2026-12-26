@@ -1,8 +1,8 @@
 # Telas
 
-> **Situação: proposta.** O protótipo mostra o sistema inteiro para discussão, inclusive itens fora da primeira versão, definida em [visao-geral.md](visao-geral.md). Usa dados fictícios de `frontend/app/mocks/dados.ts`. As alterações valem até recarregar a página, e nada chega à API. As exceções são o login, de clientes e lojistas, a tela de equipe, e as categorias, os planos, as lojas e as licenças da administração, que já funcionam de verdade. As demais telas ainda mostram dados fictícios.
+> **Situação: proposta.** O protótipo mostra o sistema inteiro para discussão, inclusive itens fora da primeira versão, definida em [visao-geral.md](visao-geral.md). Usa dados fictícios de `frontend/app/mocks/dados.ts`. As alterações valem até recarregar a página, e nada chega à API. As exceções são o login, de clientes e lojistas, "Minhas lojas", a equipe e o plano no painel, e as categorias, os planos, as lojas e as licenças da administração, que já funcionam de verdade. As demais telas ainda mostram dados fictícios.
 
-Os painéis pedem login. As contas de teste estão em [contas-de-teste.md](contas-de-teste.md); cada uma vê só o que pode. Enquanto as lojas são fictícias, só abrem no painel as que têm o mesmo slug no banco. As outras aparecem em "Minhas lojas", sem painel.
+Os painéis pedem login. As contas de teste estão em [contas-de-teste.md](contas-de-teste.md); cada uma vê só o que pode. Toda loja do banco abre no painel, com as partes que já funcionam: equipe e plano. As demais partes só aparecem nas quatro lojas de teste, que também existem nos dados fictícios.
 
 ## Cliente
 
@@ -24,7 +24,7 @@ Os painéis pedem login. As contas de teste estão em [contas-de-teste.md](conta
 
 | Endereço | Tela |
 |---|---|
-| `/painel` | Lojas do dono, com uso, avisos e situação da licença |
+| `/painel` | Lojas do dono, com uso e situação da licença |
 | `/painel/[loja]/produtos` | Produtos: publicar, destacar, ordenar, duplicar, excluir e alterar vários |
 | `/painel/[loja]/produtos/[id]` | Cadastro e edição, com fotos, opções de aceitar promoções e cupons, características, variações e SKUs (`novo` para cadastrar) |
 | `/painel/[loja]/colecoes` | Coleções |
@@ -38,7 +38,7 @@ Os painéis pedem login. As contas de teste estão em [contas-de-teste.md](conta
 | `/painel/[loja]/publicacao` | O que aparece para o cliente |
 | `/painel/[loja]/estatisticas` | Visitas, cliques e compartilhamentos |
 | `/painel/[loja]/equipe` | Convites, perfis e permissões |
-| `/painel/[loja]/plano` | Uso, funcionalidades e pedido de mudança |
+| `/painel/[loja]/plano` | Uso, situação e histórico das licenças |
 | `/painel/[loja]/avisos` | Notificações |
 | `/painel/[loja]/suporte` | Atendimentos |
 
