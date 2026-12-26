@@ -4,6 +4,15 @@ Vitrine SaaS B2B para lojas de roupas locais. Backend em Go, frontend em Nuxt (p
 
 O projeto é construído passo a passo com o usuário, em português.
 
+A ordem do que falta fazer está em `TODO.md`. Ao concluir ou decidir algo, atualize-o.
+
+## Testes
+
+- Toda funcionalidade do backend é entregue com testes unitários. Só passe para a próxima depois de escrevê-los e de `task check` passar.
+- Cubra as regras de negócio, as recusas e o acesso: quem não pode, e quem é de outra loja.
+- Correção de defeito começa por um teste que o reproduz.
+- Os testes ficam ao lado do código, em `*_test.go`. Os que precisam do PostgreSQL usam um banco temporário, como em `backend/internal/server/equipe_test.go`.
+
 ## Fluxo de git
 
 - `main` recebe apenas o que está estável.

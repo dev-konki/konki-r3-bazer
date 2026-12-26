@@ -1,0 +1,84 @@
+# TODO
+
+Funcionalidades pendentes, na ordem em que serão feitas. As regras de cada uma estão em [docs/requisitos.md](docs/requisitos.md), e a divisão em versões, em [docs/visao-geral.md](docs/visao-geral.md).
+
+Um item só é marcado quando funciona com dados reais e tem testes no backend. Até lá, as telas usam os dados fictícios do protótipo. Toda alteração feita em um painel grava a auditoria.
+
+## Pronto
+
+- [x] Base: banco, migrações, API e ambiente em containers
+- [x] Login de lojistas e clientes pelo Zitadel
+- [x] Equipe da loja: convites, perfis, permissões e bloqueio
+- [x] Registro de auditoria
+
+## Primeira versão
+
+### 1. Fechar o login
+
+- [x] Testar de novo o convite de lojista, com a confirmação de e-mail ligada
+- [x] Colocar o nome, as cores e o logotipo da Konki nas telas do Zitadel
+- [x] Levar a branch `feature/login` para a `main`
+
+### 2. Administração da plataforma
+
+- [ ] Categorias e subcategorias
+- [ ] Planos, com os limites de produtos e de usuários _(definir tipos e preços)_
+- [ ] Empresas e lojas, com o convite do dono
+- [ ] Licenças: início, renovação e tolerância _(confirmar os 7 dias)_
+
+### 3. Administração da loja
+
+- [ ] Lojas do dono, com uso e situação da licença
+- [ ] Dados da loja: identificação, contatos, localização e exibição
+- [ ] Armazenamento de imagens _(definir onde ficam)_
+- [ ] Produtos: cadastro, edição, tags e variações
+- [ ] Fotos dos produtos
+- [ ] Publicação, com o limite do plano _(definir o que ocorre ao mudar para um plano menor)_
+
+### 4. Vitrine
+
+- [ ] Página da loja
+- [ ] Página do produto, com contato pelo WhatsApp
+- [ ] Busca em todas as lojas ou em uma só, com filtros _(definir se considera cidade ou distância)_
+- [ ] Página inicial, só com o que é da primeira versão
+
+### 5. Avisos da loja
+
+- [ ] Vencimento da licença
+- [ ] Limites perto do fim
+
+### 6. Publicação
+
+- [ ] Esconder as telas que ainda são protótipo
+- [ ] Termos de uso e política de privacidade
+- [ ] Hospedagem, HTTPS, segredos e servidor de e-mail da produção
+- [ ] Backup dos dois bancos, o nosso e o do Zitadel
+
+## Segunda versão
+
+- [ ] Promoções da loja
+- [ ] Cupons da loja e da plataforma
+- [ ] Campanhas da loja e do site
+- [ ] Coleções
+- [ ] Banners
+- [ ] Estatísticas da loja
+- [ ] Relatórios da plataforma
+- [ ] Favoritos
+- [ ] Moderação: denúncias e análise de produtos
+- [ ] Configurações da plataforma
+- [ ] Tela de auditoria
+
+## Mais adiante
+
+- [ ] Dados da conta do cliente: preferências, buscas salvas e histórico. A sessão dele passa a usar token, para um bloqueio valer na hora
+- [ ] Avaliações de lojas
+- [ ] Importação e exportação de produtos
+- [ ] Suporte dentro do sistema
+
+## Sem versão definida
+
+Estão no protótipo, mas não na divisão em versões:
+
+- [ ] Usuários da plataforma em `/admin/usuarios` (hoje administradores são convidados por `task identidade:admin`)
+- [ ] Funcionalidades por plano, com exceções por loja
+- [ ] Escolha do que aparece na página da loja
