@@ -121,10 +121,13 @@ func configurar(ctx context.Context, arquivoToken, arquivoEnv string) error {
 	}); err != nil {
 		return err
 	}
-	if err := criar("internal_permission.v2.InternalPermissionService/CreateAdministrator", zitadel.M{
-		"userId": contaDaAPI, "resource": zitadel.M{"organizationId": org}, "roles": []string{"ORG_USER_MANAGER"},
-	}); err != nil {
-		return err
+	// Dos lojistas, para convidar. Dos clientes, para excluir a conta de quem pede.
+	for _, o := range []string{org, orgClientes} {
+		if err := criar("internal_permission.v2.InternalPermissionService/CreateAdministrator", zitadel.M{
+			"userId": contaDaAPI, "resource": zitadel.M{"organizationId": o}, "roles": []string{"ORG_USER_MANAGER"},
+		}); err != nil {
+			return err
+		}
 	}
 
 	antes := lerEnv(arquivoEnv)
@@ -148,6 +151,7 @@ func configurar(ctx context.Context, arquivoToken, arquivoEnv string) error {
 		"ZITADEL_ISSUER=" + issuer,
 		"ZITADEL_LOGIN_URL=" + login,
 		"ZITADEL_ORG_ID=" + org,
+		"ZITADEL_ORG_CLIENTES=" + orgClientes,
 		"ZITADEL_PROJECT_ID=" + projeto,
 		"ZITADEL_API_TOKEN=" + tokenAPI,
 		"NUXT_OIDC_ISSUER=" + issuer,

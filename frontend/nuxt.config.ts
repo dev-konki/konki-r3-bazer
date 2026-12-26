@@ -5,7 +5,7 @@ declare const process: { env: Record<string, string | undefined> }
 /** As telas que ainda são protótipo só existem com PROTOTIPO=true. Sem isso, nem elas nem os dados fictícios vão para o navegador. */
 const prototipo = process.env.PROTOTIPO === 'true'
 const telasDePrototipo = [
-  'conta', 'favoritos', 'termos', 'privacidade', 'campanhas/[id]',
+  'favoritos', 'termos', 'privacidade', 'campanhas/[id]',
   ...['banners', 'campanhas', 'colecoes', 'cupons', 'estatisticas', 'imagens', 'importar', 'promocoes', 'suporte'].map(t => `painel/[loja]/${t}`),
   ...['auditoria', 'campanhas', 'descontos', 'funcionalidades', 'moderacao', 'produtos', 'relatorios', 'resumo', 'suporte', 'usuarios'].map(t => `admin/${t}`),
 ].map(t => `/pages/${t}.vue`)
@@ -40,7 +40,6 @@ export default defineNuxtConfig({
     // As demais vêm do .env.zitadel e do docker-compose.yml.
     siteUrl: 'http://localhost:3000',
     sessaoSenha: '',
-    prototipo,
     oidc: { issuer: '', clientId: '', projectId: '', orgLojistas: '', orgClientes: '', urlInterna: '' },
   },
 })

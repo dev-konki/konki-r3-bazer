@@ -13,6 +13,7 @@ import (
 	"konkilojaslocais/backend/internal/autenticacao"
 	"konkilojaslocais/backend/internal/avisos"
 	"konkilojaslocais/backend/internal/catalogo"
+	"konkilojaslocais/backend/internal/clientes"
 	"konkilojaslocais/backend/internal/config"
 	"konkilojaslocais/backend/internal/configuracoes"
 	"konkilojaslocais/backend/internal/contas"
@@ -74,6 +75,9 @@ func run() error {
 	}
 	defer db.Close()
 
+	login := &zitadel.Cliente{
+		Issuer: zit.Issuer, Token: zit.APIToken, OrgID: zit.OrgID, LoginURL: zit.LoginURL, HTTP: rede,
+	}
 	api := &server.Servidor{
 		DB:            db,
 		Contas:        contas.Novas(db),
@@ -87,9 +91,8 @@ func run() error {
 		Avisos:        avisos.Novos(db),
 		Configuracoes: configuracoes.Novas(db),
 		Tokens:        autenticacao.Novo(context.Background(), rede, zit.Issuer, zit.ProjectID),
-		Convidador: &zitadel.Cliente{
-			Issuer: zit.Issuer, Token: zit.APIToken, OrgID: zit.OrgID, LoginURL: zit.LoginURL, HTTP: rede,
-		},
+		Convidador:    login,
+		Clientes:      clientes.Novos(db, login, zit.OrgClientes),
 	}
 	srv := &http.Server{
 		Addr:              ":" + cfg.Port,

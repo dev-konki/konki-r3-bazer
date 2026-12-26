@@ -30,6 +30,7 @@ _A definir: quais planos, com que limites e preços. São cadastrados em `/admin
 - Página individual de cada loja e de cada produto
 - Busca de produtos em todas as lojas ou em uma específica
 - Contato com a loja pelo WhatsApp
+- Conta do cliente: cadastro, favoritos e exclusão da conta
 - Avisos da loja: licença, limite, prazo dos produtos e troca para um plano menor
 - Auditoria: só o registro das alterações, sem tela
 - Licenças controladas à mão pela plataforma: o pagamento é combinado por fora
@@ -44,13 +45,12 @@ _A definir: quais planos, com que limites e preços. São cadastrados em `/admin
 - Promoções, cupons e campanhas, da loja e da plataforma
 - Coleções e banners
 - Estatísticas da loja e relatórios da plataforma
-- Favoritos
 - Moderação
 - Configurações da plataforma e tela de auditoria
 - Faturas e pagamento online das licenças
 
 ### Mais adiante
 
-- Conta do cliente e avaliações
+- Avaliações, e preferências, buscas salvas e histórico do cliente
 - Importação e exportação de produtos
 - Suporte dentro do sistema

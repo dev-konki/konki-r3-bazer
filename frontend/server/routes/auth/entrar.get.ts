@@ -2,11 +2,10 @@ import * as oidc from 'openid-client'
 
 /** Leva à tela de login do Zitadel, na organização dos lojistas ou na dos clientes. */
 export default defineEventHandler(async (event) => {
-  const { siteUrl, prototipo, oidc: { projectId, orgLojistas, orgClientes } } = useRuntimeConfig(event)
+  const { siteUrl, oidc: { projectId, orgLojistas, orgClientes } } = useRuntimeConfig(event)
   const config = await configOidc(event)
   const { como: pedido, para } = getQuery(event)
   const como: TipoConta = pedido === 'cliente' ? 'cliente' : 'lojista'
-  if (como === 'cliente' && !prototipo) throw createError({ statusCode: 404, message: 'Página não encontrada' })
   const verificador = oidc.randomPKCECodeVerifier()
   const estado = oidc.randomState()
   const nonce = oidc.randomNonce()
@@ -14,10 +13,11 @@ export default defineEventHandler(async (event) => {
 
   return sendRedirect(event, oidc.buildAuthorizationUrl(config, {
     redirect_uri: `${siteUrl}/auth/retorno`,
-    // O cliente não usa a API: não recebe token de renovação nem acesso a ela.
-    scope: como === 'cliente'
-      ? `openid profile email urn:zitadel:iam:org:id:${orgClientes}`
-      : `openid offline_access urn:zitadel:iam:org:id:${orgLojistas} urn:zitadel:iam:org:project:id:${projectId}:aud`,
+    // Do cliente, a API lê o nome, o e-mail e a organização no Zitadel, com o token dele.
+    scope: [
+      'openid offline_access', `urn:zitadel:iam:org:project:id:${projectId}:aud`,
+      como === 'cliente' ? `profile email urn:zitadel:iam:user:resourceowner urn:zitadel:iam:org:id:${orgClientes}` : `urn:zitadel:iam:org:id:${orgLojistas}`,
+    ].join(' '),
     code_challenge: await oidc.calculatePKCECodeChallenge(verificador),
     code_challenge_method: 'S256',
     state: estado,

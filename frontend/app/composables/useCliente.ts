@@ -1,5 +1,4 @@
 interface Cliente {
-  conta: { nome: string, email: string } | null
   cidade: string
   categorias: string[]
   produtos: string[]
@@ -10,7 +9,7 @@ interface Cliente {
 
 export function useCliente() {
   const eu = useState<Cliente>('cliente', () => ({
-    conta: null, cidade: '', categorias: [], produtos: [], lojas: [], vistos: [], buscas: [],
+    cidade: '', categorias: [], produtos: [], lojas: [], vistos: [], buscas: [],
   }))
   const { avisar } = useAviso()
   function favoritar(tipo: 'produtos' | 'lojas', id: string) {

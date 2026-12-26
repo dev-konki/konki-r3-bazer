@@ -1,6 +1,7 @@
 <script setup lang="ts">
 const marca = useMarca()
 const prototipo = __PROTOTIPO__
+const conta = useConta()
 const { eu } = useCliente()
 const salvos = computed(() => eu.value.produtos.length + eu.value.lojas.length)
 const estilo = 'flex min-h-11 items-center px-2 whitespace-nowrap hover:underline'
@@ -18,7 +19,7 @@ const estilo = 'flex min-h-11 items-center px-2 whitespace-nowrap hover:underlin
           <NuxtLink to="/buscar" :class="estilo">Produtos</NuxtLink>
           <NuxtLink to="/lojas" :class="estilo">Lojas</NuxtLink>
           <NuxtLink v-if="prototipo" to="/favoritos" :class="estilo">Favoritos{{ salvos ? ` (${salvos})` : '' }}</NuxtLink>
-          <NuxtLink v-if="prototipo && eu.conta" to="/conta" :class="estilo">Minha conta</NuxtLink>
+          <NuxtLink v-if="conta" to="/conta" :class="estilo">Minha conta</NuxtLink>
           <NuxtLink v-else to="/entrar" :class="estilo">Entrar</NuxtLink>
         </nav>
       </div>

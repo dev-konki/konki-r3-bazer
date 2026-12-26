@@ -40,6 +40,7 @@ export const secoesDoAdmin: GrupoSecoes[] = [
   { nome: 'Operação', itens: [
     { nome: 'Resumo', para: '/admin/resumo' },
     { nome: 'Lojas', para: '/admin/lojas', pronta: true },
+    { nome: 'Clientes', para: '/admin/clientes', pronta: true },
     { nome: 'Usuários', para: '/admin/usuarios' },
     { nome: 'Produtos', para: '/admin/produtos' },
     { nome: 'Moderação', para: '/admin/moderacao' },

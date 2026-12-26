@@ -4,7 +4,7 @@
 
 ## Sistema
 
-Entre em http://localhost:3000/entrar, como lojista. A senha de todas é `Konki-dev-2026`.
+Entre em http://localhost:3000/entrar, como lojista, menos a Carla. A senha de todas é `Konki-dev-2026`.
 
 | E-mail | Pessoa | Acesso |
 |---|---|---|
@@ -12,10 +12,11 @@ Entre em http://localhost:3000/entrar, como lojista. A senha de todas é `Konki-
 | `helena@exemplo.com` | Helena Prado | Administra a plataforma e é dona de Ateliê Aurora, Trilho Street e Primeiro Passo |
 | `otavio@exemplo.com` | Otávio Reis | Dono da Alfaia |
 | `davi@exemplo.com` | Davi Rocha | Equipe da Trilho Street: edita e publica produtos |
+| `carla@exemplo.com` | Carla Dias | Cliente. Entre como cliente |
 
 Para criá-las, rode `task identidade:teste` com o `task dev` no ar. Contas que já existem não são alteradas.
 
-Para testar um cliente, ligue o protótipo (`PROTOTIPO=true` no `.env` e `docker compose up -d frontend`), escolha "Entrar como cliente" e crie a conta. O código de confirmação chega ao Mailpit.
+Para testar o cadastro de um cliente, escolha "Entrar como cliente" e crie a conta. O código de confirmação chega ao Mailpit.
 
 Para testar um convite, use a tela **Equipe**. Para convidar quem administra a plataforma, rode `task identidade:admin -- "Nome" email`.
 

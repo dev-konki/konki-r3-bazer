@@ -90,6 +90,12 @@ func dadosDeTeste(ctx context.Context, db *pgxpool.Pool, z *zitadel.Cliente) err
 			return err
 		}
 	}
+	// O cliente só passa a existir no nosso banco quando entra no site.
+	deClientes := *z
+	deClientes.OrgID = orgClientes
+	if _, err := deClientes.Criar(ctx, "01900000-0000-7000-8000-0000000000c1", "Carla Dias", "carla@exemplo.com", senhaDeTeste); err != nil {
+		return err
+	}
 	if _, err := db.Exec(ctx, lojasDeTeste); err != nil {
 		return err
 	}
@@ -109,5 +115,6 @@ func dadosDeTeste(ctx context.Context, db *pgxpool.Pool, z *zitadel.Cliente) err
 	fmt.Println("  helena@exemplo.com  administra a plataforma e é dona de três lojas")
 	fmt.Println("  otavio@exemplo.com  é dono da Alfaia")
 	fmt.Println("  davi@exemplo.com    é da equipe da Trilho Street")
+	fmt.Println("  carla@exemplo.com   é cliente")
 	return nil
 }

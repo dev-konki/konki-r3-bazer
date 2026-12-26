@@ -22,14 +22,14 @@ func TestLoad(t *testing.T) {
 }
 
 func TestLoadZitadel(t *testing.T) {
-	obrigatorias := []string{"ZITADEL_ISSUER", "ZITADEL_LOGIN_URL", "ZITADEL_ORG_ID", "ZITADEL_PROJECT_ID", "ZITADEL_API_TOKEN"}
+	obrigatorias := []string{"ZITADEL_ISSUER", "ZITADEL_LOGIN_URL", "ZITADEL_ORG_ID", "ZITADEL_ORG_CLIENTES", "ZITADEL_PROJECT_ID", "ZITADEL_API_TOKEN"}
 	t.Setenv("ZITADEL_URL_INTERNA", "")
 	for _, nome := range obrigatorias {
 		t.Setenv(nome, "valor de "+nome)
 	}
 	z, err := LoadZitadel()
 	quer := Zitadel{
-		Issuer: "valor de ZITADEL_ISSUER", LoginURL: "valor de ZITADEL_LOGIN_URL", OrgID: "valor de ZITADEL_ORG_ID",
+		Issuer: "valor de ZITADEL_ISSUER", LoginURL: "valor de ZITADEL_LOGIN_URL", OrgID: "valor de ZITADEL_ORG_ID", OrgClientes: "valor de ZITADEL_ORG_CLIENTES",
 		ProjectID: "valor de ZITADEL_PROJECT_ID", APIToken: "valor de ZITADEL_API_TOKEN",
 	}
 	if err != nil || z != quer {

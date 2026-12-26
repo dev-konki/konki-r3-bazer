@@ -1,49 +1,54 @@
 <script setup lang="ts">
 useHead({ title: 'Minha conta' })
-const { dados, categoriasAtivas, lojasVisiveis, produtosVisiveis } = useDados()
-if (!dados.value.configuracoes.contaCliente) throw createError({ statusCode: 404, message: 'Página não encontrada', fatal: true })
-const { eu } = useCliente()
-if (!eu.value.conta) await navigateTo(enderecoLogin('cliente', '/conta'), { external: true })
-const cidades = computed(() => [...new Set(lojasVisiveis.value.map(l => l.cidade))])
-const vistos = computed(() => eu.value.vistos.flatMap(id => produtosVisiveis.value.find(p => p.id === id) ?? []))
+const conta = useConta()
+if (!conta.value) await navigateTo(enderecoLogin('cliente', '/conta'), { external: true })
+const { data, error, refresh } = await useFetch<ContaDeCliente>('/api/cliente', { immediate: !!conta.value })
+const bloqueada = computed(() => error.value?.statusCode === 403)
+
+const { avisar } = useAviso()
+const excluindo = ref(false)
+const ocupado = ref(false)
+async function excluir() {
+  ocupado.value = true
+  try {
+    await $fetch('/auth/excluir', { method: 'POST' })
+    return navigateTo('/entrar?conta=excluida', { external: true })
+  }
+  catch {
+    avisar('Não deu para excluir a conta agora. Tente de novo em instantes.')
+  }
+  ocupado.value = false
+  excluindo.value = false
+}
 </script>
 
 <template>
   <div class="conteudo pt-8">
-    <template v-if="eu.conta">
-      <div class="flex flex-wrap items-center justify-between gap-4">
-        <div><h1 class="text-3xl">Olá, {{ eu.conta.nome.split(' ')[0] }}</h1><p class="text-nevoa">{{ eu.conta.email }}</p></div>
-        <form method="post" action="/auth/sair"><button class="botao-leve">Sair</button></form>
-      </div>
-      <div class="mt-6 grid gap-6 md:grid-cols-2">
-        <section class="cartao p-5">
-          <h2 class="text-xl">Preferências</h2>
-          <label class="mt-3 block font-medium">Minha cidade
-            <select v-model="eu.cidade" class="campo mt-1"><option value="">Todas</option><option v-for="c in cidades" :key="c">{{ c }}</option></select>
-          </label>
-          <fieldset class="mt-4">
-            <legend class="font-medium">Categorias de interesse</legend>
-            <div class="grid grid-cols-2">
-              <label v-for="c in categoriasAtivas" :key="c.id" class="flex min-h-11 items-center gap-3"><input v-model="eu.categorias" type="checkbox" :value="c.id" class="size-4 accent-anil"> {{ c.nome }}</label>
-            </div>
-          </fieldset>
-        </section>
-        <section class="cartao p-5">
-          <h2 class="text-xl">Buscas salvas</h2>
-          <ul v-if="eu.buscas.length" class="mt-2 divide-y divide-linha">
-            <li v-for="(b, i) in eu.buscas" :key="i" class="flex min-h-12 items-center justify-between gap-4">
-              <NuxtLink :to="{ path: '/buscar', query: b.query }" class="text-anil underline underline-offset-4">{{ b.nome }}</NuxtLink>
-              <button class="min-h-11 text-sm underline underline-offset-4" :aria-label="`Apagar a busca ${b.nome}`" @click="eu.buscas.splice(i, 1)">Apagar</button>
-            </li>
-          </ul>
-          <p v-else class="mt-2 text-nevoa">Use "Salvar busca" na página de produtos.</p>
-          <NuxtLink to="/favoritos" class="botao-leve mt-5">Ver favoritos</NuxtLink>
-        </section>
-      </div>
-      <section class="mt-10">
-        <GradeProdutos v-if="vistos.length" titulo="Vistos por você" :produtos="vistos" />
-        <button v-if="vistos.length" class="botao-leve mt-6" @click="eu.vistos = []">Limpar histórico</button>
+    <h1 class="text-3xl">Minha conta</h1>
+    <p v-if="bloqueada" role="alert" class="cartao mt-6 p-8">Esta conta está bloqueada. Fale com a plataforma.</p>
+    <p v-else-if="error" role="alert" class="cartao mt-6 p-8">Não deu para carregar a sua conta. <button class="min-h-11 text-anil underline underline-offset-4" @click="refresh()">Tentar de novo</button></p>
+    <template v-else-if="data">
+      <section class="cartao mt-6 max-w-2xl p-5">
+        <h2 class="text-xl">Seus dados</h2>
+        <dl class="mt-3 space-y-3">
+          <div><dt class="text-sm text-nevoa">Nome</dt><dd class="break-words">{{ data.nome }}</dd></div>
+          <div><dt class="text-sm text-nevoa">E-mail</dt><dd class="break-words">{{ data.email }}</dd></div>
+        </dl>
+        <p class="mt-4 text-sm text-nevoa">As lojas não veem estes dados. Para trocar a senha, saia e use "Esqueci a senha" ao entrar.</p>
+      </section>
+      <section class="cartao mt-6 max-w-2xl p-5">
+        <h2 class="text-xl">Excluir a conta</h2>
+        <p class="mt-1 text-nevoa">Apaga os seus dados do site de vez. Você pode criar outra conta quando quiser.</p>
+        <button class="mt-2 min-h-11 text-alerta underline underline-offset-4" @click="excluindo = true">Excluir minha conta</button>
       </section>
     </template>
+    <form method="post" action="/auth/sair" class="mt-6"><button class="botao-leve">Sair</button></form>
+    <Janela v-model="excluindo" titulo="Excluir a sua conta?">
+      <p class="mt-3">Os seus dados são apagados agora, e não dá para desfazer.</p>
+      <div class="mt-5 flex gap-3">
+        <button class="botao bg-alerta hover:bg-alerta" :disabled="ocupado" @click="excluir">Excluir a conta</button>
+        <button class="botao-leve" @click="excluindo = false">Cancelar</button>
+      </div>
+    </Janela>
   </div>
 </template>

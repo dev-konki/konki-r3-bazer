@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"strings"
 
+	"konkilojaslocais/backend/internal/clientes"
 	"konkilojaslocais/backend/internal/contas"
 	"konkilojaslocais/backend/internal/regras"
 )
@@ -16,8 +17,8 @@ type (
 	comLoja    func(w http.ResponseWriter, r *http.Request, u contas.Usuario, l contas.Acesso) error
 )
 
-// autenticado exige um token válido de alguém cadastrado e ativo.
-func (s *Servidor) autenticado(fn comUsuario) http.HandlerFunc {
+// comToken exige um token válido, sem dizer ainda o que a pessoa pode.
+func (s *Servidor) comToken(fn func(w http.ResponseWriter, r *http.Request, i contas.Identidade, token string) error) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		token, ok := strings.CutPrefix(r.Header.Get("Authorization"), "Bearer ")
 		if !ok {
@@ -30,18 +31,25 @@ func (s *Servidor) autenticado(fn comUsuario) http.HandlerFunc {
 			responderErro(w, http.StatusUnauthorized, "Entre para continuar.")
 			return
 		}
-		u, err := s.Contas.Usuario(r.Context(), identidade)
-		if errors.Is(err, regras.ErrNaoEncontrado) {
-			responderErro(w, http.StatusForbidden, "Esta conta não tem acesso ao sistema.")
-			return
-		}
-		if err == nil {
-			err = fn(w, r, u)
-		}
-		if err != nil {
+		if err := fn(w, r, identidade, token); err != nil {
 			tratar(w, r, err)
 		}
 	}
+}
+
+// autenticado exige um token válido de alguém cadastrado e ativo.
+func (s *Servidor) autenticado(fn comUsuario) http.HandlerFunc {
+	return s.comToken(func(w http.ResponseWriter, r *http.Request, identidade contas.Identidade, _ string) error {
+		u, err := s.Contas.Usuario(r.Context(), identidade)
+		if errors.Is(err, regras.ErrNaoEncontrado) {
+			responderErro(w, http.StatusForbidden, "Esta conta não tem acesso ao sistema.")
+			return nil
+		}
+		if err != nil {
+			return err
+		}
+		return fn(w, r, u)
+	})
 }
 
 // naPlataforma exige quem administra a plataforma. Toda rota de /admin deve passar por aqui.
@@ -76,6 +84,8 @@ func tratar(w http.ResponseWriter, r *http.Request, err error) {
 		responderErro(w, http.StatusUnprocessableEntity, recusa.Error())
 	case errors.Is(err, regras.ErrNaoEncontrado):
 		responderErro(w, http.StatusNotFound, "Não encontrado.")
+	case errors.Is(err, clientes.ErrBloqueado):
+		responderErro(w, http.StatusForbidden, "Esta conta está bloqueada. Fale com a plataforma.")
 	case errors.Is(err, regras.ErrSemPermissao):
 		responderErro(w, http.StatusForbidden, "Você não tem permissão para isso.")
 	default:

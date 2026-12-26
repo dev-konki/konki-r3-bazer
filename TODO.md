@@ -54,7 +54,14 @@ Um item só é marcado quando funciona com dados reais e tem testes no backend. 
 - [x] Produtos perto do fim do prazo na vitrine, no painel e por e-mail, 7 dias antes
 - [x] Escolha dos produtos ao mudar para um plano menor, no painel e por e-mail
 
-### 6. Publicação
+### 6. Clientes
+
+- [x] Conta do cliente, em tabela própria: o bloqueio vale na hora
+- [x] Minha conta, com exclusão
+- [x] Clientes na administração, com busca e bloqueio
+- [ ] Favoritos: produtos e lojas, com login
+
+### 7. Publicação
 
 - [x] Esconder as telas que ainda são protótipo. Em desenvolvimento, `PROTOTIPO=true` no `.env` volta a mostrá-las
 - [ ] Cadastrar os planos de verdade em `/admin/planos` _(definir tipos, limites e preços)_
@@ -73,7 +80,6 @@ Um item só é marcado quando funciona com dados reais e tem testes no backend. 
 - [ ] Banners
 - [ ] Estatísticas da loja
 - [ ] Relatórios da plataforma
-- [ ] Favoritos
 - [ ] Moderação: denúncias e análise de produtos
 - [ ] Configurações da plataforma, além da cidade e do prazo na vitrine
 - [ ] Tela de auditoria
@@ -81,7 +87,7 @@ Um item só é marcado quando funciona com dados reais e tem testes no backend. 
 
 ## Mais adiante
 
-- [ ] Dados da conta do cliente: preferências, buscas salvas e histórico. Exige uma tabela de clientes, ligada ao provedor de login como a dos usuários. A sessão dele passa a usar token, para um bloqueio valer na hora
+- [ ] Preferências, buscas salvas e histórico do cliente
 - [ ] Avaliações de lojas
 - [ ] Importação e exportação de produtos
 - [ ] Suporte dentro do sistema

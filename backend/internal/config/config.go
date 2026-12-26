@@ -16,11 +16,12 @@ type Config struct {
 type Zitadel struct {
 	Issuer string
 	// Opcional: onde a API alcança o Zitadel quando não é pelo endereço público.
-	URLInterna string
-	LoginURL   string
-	OrgID      string
-	ProjectID  string
-	APIToken   string
+	URLInterna  string
+	LoginURL    string
+	OrgID       string
+	OrgClientes string
+	ProjectID   string
+	APIToken    string
 }
 
 // Armazem é o serviço S3 das imagens.
@@ -67,11 +68,12 @@ func Load() (Config, error) {
 func LoadZitadel() (Zitadel, error) {
 	z := Zitadel{URLInterna: os.Getenv("ZITADEL_URL_INTERNA")}
 	err := obrigatorias(map[string]*string{
-		"ZITADEL_ISSUER":     &z.Issuer,
-		"ZITADEL_LOGIN_URL":  &z.LoginURL,
-		"ZITADEL_ORG_ID":     &z.OrgID,
-		"ZITADEL_PROJECT_ID": &z.ProjectID,
-		"ZITADEL_API_TOKEN":  &z.APIToken,
+		"ZITADEL_ISSUER":       &z.Issuer,
+		"ZITADEL_LOGIN_URL":    &z.LoginURL,
+		"ZITADEL_ORG_ID":       &z.OrgID,
+		"ZITADEL_ORG_CLIENTES": &z.OrgClientes,
+		"ZITADEL_PROJECT_ID":   &z.ProjectID,
+		"ZITADEL_API_TOKEN":    &z.APIToken,
 	})
 	return z, err
 }

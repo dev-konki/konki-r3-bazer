@@ -67,7 +67,7 @@ func TestConfigurar(t *testing.T) {
 	}
 	antes := lerEnv(env)
 	for nome, quer := range map[string]string{
-		"ZITADEL_ORG_ID": "777", "NUXT_OIDC_ORG_LOJISTAS": "777", "NUXT_OIDC_ORG_CLIENTES": orgClientes,
+		"ZITADEL_ORG_ID": "777", "ZITADEL_ORG_CLIENTES": orgClientes, "NUXT_OIDC_ORG_LOJISTAS": "777", "NUXT_OIDC_ORG_CLIENTES": orgClientes,
 		"NUXT_OIDC_CLIENT_ID": "site", "ZITADEL_API_TOKEN": "token-novo", "NUXT_SITE_URL": "http://site",
 	} {
 		if antes[nome] != quer {

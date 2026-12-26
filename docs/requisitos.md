@@ -92,6 +92,16 @@
   - Quem esconde o preço fica fora do filtro de preço; quem esconde o endereço, fora do filtro de bairro.
   - Os resultados vêm dos publicados ou renovados mais recentemente aos mais antigos, 24 por página.
 
+### Conta do cliente
+
+- **Quem usa:** cliente e plataforma
+- **O que faz:** dá ao cliente uma conta própria. Ver, buscar e falar com a loja continuam sem login.
+- **Regras:**
+  - O cliente cria a conta sozinho e confirma o e-mail. É separada da conta de lojista, mesmo com o mesmo e-mail, e não dá acesso a loja nenhuma.
+  - Guardamos só nome, e-mail e datas de cadastro e do último acesso. As lojas não veem esses dados.
+  - O cliente pode excluir a conta. Os dados são apagados aqui e no provedor de login; a auditoria registra só que aconteceu.
+  - A plataforma vê a lista em `/admin/clientes` e pode bloquear. O bloqueio vale na hora.
+
 ### Contato
 
 - **Quem usa:** cliente

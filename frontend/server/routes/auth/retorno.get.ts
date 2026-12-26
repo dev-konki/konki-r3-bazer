@@ -12,13 +12,18 @@ export default defineEventHandler(async (event) => {
     const tokens = await oidc.authorizationCodeGrant(config, url, {
       pkceCodeVerifier: verificador, expectedState: estado, expectedNonce: nonce, idTokenExpected: true,
     })
-    // O Zitadel não põe nome e e-mail no token de identidade.
-    const perfil = como === 'cliente' ? await oidc.fetchUserInfo(config, tokens.access_token, tokens.claims()!.sub) : undefined
+    await encerrarSessao(event) // nada da conta anterior continua valendo
+    await (await saidaDe(event)).update({ identidade: tokens.id_token })
     const sessao = await sessaoDe(event)
-    await sessao.clear() // nada da conta anterior continua valendo
-    if (perfil) {
-      const email = perfil.email ?? ''
-      await sessao.update({ identidade: tokens.id_token, cliente: { nome: perfil.name ?? email, email } })
+    if (como === 'cliente') {
+      const entrada = await fetch(`${useRuntimeConfig(event).apiBase}/cliente/entrada`, { method: 'POST', headers: { Authorization: `Bearer ${tokens.access_token}` } })
+      if (!entrada.ok) {
+        const { erro } = await entrada.json().catch(() => ({})) as { erro?: string }
+        console.error('entrada do cliente recusada:', entrada.status, erro)
+        return sendRedirect(event, `/entrar?erro=${entrada.status !== 403 ? 1 : erro?.includes('bloqueada') ? 'bloqueada' : 'outra'}`)
+      }
+      const { nome, email } = await entrada.json() as { nome: string, email: string }
+      await sessao.update({ ...guardar(tokens), cliente: { nome, email } })
     }
     else await sessao.update(guardar(tokens))
   }

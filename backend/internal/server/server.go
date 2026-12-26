@@ -10,6 +10,7 @@ import (
 
 	"konkilojaslocais/backend/internal/avisos"
 	"konkilojaslocais/backend/internal/catalogo"
+	"konkilojaslocais/backend/internal/clientes"
 	"konkilojaslocais/backend/internal/configuracoes"
 	"konkilojaslocais/backend/internal/contas"
 	"konkilojaslocais/backend/internal/empresas"
@@ -46,6 +47,7 @@ type Servidor struct {
 	Produtos      *produtos.Produtos
 	Vitrine       *vitrine.Vitrine
 	Avisos        *avisos.Avisos
+	Clientes      *clientes.Clientes
 	Configuracoes *configuracoes.Configuracoes
 	Tokens        Verificador
 	Convidador    Convidador
@@ -62,6 +64,12 @@ func (s *Servidor) Rotas() http.Handler {
 	mux.HandleFunc("GET /vitrine/lojas/{loja}", publica(s.lojaNaVitrine))
 	mux.HandleFunc("GET /vitrine/lojas/{loja}/produtos", publica(s.produtosNaVitrine))
 	mux.HandleFunc("GET /vitrine/lojas/{loja}/produtos/{produto}", publica(s.produtoNaVitrine))
+
+	mux.HandleFunc("POST /cliente/entrada", s.comToken(s.entrarComoCliente))
+	mux.HandleFunc("GET /cliente", s.doCliente(s.verCliente))
+	mux.HandleFunc("DELETE /cliente", s.doCliente(s.excluirContaDeCliente))
+	mux.HandleFunc("GET /admin/clientes", s.naPlataforma(s.listarClientes))
+	mux.HandleFunc("PATCH /admin/clientes/{id}", s.naPlataforma(s.bloquearCliente))
 
 	mux.HandleFunc("GET /eu", s.autenticado(s.eu))
 	equipe := func(metodo, resto string, fn comLoja) {

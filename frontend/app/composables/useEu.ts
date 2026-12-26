@@ -6,12 +6,12 @@ export function enderecoLogin(como: TipoConta, para?: string) {
   return `/auth/entrar?como=${como}${para ? `&para=${encodeURIComponent(para)}` : ''}`
 }
 
-export function irParaLogin(para: string) {
-  return navigateTo(enderecoLogin('lojista', para), { external: true })
+export function irParaLogin(para: string, como: TipoConta = 'lojista') {
+  return navigateTo(enderecoLogin(como, para), { external: true })
 }
 
 /** Chama a API e mostra a recusa na tela. Devolve indefinido quando não deu certo, e nulo quando a resposta é vazia. */
-export function useApi() {
+export function useApi(como: TipoConta = 'lojista') {
   const { avisar } = useAviso()
   const rota = useRouter().currentRoute
   return async function api<T>(caminho: string, opcoes: { method?: 'POST' | 'PUT' | 'PATCH' | 'DELETE', body?: object } = {}) {
@@ -20,7 +20,7 @@ export function useApi() {
     }
     catch (e) {
       const { statusCode, data } = e as { statusCode?: number, data?: { erro?: string, data?: { erro?: string } } }
-      if (statusCode === 401) await irParaLogin(rota.value.fullPath)
+      if (statusCode === 401) await irParaLogin(rota.value.fullPath, como)
       else avisar(data?.erro ?? data?.data?.erro ?? 'Algo deu errado. Tente de novo.')
       return undefined
     }

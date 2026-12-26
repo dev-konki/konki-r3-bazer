@@ -97,3 +97,13 @@ export interface AvisoDaLoja {
   /** Parte do painel da loja onde se resolve. */
   caminho: string
 }
+
+export interface ClienteNaLista {
+  id: string
+  nome: string
+  email: string
+  bloqueado: boolean
+  desde: string
+  ultimoAcesso: string
+}
+export interface PaginaClientes { total: number, porPagina: number, clientes: ClienteNaLista[] }

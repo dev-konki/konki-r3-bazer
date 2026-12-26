@@ -34,13 +34,25 @@ function opcoesCookie(event: H3Event) {
   return { httpOnly: true, sameSite: 'lax', secure: useRuntimeConfig(event).siteUrl.startsWith('https://'), path: '/' } as const
 }
 
-interface Sessao { acesso: string, renovacao: string, expira: number, identidade: string, cliente: { nome: string, email: string } }
+interface Sessao { acesso: string, renovacao: string, expira: number, cliente: { nome: string, email: string } }
 
 /** Sessão no cookie, cifrada. Os tokens nunca chegam ao JavaScript do navegador. */
 export function sessaoDe(event: H3Event) {
   return useSession<Partial<Sessao>>(event, {
     name: 'konki_sessao', password: useRuntimeConfig(event).sessaoSenha, maxAge: 60 * 60 * 24 * 30, cookie: opcoesCookie(event), sessionHeader: false,
   })
+}
+
+/** Token usado só para sair do Zitadel. Fica em outro cookie porque os navegadores descartam os que passam de 4 KB. */
+export function saidaDe(event: H3Event) {
+  return useSession<{ identidade?: string }>(event, {
+    name: 'konki_saida', password: useRuntimeConfig(event).sessaoSenha, maxAge: 60 * 60 * 24 * 30, cookie: opcoesCookie(event), sessionHeader: false,
+  })
+}
+
+export async function encerrarSessao(event: H3Event) {
+  await (await sessaoDe(event)).clear()
+  await (await saidaDe(event)).clear()
 }
 
 /** Guarda o que o retorno do login precisa conferir. */
@@ -54,7 +66,6 @@ export function guardar(t: oidc.TokenEndpointResponse & oidc.TokenEndpointRespon
   return {
     acesso: t.access_token,
     renovacao: t.refresh_token ?? anterior.renovacao,
-    identidade: t.id_token ?? anterior.identidade,
     expira: Date.now() + (t.expiresIn() ?? 0) * 1000,
   }
 }
@@ -91,7 +102,7 @@ export async function tokenDeAcesso(event: H3Event) {
   catch (e) {
     // Recusa do Zitadel encerra a sessão. Zitadel fora do ar não.
     if (!(e instanceof oidc.ResponseBodyError)) throw createError({ statusCode: 503, message: 'O login está fora do ar. Tente de novo em instantes.', cause: e })
-    await sessao.clear()
+    await encerrarSessao(event)
     return undefined
   }
 }

@@ -29,7 +29,7 @@ func falso(t *testing.T, respostas map[string]resposta) (*Cliente, *[]pedido) {
 	var pedidos []pedido
 	s := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		p := pedido{caminho: r.URL.Path, cab: r.Header}
-		if err := json.NewDecoder(r.Body).Decode(&p.corpo); err != nil {
+		if err := json.NewDecoder(r.Body).Decode(&p.corpo); err != nil && err != io.EOF {
 			t.Error(err)
 		}
 		pedidos = append(pedidos, p)

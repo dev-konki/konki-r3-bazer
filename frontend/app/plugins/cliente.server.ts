@@ -1,4 +1,4 @@
-/** Quem entrou como cliente. A página já chega ao navegador com a conta. */
+/** A página já chega ao navegador sabendo quem entrou como cliente. */
 export default defineNuxtPlugin(() => {
-  useCliente().eu.value.conta = useRequestEvent()?.context.cliente ?? null
+  useConta().value = useRequestEvent()?.context.cliente ?? null
 })
