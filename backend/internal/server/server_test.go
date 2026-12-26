@@ -23,7 +23,7 @@ func TestHealth(t *testing.T) {
 	for name, tt := range tests {
 		t.Run(name, func(t *testing.T) {
 			rec := httptest.NewRecorder()
-			New(fakeDB{tt.err}).ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/health", nil))
+			(&Servidor{DB: fakeDB{tt.err}}).Rotas().ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/health", nil))
 			if rec.Code != tt.want {
 				t.Errorf("status = %d, esperado %d", rec.Code, tt.want)
 			}

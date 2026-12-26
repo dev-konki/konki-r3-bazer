@@ -1,8 +1,8 @@
 # Telas
 
-> **Situação: proposta.** O protótipo mostra o sistema inteiro para discussão, inclusive itens fora da primeira versão, definida em [visao-geral.md](visao-geral.md). Usa dados fictícios de `frontend/app/mocks/dados.ts`. As alterações valem até recarregar a página, e nada chega à API.
+> **Situação: proposta.** O protótipo mostra o sistema inteiro para discussão, inclusive itens fora da primeira versão, definida em [visao-geral.md](visao-geral.md). Usa dados fictícios de `frontend/app/mocks/dados.ts`. As alterações valem até recarregar a página, e nada chega à API. As exceções são o login e a tela de equipe, que já funcionam de verdade.
 
-A faixa no topo troca entre consumidor, dono e administrador. No painel da loja, "Usar como" mostra o que cada pessoa da equipe consegue fazer.
+Os painéis pedem login. As contas de teste estão em [contas-de-teste.md](contas-de-teste.md); cada uma vê só o que pode. Enquanto as lojas são fictícias, só abrem no painel as que têm o mesmo slug no banco.
 
 ## Consumidor
 
@@ -23,7 +23,7 @@ A faixa no topo troca entre consumidor, dono e administrador. No painel da loja,
 
 | Endereço | Tela |
 |---|---|
-| `/entrar` | Login |
+| `/entrar` | Leva ao login, que fica no Zitadel com a recuperação de senha |
 | `/painel` | Lojas do dono, com uso, avisos e situação da licença |
 | `/painel/[loja]/produtos` | Produtos: publicar, destacar, ordenar, duplicar, excluir e alterar vários |
 | `/painel/[loja]/produtos/[id]` | Cadastro e edição, com fotos, opções de aceitar promoções e cupons, características, variações e SKUs (`novo` para cadastrar) |
@@ -74,8 +74,9 @@ A faixa no topo troca entre consumidor, dono e administrador. No painel da loja,
 
 ## Ainda não funciona de verdade
 
-- Login, senhas, bloqueio de acesso e sessões
-- Envio de e-mails
+- Conta do consumidor, com `/conta` e `/recuperar-senha`
+- Bloqueio de acesso e sessões em `/admin`
+- Envio de e-mails, fora convite e recuperação de senha
 - Exclusão automática dos telefones quando o cupom vence
 - Distância até a loja (valores fixos)
 - Armazenamento, redimensionamento e miniaturas das imagens

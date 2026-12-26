@@ -7,12 +7,13 @@ SaaS com backend em Go, frontend em Nuxt e PostgreSQL.
 ```
 backend/             API em Go
   cmd/api/           ponto de entrada
-  internal/          config, database, server
+  cmd/identidade/    configuração do Zitadel, convites e contas de teste
+  internal/          autenticacao, config, contas, database, server, zitadel
   migrations/        migrações SQL
 frontend/            Nuxt
   app/               páginas e componentes
-  server/api/        rotas do servidor Nuxt, que chamam a API Go
-docker-compose.yml   PostgreSQL de desenvolvimento
+  server/            login, sessão e repasse dos pedidos à API Go
+docker-compose.yml   ambiente de desenvolvimento: site, API, PostgreSQL, Zitadel e Mailpit
 Taskfile.yml         tarefas do projeto
 ```
 
@@ -29,5 +30,15 @@ task dev
 
 - Frontend: http://localhost:3000
 - API: http://localhost:8080/health
+- E-mails de teste (Mailpit): http://localhost:8025
+- Administração do Zitadel: http://localhost:8081/ui/console
+
+Tudo roda em containers. Ao editar o frontend, a página muda na hora. Ao editar a API, rode `docker compose restart api`. Ctrl+C para o site e a API, e `task db:down` para o resto.
+
+Go e Node na máquina servem ao editor, às migrações e ao `task check`.
+
+## Contas de teste
+
+Com o `task dev` rodando, `task identidade:teste` cria as contas. E-mails e senhas estão em [docs/contas-de-teste.md](docs/contas-de-teste.md).
 
 Rode `task` para ver todas as tarefas.

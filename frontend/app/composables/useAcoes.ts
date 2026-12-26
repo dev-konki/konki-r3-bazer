@@ -1,13 +1,11 @@
 /** Ações que deixam rastro: auditoria, notificações e mudanças de situação. */
 export function useAcoes() {
-  const { dados, loja, plano, empresa, uso } = useDados()
-  const { membro } = useAcesso()
+  const { dados, loja, plano, uso } = useDados()
+  const eu = useEu()
   const { avisar } = useAviso()
-  const rota = useRouter().currentRoute
 
   function registrar(acao: string, alvo: string, extra: Pick<Registro, 'lojaId' | 'de' | 'para'> = {}) {
-    const dono = extra.lojaId && empresa(loja(extra.lojaId)?.empresaId ?? '')?.dono
-    const quem = rota.value.path.startsWith('/admin') ? dados.value.administradores[0]!.nome : membro.value?.nome ?? (dono || 'Sistema')
+    const quem = eu.value?.nome ?? 'Sistema'
     const quando = `hoje, ${new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`
     dados.value.auditoria.unshift({ id: novoId('r'), quando, quem, acao, alvo, ...extra })
   }

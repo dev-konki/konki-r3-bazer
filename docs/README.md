@@ -9,4 +9,5 @@ Definições da aplicação. Os documentos são preenchidos conforme decidimos c
 | [telas.md](telas.md) | Telas do sistema e situação do protótipo |
 | [modelo-de-dados.md](modelo-de-dados.md) | Entidades e relacionamentos |
 | [arquitetura.md](arquitetura.md) | Como o sistema é organizado |
+| [contas-de-teste.md](contas-de-teste.md) | Contas e senhas do ambiente de desenvolvimento |
 | [decisoes/](decisoes/) | Decisões técnicas e seus motivos |

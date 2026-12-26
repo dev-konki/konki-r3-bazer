@@ -7,7 +7,7 @@ tasks:
       - pnpm install
 
   dev:
-    desc: Roda o Nuxt em modo de desenvolvimento
+    desc: Roda o Nuxt fora do container
     cmds:
       - pnpm dev
 

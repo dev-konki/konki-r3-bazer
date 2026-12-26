@@ -1,0 +1,87 @@
+package server
+
+import (
+	"encoding/json"
+	"errors"
+	"log/slog"
+	"net/http"
+	"strings"
+
+	"konkilojaslocais/backend/internal/contas"
+)
+
+type (
+	comUsuario func(w http.ResponseWriter, r *http.Request, u contas.Usuario) error
+	comLoja    func(w http.ResponseWriter, r *http.Request, u contas.Usuario, l contas.Acesso) error
+)
+
+// autenticado exige um token válido de alguém cadastrado e ativo.
+func (s *Servidor) autenticado(fn comUsuario) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		token, ok := strings.CutPrefix(r.Header.Get("Authorization"), "Bearer ")
+		if !ok {
+			responderErro(w, http.StatusUnauthorized, "Entre para continuar.")
+			return
+		}
+		id, err := s.Tokens.Verificar(r.Context(), token)
+		if err != nil {
+			slog.Info("token recusado", "error", err)
+			responderErro(w, http.StatusUnauthorized, "Entre para continuar.")
+			return
+		}
+		u, err := s.Contas.Usuario(r.Context(), id)
+		if errors.Is(err, contas.ErrNaoEncontrado) {
+			responderErro(w, http.StatusForbidden, "Esta conta não tem acesso ao sistema.")
+			return
+		}
+		if err == nil {
+			err = fn(w, r, u)
+		}
+		if err != nil {
+			tratar(w, r, err)
+		}
+	}
+}
+
+// naLoja exige também a permissão na loja da rota.
+// Toda rota de loja deve passar por aqui: é o que separa os dados de uma loja dos de outra.
+func (s *Servidor) naLoja(permissao string, fn comLoja) http.HandlerFunc {
+	return s.autenticado(func(w http.ResponseWriter, r *http.Request, u contas.Usuario) error {
+		l, err := u.Loja(r.PathValue("loja"))
+		if err != nil {
+			return err
+		}
+		if !l.Pode(permissao) {
+			return contas.ErrSemPermissao
+		}
+		return fn(w, r, u, l)
+	})
+}
+
+func tratar(w http.ResponseWriter, r *http.Request, err error) {
+	var recusa contas.Recusa
+	switch {
+	case errors.As(err, &recusa):
+		responderErro(w, http.StatusUnprocessableEntity, recusa.Error())
+	case errors.Is(err, contas.ErrNaoEncontrado):
+		responderErro(w, http.StatusNotFound, "Não encontrado.")
+	case errors.Is(err, contas.ErrSemPermissao):
+		responderErro(w, http.StatusForbidden, "Você não tem permissão para isso.")
+	default:
+		slog.Error("requisição falhou", "metodo", r.Method, "caminho", r.URL.Path, "error", err)
+		responderErro(w, http.StatusInternalServerError, "Algo deu errado. Tente de novo.")
+	}
+}
+
+func responderErro(w http.ResponseWriter, status int, texto string) {
+	writeJSON(w, status, map[string]string{"erro": texto})
+}
+
+func ler(w http.ResponseWriter, r *http.Request, destino any) error {
+	d := json.NewDecoder(http.MaxBytesReader(w, r.Body, 64<<10))
+	d.DisallowUnknownFields()
+	if err := d.Decode(destino); err != nil {
+		return contas.Recusa("Os dados enviados são inválidos.")
+	}
+	return nil
+}

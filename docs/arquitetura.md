@@ -4,15 +4,20 @@
 
 ```
 Navegador → Nuxt (:3000) → API Go (:8080) → PostgreSQL (:5432)
+    │                             │
+    └── login ──→ Zitadel (:8081, tela em :3001) ──→ Mailpit (:8025)
 ```
 
 - **Frontend:** o navegador chama as rotas do Nuxt (`frontend/server/api/`), e elas chamam a API.
 - **Estilo:** Tailwind CSS. Cores e fontes ficam em `frontend/app/assets/css/main.css`.
 - **Backend:** API HTTP com `net/http`, em `backend/`. Acesso ao banco com `pgx` e migrações com `goose`.
-- **Banco:** PostgreSQL, via Docker Compose no desenvolvimento.
+- **Login:** Zitadel, com as permissões no nosso banco. Ver [decisoes/0002-login-com-zitadel.md](decisoes/0002-login-com-zitadel.md). Toda rota de loja na API passa por `naLoja`, que confere o acesso.
+- **E-mails:** no desenvolvimento, tudo chega ao Mailpit e nada sai da máquina.
+- **Banco:** PostgreSQL.
+- **Desenvolvimento:** tudo em containers, pelo `docker-compose.yml`. O navegador chega ao Zitadel por `localhost:8081`; o site e a API, pela rede interna, com o endereço público informado em cabeçalhos.
 
 ## A definir
 
-- Autenticação e permissões
+- Servidor de e-mail da produção
 - Armazenamento de imagens e arquivos
 - Hospedagem e deploy

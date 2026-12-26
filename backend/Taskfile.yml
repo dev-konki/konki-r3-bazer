@@ -7,7 +7,7 @@ tasks:
       - go mod download
 
   dev:
-    desc: Roda a API
+    desc: Roda a API fora do container
     cmds:
       - go run ./cmd/api
 

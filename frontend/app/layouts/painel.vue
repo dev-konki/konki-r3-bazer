@@ -1,11 +1,10 @@
 <script setup lang="ts">
 const rota = useRoute()
-const { dados, loja: acharLoja, temRecurso, plano, empresa } = useDados()
-const { membroId, membro, pode, naoLidas, avisosDaLoja } = useAcesso()
+const { dados, loja: acharLoja, temRecurso, plano } = useDados()
+const { eu, minhasLojas, pode, naoLidas, avisosDaLoja } = useAcesso()
 
 const admin = computed(() => rota.path.startsWith('/admin'))
 const loja = computed(() => acharLoja(String((rota.params as Record<string, string>).loja ?? '')))
-const irmas = computed(() => dados.value.lojas.filter(l => l.empresaId === (loja.value?.empresaId ?? 'e1')))
 const grupos = computed(() => {
   if (admin.value) return secoesDoAdmin
   return loja.value ? secoesDaLoja(loja.value.id) : []
@@ -26,10 +25,10 @@ function contador(i: Secao) {
   return 0
 }
 
+const atalho = 'flex min-h-11 items-center underline underline-offset-4 md:min-h-9'
 const menu = ref(false)
 watch(() => rota.path, () => { menu.value = false })
 function trocar(e: Event) {
-  membroId.value = ''
   const secao = rota.path.split('/')[3] ?? 'produtos'
   return navigateTo(`/painel/${(e.target as HTMLSelectElement).value}/${secao}`)
 }
@@ -51,13 +50,7 @@ function trocar(e: Event) {
         <div v-if="loja" class="space-y-3 md:px-2">
           <label class="block text-sm font-medium">Loja
             <select class="campo mt-1" :value="loja.id" @change="trocar">
-              <option v-for="l in irmas" :key="l.id" :value="l.id">{{ l.nome }}</option>
-            </select>
-          </label>
-          <label class="block text-sm font-medium">Usar como
-            <select v-model="membroId" class="campo mt-1">
-              <option value="">{{ empresa(loja.empresaId)?.dono }}, dono</option>
-              <option v-for="m in loja.equipe" :key="m.id" :value="m.id">{{ m.nome }}, {{ m.cargo.toLowerCase() }}</option>
+              <option v-for="l in minhasLojas" :key="l.id" :value="l.id">{{ l.nome }}</option>
             </select>
           </label>
         </div>
@@ -73,6 +66,14 @@ function trocar(e: Event) {
             </NuxtLink>
           </div>
         </nav>
+        <div class="mt-6 border-t border-linha px-3 pt-4">
+          <p class="font-medium">{{ eu?.nome }}</p>
+          <p class="truncate text-sm text-nevoa">{{ eu?.email }}</p>
+          <NuxtLink v-if="admin && eu?.lojas.length" to="/painel" :class="atalho">Minhas lojas</NuxtLink>
+          <NuxtLink v-if="!admin && eu?.adminPlataforma" to="/admin" :class="atalho">Administração</NuxtLink>
+          <NuxtLink to="/" :class="atalho">Ver o site</NuxtLink>
+          <form method="post" action="/auth/sair"><button :class="atalho">Sair</button></form>
+        </div>
       </div>
     </aside>
     <main class="min-w-0 px-4 py-8 sm:px-8">
@@ -80,7 +81,7 @@ function trocar(e: Event) {
         <p v-if="loja && loja.situacao !== 'ativa'" class="mb-6 rounded-md bg-etiqueta px-4 py-3">Loja {{ nomesSituacaoLoja[loja.situacao].toLowerCase() }}. A página não aparece para os consumidores.</p>
         <div v-if="semPermissao" class="cartao p-8">
           <h1 class="text-2xl">Sem acesso a {{ atual?.nome }}</h1>
-          <p class="mt-2 text-nevoa">{{ membro?.nome }} não tem a permissão "{{ nomesPermissoes[atual!.permissao!] }}". O dono pode liberar em Equipe.</p>
+          <p class="mt-2 text-nevoa">Você não tem a permissão "{{ nomesPermissoes[atual!.permissao!] }}". O dono pode liberar em Equipe.</p>
         </div>
         <div v-else-if="semRecurso && loja" class="cartao p-8">
           <h1 class="text-2xl">{{ atual?.nome }} não está no plano {{ plano(loja.licenca.planoId)?.nome }}</h1>

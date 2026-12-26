@@ -2,7 +2,7 @@
 package config
 
 import (
-	"errors"
+	"fmt"
 	"os"
 )
 
@@ -11,16 +11,43 @@ type Config struct {
 	DatabaseURL string
 }
 
+// Zitadel é gravada por `task identidade:configurar` em .env.zitadel.
+type Zitadel struct {
+	Issuer string
+	// Opcional: onde a API alcança o Zitadel quando não é pelo endereço público.
+	URLInterna string
+	LoginURL   string
+	OrgID      string
+	ProjectID  string
+	APIToken   string
+}
+
 func Load() (Config, error) {
-	cfg := Config{
-		Port:        os.Getenv("API_PORT"),
-		DatabaseURL: os.Getenv("DATABASE_URL"),
-	}
+	cfg := Config{Port: os.Getenv("API_PORT")}
 	if cfg.Port == "" {
 		cfg.Port = "8080"
 	}
-	if cfg.DatabaseURL == "" {
-		return Config{}, errors.New("DATABASE_URL não definida")
+	err := obrigatorias(map[string]*string{"DATABASE_URL": &cfg.DatabaseURL})
+	return cfg, err
+}
+
+func LoadZitadel() (Zitadel, error) {
+	z := Zitadel{URLInterna: os.Getenv("ZITADEL_URL_INTERNA")}
+	err := obrigatorias(map[string]*string{
+		"ZITADEL_ISSUER":     &z.Issuer,
+		"ZITADEL_LOGIN_URL":  &z.LoginURL,
+		"ZITADEL_ORG_ID":     &z.OrgID,
+		"ZITADEL_PROJECT_ID": &z.ProjectID,
+		"ZITADEL_API_TOKEN":  &z.APIToken,
+	})
+	return z, err
+}
+
+func obrigatorias(campos map[string]*string) error {
+	for nome, destino := range campos {
+		if *destino = os.Getenv(nome); *destino == "" {
+			return fmt.Errorf("%s não definida", nome)
+		}
 	}
-	return cfg, nil
+	return nil
 }

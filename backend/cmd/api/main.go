@@ -10,9 +10,12 @@ import (
 	"syscall"
 	"time"
 
+	"konkilojaslocais/backend/internal/autenticacao"
 	"konkilojaslocais/backend/internal/config"
+	"konkilojaslocais/backend/internal/contas"
 	"konkilojaslocais/backend/internal/database"
 	"konkilojaslocais/backend/internal/server"
+	"konkilojaslocais/backend/internal/zitadel"
 )
 
 func main() {
@@ -31,15 +34,33 @@ func run() error {
 		return err
 	}
 
+	zit, err := config.LoadZitadel()
+	if err != nil {
+		return err
+	}
+
+	rede, err := zitadel.ClienteHTTP(zit.Issuer, zit.URLInterna)
+	if err != nil {
+		return err
+	}
+
 	db, err := database.Connect(ctx, cfg.DatabaseURL)
 	if err != nil {
 		return err
 	}
 	defer db.Close()
 
+	api := &server.Servidor{
+		DB:     db,
+		Contas: contas.Novas(db),
+		Tokens: autenticacao.Novo(context.Background(), rede, zit.Issuer, zit.ProjectID),
+		Convidador: &zitadel.Cliente{
+			Issuer: zit.Issuer, Token: zit.APIToken, OrgID: zit.OrgID, LoginURL: zit.LoginURL, HTTP: rede,
+		},
+	}
 	srv := &http.Server{
 		Addr:              ":" + cfg.Port,
-		Handler:           server.New(db),
+		Handler:           api.Rotas(),
 		ReadHeaderTimeout: 5 * time.Second,
 	}
 

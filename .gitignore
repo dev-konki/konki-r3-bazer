@@ -2,6 +2,7 @@
 .env.*
 !.env.example
 .task/
+.zitadel/
 .DS_Store
 .idea/
 .vscode/

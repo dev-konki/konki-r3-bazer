@@ -2,6 +2,7 @@
 definePageMeta({ layout: 'painel' })
 const rota = useRoute()
 const { dados, loja: achar, empresa, plano, uso, limite, temRecurso, lojaVisivel } = useDados()
+const { acessoA } = useAcesso()
 const { mudarSituacao, mudarPlano, renovar, registrar } = useAcoes()
 const { avisar } = useAviso()
 const achada = achar(String((rota.params as Record<string, string>).id))
@@ -56,8 +57,8 @@ function mudarDias(campo: 'diasRestantes' | 'diasTolerancia', e: Event) {
       <p class="font-medium">{{ nomesSituacaoLoja[loja.situacao] }}, {{ lojaVisivel(loja) ? 'visível para os consumidores' : 'fora da vitrine' }}. Cadastrada {{ haDias(loja.criadaHaDias) }}.</p>
       <div class="mt-4 flex flex-wrap gap-3">
         <button v-for="[nome, para] in acoes" :key="para" :class="para === 'ativa' ? 'botao' : 'botao-leve'" @click="mudarSituacao(loja, para)">{{ nome }}</button>
-        <NuxtLink :to="`/painel/${loja.id}/dados`" class="botao-leve">Editar dados</NuxtLink>
-        <NuxtLink :to="`/painel/${loja.id}/produtos`" class="botao-leve">Abrir painel</NuxtLink>
+        <NuxtLink v-if="acessoA(loja.id)" :to="`/painel/${loja.id}/dados`" class="botao-leve">Editar dados</NuxtLink>
+        <NuxtLink v-if="acessoA(loja.id)" :to="`/painel/${loja.id}/produtos`" class="botao-leve">Abrir painel</NuxtLink>
         <NuxtLink v-if="lojaVisivel(loja)" :to="`/lojas/${loja.slug}`" class="botao-leve">Ver catálogo</NuxtLink>
       </div>
     </section>

@@ -1,0 +1,79 @@
+package main
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"net/url"
+
+	"github.com/jackc/pgx/v5/pgxpool"
+
+	"konkilojaslocais/backend/internal/zitadel"
+)
+
+const senhaDeTeste = "Konki-dev-2026"
+
+// Ids fixos: recriar só o banco, ou só o Zitadel, não separa as contas.
+var pessoas = []struct {
+	id, nome, email string
+	admin           bool
+}{
+	{"01900000-0000-7000-8000-000000000001", "Rita Campos", "rita@exemplo.com", true},
+	{"01900000-0000-7000-8000-000000000002", "Helena Prado", "helena@exemplo.com", true},
+	{"01900000-0000-7000-8000-000000000003", "Otávio Reis", "otavio@exemplo.com", false},
+	{"01900000-0000-7000-8000-000000000004", "Davi Rocha", "davi@exemplo.com", false},
+}
+
+// As lojas têm o mesmo slug das fictícias do protótipo, que ainda preenchem as telas.
+const lojasDeTeste = `
+	INSERT INTO planos (nome, limite_produtos, limite_usuarios, preco_centavos) VALUES
+		('Arara', 5, 2, 4990), ('Vitrine', 50, 5, 9990)
+	ON CONFLICT DO NOTHING;
+
+	INSERT INTO empresas (id, nome, owner_id) VALUES
+		('01900000-0000-7000-8000-0000000000e1', 'Grupo Horizonte', '01900000-0000-7000-8000-000000000002'),
+		('01900000-0000-7000-8000-0000000000e2', 'Alfaia Confecções', '01900000-0000-7000-8000-000000000003')
+	ON CONFLICT DO NOTHING;
+
+	INSERT INTO lojas (id, empresa_id, nome, slug, whatsapp, cidade, uf) VALUES
+		('01900000-0000-7000-8000-0000000000a1', '01900000-0000-7000-8000-0000000000e1', 'Ateliê Aurora', 'atelie-aurora', '5500900000001', 'Vila Serena', 'SP'),
+		('01900000-0000-7000-8000-0000000000a2', '01900000-0000-7000-8000-0000000000e1', 'Trilho Street', 'trilho-street', '5500900000002', 'Vila Serena', 'SP'),
+		('01900000-0000-7000-8000-0000000000a3', '01900000-0000-7000-8000-0000000000e1', 'Primeiro Passo', 'primeiro-passo', '5500900000003', 'Porto Claro', 'SP'),
+		('01900000-0000-7000-8000-0000000000a4', '01900000-0000-7000-8000-0000000000e2', 'Alfaia', 'alfaia', '5500900000004', 'Porto Claro', 'SP')
+	ON CONFLICT DO NOTHING;
+
+	INSERT INTO licencas (loja_id, plano_id, inicio, fim)
+	SELECT l.id, p.id, current_date - 30, current_date + 335
+	FROM lojas l JOIN planos p ON p.nome = CASE WHEN l.slug IN ('trilho-street', 'alfaia') THEN 'Vitrine' ELSE 'Arara' END
+	WHERE l.slug IN ('atelie-aurora', 'trilho-street', 'primeiro-passo', 'alfaia')
+	  AND NOT EXISTS (SELECT 1 FROM licencas x WHERE x.loja_id = l.id);
+
+	INSERT INTO loja_usuarios (loja_id, usuario_id, cargo, permissoes) VALUES
+		('01900000-0000-7000-8000-0000000000a2', '01900000-0000-7000-8000-000000000004', 'Editor de catálogo', '{produtos.editar,produtos.publicar}')
+	ON CONFLICT DO NOTHING;`
+
+func dadosDeTeste(ctx context.Context, db *pgxpool.Pool, z *zitadel.Cliente) error {
+	// As senhas são públicas, então isto nunca pode rodar fora da máquina de quem desenvolve.
+	if u, err := url.Parse(z.Issuer); err != nil || u.Hostname() != "localhost" {
+		return errors.New("dados de teste só com o Zitadel em localhost")
+	}
+	for _, p := range pessoas {
+		if _, err := db.Exec(ctx, `
+			INSERT INTO usuarios (id, nome, email, admin_plataforma, primeiro_acesso_em) VALUES ($1, $2, $3, $4, now())
+			ON CONFLICT DO NOTHING`, p.id, p.nome, p.email, p.admin); err != nil {
+			return err
+		}
+		if err := z.Criar(ctx, p.id, p.nome, p.email, senhaDeTeste); err != nil {
+			return err
+		}
+	}
+	if _, err := db.Exec(ctx, lojasDeTeste); err != nil {
+		return err
+	}
+	fmt.Println("Contas de teste, todas com a senha", senhaDeTeste)
+	fmt.Println("  rita@exemplo.com    administra a plataforma")
+	fmt.Println("  helena@exemplo.com  administra a plataforma e é dona de três lojas")
+	fmt.Println("  otavio@exemplo.com  é dono da Alfaia")
+	fmt.Println("  davi@exemplo.com    é da equipe da Trilho Street")
+	return nil
+}

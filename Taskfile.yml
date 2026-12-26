@@ -1,6 +1,7 @@
 version: "3"
 
-dotenv: [".env"]
+# .env.zitadel é gerado por `task identidade:configurar`.
+dotenv: [".env", ".env.zitadel"]
 
 includes:
   backend:
@@ -32,15 +33,18 @@ tasks:
       - test -f .env
 
   dev:
-    desc: Sobe o banco, aplica as migrações e roda a API e o frontend
+    desc: Sobe tudo em containers, aplica as migrações e mostra os logs da API e do frontend
     cmds:
       - task: db:up
+      - task: identidade:up
+      - task: identidade:configurar
       - task: backend:migrate
       - task: dev:apps
 
   dev:apps:
-    internal: true
-    deps: [backend:dev, frontend:dev]
+    desc: Roda só a API e o frontend, com os logs na tela
+    cmds:
+      - docker compose up --build api frontend
 
   db:up:
     desc: Sobe o PostgreSQL e espera ficar pronto
@@ -48,7 +52,7 @@ tasks:
       - docker compose up -d --wait db
 
   db:down:
-    desc: Para o PostgreSQL (mantém os dados)
+    desc: Para e remove todos os containers (mantém os dados)
     cmds:
       - docker compose down
 
@@ -63,6 +67,38 @@ tasks:
     cmds:
       - docker compose exec db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"'
 
+  identidade:up:
+    desc: Sobe o Zitadel e o Mailpit e espera ficarem prontos
+    cmds:
+      - docker compose up -d --wait zitadel zitadel-login mailpit
+
+  identidade:configurar:
+    desc: Cria no Zitadel o que o sistema usa e grava o .env.zitadel
+    cmds:
+      - mkdir -p .zitadel
+      - docker compose cp zitadel:/zitadel/bootstrap/admin.pat .zitadel/admin.pat
+      - chmod 600 .zitadel/admin.pat
+      - cd backend && go run ./cmd/identidade configurar ../.zitadel/admin.pat ../.env.zitadel
+
+  identidade:teste:
+    desc: Cria contas e lojas de teste (só em desenvolvimento)
+    dir: backend
+    cmds:
+      - go run ./cmd/identidade dados-de-teste
+
+  identidade:admin:
+    desc: 'Convida quem administra a plataforma: task identidade:admin -- "Nome" email'
+    dir: backend
+    cmds:
+      - go run ./cmd/identidade convidar-admin {{.CLI_ARGS}}
+
   check:
     desc: Roda as verificações do backend e do frontend
+    cmds:
+      # Os testes de acesso usam o PostgreSQL.
+      - task: db:up
+      - task: check:tudo
+
+  check:tudo:
+    internal: true
     deps: [backend:check, frontend:check]

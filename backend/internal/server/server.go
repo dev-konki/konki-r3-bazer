@@ -7,6 +7,8 @@ import (
 	"log/slog"
 	"net/http"
 	"time"
+
+	"konkilojaslocais/backend/internal/contas"
 )
 
 // Pinger é atendido por *pgxpool.Pool.
@@ -14,9 +16,36 @@ type Pinger interface {
 	Ping(ctx context.Context) error
 }
 
-func New(db Pinger) http.Handler {
+// Verificador confere um token de acesso e devolve o id da pessoa.
+type Verificador interface {
+	Verificar(ctx context.Context, token string) (string, error)
+}
+
+// Convidador envia o e-mail para a pessoa criar a senha.
+type Convidador interface {
+	Convidar(ctx context.Context, id, nome, email string) error
+}
+
+type Servidor struct {
+	DB         Pinger
+	Contas     *contas.Contas
+	Tokens     Verificador
+	Convidador Convidador
+}
+
+func (s *Servidor) Rotas() http.Handler {
 	mux := http.NewServeMux()
-	mux.HandleFunc("GET /health", health(db))
+	mux.HandleFunc("GET /health", health(s.DB))
+
+	mux.HandleFunc("GET /eu", s.autenticado(s.eu))
+	equipe := func(metodo, resto string, fn comLoja) {
+		mux.HandleFunc(metodo+" /lojas/{loja}/equipe"+resto, s.naLoja(contas.GerenciarEquipe, fn))
+	}
+	equipe("GET", "", s.listarEquipe)
+	equipe("POST", "", s.convidar)
+	equipe("PATCH", "/{usuario}", s.mudarMembro)
+	equipe("DELETE", "/{usuario}", s.removerMembro)
+	equipe("POST", "/{usuario}/convite", s.reenviarConvite)
 	return mux
 }
 

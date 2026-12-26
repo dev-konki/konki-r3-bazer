@@ -109,7 +109,7 @@
 
 1. Quantos dias de tolerância? _Proposta: 7, ajustável em cada licença._
 2. O dono conta no limite de usuários? _Proposta: não._
-3. Quais permissões o dono pode dar? _Proposta: editar produtos, publicar produtos, editar os dados da loja e gerenciar a equipe._
+3. Quais permissões o dono pode dar? _Implementado: editar produtos, publicar produtos, editar os dados da loja, criar promoções e cupons, gerenciar a equipe e ver relatórios._
 4. O que acontece se a loja mudar para uma licença menor que a quantidade de produtos publicados?
 5. As tags são livres? _Proposta: sim, digitadas pela loja._
 6. A busca considera cidade ou distância?

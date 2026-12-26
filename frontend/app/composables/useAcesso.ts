@@ -1,12 +1,13 @@
-/** Quem está usando o painel da loja. No protótipo a pessoa é escolhida no menu; vazio é o dono. */
+/** O que a pessoa que entrou pode fazer na loja aberta. */
 export function useAcesso() {
   const { dados, loja } = useDados()
-  const membroId = useState('membro', () => '')
+  const eu = useEu()
   const rota = useRouter().currentRoute
-  const membro = computed(() => rota.value.path.startsWith('/painel')
-    ? loja(String((rota.value.params as Record<string, string>).loja ?? ''))?.equipe.find(m => m.id === membroId.value)
-    : undefined)
-  const pode = (p?: Permissao) => !p || !membro.value || (!membro.value.bloqueado && membro.value.permissoes.includes(p))
+  /** As telas ainda usam as lojas fictícias. O slug é o que liga cada uma à loja da API. */
+  const acessoA = (lojaId: string) => eu.value?.lojas.find(l => l.slug === loja(lojaId)?.slug)
+  const acesso = computed(() => acessoA(String((rota.value.params as Record<string, string>).loja ?? '')))
+  const pode = (p?: Permissao) => !p || !!acesso.value && (acesso.value.dono || acesso.value.permissoes.includes(p))
+  const minhasLojas = computed(() => dados.value.lojas.filter(l => acessoA(l.id)))
 
   /** Avisos calculados na hora, somados às notificações recebidas. */
   function avisosDaLoja(l: Loja) {
@@ -25,5 +26,5 @@ export function useAcesso() {
   const notificacoesDe = (destino: string) => dados.value.notificacoes.filter(n => n.destino === destino)
   const naoLidas = (destino: string) => notificacoesDe(destino).filter(n => !n.lida).length
 
-  return { membroId, membro, pode, avisosDaLoja, notificacoesDe, naoLidas }
+  return { eu, acesso, acessoA, minhasLojas, pode, avisosDaLoja, notificacoesDe, naoLidas }
 }

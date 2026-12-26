@@ -1,0 +1,28 @@
+# Contas de teste
+
+> **Só para desenvolvimento.** Estas senhas são públicas para quem tem o código. Nunca as use em um servidor.
+
+## Sistema
+
+Entre em http://localhost:3000/entrar. A senha de todas é `Konki-dev-2026`.
+
+| E-mail | Pessoa | Acesso |
+|---|---|---|
+| `rita@exemplo.com` | Rita Campos | Administra a plataforma |
+| `helena@exemplo.com` | Helena Prado | Administra a plataforma e é dona de Ateliê Aurora, Trilho Street e Primeiro Passo |
+| `otavio@exemplo.com` | Otávio Reis | Dono da Alfaia |
+| `davi@exemplo.com` | Davi Rocha | Equipe da Trilho Street: edita e publica produtos |
+
+Para criá-las, rode `task identidade:teste` com o `task dev` no ar. Contas que já existem não são alteradas.
+
+Para testar um convite, use a tela **Equipe**. Para convidar quem administra a plataforma, rode `task identidade:admin -- "Nome" email`.
+
+## Serviços
+
+| Serviço | Endereço | Usuário | Senha |
+|---|---|---|---|
+| Mailpit (e-mails de teste) | http://localhost:8025 | não pede | não pede |
+| Zitadel (administração) | http://localhost:8081/ui/console | `zitadel-admin@konki.localhost` | `Konki-dev-2026` |
+| PostgreSQL | `localhost:5432`, banco `konki_lojas` | `konki` | `konki` |
+
+Os valores do PostgreSQL vêm do `.env`. O endereço e as portas podem mudar por lá.

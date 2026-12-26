@@ -1,23 +1,21 @@
 <script setup lang="ts">
 definePageMeta({ layout: 'painel' })
 useHead({ title: 'Minhas lojas' })
-const { dados, uso, plano } = useDados()
-const { avisosDaLoja, naoLidas } = useAcesso()
-const empresa = computed(() => dados.value.empresas.find(e => e.id === 'e1'))
-const lojas = computed(() => dados.value.lojas.filter(l => l.empresaId === empresa.value?.id))
+const { uso, plano } = useDados()
+const { avisosDaLoja, naoLidas, minhasLojas, acessoA } = useAcesso()
 </script>
 
 <template>
   <div>
     <h1 class="text-3xl">Minhas lojas</h1>
-    <p class="mt-1 text-nevoa">{{ empresa?.nome }}</p>
+    <p v-if="!minhasLojas.length" class="cartao mt-6 p-8 text-nevoa">Você ainda não faz parte de nenhuma loja. Peça o acesso a quem é dono dela.</p>
     <ul class="mt-6 space-y-4">
-      <li v-for="l in lojas" :key="l.id" class="cartao p-5">
+      <li v-for="l in minhasLojas" :key="l.id" class="cartao p-5">
         <div class="flex flex-wrap items-center gap-4">
           <LojaMarca :loja="l" />
           <div class="min-w-0 flex-1">
             <h2 class="text-xl">{{ l.nome }}</h2>
-            <p class="text-sm text-nevoa">{{ l.cidade }}, {{ l.uf }}</p>
+            <p class="text-sm text-nevoa">{{ l.cidade }}, {{ l.uf }} · {{ acessoA(l.id)?.cargo }}</p>
           </div>
           <NuxtLink v-if="avisosDaLoja(l).length + naoLidas(l.id)" :to="`/painel/${l.id}/avisos`" class="flex min-h-11 items-center underline underline-offset-4">{{ contar(avisosDaLoja(l).length + naoLidas(l.id), 'aviso', 'avisos') }}</NuxtLink>
           <NuxtLink :to="`/painel/${l.id}/produtos`" class="botao-leve">Abrir loja</NuxtLink>

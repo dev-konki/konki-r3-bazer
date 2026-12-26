@@ -18,10 +18,11 @@ usuarios ──< empresas ──< lojas ──< licencas >── planos
 
 | Tabela | O que guarda | Observações |
 |---|---|---|
-| `usuarios` | Quem acessa a administração | `admin_plataforma` identifica a nossa equipe |
+| `usuarios` | Quem acessa a administração | `admin_plataforma` identifica a nossa equipe; a senha fica no Zitadel, com o mesmo id |
 | `empresas` | Cliente | `owner_id` obrigatório: não existe empresa sem dono |
 | `lojas` | Lojas de uma empresa | `slug` único, usado no endereço da página |
-| `loja_usuarios` | Equipe de cada loja | cargo livre e lista de permissões |
+| `loja_usuarios` | Equipe de cada loja | cargo livre, lista de permissões e bloqueio |
+| `auditoria` | Quem alterou o quê | gravada na mesma transação da alteração |
 | `planos` | Tipos de licença | limites de produtos e de usuários |
 | `licencas` | Plano contratado por uma loja | início, fim e dias de tolerância; períodos não se sobrepõem |
 | `categorias`, `subcategorias` | Classificação da plataforma | o produto aponta só para a subcategoria |

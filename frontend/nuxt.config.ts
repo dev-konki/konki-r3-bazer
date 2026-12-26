@@ -14,5 +14,9 @@ export default defineNuxtConfig({
   runtimeConfig: {
     // Só no servidor. Sobrescrita por NUXT_API_BASE.
     apiBase: 'http://localhost:8080',
+    // As demais vêm do .env.zitadel e do docker-compose.yml.
+    siteUrl: 'http://localhost:3000',
+    sessaoSenha: '',
+    oidc: { issuer: '', clientId: '', projectId: '', urlInterna: '' },
   },
 })
