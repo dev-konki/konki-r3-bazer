@@ -14,6 +14,7 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"konkilojaslocais/backend/internal/config"
+	"konkilojaslocais/backend/internal/contas"
 	"konkilojaslocais/backend/internal/database"
 	"konkilojaslocais/backend/internal/zitadel"
 )
@@ -78,7 +79,11 @@ func convidarAdmin(ctx context.Context, db *pgxpool.Pool, z *zitadel.Cliente, no
 		fmt.Println(email, "agora administra a plataforma")
 		return nil
 	}
-	if err := z.Convidar(ctx, id, nome, email); err != nil {
+	identidade, err := z.Convidar(ctx, id, nome, email)
+	if err != nil {
+		return err
+	}
+	if err := contas.Novas(db).Vincular(ctx, id, identidade); err != nil {
 		return err
 	}
 	fmt.Println("convite enviado para", email)

@@ -5,6 +5,8 @@ Banco: PostgreSQL. A definição exata está nas migrações, em `backend/migrat
 ## Relacionamentos
 
 ```
+identidades >── usuarios
+
 usuarios ──< empresas ──< lojas ──< licencas >── planos
   (dono)                    │
                             ├──< loja_usuarios >── usuarios (equipe)
@@ -18,7 +20,8 @@ usuarios ──< empresas ──< lojas ──< licencas >── planos
 
 | Tabela | O que guarda | Observações |
 |---|---|---|
-| `usuarios` | Quem acessa a administração | `admin_plataforma` identifica a nossa equipe; a senha fica no Zitadel, com o mesmo id |
+| `usuarios` | Quem acessa a administração | `admin_plataforma` identifica a nossa equipe; a senha fica no provedor de login |
+| `identidades` | Conta de cada pessoa no provedor de login | par emissor (`iss`) e sujeito (`sub`) do OpenID Connect; uma por provedor |
 | `empresas` | Quem contrata a plataforma | `owner_id` obrigatório: não existe empresa sem dono |
 | `lojas` | Lojas de uma empresa | `slug` único, usado no endereço da página |
 | `loja_usuarios` | Equipe de cada loja | cargo livre, lista de permissões e bloqueio |

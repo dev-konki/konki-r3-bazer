@@ -10,6 +10,7 @@ Um item só é marcado quando funciona com dados reais e tem testes no backend. 
 - [x] Login de lojistas e clientes pelo Zitadel
 - [x] Equipe da loja: convites, perfis, permissões e bloqueio
 - [x] Registro de auditoria
+- [x] Contas independentes do provedor de login
 
 ## Primeira versão
 
@@ -70,7 +71,7 @@ Um item só é marcado quando funciona com dados reais e tem testes no backend. 
 
 ## Mais adiante
 
-- [ ] Dados da conta do cliente: preferências, buscas salvas e histórico. A sessão dele passa a usar token, para um bloqueio valer na hora
+- [ ] Dados da conta do cliente: preferências, buscas salvas e histórico. Exige uma tabela de clientes, ligada ao provedor de login como a dos usuários. A sessão dele passa a usar token, para um bloqueio valer na hora
 - [ ] Avaliações de lojas
 - [ ] Importação e exportação de produtos
 - [ ] Suporte dentro do sistema

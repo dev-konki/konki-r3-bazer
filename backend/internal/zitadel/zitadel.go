@@ -12,6 +12,8 @@ import (
 	"net/http"
 	"net/textproto"
 	"strings"
+
+	"konkilojaslocais/backend/internal/contas"
 )
 
 type Cliente struct {
@@ -141,9 +143,10 @@ func (c *Cliente) executar(req *http.Request) ([]byte, error) {
 
 type M = map[string]any
 
-// Criar cadastra a pessoa com o id do nosso banco. Se ela já existir, não faz nada.
+// Criar cadastra a pessoa e devolve a identidade dela aqui. Se já existir, não muda nada.
+// O Zitadel aceita o nosso id como dele, o que permite repetir a chamada. Só este pacote conta com isso.
 // Sem senha, a pessoa só entra depois de aceitar um convite.
-func (c *Cliente) Criar(ctx context.Context, id, nome, email, senha string) error {
+func (c *Cliente) Criar(ctx context.Context, id, nome, email, senha string) (contas.Identidade, error) {
 	primeiro, resto, _ := strings.Cut(strings.TrimSpace(nome), " ")
 	if resto == "" {
 		resto = primeiro // o Zitadel exige sobrenome
@@ -159,19 +162,20 @@ func (c *Cliente) Criar(ctx context.Context, id, nome, email, senha string) erro
 	}
 	err := c.Chamar(ctx, "user.v2.UserService/CreateUser",
 		M{"organizationId": c.OrgID, "userId": id, "username": email, "human": humano}, nil)
-	if JaExiste(err) {
-		return nil
+	if err != nil && !JaExiste(err) {
+		return contas.Identidade{}, err
 	}
-	return err
+	return contas.Identidade{Emissor: c.Issuer, Sujeito: id}, nil
 }
 
 // Convidar envia o e-mail com o link para a pessoa criar a própria senha.
 // Pode ser repetida: cada chamada gera um link novo.
-func (c *Cliente) Convidar(ctx context.Context, id, nome, email string) error {
-	if err := c.Criar(ctx, id, nome, email, ""); err != nil {
-		return err
+func (c *Cliente) Convidar(ctx context.Context, id, nome, email string) (contas.Identidade, error) {
+	identidade, err := c.Criar(ctx, id, nome, email, "")
+	if err != nil {
+		return identidade, err
 	}
-	return c.Chamar(ctx, "user.v2.UserService/CreateInviteCode", M{
+	return identidade, c.Chamar(ctx, "user.v2.UserService/CreateInviteCode", M{
 		"userId": id,
 		"sendCode": M{
 			"applicationName": "Konki",

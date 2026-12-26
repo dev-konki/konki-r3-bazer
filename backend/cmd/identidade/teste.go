@@ -8,6 +8,7 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
+	"konkilojaslocais/backend/internal/contas"
 	"konkilojaslocais/backend/internal/zitadel"
 )
 
@@ -63,7 +64,11 @@ func dadosDeTeste(ctx context.Context, db *pgxpool.Pool, z *zitadel.Cliente) err
 			ON CONFLICT DO NOTHING`, p.id, p.nome, p.email, p.admin); err != nil {
 			return err
 		}
-		if err := z.Criar(ctx, p.id, p.nome, p.email, senhaDeTeste); err != nil {
+		identidade, err := z.Criar(ctx, p.id, p.nome, p.email, senhaDeTeste)
+		if err != nil {
+			return err
+		}
+		if err := contas.Novas(db).Vincular(ctx, p.id, identidade); err != nil {
 			return err
 		}
 	}

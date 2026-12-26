@@ -1,4 +1,4 @@
-// Package autenticacao confere os tokens de acesso emitidos pelo Zitadel.
+// Package autenticacao confere os tokens de acesso emitidos pelo provedor de login.
 package autenticacao
 
 import (
@@ -6,6 +6,8 @@ import (
 	"net/http"
 
 	"github.com/coreos/go-oidc/v3/oidc"
+
+	"konkilojaslocais/backend/internal/contas"
 )
 
 type Verificador struct{ tokens *oidc.IDTokenVerifier }
@@ -16,11 +18,11 @@ func Novo(ctx context.Context, cliente *http.Client, issuer, projectID string) *
 	return &Verificador{oidc.NewVerifier(issuer, chaves, &oidc.Config{ClientID: projectID})}
 }
 
-// Verificar confere assinatura, emissor, destinatário e validade, e devolve o id da pessoa.
-func (v *Verificador) Verificar(ctx context.Context, token string) (string, error) {
+// Verificar confere assinatura, emissor, destinatário e validade, e devolve de quem é o token.
+func (v *Verificador) Verificar(ctx context.Context, token string) (contas.Identidade, error) {
 	t, err := v.tokens.Verify(ctx, token)
 	if err != nil {
-		return "", err
+		return contas.Identidade{}, err
 	}
-	return t.Subject, nil
+	return contas.Identidade{Emissor: t.Issuer, Sujeito: t.Subject}, nil
 }

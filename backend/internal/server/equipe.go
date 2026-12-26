@@ -35,7 +35,11 @@ func (s *Servidor) enviarConvite(r *http.Request, m contas.Membro) convidado {
 	if !m.ConvitePendente {
 		return c
 	}
-	if err := s.Convidador.Convidar(r.Context(), m.ID, m.Nome, m.Email); err != nil {
+	identidade, err := s.Convidador.Convidar(r.Context(), m.ID, m.Nome, m.Email)
+	if err == nil {
+		err = s.Contas.Vincular(r.Context(), m.ID, identidade)
+	}
+	if err != nil {
 		slog.Error("enviar convite", "usuario", m.ID, "error", err)
 		return c
 	}

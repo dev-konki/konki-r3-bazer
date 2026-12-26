@@ -23,13 +23,13 @@ func (s *Servidor) autenticado(fn comUsuario) http.HandlerFunc {
 			responderErro(w, http.StatusUnauthorized, "Entre para continuar.")
 			return
 		}
-		id, err := s.Tokens.Verificar(r.Context(), token)
+		identidade, err := s.Tokens.Verificar(r.Context(), token)
 		if err != nil {
 			slog.Info("token recusado", "error", err)
 			responderErro(w, http.StatusUnauthorized, "Entre para continuar.")
 			return
 		}
-		u, err := s.Contas.Usuario(r.Context(), id)
+		u, err := s.Contas.Usuario(r.Context(), identidade)
 		if errors.Is(err, contas.ErrNaoEncontrado) {
 			responderErro(w, http.StatusForbidden, "Esta conta não tem acesso ao sistema.")
 			return

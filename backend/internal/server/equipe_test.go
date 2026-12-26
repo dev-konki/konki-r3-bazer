@@ -70,14 +70,19 @@ func bancoDeTeste(t *testing.T) *pgxpool.Pool {
 	return db
 }
 
-// tokenIgualAoID aceita como token o próprio id da pessoa.
-type tokenIgualAoID struct{}
+// O provedor de teste tem os próprios ids, para nada depender de serem iguais aos nossos.
+func noProvedor(id string) contas.Identidade {
+	return contas.Identidade{Emissor: "https://provedor", Sujeito: "sub-" + id}
+}
 
-func (tokenIgualAoID) Verificar(_ context.Context, token string) (string, error) {
+// tokenComOID aceita como token o id da pessoa no nosso banco.
+type tokenComOID struct{}
+
+func (tokenComOID) Verificar(_ context.Context, token string) (contas.Identidade, error) {
 	if token == "invalido" {
-		return "", errors.New("assinatura")
+		return contas.Identidade{}, errors.New("assinatura")
 	}
-	return token, nil
+	return noProvedor(token), nil
 }
 
 type correio struct {
@@ -86,14 +91,14 @@ type correio struct {
 	falha    error
 }
 
-func (c *correio) Convidar(_ context.Context, _, _, email string) error {
+func (c *correio) Convidar(_ context.Context, id, _, email string) (contas.Identidade, error) {
 	c.Lock()
 	defer c.Unlock()
 	if c.falha != nil {
-		return c.falha
+		return contas.Identidade{}, c.falha
 	}
 	c.enviados = append(c.enviados, email)
-	return nil
+	return noProvedor(id), nil
 }
 
 const (
@@ -119,6 +124,7 @@ func novoCenario(t *testing.T) *cenario {
 		INSERT INTO usuarios (id, nome, email, primeiro_acesso_em) VALUES
 			('`+dona+`', 'Dona', 'dona@x.com', now()), ('`+outroDon+`', 'Outro', 'outro@x.com', now()),
 			('`+gerente+`', 'Gerente', 'gerente@x.com', now()), ('`+editor+`', 'Editor', 'editor@x.com', now());
+		INSERT INTO identidades (emissor, sujeito, usuario_id) SELECT 'https://provedor', 'sub-' || id, id FROM usuarios;
 		INSERT INTO empresas (id, nome, owner_id) VALUES
 			('01900000-0000-7000-8000-0000000000e1', 'A', '`+dona+`'), ('01900000-0000-7000-8000-0000000000e2', 'B', '`+outroDon+`');
 		INSERT INTO lojas (id, empresa_id, nome, slug, whatsapp, cidade, uf) VALUES
@@ -133,7 +139,7 @@ func novoCenario(t *testing.T) *cenario {
 		t.Fatal(err)
 	}
 	c := &correio{}
-	s := &Servidor{DB: db, Contas: contas.Novas(db), Tokens: tokenIgualAoID{}, Convidador: c}
+	s := &Servidor{DB: db, Contas: contas.Novas(db), Tokens: tokenComOID{}, Convidador: c}
 	return &cenario{t, db, s.Rotas(), c}
 }
 
@@ -261,5 +267,40 @@ func TestQuemNaoEDonoNaoAmpliaAcesso(t *testing.T) {
 	c.pedir(dona, "DELETE", equipe+"/"+editor, "", 404)
 	if n := c.contar(`SELECT count(*) FROM auditoria`); n != 3 {
 		t.Errorf("%d registros na auditoria, esperado 3", n)
+	}
+}
+
+func TestTrocaDeProvedor(t *testing.T) {
+	c := novoCenario(t)
+	cs := contas.Novas(c.db)
+	antiga, nova := noProvedor(dona), contas.Identidade{Emissor: "https://novo", Sujeito: "auth0|42"}
+
+	// O mesmo "sub" em outro emissor é outra pessoa.
+	if _, err := cs.Usuario(t.Context(), contas.Identidade{Emissor: nova.Emissor, Sujeito: antiga.Sujeito}); !errors.Is(err, contas.ErrNaoEncontrado) {
+		t.Errorf("emissor desconhecido: %v", err)
+	}
+	if err := cs.Vincular(t.Context(), dona, nova); err != nil {
+		t.Fatal(err)
+	}
+	// Durante a troca, os dois provedores levam à mesma conta e às mesmas lojas.
+	for _, i := range []contas.Identidade{antiga, nova} {
+		if u, err := cs.Usuario(t.Context(), i); err != nil || u.ID != dona || len(u.Lojas) != 1 {
+			t.Errorf("%+v = %+v, %v", i, u, err)
+		}
+	}
+	// A conta de uma pessoa não pode passar para outra.
+	if err := cs.Vincular(t.Context(), editor, nova); err == nil {
+		t.Error("identidade tomada por outra pessoa")
+	}
+	// Conta recriada no provedor: vale a nova, e a antiga deixa de entrar.
+	recriada := contas.Identidade{Emissor: nova.Emissor, Sujeito: "auth0|43"}
+	if err := cs.Vincular(t.Context(), dona, recriada); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := cs.Usuario(t.Context(), nova); !errors.Is(err, contas.ErrNaoEncontrado) {
+		t.Errorf("identidade antiga ainda entra: %v", err)
+	}
+	if u, err := cs.Usuario(t.Context(), recriada); err != nil || u.ID != dona {
+		t.Errorf("identidade recriada = %+v, %v", u, err)
 	}
 }

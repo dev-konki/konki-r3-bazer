@@ -10,6 +10,8 @@
   - Só o administrador da plataforma cadastra lojas. Não há autocadastro.
   - Uma empresa pode ter várias lojas.
   - Cada loja acessa apenas os próprios produtos.
+  - Ao cadastrar uma empresa, o dono é reconhecido pelo e-mail. Se não tiver conta, ela é criada e ele recebe o convite. Se já tiver, a empresa aparece no painel dele, sem novo convite; se o convite anterior ainda estiver pendente, recebe outro.
+  - Dono, empresa e loja são gravados juntos: ou tudo, ou nada. Se o envio do convite falhar, o cadastro continua e o convite pode ser reenviado.
 
 ### Equipe
 

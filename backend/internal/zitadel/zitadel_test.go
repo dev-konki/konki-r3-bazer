@@ -8,6 +8,8 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+
+	"konkilojaslocais/backend/internal/contas"
 )
 
 type pedido struct {
@@ -94,10 +96,10 @@ func TestCriarRegra(t *testing.T) {
 
 func TestCriar(t *testing.T) {
 	z, pedidos := falso(t, nil)
-	if err := z.Criar(t.Context(), "id-1", "Ana Maria Lima", "ana@x.com", ""); err != nil {
+	if _, err := z.Criar(t.Context(), "id-1", "Ana Maria Lima", "ana@x.com", ""); err != nil {
 		t.Fatal(err)
 	}
-	if err := z.Criar(t.Context(), "id-2", "Bia", "bia@x.com", "senha"); err != nil {
+	if _, err := z.Criar(t.Context(), "id-2", "Bia", "bia@x.com", "senha"); err != nil {
 		t.Fatal(err)
 	}
 	semSenha, comSenha := (*pedidos)[0].corpo, (*pedidos)[1].corpo
@@ -123,8 +125,12 @@ func TestCriar(t *testing.T) {
 func TestConvidar(t *testing.T) {
 	// Reenviar o convite passa por uma conta que já existe.
 	z, pedidos := falso(t, map[string]resposta{criarUsuario: {409, jaExiste}})
-	if err := z.Convidar(t.Context(), "id-1", "Ana", "ana@x.com"); err != nil {
+	i, err := z.Convidar(t.Context(), "id-1", "Ana", "ana@x.com")
+	if err != nil {
 		t.Fatal(err)
+	}
+	if i != (contas.Identidade{Emissor: z.Issuer, Sujeito: "id-1"}) {
+		t.Errorf("identidade = %+v", i)
 	}
 	if len(*pedidos) != 2 || (*pedidos)[1].caminho != criarConvite {
 		t.Fatalf("pedidos = %v", *pedidos)
@@ -137,7 +143,7 @@ func TestConvidar(t *testing.T) {
 
 func TestConvidarParaNaPrimeiraFalha(t *testing.T) {
 	z, pedidos := falso(t, map[string]resposta{criarUsuario: {500, `{}`}})
-	if err := z.Convidar(t.Context(), "id-1", "Ana", "ana@x.com"); err == nil || len(*pedidos) != 1 {
+	if _, err := z.Convidar(t.Context(), "id-1", "Ana", "ana@x.com"); err == nil || len(*pedidos) != 1 {
 		t.Errorf("erro = %v, pedidos = %d", err, len(*pedidos))
 	}
 }

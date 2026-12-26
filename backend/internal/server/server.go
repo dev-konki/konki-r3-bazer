@@ -16,14 +16,14 @@ type Pinger interface {
 	Ping(ctx context.Context) error
 }
 
-// Verificador confere um token de acesso e devolve o id da pessoa.
+// Verificador confere um token de acesso e devolve de quem ele é.
 type Verificador interface {
-	Verificar(ctx context.Context, token string) (string, error)
+	Verificar(ctx context.Context, token string) (contas.Identidade, error)
 }
 
-// Convidador envia o e-mail para a pessoa criar a senha.
+// Convidador cria a conta no provedor de login e envia o e-mail para a pessoa criar a senha.
 type Convidador interface {
-	Convidar(ctx context.Context, id, nome, email string) error
+	Convidar(ctx context.Context, id, nome, email string) (contas.Identidade, error)
 }
 
 type Servidor struct {

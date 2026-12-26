@@ -13,6 +13,8 @@ import (
 	"time"
 
 	"github.com/coreos/go-oidc/v3/oidc/oidctest"
+
+	"konkilojaslocais/backend/internal/contas"
 )
 
 func TestVerificar(t *testing.T) {
@@ -46,8 +48,8 @@ func TestVerificar(t *testing.T) {
 		return oidctest.SignIDToken(k, "k1", "RS256", string(texto))
 	}
 
-	if id, err := v.Verificar(t.Context(), token(chave, nil)); err != nil || id != "pessoa" {
-		t.Errorf("token válido: %q, %v", id, err)
+	if id, err := v.Verificar(t.Context(), token(chave, nil)); err != nil || id != (contas.Identidade{Emissor: s.URL, Sujeito: "pessoa"}) {
+		t.Errorf("token válido: %+v, %v", id, err)
 	}
 	semAssinatura := b64([]byte(`{"alg":"none"}`)) + "." +
 		b64(fmt.Appendf(nil, `{"iss":%q,"aud":"projeto","sub":"pessoa","exp":9999999999}`, s.URL)) + "."
@@ -62,8 +64,8 @@ func TestVerificar(t *testing.T) {
 	}
 	for nome, tk := range recusados {
 		t.Run(nome, func(t *testing.T) {
-			if id, err := v.Verificar(t.Context(), tk); err == nil || id != "" {
-				t.Errorf("aceito como %q", id)
+			if id, err := v.Verificar(t.Context(), tk); err == nil || id != (contas.Identidade{}) {
+				t.Errorf("aceito como %+v", id)
 			}
 		})
 	}
