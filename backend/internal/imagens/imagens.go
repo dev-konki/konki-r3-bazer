@@ -9,6 +9,7 @@ import (
 	"io"
 	"log/slog"
 	"regexp"
+	"sync"
 	"time"
 
 	"konkilojaslocais/backend/internal/regras"
@@ -67,6 +68,24 @@ func (i *Imagens) Apagar(ctx context.Context, chave string, lados []int) {
 			slog.Error("apagar imagem", "chave", chave, "error", err)
 		}
 	}
+}
+
+// ApagarVarias tira todas as imagens de uma empresa, algumas de cada vez.
+func (i *Imagens) ApagarVarias(ctx context.Context, logos, fotos []string) {
+	var g sync.WaitGroup
+	vagas := make(chan struct{}, 8)
+	apagar := func(chaves []string, lados []int) {
+		for _, chave := range chaves {
+			vagas <- struct{}{}
+			g.Go(func() {
+				defer func() { <-vagas }()
+				i.Apagar(ctx, chave, lados)
+			})
+		}
+	}
+	apagar(logos, Logo)
+	apagar(fotos, Foto)
+	g.Wait()
 }
 
 // Só o que nós gravamos: nada mais do armazém pode ser lido por aqui.

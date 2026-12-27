@@ -175,8 +175,8 @@ func TestTrocarDono(t *testing.T) {
 	if r := c.pedir(admin, "PUT", rota, `{"nome":"Nova Dona","email":"nova@x.com"}`, 200); r["conviteEnviado"] != true {
 		t.Errorf("resposta = %v", r)
 	}
-	if n := c.contar(`SELECT count(*) FROM auditoria WHERE acao = 'empresa.trocou_dono' AND dados->'de'->>'dono' = 'dona@x.com'
-		AND dados->'para'->>'dono' = 'gerente@x.com'`); n != 1 {
+	if n := c.contar(`SELECT count(*) FROM auditoria WHERE acao = 'empresa.trocou_dono' AND dados->'de'->>'donoId' = '` + dona + `'
+		AND dados->'para'->>'donoId' = '` + gerente + `'`); n != 1 {
 		t.Error("a auditoria não guardou a troca")
 	}
 }

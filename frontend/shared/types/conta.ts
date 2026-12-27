@@ -106,4 +106,7 @@ export interface ClienteNaLista {
   desde: string
   ultimoAcesso: string
 }
+/** Quem tem conta para cuidar de lojas. Sem vínculos, saiu de todas. */
+export interface Lojista extends Pessoa { dono: boolean, vinculos: string[] }
+export interface PaginaLojistas { total: number, porPagina: number, lojistas: Lojista[] }
 export interface PaginaClientes { total: number, porPagina: number, clientes: ClienteNaLista[] }

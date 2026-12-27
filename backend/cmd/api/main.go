@@ -95,6 +95,7 @@ func run() error {
 		ChaveDoSite:   zit.ChaveDoSite,
 		Tokens:        autenticacao.Novo(context.Background(), rede, zit.Issuer, zit.ProjectID),
 		Convidador:    login,
+		Excluidor:     login,
 		Clientes:      clientes.Novos(db, login, zit.OrgClientes),
 	}
 	srv := &http.Server{

@@ -101,6 +101,12 @@ type NovoDono struct {
 	Email string `json:"email"`
 }
 
+// TrocaDeDono pode levar junto a conta de quem deixa de ser dono, se a pessoa quiser sair da plataforma.
+type TrocaDeDono struct {
+	NovoDono
+	ExcluirAntigo bool `json:"excluirAntigo"`
+}
+
 type NovaEmpresa struct {
 	Nome string   `json:"nome"`
 	Dono NovoDono `json:"dono"`
@@ -188,7 +194,7 @@ func (e *Empresas) CriarLoja(ctx context.Context, ator string, n NovaLoja) (Loja
 				return err
 			}
 			if err := auditoria.Registrar(ctx, tx, auditoria.Registro{Usuario: ator, Acao: "empresa.criou", Alvo: empresa,
-				Para: dados{"nome": n.Empresa.Nome, "dono": dono.Email}}); err != nil {
+				Para: dados{"nome": n.Empresa.Nome, "donoId": dono.ID}}); err != nil {
 				return err
 			}
 		}
@@ -233,12 +239,12 @@ func (e *Empresas) MudarLoja(ctx context.Context, ator, id string, m MudancaLoja
 }
 
 // TrocarDono passa a empresa, com todas as lojas, para outra pessoa. Quem era dono perde o acesso na hora.
-func (e *Empresas) TrocarDono(ctx context.Context, ator, id string, d NovoDono) (Empresa, error) {
-	var x Empresa
+// A conta dele só é excluída se for pedido e se ele não tiver outra empresa nem loja. O segundo valor diz se foi.
+func (e *Empresas) TrocarDono(ctx context.Context, p contas.Excluidor, ator, id string, d TrocaDeDono) (x Empresa, excluido bool, err error) {
 	if err := contas.ConferirPessoa(&d.Nome, &d.Email); err != nil {
-		return x, err
+		return x, false, err
 	}
-	err := pgx.BeginFunc(ctx, e.db, func(tx pgx.Tx) error {
+	err = pgx.BeginFunc(ctx, e.db, func(tx pgx.Tx) error {
 		if err := tx.QueryRow(ctx, umaEmpresa+` FOR UPDATE OF e`, id).Scan(x.campos()...); err != nil {
 			return err
 		}
@@ -259,10 +265,20 @@ func (e *Empresas) TrocarDono(ctx context.Context, ator, id string, d NovoDono) 
 			DELETE FROM loja_usuarios WHERE usuario_id = $2 AND loja_id IN (SELECT id FROM lojas WHERE empresa_id = $1)`, id, dono.ID); err != nil {
 			return err
 		}
-		return auditoria.Registrar(ctx, tx, auditoria.Registro{Usuario: ator, Acao: "empresa.trocou_dono", Alvo: id,
-			De: dados{"dono": antes.Email}, Para: dados{"dono": dono.Email}})
+		if err := auditoria.Registrar(ctx, tx, auditoria.Registro{Usuario: ator, Acao: "empresa.trocou_dono", Alvo: id,
+			De: dados{"donoId": antes.ID}, Para: dados{"donoId": dono.ID}}); err != nil || !d.ExcluirAntigo {
+			return err
+		}
+		n, err := contas.ExcluirSemVinculo(ctx, tx, p, []string{antes.ID}, func(quantas int) error {
+			if quantas == 0 {
+				return nil
+			}
+			return auditoria.Registrar(ctx, tx, auditoria.Registro{Usuario: ator, Acao: "lojista.excluiu", Alvo: antes.ID})
+		})
+		excluido = n == 1
+		return err
 	})
-	return x, database.Traduzir(err, "", "")
+	return x, excluido, database.Traduzir(err, "", "")
 }
 
 // ReenviarConvite confere se o dono ainda não entrou e registra o novo envio.

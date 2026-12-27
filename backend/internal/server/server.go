@@ -53,6 +53,7 @@ type Servidor struct {
 	Registros     *registros.Registros
 	Tokens        Verificador
 	Convidador    Convidador
+	Excluidor     contas.Excluidor
 	ChaveDoSite   string // vazia, ninguém grava registros de acesso
 }
 
@@ -106,6 +107,9 @@ func (s *Servidor) Rotas() http.Handler {
 	mux.HandleFunc("PATCH /admin/planos/{id}", s.naPlataforma(s.mudarPlano))
 
 	mux.HandleFunc("GET /admin/empresas", s.naPlataforma(s.listarEmpresas))
+	mux.HandleFunc("DELETE /admin/empresas/{id}", s.naPlataforma(s.excluirEmpresa))
+	mux.HandleFunc("GET /admin/lojistas", s.naPlataforma(s.listarLojistas))
+	mux.HandleFunc("DELETE /admin/lojistas/{id}", s.naPlataforma(s.excluirLojista))
 	mux.HandleFunc("PUT /admin/empresas/{id}/dono", s.naPlataforma(s.trocarDono))
 	mux.HandleFunc("POST /admin/empresas/{id}/convite", s.naPlataforma(s.reenviarConviteDono))
 	mux.HandleFunc("GET /admin/lojas", s.naPlataforma(s.listarLojas))

@@ -68,15 +68,18 @@ func (s *Servidor) mudarLoja(w http.ResponseWriter, r *http.Request, u contas.Us
 }
 
 func (s *Servidor) trocarDono(w http.ResponseWriter, r *http.Request, u contas.Usuario) error {
-	var d empresas.NovoDono
+	var d empresas.TrocaDeDono
 	if err := ler(w, r, &d); err != nil {
 		return err
 	}
-	e, err := s.Empresas.TrocarDono(r.Context(), u.ID, r.PathValue("id"), d)
+	e, excluido, err := s.Empresas.TrocarDono(r.Context(), s.Excluidor, u.ID, r.PathValue("id"), d)
 	if err != nil {
 		return err
 	}
-	writeJSON(w, http.StatusOK, s.convidarDono(r, e.ID, e.Dono))
+	writeJSON(w, http.StatusOK, struct {
+		comConvite
+		AntigoExcluido bool `json:"antigoExcluido"`
+	}{s.convidarDono(r, e.ID, e.Dono), excluido})
 	return nil
 }
 

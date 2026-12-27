@@ -66,6 +66,17 @@ Esta parte vale para a empresa que contrata a Konki, para o dono e para a equipe
 - O dono deve ter autorização da pessoa, ou outro motivo previsto em lei, para informar o nome e o e-mail dela no convite, e deve retirar o acesso de quem sai da equipe.
 - A troca do dono da empresa é feita pela Konki, a pedido de [QUEM PODE PEDIR E COMO COMPROVA]. O dono anterior perde o acesso na hora.
 
+#### Saída da plataforma
+
+O dono que quiser sair pode escolher, por [E-MAIL DE ATENDIMENTO]:
+
+- **transferir a empresa** para outra pessoa, que passa a ser a dona. As lojas continuam, e a conta do antigo dono é excluída se ele pedir;
+- **remover a empresa.** Apagamos a empresa, todas as lojas, os produtos, as fotos, as licenças, o histórico e as contas do dono e da equipe, menos as de quem participa de outra empresa ou loja. Não dá para desfazer. Guardamos só o que a lei exigir, como os dados fiscais.
+
+Antes de remover, a empresa pode pedir uma cópia dos dados. Se houver licença em vigor, ela termina com a remoção: [DECIDIR: devolução proporcional ou não].
+
+Quem é da equipe também pode pedir a exclusão da própria conta.
+
 ### 9. Licença
 
 - Cada loja tem uma licença, contratada por um mês, três meses ou um ano, conforme o plano.

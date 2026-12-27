@@ -106,13 +106,15 @@ Os cookies de login são cifrados. Se você os apagar ou bloquear, precisará en
 | Conta de cliente e favoritos | Até você excluir a conta. [DECIDIR: apagar contas sem uso depois de um prazo] |
 | Dados da conta excluída no histórico do login | Até 1 dia depois da exclusão. [CONFIRMAR em produção. Ver pendência 1 em README.md] |
 | Registros de acesso ao site | 6 meses, como exige o Marco Civil da Internet |
-| Contas do dono e da equipe | Enquanto houver vínculo com uma loja e por mais [PRAZO] |
-| Dados da loja | Durante a licença e por mais [PRAZO] |
-| Histórico de alterações | [PRAZO] |
+| Contas do dono e da equipe | Até a pessoa pedir a exclusão ou a empresa ser removida. Sem vínculo com nenhuma loja, por mais [PRAZO] |
+| Dados da empresa e das lojas | Até o dono pedir a remoção ou, sem renovação da licença, por mais [PRAZO] |
+| Histórico de alterações | [PRAZO], ou até a remoção da empresa |
 | Dados fiscais e de cobrança | [PRAZO LEGAL] |
 | Cópias de segurança | Substituídas a cada [PRAZO] |
 
 Quando um cliente exclui a conta, o histórico guarda só que a exclusão aconteceu, com um código interno, sem nome nem e-mail.
+
+O dono de uma empresa pode transferi-la para outra pessoa ou removê-la, com todos os dados dela. Quando alguém da equipe exclui a conta, o que alterou nas lojas continua no histórico, sem o nome nem o e-mail.
 
 ## 8. Os seus direitos
 

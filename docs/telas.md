@@ -50,7 +50,8 @@ Os painéis pedem login. As contas de teste estão em [contas-de-teste.md](conta
 | `/admin/resumo` | _(protótipo)_ Resumo |
 | `/admin/lojas` | Lojas, com busca e situação |
 | `/admin/lojas/nova` | Cadastro de loja, em empresa nova ou existente |
-| `/admin/lojas/[id]` | Situação, licenças, empresa, convite e troca do dono, e dados da loja |
+| `/admin/lojas/[id]` | Situação, licenças, empresa, convite e troca do dono, exclusão da empresa, e dados da loja |
+| `/admin/lojistas` | Donos e equipes, com busca, vínculos e exclusão da conta |
 | `/admin/clientes` | Clientes, com busca, bloqueio e exclusão |
 | `/admin/usuarios` | _(protótipo)_ Donos, equipes e administradores |
 | `/admin/produtos` | _(protótipo)_ Produtos de todas as lojas, denunciados e duplicados |

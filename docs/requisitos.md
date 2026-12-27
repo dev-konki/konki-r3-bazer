@@ -15,6 +15,11 @@
   - A plataforma pode trocar o dono da empresa. A troca vale para todas as lojas dela, e o antigo dono perde o acesso na hora. Se o novo dono era da equipe, sai dela, porque já tem acesso total.
   - A plataforma pode desativar uma loja. Ela sai da vitrine, mas o dono continua no painel e nada é apagado.
   - Uma loja nova só aparece na vitrine depois de ter licença.
+  - O dono que quer sair escolhe entre transferir a empresa e removê-la. Nos dois casos, pede à plataforma.
+    - **Transferir:** é a troca de dono, com a opção de excluir a conta do antigo dono. Ela só é excluída se ele não tiver outra empresa nem loja.
+    - **Remover:** apaga a empresa, todas as lojas, produtos, fotos, licenças e histórico, e as contas de quem fica sem loja nenhuma. Não dá para desfazer, e a tela pede o nome da empresa. O histórico guarda só que aconteceu.
+  - Quem é da equipe, ou já saiu dela, também pode pedir a exclusão da conta. A plataforma exclui em `/admin/lojistas`. O que a pessoa alterou continua no histórico, sem o nome dela.
+  - Um dono não é excluído sem antes decidir o destino da empresa, nem quem administra a plataforma.
 
 ### Dados da loja
 

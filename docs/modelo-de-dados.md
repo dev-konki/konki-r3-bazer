@@ -26,7 +26,7 @@ usuarios ──< empresas ──< lojas ──< licencas >── planos
 | `lojas` | Lojas de uma empresa | `slug` único, usado no endereço da página; `ativa` é da plataforma, `exibir` e `ocultos` são da loja |
 | `loja_imagens` | Fotos da fachada e do interior | chave no RustFS e ordem; a primeira é a capa |
 | `loja_usuarios` | Equipe de cada loja | cargo livre, lista de permissões e bloqueio |
-| `auditoria` | Quem alterou o quê | gravada na mesma transação da alteração |
+| `auditoria` | Quem alterou o quê | gravada na mesma transação da alteração; o id de quem excluiu a conta permanece, sem levar a ninguém; sai junto com a empresa excluída |
 | `planos` | Tipos de licença | limites de produtos e de usuários, preço e período de cobrança (1, 3 ou 12 meses) |
 | `licencas` | Plano contratado por uma loja | preço e período contratados, início, fim e dias de tolerância; períodos não se sobrepõem |
 | `categorias`, `subcategorias` | Classificação da plataforma | o produto aponta só para a subcategoria |
