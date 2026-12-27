@@ -3,6 +3,7 @@
 //	identidade configurar <arquivo-do-token-admin> <arquivo-env>
 //	identidade convidar-admin <nome> <e-mail>
 //	identidade dados-de-teste
+//	identidade limpar-excluidos
 package main
 
 import (
@@ -38,8 +39,29 @@ func run(ctx context.Context, args []string) error {
 		return comBanco(ctx, func(db *pgxpool.Pool, z *zitadel.Cliente) error {
 			return dadosDeTeste(ctx, db, z)
 		})
+	case len(args) == 1 && args[0] == "limpar-excluidos":
+		return limparExcluidos(ctx)
 	}
-	return fmt.Errorf("uso: identidade configurar <token> <env> | convidar-admin <nome> <e-mail> | dados-de-teste")
+	return fmt.Errorf("uso: identidade configurar <token> <env> | convidar-admin <nome> <e-mail> | dados-de-teste | limpar-excluidos")
+}
+
+// limparExcluidos usa o banco do Zitadel. A senha dele fica só com quem roda o comando: a API não a recebe.
+func limparExcluidos(ctx context.Context) error {
+	endereco, err := config.LoadBancoZitadel()
+	if err != nil {
+		return err
+	}
+	db, err := database.Connect(ctx, endereco)
+	if err != nil {
+		return err
+	}
+	defer db.Close()
+	n, err := zitadel.LimparExcluidos(ctx, db)
+	if err != nil {
+		return err
+	}
+	fmt.Println("Eventos de contas excluídas que foram limpos:", n)
+	return nil
 }
 
 func comBanco(ctx context.Context, fn func(*pgxpool.Pool, *zitadel.Cliente) error) error {

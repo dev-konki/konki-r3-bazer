@@ -104,7 +104,7 @@ Os cookies de login são cifrados. Se você os apagar ou bloquear, precisará en
 | Dados | Prazo |
 |---|---|
 | Conta de cliente e favoritos | Até você excluir a conta. [DECIDIR: apagar contas sem uso depois de um prazo] |
-| Dados da conta excluída que ficam no sistema de login | [PRAZO ATÉ A LIMPEZA. Ver pendência 1 em README.md] |
+| Dados da conta excluída no histórico do login | Até 1 dia depois da exclusão. [CONFIRMAR em produção. Ver pendência 1 em README.md] |
 | Registros de acesso ao site | 6 meses, como exige o Marco Civil da Internet |
 | Contas do dono e da equipe | Enquanto houver vínculo com uma loja e por mais [PRAZO] |
 | Dados da loja | Durante a licença e por mais [PRAZO] |

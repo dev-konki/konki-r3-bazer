@@ -84,6 +84,12 @@ func LoadZitadel() (Zitadel, error) {
 	return z, err
 }
 
+// LoadBancoZitadel lê o endereço do banco do Zitadel. Só a limpeza das contas excluídas usa; a API nunca o recebe.
+func LoadBancoZitadel() (endereco string, err error) {
+	err = obrigatorias(map[string]*string{"ZITADEL_DATABASE_URL": &endereco})
+	return endereco, err
+}
+
 func obrigatorias(campos map[string]*string) error {
 	for nome, destino := range campos {
 		if *destino = os.Getenv(nome); *destino == "" {

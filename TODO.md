@@ -68,13 +68,15 @@ A versão `v0.1.0` marca as etapas 1 a 6 prontas. Falta a publicação.
 
 - [x] Esconder as telas que ainda são protótipo. Em desenvolvimento, `PROTOTIPO=true` no `.env` volta a mostrá-las
 - [x] Rascunho dos termos de uso e da política de privacidade, em [docs/juridico](docs/juridico/README.md)
-- [ ] **Próxima atividade:** resolver as pendências que os rascunhos revelaram, em [docs/juridico](docs/juridico/README.md): dados que ficam no Zitadel depois da exclusão da conta, registros de acesso por 6 meses, exclusão de lojistas, prazos de guarda e aceite dos termos
+- [ ] **Próxima atividade:** resolver as outras pendências que os rascunhos revelaram, em [docs/juridico](docs/juridico/README.md): registros de acesso por 6 meses, exclusão de lojistas, prazos de guarda e aceite dos termos
+- [x] Apagar do histórico do Zitadel os dados de quem excluiu a conta (`task identidade:limpar`)
 - [ ] Preencher os dados e as decisões da empresa nos textos _(depende da empresa)_
 - [ ] Revisão dos textos por um advogado
 - [ ] Publicar os textos em `/termos` e `/privacidade`, com os links do rodapé. Ficam escondidos até a revisão
 - [ ] Cadastrar os planos de verdade em `/admin/planos` _(definir tipos, limites e preços)_
 - [ ] Informar a cidade atendida em `/admin/configuracoes`
 - [ ] Hospedagem, HTTPS, segredos e servidor de e-mail da produção
+- [ ] Rodar `task identidade:limpar` todo dia em produção
 - [x] RustFS: chave de serviço para a API, com acesso só às imagens
 - [ ] RustFS: conferência dos avisos de segurança, logo antes de publicar
 - [ ] Backup dos dois bancos, o nosso e o do Zitadel, e das imagens

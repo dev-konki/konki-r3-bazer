@@ -10,6 +10,7 @@ env:
   S3_SECRET_KEY: '{{.S3_SECRET_KEY | default "konki-api-dev-2026"}}'
   RUSTFS_ADMIN_KEY: '{{.RUSTFS_ADMIN_KEY | default "konki-dev"}}'
   RUSTFS_ADMIN_SECRET: '{{.RUSTFS_ADMIN_SECRET | default "konki-dev-2026"}}'
+  ZITADEL_DATABASE_URL: '{{.ZITADEL_DATABASE_URL | default (printf "postgres://zitadel:%s@localhost:%s/zitadel?sslmode=disable" (.ZITADEL_DB_PASSWORD | default "zitadel") (.POSTGRES_PORT | default "5432"))}}'
   S3_BUCKET: '{{.S3_BUCKET | default "imagens"}}'
 
 includes:
@@ -114,6 +115,12 @@ tasks:
     dir: backend
     cmds:
       - go run ./cmd/identidade convidar-admin {{.CLI_ARGS}}
+
+  identidade:limpar:
+    desc: Apaga do histórico do Zitadel os dados pessoais das contas excluídas. Em produção, roda todo dia
+    dir: backend
+    cmds:
+      - go run ./cmd/identidade limpar-excluidos
 
   check:
     desc: Roda as verificações do backend e do frontend

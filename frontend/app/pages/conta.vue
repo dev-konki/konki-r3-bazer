@@ -45,7 +45,7 @@ async function excluir() {
     </template>
     <form method="post" action="/auth/sair" class="mt-6"><button class="botao-leve">Sair</button></form>
     <Janela v-model="excluindo" titulo="Excluir a sua conta?">
-      <p class="mt-3">Os seus dados e favoritos são apagados agora, e não dá para desfazer.</p>
+      <p class="mt-3">A sua conta e os seus favoritos são apagados agora, e não dá para desfazer. O que restar no histórico do login é apagado em até um dia.</p>
       <div class="mt-5 flex gap-3">
         <button class="botao bg-alerta hover:bg-alerta" :disabled="ocupado" @click="excluir">Excluir a conta</button>
         <button class="botao-leve" @click="excluindo = false">Cancelar</button>

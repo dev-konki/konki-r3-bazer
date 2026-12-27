@@ -99,7 +99,7 @@
 - **Regras:**
   - O cliente cria a conta sozinho e confirma o e-mail. É separada da conta de lojista, mesmo com o mesmo e-mail, e não dá acesso a loja nenhuma.
   - Guardamos só nome, e-mail e datas de cadastro e do último acesso. As lojas não veem esses dados.
-  - O cliente pode excluir a conta. Os dados são apagados aqui e no provedor de login; a auditoria registra só que aconteceu.
+  - O cliente pode excluir a conta. Os dados são apagados aqui e no provedor de login, e o histórico dele é limpo em até um dia; a auditoria registra só que aconteceu.
   - A plataforma vê a lista em `/admin/clientes` e pode bloquear. O bloqueio vale na hora.
   - Quem está bloqueado não exclui a própria conta: pede à plataforma, que exclui em `/admin/clientes`.
 

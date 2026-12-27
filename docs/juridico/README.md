@@ -11,7 +11,7 @@ Os textos descrevem só a primeira versão. Cupons (que guardam telefones), esta
 
 Pontos em que o sistema ainda não cumpre o que o texto diz ou a lei pede.
 
-1. **A exclusão da conta não apaga tudo.** O Zitadel guarda um histórico de eventos. No banco de desenvolvimento, as contas excluídas continuam nele com nome, e-mail e senha cifrada (tabela `eventstore.events2`). A tela "Minha conta" diz que os dados são apagados "de vez", o que hoje não é verdade. É preciso limpar esses eventos ou explicar a retenção, com prazo e motivo.
+1. **A limpeza das contas excluídas precisa rodar todo dia em produção.** O Zitadel mantém no histórico o nome, o e-mail, a senha cifrada e o IP de quem excluiu a conta. `task identidade:limpar` apaga isso, mas ainda não é executado sozinho. As cópias de segurança guardam os dados até serem substituídas.
 2. **Não há registros de acesso.** O Marco Civil da Internet (art. 15) manda empresas guardarem IP, data e hora de acesso por 6 meses, em sigilo. O sistema não os grava. Resolver junto com a hospedagem, apagando depois do prazo.
 3. **Lojistas não têm como excluir a conta.** Tirar alguém da equipe mantém a conta, e não existe exclusão de lojas nem de empresas. Falta ao menos um procedimento para atender pedidos.
 4. **Nada tem prazo para ser apagado.** O histórico de alterações, inclusive com e-mails de donos e contatos de lojas, e os registros de login do Zitadel ficam para sempre.

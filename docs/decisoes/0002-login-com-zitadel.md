@@ -25,6 +25,7 @@ O sistema precisa de login, convites por e-mail e recuperação de senha. Lojist
 - O Zitadel tem o próprio banco, no mesmo servidor PostgreSQL. Os dois bancos precisam entrar no backup.
 - Para bloquear um cliente, use `/admin/clientes`: vale na hora. Bloquear só no Zitadel impede novos logins, mas não encerra o acesso já aberto.
 - A conta `konki-api` pode excluir usuários também na organização de clientes, para atender a quem exclui a própria conta.
+- O Zitadel não apaga os dados de quem é excluído: eles ficam no histórico de eventos dele. `task identidade:limpar` os remove, direto no banco do Zitadel, mantendo os eventos. Roda todo dia em produção, com uma senha que a API não tem. Ao atualizar o Zitadel, confira `backend/internal/zitadel/limpar.go`, porque o formato do histórico pode mudar.
 - A tela de login é a do Zitadel, com as cores, o logotipo e o nome da Konki. Eles são aplicados por `task identidade:configurar`, a partir de `backend/cmd/identidade/marca.go`.
 - Em produção, `/assets` precisa responder no mesmo endereço da tela de login, ou o logotipo não aparece nela.
 - Os valores do `docker-compose.yml` são só de desenvolvimento. A produção precisa de segredos próprios, HTTPS e um servidor de e-mail.
