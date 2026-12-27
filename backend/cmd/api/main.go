@@ -24,6 +24,7 @@ import (
 	"konkilojaslocais/backend/internal/licencas"
 	"konkilojaslocais/backend/internal/planos"
 	"konkilojaslocais/backend/internal/produtos"
+	"konkilojaslocais/backend/internal/registros"
 	"konkilojaslocais/backend/internal/server"
 	"konkilojaslocais/backend/internal/vitrine"
 	"konkilojaslocais/backend/internal/zitadel"
@@ -90,6 +91,8 @@ func run() error {
 		Vitrine:       vitrine.Nova(db),
 		Avisos:        avisos.Novos(db),
 		Configuracoes: configuracoes.Novas(db),
+		Registros:     registros.Novos(db),
+		ChaveDoSite:   zit.ChaveDoSite,
 		Tokens:        autenticacao.Novo(context.Background(), rede, zit.Issuer, zit.ProjectID),
 		Convidador:    login,
 		Clientes:      clientes.Novos(db, login, zit.OrgClientes),
@@ -101,6 +104,7 @@ func run() error {
 	}
 
 	go ajustarVitrines(ctx, api.Produtos)
+	go apagarRegistros(ctx, api.Registros)
 	go enviarAvisos(ctx, api.Avisos, &correio.SMTP{
 		Endereco: email.Endereco, Usuario: email.Usuario, Senha: email.Senha, Remetente: email.Remetente,
 	}, email.Site)
@@ -137,6 +141,22 @@ func ajustarVitrines(ctx context.Context, p *produtos.Produtos) {
 		case <-ctx.Done():
 			return
 		case <-time.After(5 * time.Minute):
+		}
+	}
+}
+
+// apagarRegistros tira os registros de acesso que passaram dos 6 meses. Ao abrir a API e a cada hora.
+func apagarRegistros(ctx context.Context, r *registros.Registros) {
+	for {
+		if n, err := r.ApagarAntigos(ctx); err != nil && ctx.Err() == nil {
+			slog.Error("apagar registros de acesso antigos", "error", err)
+		} else if n > 0 {
+			slog.Info("registros de acesso antigos apagados", "registros", n)
+		}
+		select {
+		case <-ctx.Done():
+			return
+		case <-time.After(time.Hour):
 		}
 	}
 }

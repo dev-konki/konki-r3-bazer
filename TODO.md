@@ -68,8 +68,9 @@ A versão `v0.1.0` marca as etapas 1 a 6 prontas. Falta a publicação.
 
 - [x] Esconder as telas que ainda são protótipo. Em desenvolvimento, `PROTOTIPO=true` no `.env` volta a mostrá-las
 - [x] Rascunho dos termos de uso e da política de privacidade, em [docs/juridico](docs/juridico/README.md)
-- [ ] **Próxima atividade:** resolver as outras pendências que os rascunhos revelaram, em [docs/juridico](docs/juridico/README.md): registros de acesso por 6 meses, exclusão de lojistas, prazos de guarda e aceite dos termos
+- [ ] **Próxima atividade:** resolver as outras pendências que os rascunhos revelaram, em [docs/juridico](docs/juridico/README.md): exclusão de lojistas, prazos de guarda e aceite dos termos
 - [x] Apagar do histórico do Zitadel os dados de quem excluiu a conta (`task identidade:limpar`)
+- [x] Registros de acesso, guardados por 6 meses
 - [ ] Preencher os dados e as decisões da empresa nos textos _(depende da empresa)_
 - [ ] Revisão dos textos por um advogado
 - [ ] Publicar os textos em `/termos` e `/privacidade`, com os links do rodapé. Ficam escondidos até a revisão
@@ -77,6 +78,7 @@ A versão `v0.1.0` marca as etapas 1 a 6 prontas. Falta a publicação.
 - [ ] Informar a cidade atendida em `/admin/configuracoes`
 - [ ] Hospedagem, HTTPS, segredos e servidor de e-mail da produção
 - [ ] Rodar `task identidade:limpar` todo dia em produção
+- [ ] Proxy da produção: informar o IP e a porta reais e ligar `NUXT_ATRAS_DE_PROXY`. Conferir em `registros_de_acesso`
 - [x] RustFS: chave de serviço para a API, com acesso só às imagens
 - [ ] RustFS: conferência dos avisos de segurança, logo antes de publicar
 - [ ] Backup dos dois bancos, o nosso e o do Zitadel, e das imagens

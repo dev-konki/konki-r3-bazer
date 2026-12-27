@@ -145,6 +145,10 @@ func configurar(ctx context.Context, arquivoToken, arquivoEnv string) error {
 	if senha == "" {
 		senha = rand.Text() + rand.Text()
 	}
+	registros := antes["REGISTROS_CHAVE"]
+	if registros == "" {
+		registros = rand.Text()
+	}
 
 	linhas := []string{
 		"# Gerado por `task identidade:configurar`. Contém segredos: não versionar.",
@@ -161,6 +165,9 @@ func configurar(ctx context.Context, arquivoToken, arquivoEnv string) error {
 		"NUXT_OIDC_ORG_CLIENTES=" + orgClientes,
 		"NUXT_SITE_URL=" + site,
 		"NUXT_SESSAO_SENHA=" + senha,
+		// A mesma, para o site e para a API.
+		"REGISTROS_CHAVE=" + registros,
+		"NUXT_REGISTROS_CHAVE=" + registros,
 	}
 	if err := os.WriteFile(arquivoEnv, []byte(strings.Join(linhas, "\n")+"\n"), 0o600); err != nil {
 		return err

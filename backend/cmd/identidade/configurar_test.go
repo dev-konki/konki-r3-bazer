@@ -77,6 +77,9 @@ func TestConfigurar(t *testing.T) {
 	if len(antes["NUXT_SESSAO_SENHA"]) < 32 {
 		t.Error("senha da sessão curta demais")
 	}
+	if x := antes["REGISTROS_CHAVE"]; len(x) < 20 || x != antes["NUXT_REGISTROS_CHAVE"] {
+		t.Error("o site e a API precisam da mesma chave dos registros")
+	}
 	if i, err := os.Stat(env); err != nil || i.Mode().Perm() != 0o600 {
 		t.Errorf("o arquivo tem segredos e só o dono pode ler: %v, %v", i.Mode(), err)
 	}

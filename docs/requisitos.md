@@ -113,6 +113,16 @@
   - O que sai da vitrine continua salvo, à parte, só com o nome. Se voltar, reaparece. Se a loja excluir, some.
   - As lojas não veem quem favoritou.
 
+### Registros de acesso
+
+- **Quem usa:** ninguém pelo sistema; a plataforma os consulta no banco, se uma ordem judicial pedir
+- **O que faz:** guarda quando e de onde o site foi usado, como exige o Marco Civil da Internet.
+- **Regras:**
+  - Só data, hora, IP e porta. Nem a página, nem quem era.
+  - Cada conexão é anotada uma vez por minuto. Fotos e arquivos do site não contam.
+  - São apagados depois de 6 meses.
+  - Com a API fora do ar, o site continua aberto e envia os registros depois.
+
 ### Contato
 
 - **Quem usa:** cliente

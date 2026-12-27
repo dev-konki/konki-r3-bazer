@@ -22,7 +22,7 @@ func TestLoad(t *testing.T) {
 }
 
 func TestLoadZitadel(t *testing.T) {
-	obrigatorias := []string{"ZITADEL_ISSUER", "ZITADEL_LOGIN_URL", "ZITADEL_ORG_ID", "ZITADEL_ORG_CLIENTES", "ZITADEL_PROJECT_ID", "ZITADEL_API_TOKEN"}
+	obrigatorias := []string{"ZITADEL_ISSUER", "ZITADEL_LOGIN_URL", "ZITADEL_ORG_ID", "ZITADEL_ORG_CLIENTES", "ZITADEL_PROJECT_ID", "ZITADEL_API_TOKEN", "REGISTROS_CHAVE"}
 	t.Setenv("ZITADEL_URL_INTERNA", "")
 	for _, nome := range obrigatorias {
 		t.Setenv(nome, "valor de "+nome)
@@ -30,7 +30,7 @@ func TestLoadZitadel(t *testing.T) {
 	z, err := LoadZitadel()
 	quer := Zitadel{
 		Issuer: "valor de ZITADEL_ISSUER", LoginURL: "valor de ZITADEL_LOGIN_URL", OrgID: "valor de ZITADEL_ORG_ID", OrgClientes: "valor de ZITADEL_ORG_CLIENTES",
-		ProjectID: "valor de ZITADEL_PROJECT_ID", APIToken: "valor de ZITADEL_API_TOKEN",
+		ProjectID: "valor de ZITADEL_PROJECT_ID", APIToken: "valor de ZITADEL_API_TOKEN", ChaveDoSite: "valor de REGISTROS_CHAVE",
 	}
 	if err != nil || z != quer {
 		t.Errorf("LoadZitadel() = %+v, %v", z, err)

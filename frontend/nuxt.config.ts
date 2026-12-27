@@ -40,6 +40,9 @@ export default defineNuxtConfig({
     // As demais vêm do .env.zitadel e do docker-compose.yml.
     siteUrl: 'http://localhost:3000',
     sessaoSenha: '',
+    registrosChave: '',
+    // NUXT_ATRAS_DE_PROXY=true só se um proxy nosso define X-Real-IP e X-Real-Port em todo pedido.
+    atrasDeProxy: false,
     oidc: { issuer: '', clientId: '', projectId: '', orgLojistas: '', orgClientes: '', urlInterna: '' },
   },
 })

@@ -22,6 +22,8 @@ type Zitadel struct {
 	OrgClientes string
 	ProjectID   string
 	APIToken    string
+	// Com ela, o site prova que é ele quem manda os registros de acesso.
+	ChaveDoSite string
 }
 
 // Armazem é o serviço S3 das imagens.
@@ -80,6 +82,7 @@ func LoadZitadel() (Zitadel, error) {
 		"ZITADEL_ORG_CLIENTES": &z.OrgClientes,
 		"ZITADEL_PROJECT_ID":   &z.ProjectID,
 		"ZITADEL_API_TOKEN":    &z.APIToken,
+		"REGISTROS_CHAVE":      &z.ChaveDoSite,
 	})
 	return z, err
 }

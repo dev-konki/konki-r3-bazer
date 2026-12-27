@@ -18,6 +18,7 @@ import (
 	"konkilojaslocais/backend/internal/licencas"
 	"konkilojaslocais/backend/internal/planos"
 	"konkilojaslocais/backend/internal/produtos"
+	"konkilojaslocais/backend/internal/registros"
 	"konkilojaslocais/backend/internal/vitrine"
 )
 
@@ -49,13 +50,16 @@ type Servidor struct {
 	Avisos        *avisos.Avisos
 	Clientes      *clientes.Clientes
 	Configuracoes *configuracoes.Configuracoes
+	Registros     *registros.Registros
 	Tokens        Verificador
 	Convidador    Convidador
+	ChaveDoSite   string // vazia, ninguém grava registros de acesso
 }
 
 func (s *Servidor) Rotas() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /health", health(s.DB))
+	mux.HandleFunc("POST /registros", s.gravarRegistros)
 
 	mux.HandleFunc("GET /vitrine/inicio", publica(s.inicioDaVitrine))
 	mux.HandleFunc("GET /vitrine/produtos", publica(s.buscarNaVitrine))

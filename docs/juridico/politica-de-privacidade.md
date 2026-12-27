@@ -24,7 +24,7 @@ Para assuntos de privacidade: [E-MAIL DE PRIVACIDADE]. [Encarregado: NOME, ou ca
 
 ### De quem só visita
 
-- **Dados técnicos da conexão**, como endereço IP, data e hora, necessários para o site abrir e ser protegido. [CONFIRMAR conforme a hospedagem e os registros de acesso]
+- **Registros de acesso:** data, hora, endereço IP e porta da conexão. Não anotamos quais páginas você viu nem quem você é. [CONFIRMAR se a hospedagem guarda outros registros]
 
 As palavras buscadas são usadas para mostrar o resultado, e não as guardamos em um perfil seu.
 
@@ -59,7 +59,7 @@ Ao receber fotos, geramos uma cópia nova e não guardamos a original. Isso desc
 | Avisar as lojas de prazos da licença e dos produtos | Nome, e-mail e avisos enviados | Execução de contrato (V) e legítimo interesse (IX) |
 | Saber quem alterou o quê, resolver erros e disputas | Histórico | Legítimo interesse (IX) e exercício de direitos (VI) |
 | Proteger o site e bloquear abusos | Acesso e dados técnicos | Legítimo interesse (IX) |
-| Guardar os registros de acesso exigidos pelo Marco Civil da Internet | IP, data e hora | Obrigação legal (II) |
+| Guardar os registros de acesso exigidos pelo Marco Civil da Internet | IP, porta, data e hora | Obrigação legal (II) |
 | Cobrar as licenças e cumprir obrigações fiscais | Dados da empresa e do dono | Execução de contrato (V) e obrigação legal (II) |
 
 [ADVOGADO: confirmar as bases]

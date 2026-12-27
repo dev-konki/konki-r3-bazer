@@ -36,6 +36,7 @@ usuarios ──< empresas ──< lojas ──< licencas >── planos
 | `clientes` | Quem usa o site como cliente | nome, e-mail, bloqueio e último acesso; separada de `usuarios` |
 | `identidades_clientes` | Conta do cliente no provedor de login | emissor e sujeito, como em `identidades` |
 | `favoritos_produtos`, `favoritos_lojas` | O que o cliente salvou | cliente, produto ou loja, e quando; somem com qualquer um dos dois |
+| `registros_de_acesso` | Quando e de onde o site foi usado | data, IP e porta; sem ligação com contas; apagados depois de 6 meses |
 | `tags` | Nome exibido de cada tag | a chave, sem acento, junta as grafias; `sugerida` marca as da plataforma |
 | `produto_imagens` | Fotos do produto | chave no RustFS, ordem (a primeira é a principal) e a opção da variação que mostra |
 
