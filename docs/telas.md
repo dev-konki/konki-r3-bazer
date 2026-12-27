@@ -17,7 +17,7 @@ Os painéis pedem login. As contas de teste estão em [contas-de-teste.md](conta
 | `/favoritos` | Produtos e lojas salvos, com o que saiu da vitrine à parte. Exige entrar como cliente |
 | `/entrar` | Escolha entre entrar como cliente ou como lojista. O login, o cadastro e a recuperação de senha ficam no Zitadel |
 | `/conta` | Dados do cliente, sair e excluir a conta |
-| `/termos`, `/privacidade` | _(protótipo)_ Textos legais |
+| `/termos`, `/privacidade` | _(protótipo)_ Textos legais. Os rascunhos estão em [juridico/](juridico/README.md) |
 
 ## Loja
 

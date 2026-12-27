@@ -67,7 +67,11 @@ A versão `v0.1.0` marca as etapas 1 a 6 prontas. Falta a publicação.
 ### 7. Publicação
 
 - [x] Esconder as telas que ainda são protótipo. Em desenvolvimento, `PROTOTIPO=true` no `.env` volta a mostrá-las
-- [ ] **Próxima atividade:** rascunho dos termos de uso e da política de privacidade, com base no que o sistema faz e com os dados da empresa a preencher. Depois, revisão por um advogado. As páginas e os links do rodapé estão escondidos até os textos existirem
+- [x] Rascunho dos termos de uso e da política de privacidade, em [docs/juridico](docs/juridico/README.md)
+- [ ] **Próxima atividade:** resolver as pendências que os rascunhos revelaram, em [docs/juridico](docs/juridico/README.md): dados que ficam no Zitadel depois da exclusão da conta, registros de acesso por 6 meses, exclusão de lojistas, prazos de guarda e aceite dos termos
+- [ ] Preencher os dados e as decisões da empresa nos textos _(depende da empresa)_
+- [ ] Revisão dos textos por um advogado
+- [ ] Publicar os textos em `/termos` e `/privacidade`, com os links do rodapé. Ficam escondidos até a revisão
 - [ ] Cadastrar os planos de verdade em `/admin/planos` _(definir tipos, limites e preços)_
 - [ ] Informar a cidade atendida em `/admin/configuracoes`
 - [ ] Hospedagem, HTTPS, segredos e servidor de e-mail da produção
