@@ -18,6 +18,7 @@
   - O dono que quer sair escolhe entre transferir a empresa e removê-la. Nos dois casos, pede à plataforma.
     - **Transferir:** é a troca de dono, com a opção de excluir a conta do antigo dono. Ela só é excluída se ele não tiver outra empresa nem loja.
     - **Remover:** apaga a empresa, todas as lojas, produtos, fotos, licenças e histórico, e as contas de quem fica sem loja nenhuma. Não dá para desfazer, e a tela pede o nome da empresa. O histórico guarda só que aconteceu.
+  - Antes de remover, a plataforma pode baixar uma cópia dos dados: um ZIP com tudo o que há da empresa, planilhas de produtos e de licenças, e as imagens. Não inclui os clientes que favoritaram. O histórico registra quem a baixou.
   - Quem é da equipe, ou já saiu dela, também pode pedir a exclusão da conta. A plataforma exclui em `/admin/lojistas`. O que a pessoa alterou continua no histórico, sem o nome dela.
   - Um dono não é excluído sem antes decidir o destino da empresa, nem quem administra a plataforma.
 

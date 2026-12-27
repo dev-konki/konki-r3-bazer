@@ -108,6 +108,7 @@ func (s *Servidor) Rotas() http.Handler {
 
 	mux.HandleFunc("GET /admin/empresas", s.naPlataforma(s.listarEmpresas))
 	mux.HandleFunc("DELETE /admin/empresas/{id}", s.naPlataforma(s.excluirEmpresa))
+	mux.HandleFunc("GET /admin/empresas/{id}/copia", s.naPlataforma(s.copiarEmpresa))
 	mux.HandleFunc("GET /admin/lojistas", s.naPlataforma(s.listarLojistas))
 	mux.HandleFunc("DELETE /admin/lojistas/{id}", s.naPlataforma(s.excluirLojista))
 	mux.HandleFunc("PUT /admin/empresas/{id}/dono", s.naPlataforma(s.trocarDono))

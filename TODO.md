@@ -72,7 +72,7 @@ A versão `v0.1.0` marca as etapas 1 a 6 prontas. Falta a publicação.
 - [x] Apagar do histórico do Zitadel os dados de quem excluiu a conta (`task identidade:limpar`)
 - [x] Registros de acesso, guardados por 6 meses
 - [x] Saída de lojistas: transferir a empresa, removê-la com todos os dados, ou excluir a conta de alguém da equipe
-- [ ] Cópia dos dados da empresa antes da remoção
+- [x] Cópia dos dados da empresa antes da remoção
 - [ ] Preencher os dados e as decisões da empresa nos textos _(depende da empresa)_
 - [ ] Revisão dos textos por um advogado
 - [ ] Publicar os textos em `/termos` e `/privacidade`, com os links do rodapé. Ficam escondidos até a revisão
