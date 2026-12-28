@@ -21,6 +21,7 @@ import (
 	"konkilojaslocais/backend/internal/descontos"
 	"konkilojaslocais/backend/internal/empresas"
 	"konkilojaslocais/backend/internal/estatisticas"
+	"konkilojaslocais/backend/internal/faturas"
 	"konkilojaslocais/backend/internal/imagens"
 	"konkilojaslocais/backend/internal/licencas"
 	"konkilojaslocais/backend/internal/moderacao"
@@ -54,6 +55,7 @@ type Servidor struct {
 	Empresas      *empresas.Empresas
 	Estatisticas  *estatisticas.Estatisticas
 	Licencas      *licencas.Licencas
+	Faturas       *faturas.Faturas
 	Imagens       *imagens.Imagens
 	Produtos      *produtos.Produtos
 	Vitrine       *vitrine.Vitrine
@@ -150,11 +152,17 @@ func (s *Servidor) Rotas() http.Handler {
 	mux.HandleFunc("DELETE /admin/licencas/{id}", s.naPlataforma(s.desfazerLicenca))
 	mux.HandleFunc("GET /admin/lojas/{id}/licencas", s.naPlataforma(s.historicoLicencas))
 	mux.HandleFunc("POST /admin/lojas/{id}/licencas", s.naPlataforma(s.contratarLicenca))
+	mux.HandleFunc("GET /admin/faturas", s.naPlataforma(s.listarFaturas))
+	mux.HandleFunc("POST /admin/faturas", s.naPlataforma(s.emitirFatura))
+	mux.HandleFunc("PATCH /admin/faturas/{id}", s.naPlataforma(s.mudarFatura))
+	mux.HandleFunc("POST /admin/faturas/{id}/pagamento", s.naPlataforma(s.pagarFatura))
+	mux.HandleFunc("POST /admin/faturas/{id}/cancelamento", s.naPlataforma(s.cancelarFatura))
 
 	mux.HandleFunc("GET /lojas/{loja}/estatisticas", s.naLoja(contas.VerRelatorios, s.verEstatisticas))
 	mux.HandleFunc("GET /lojas/{loja}/avisos", s.naLoja("", s.verAvisos))
 	mux.HandleFunc("GET /eu/lojas", s.comTermos(s.minhasLojas))
 	mux.HandleFunc("GET /lojas/{loja}/licencas", s.naLoja(contas.EditarLoja, s.licencasDaLoja))
+	mux.HandleFunc("GET /lojas/{loja}/faturas", s.naLoja(contas.EditarLoja, s.faturasDaLoja))
 	mux.HandleFunc("GET /lojas/{loja}/dados", s.naLoja(contas.EditarLoja, s.verDados))
 	mux.HandleFunc("PUT /lojas/{loja}/dados", s.naLoja(contas.EditarLoja, s.mudarDados))
 	mux.HandleFunc("PUT /lojas/{loja}/exibicao", s.naLoja(contas.EditarLoja, s.mudarExibicao))
@@ -165,6 +173,8 @@ func (s *Servidor) Rotas() http.Handler {
 	mux.HandleFunc("GET /admin/configuracoes", s.naPlataforma(s.verConfiguracoes))
 	mux.HandleFunc("GET /admin/configuracoes/empresa", s.naPlataforma(s.verEmpresaDoSite))
 	mux.HandleFunc("PUT /admin/configuracoes/empresa", s.naPlataforma(s.mudarEmpresaDoSite))
+	mux.HandleFunc("GET /admin/configuracoes/cobranca", s.naPlataforma(s.verCobranca))
+	mux.HandleFunc("PUT /admin/configuracoes/cobranca", s.naPlataforma(s.mudarCobranca))
 	mux.HandleFunc("GET /admin/auditoria", s.naPlataforma(s.verAuditoria))
 	mux.HandleFunc("GET /admin/relatorios", s.naPlataforma(s.verRelatorios))
 	mux.HandleFunc("PUT /admin/configuracoes", s.naPlataforma(s.mudarConfiguracoes))

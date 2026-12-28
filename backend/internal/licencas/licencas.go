@@ -70,7 +70,9 @@ func Novas(db *pgxpool.Pool) *Licencas { return &Licencas{db} }
 const (
 	desfazivel = `(li.inicio > ` + database.Hoje + ` OR (li.criado_em AT TIME ZONE 'America/Sao_Paulo')::date = ` + database.Hoje + `)`
 	posterior  = `EXISTS (SELECT 1 FROM licencas x WHERE x.loja_id = li.loja_id AND x.inicio > li.inicio)`
-	consulta   = `
+	// PodeDesfazer vale para uma licença "li".
+	PodeDesfazer = desfazivel + ` AND NOT ` + posterior
+	consulta     = `
 		SELECT li.loja_id, li.id, p.id, p.nome, li.preco_centavos, li.periodo_meses, li.inicio::text, li.fim::text,
 			li.dias_tolerancia, p.limite_produtos, p.limite_usuarios, p.limite_promocoes, p.limite_cupons, p.limite_campanhas, p.limite_colecoes, p.limite_banners, li.fim - ` + database.Hoje + `, li.inicio - ` + database.Hoje + `,
 			CASE
@@ -82,7 +84,7 @@ const (
 				) THEN 'tolerancia'
 				ELSE 'encerrada'
 			END,
-			NOT ` + posterior + `, ` + desfazivel + ` AND NOT ` + posterior + `
+			NOT ` + posterior + `, ` + PodeDesfazer + `
 		FROM licencas li JOIN planos p ON p.id = li.plano_id `
 )
 
@@ -176,8 +178,53 @@ type Contrato struct {
 	Inicio string `json:"inicio"`
 }
 
-// Contratar dá a primeira licença ou renova. O preço é o do plano neste momento.
-// A renovação continua a licença atual, inclusive na tolerância: não há dias perdidos nem de graça.
+// Ultima é de onde parte uma licença nova: a última da loja, se houver.
+type Ultima struct {
+	Loja, ID, PlanoID, Fim string
+	NoAr                   bool // vigente ou em tolerância: a nova continua dela
+	seguinte               string
+}
+
+// Proposta é o que uma licença nova vai custar.
+type Proposta struct {
+	PlanoID, Plano string
+	PrecoCentavos  int64
+	PeriodoMeses   int
+}
+
+// AntesDeContratar trava a loja, para dois cliques não contratarem duas vezes, e recusa se já há uma licença por começar.
+func AntesDeContratar(ctx context.Context, tx pgx.Tx, loja string) (u Ultima, err error) {
+	if err := tx.QueryRow(ctx, `SELECT id FROM lojas WHERE id::text = $1 FOR UPDATE`, loja).Scan(&u.Loja); err != nil {
+		return u, err
+	}
+	var futura bool
+	err = tx.QueryRow(ctx, `
+		SELECT id, plano_id, inicio > `+database.Hoje+`, fim + dias_tolerancia >= `+database.Hoje+`, fim::text, (fim + 1)::text
+		FROM licencas WHERE loja_id = $1 ORDER BY inicio DESC LIMIT 1`, u.Loja).Scan(&u.ID, &u.PlanoID, &futura, &u.NoAr, &u.Fim, &u.seguinte)
+	if err != nil && !errors.Is(err, pgx.ErrNoRows) {
+		return u, err
+	}
+	if futura {
+		return u, regras.Recusa("Esta loja já tem uma próxima licença contratada.")
+	}
+	return u, nil
+}
+
+// Propor devolve o preço de hoje do plano, se ele pode ser contratado depois desta licença.
+func (u Ultima) Propor(ctx context.Context, tx pgx.Tx, plano string) (p Proposta, err error) {
+	var ativo bool
+	err = tx.QueryRow(ctx, `SELECT id, nome, preco_centavos, periodo_meses, ativo FROM planos WHERE id::text = $1`, plano).
+		Scan(&p.PlanoID, &p.Plano, &p.PrecoCentavos, &p.PeriodoMeses, &ativo)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return p, regras.Recusa("Escolha um plano.")
+	}
+	if err == nil && !ativo && !(u.NoAr && p.PlanoID == u.PlanoID) {
+		return p, regras.Recusa("Este plano está desativado. Só quem já o tem pode renovar.")
+	}
+	return p, err
+}
+
+// Contratar dá a primeira licença ou renova, sem fatura. O preço é o do plano neste momento.
 func (s *Licencas) Contratar(ctx context.Context, ator, loja string, c Contrato) (id string, err error) {
 	if c.Inicio != "" {
 		if _, err := time.Parse(time.DateOnly, c.Inicio); err != nil {
@@ -185,68 +232,57 @@ func (s *Licencas) Contratar(ctx context.Context, ator, loja string, c Contrato)
 		}
 	}
 	err = pgx.BeginFunc(ctx, s.db, func(tx pgx.Tx) error {
-		// Trava a loja: dois cliques não podem contratar duas vezes.
-		if err := tx.QueryRow(ctx, `SELECT id FROM lojas WHERE id::text = $1 FOR UPDATE`, loja).Scan(&loja); err != nil {
-			return err
-		}
-		var planoAtual, seguinte string
-		var futura, noAr bool
-		err := tx.QueryRow(ctx, `
-			SELECT plano_id, inicio > `+database.Hoje+`, fim + dias_tolerancia >= `+database.Hoje+`, (fim + 1)::text
-			FROM licencas WHERE loja_id = $1 ORDER BY inicio DESC LIMIT 1`, loja).Scan(&planoAtual, &futura, &noAr, &seguinte)
-		if err != nil && !errors.Is(err, pgx.ErrNoRows) {
-			return err
-		}
-		if futura {
-			return regras.Recusa("Esta loja já tem uma próxima licença contratada.")
-		}
-		if noAr {
-			if c.Inicio != "" {
-				return regras.Recusa("A renovação começa no dia seguinte ao fim da licença atual.")
-			}
-			c.Inicio = seguinte
-		} else {
-			var valida bool
-			if err := tx.QueryRow(ctx, `
-				SELECT d::text, d BETWEEN `+database.Hoje+` AND `+database.Hoje+` + 366
-				FROM (SELECT COALESCE(NULLIF($1, '')::date, `+database.Hoje+`) AS d) x`, c.Inicio).Scan(&c.Inicio, &valida); err != nil {
-				return err
-			}
-			if !valida {
-				return regras.Recusa("A licença deve começar entre hoje e daqui a um ano.")
-			}
-		}
-
-		var plano string
-		var preco int64
-		var meses int
-		var ativo bool
-		err = tx.QueryRow(ctx, `SELECT nome, preco_centavos, periodo_meses, ativo FROM planos WHERE id::text = $1`, c.PlanoID).
-			Scan(&plano, &preco, &meses, &ativo)
-		if errors.Is(err, pgx.ErrNoRows) {
-			return regras.Recusa("Escolha um plano.")
-		}
+		u, err := AntesDeContratar(ctx, tx, loja)
 		if err != nil {
 			return err
 		}
-		if !ativo && !(noAr && c.PlanoID == planoAtual) {
-			return regras.Recusa("Este plano está desativado. Só quem já o tem pode renovar.")
-		}
-		var fim string
-		if err := tx.QueryRow(ctx, `
-			INSERT INTO licencas (loja_id, plano_id, preco_centavos, periodo_meses, inicio, fim, dias_tolerancia)
-			VALUES ($1, $2, $3, $4, $5::date, ($5::date + make_interval(months => $4))::date - 1, (SELECT dias_tolerancia FROM configuracoes))
-			RETURNING id, fim::text`, loja, c.PlanoID, preco, meses, c.Inicio).Scan(&id, &fim); err != nil {
+		var fatura bool
+		if err := tx.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM faturas WHERE loja_id = $1 AND situacao = 'aberta')`, u.Loja).Scan(&fatura); err != nil {
 			return err
 		}
-		acao := "licenca.contratou"
-		if noAr {
-			acao = "licenca.renovou"
+		if fatura {
+			return regras.Recusa("Esta loja tem uma fatura aberta. Registre o pagamento, que já cria a licença, ou cancele a fatura.")
 		}
-		return auditoria.Registrar(ctx, tx, auditoria.Registro{Usuario: ator, Loja: loja, Acao: acao, Alvo: id,
-			Para: map[string]any{"plano": plano, "precoCentavos": preco, "periodoMeses": meses, "inicio": c.Inicio, "fim": fim}})
+		p, err := u.Propor(ctx, tx, c.PlanoID)
+		if err != nil {
+			return err
+		}
+		id, err = u.Contratar(ctx, tx, ator, p, c.Inicio)
+		return err
 	})
 	return id, database.Traduzir(err, "", "")
+}
+
+// Contratar grava a licença pela proposta, mesmo que o plano tenha mudado depois dela.
+// A renovação continua a licença atual, inclusive na tolerância: não há dias perdidos nem de graça.
+// Sem licença no ar, começa no início informado ou, vazio, hoje.
+func (u Ultima) Contratar(ctx context.Context, tx pgx.Tx, ator string, p Proposta, inicio string) (id string, err error) {
+	acao := "licenca.contratou"
+	if u.NoAr {
+		if inicio != "" {
+			return "", regras.Recusa("A renovação começa no dia seguinte ao fim da licença atual.")
+		}
+		acao, inicio = "licenca.renovou", u.seguinte
+	} else {
+		var valida bool
+		if err := tx.QueryRow(ctx, `
+			SELECT d::text, d BETWEEN `+database.Hoje+` AND `+database.Hoje+` + 366
+			FROM (SELECT COALESCE(NULLIF($1, '')::date, `+database.Hoje+`) AS d) x`, inicio).Scan(&inicio, &valida); err != nil {
+			return "", err
+		}
+		if !valida {
+			return "", regras.Recusa("A licença deve começar entre hoje e daqui a um ano.")
+		}
+	}
+	var fim string
+	if err := tx.QueryRow(ctx, `
+		INSERT INTO licencas (loja_id, plano_id, preco_centavos, periodo_meses, inicio, fim, dias_tolerancia)
+		VALUES ($1, $2, $3, $4, $5::date, ($5::date + make_interval(months => $4))::date - 1, (SELECT dias_tolerancia FROM configuracoes))
+		RETURNING id, fim::text`, u.Loja, p.PlanoID, p.PrecoCentavos, p.PeriodoMeses, inicio).Scan(&id, &fim); err != nil {
+		return "", err
+	}
+	return id, auditoria.Registrar(ctx, tx, auditoria.Registro{Usuario: ator, Loja: u.Loja, Acao: acao, Alvo: id,
+		Para: map[string]any{"plano": p.Plano, "precoCentavos": p.PrecoCentavos, "periodoMeses": p.PeriodoMeses, "inicio": inicio, "fim": fim}})
 }
 
 // Mudanca altera só os campos informados.
@@ -312,17 +348,36 @@ func (s *Licencas) Mudar(ctx context.Context, ator, id string, m Mudanca) error 
 		if t.RowsAffected() == 0 {
 			return regras.Recusa("O fim não pode ser antes do início nem daqui a mais de cinco anos.")
 		}
+		// A fatura aberta da renovação acompanha, se vencia no fim da licença.
+		if _, err := tx.Exec(ctx, `
+			UPDATE faturas SET vencimento = CASE WHEN vencimento = renova_fim THEN greatest($2::date, `+database.Hoje+`) ELSE vencimento END, renova_fim = $2::date
+			WHERE renova_id = $1 AND situacao = 'aberta'`, id, para.Fim); err != nil {
+			return err
+		}
 		return auditoria.Registrar(ctx, tx, auditoria.Registro{Usuario: ator, Loja: loja, Acao: "licenca.mudou", Alvo: id, De: de, Para: para})
 	})
 	return database.Traduzir(err, "", "")
 }
 
-// Desfazer apaga uma licença contratada por engano. A auditoria guarda o que ela era.
+// Desfazer apaga uma licença contratada por engano, e a fatura que a pagou volta a ficar aberta.
+// A auditoria guarda o que ela era.
 func (s *Licencas) Desfazer(ctx context.Context, ator, id string) error {
 	err := pgx.BeginFunc(ctx, s.db, func(tx pgx.Tx) error {
 		loja, _, err := travar(ctx, tx, id)
 		if err != nil {
 			return err
+		}
+		var fatura string
+		err = tx.QueryRow(ctx, `
+			UPDATE faturas SET situacao = 'aberta', pago_em = NULL, forma = NULL, observacao = '', licenca_id = NULL
+			WHERE licenca_id = $1 RETURNING id`, id).Scan(&fatura)
+		if err != nil && !errors.Is(err, pgx.ErrNoRows) {
+			return err
+		}
+		if fatura != "" {
+			if err := auditoria.Registrar(ctx, tx, auditoria.Registro{Usuario: ator, Loja: loja, Acao: "fatura.reabriu", Alvo: fatura}); err != nil {
+				return err
+			}
 		}
 		var plano, inicio, fim string
 		var preco int64
@@ -338,5 +393,5 @@ func (s *Licencas) Desfazer(ctx context.Context, ator, id string) error {
 		return auditoria.Registrar(ctx, tx, auditoria.Registro{Usuario: ator, Loja: loja, Acao: "licenca.desfez", Alvo: id,
 			De: map[string]any{"plano": plano, "precoCentavos": preco, "inicio": inicio, "fim": fim}})
 	})
-	return database.Traduzir(err, "", "")
+	return database.Traduzir(err, "O pagamento desta licença voltaria a ficar em aberto. Cancele antes a outra fatura aberta da loja.", "")
 }

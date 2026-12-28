@@ -78,7 +78,7 @@ A versão `v0.1.0` marca as etapas 1 a 6 prontas. Falta a publicação.
 - [x] Textos em `/termos` e `/privacidade`, com os links do rodapé e o aviso de proposta inicial
 - [ ] Revisão dos textos por um advogado, logo antes de publicar. Depois, tirar o aviso de proposta inicial
 - [ ] Cadastrar os planos de verdade em `/admin/planos` _(definir tipos, limites, inclusive de promoções, cupons, campanhas, coleções e banners, e preços)_
-- [ ] Informar a cidade atendida e os dados e contatos da empresa em `/admin/configuracoes`
+- [ ] Informar a cidade atendida, os dados e contatos da empresa e como as lojas pagam as faturas em `/admin/configuracoes`
 - [ ] _(espera a VPS)_ Hospedagem, HTTPS, segredos e servidor de e-mail da produção
 - [ ] Rodar `task identidade:limpar` todo dia em produção
 - [ ] Proxy da produção: informar o IP e a porta reais e ligar `NUXT_ATRAS_DE_PROXY`. Conferir em `registros_de_acesso`
@@ -100,7 +100,8 @@ A versão `v0.1.0` marca as etapas 1 a 6 prontas. Falta a publicação.
 - [x] Moderação: papel de moderador, denúncias, fila de casos com prazo e responsável, conferência de produtos, resposta e contestação da loja
 - [x] Configurações da plataforma: tolerância das licenças, e dados e contatos da empresa no site, nos textos legais e nos e-mails
 - [x] Tela de auditoria, com filtros e valores anterior e novo
-- [ ] **Próxima atividade:** faturas e cobrança das licenças, com gateway de pagamento substituível. O que será preciso está na [decisão 0003](docs/decisoes/0003-cobranca-independente-do-gateway.md)
+- [x] Faturas das licenças: emissão automática antes do fim, baixa manual que renova a licença e avisos à loja
+- [ ] _(depende da escolha do gateway)_ Pagamento online das faturas, com gateway substituível. O que será preciso está na [decisão 0003](docs/decisoes/0003-cobranca-independente-do-gateway.md)
 
 ## Mais adiante
 

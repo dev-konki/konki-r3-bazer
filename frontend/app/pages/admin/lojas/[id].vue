@@ -119,11 +119,11 @@ async function excluir() {
         <p>Isto apaga de vez, e não dá para desfazer:</p>
         <ul class="list-disc space-y-1 pl-5">
           <li>{{ contar(lojas.length, 'loja', 'lojas') }}: {{ lojas.map(l => l.nome).join(', ') }}</li>
-          <li>os produtos, as fotos, as licenças e o histórico de alterações</li>
+          <li>os produtos, as fotos, as licenças, as faturas e o histórico de alterações</li>
           <li>a conta de {{ empresa.dono.nome }} e as da equipe, menos de quem tem outra empresa ou loja</li>
         </ul>
         <p v-if="lojas.some(l => l.licenciada)" class="rounded-md bg-etiqueta px-4 py-3 text-sm">Há licença em vigor. Ela termina agora, e uma devolução precisa ser combinada por fora.</p>
-        <p class="text-sm text-nevoa"><a :href="`/api/admin/empresas/${empresa.id}/copia`" download class="text-anil underline underline-offset-4">Baixe uma cópia dos dados</a> antes, para entregar à empresa e guardar as licenças. Para a empresa continuar com outra pessoa, use "Trocar dono".</p>
+        <p class="text-sm text-nevoa"><a :href="`/api/admin/empresas/${empresa.id}/copia`" download class="text-anil underline underline-offset-4">Baixe uma cópia dos dados</a> antes, para entregar à empresa e guardar as licenças e as faturas. Para a empresa continuar com outra pessoa, use "Trocar dono".</p>
         <label class="font-medium">Digite <strong>{{ empresa.nome }}</strong> para confirmar <input v-model="digitado" required autocomplete="off" class="campo mt-1"></label>
         <div class="flex flex-wrap gap-3">
           <button class="botao bg-alerta hover:bg-alerta" :disabled="ocupado || !confere">Excluir a empresa</button>

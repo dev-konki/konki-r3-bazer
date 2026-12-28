@@ -23,7 +23,7 @@ const meses = (qual: 'lojas' | 'produtos' | 'clientes') => data.value!.meses.map
     <template v-if="data">
       <h2 class="mt-6 text-xl">Hoje</h2>
       <Numeros class="mt-3 sm:grid-cols-3!" :itens="hoje" />
-      <p class="mt-2 text-sm text-nevoa">A receita soma o preço contratado das licenças em vigor, dividido por mês. Não é o que já foi recebido.</p>
+      <p class="mt-2 text-sm text-nevoa">A receita soma o preço contratado das licenças em vigor, dividido por mês. O que já foi recebido está em <NuxtLink to="/admin/faturas" class="text-anil underline underline-offset-4">Faturas</NuxtLink>.</p>
       <ListaBarras titulo="Lojas por plano" :itens="contados(data.planos)" class="mt-6" />
     </template>
     <h2 class="mt-10 text-xl">Acessos</h2>

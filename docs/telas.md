@@ -43,7 +43,8 @@ Os painéis pedem login. As contas de teste estão em [contas-de-teste.md](conta
 | `/painel/[loja]/estatisticas` | Visitas, contatos, compartilhamentos e usos de cupons, em 7 dias, 30 dias ou 3 meses, com os produtos mais vistos |
 | `/painel/[loja]/equipe` | Convites, perfis e permissões |
 | `/painel/[loja]/plano` | Uso, situação e histórico das licenças |
-| `/painel/[loja]/avisos` | O que pede atenção agora: licença, prazo dos produtos, troca de plano, limite, cupons da plataforma, campanhas do site e moderação |
+| `/painel/[loja]/faturas` | A fatura aberta, com como pagar, e as anteriores |
+| `/painel/[loja]/avisos` | O que pede atenção agora: fatura, licença, prazo dos produtos, troca de plano, limite, cupons da plataforma, campanhas do site e moderação |
 | `/painel/[loja]/moderacao` | Pedidos e decisões da moderação, com resposta e contestação |
 | `/painel/[loja]/suporte` | _(protótipo)_ Atendimentos |
 
@@ -63,13 +64,14 @@ Os painéis pedem login. As contas de teste estão em [contas-de-teste.md](conta
 | `/admin/suporte` | _(protótipo)_ Atendimentos e comunicados |
 | `/admin/planos` | Planos, limites, preços e periodicidade |
 | `/admin/licencas` | Vencimentos de todas as lojas |
+| `/admin/faturas` | Faturas de todas as lojas, com totais, emissão, registro de pagamento, mudança de vencimento e cancelamento |
 | `/admin/funcionalidades` | _(protótipo)_ Situação de cada funcionalidade e planos que a incluem |
 | `/admin/campanhas` | Campanhas do site por espaço e período, com as lojas participantes; consulta das campanhas das lojas |
 | `/admin/descontos` | Cupons da plataforma, e consulta das promoções e dos cupons das lojas |
 | `/admin/relatorios` | Números de hoje, lojas por plano, acessos no período e crescimento em 12 meses |
 | `/admin/categorias` | Categorias, subcategorias e tags sugeridas |
 | `/admin/auditoria` | Quem alterou o quê, com valor anterior e novo, e filtros por pessoa, item, loja, assunto e período |
-| `/admin/configuracoes` | Regras (cidade, dias na vitrine e tolerância das licenças) e dados e contatos da empresa que opera o site |
+| `/admin/configuracoes` | Regras (cidade, dias na vitrine e tolerância das licenças), cobrança (antecedência da fatura e como pagar) e dados e contatos da empresa que opera o site |
 
 ## Moderação
 

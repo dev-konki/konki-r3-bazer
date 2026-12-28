@@ -5,9 +5,12 @@ const emit = defineEmits<{ mudou: [] }>()
 const { avisar } = useAviso()
 const api = useApi()
 const caminho = `/admin/lojas/${props.lojaId}/licencas`
-const [{ data: licencas, error, refresh }, { data: planos, error: erroPlanos, refresh: recarregarPlanos }] = await Promise.all([
+const [{ data: licencas, error, refresh }, { data: planos, error: erroPlanos, refresh: recarregarPlanos }, { data: faturas, refresh: recarregarFaturas }] = await Promise.all([
   useFetch<LicencaGerida[]>(`/api${caminho}`), useFetch<PlanoGerido[]>('/api/admin/planos'),
+  useFetch<PaginaFaturas>('/api/admin/faturas', { query: { situacao: 'abertas', loja: props.lojaId } }),
 ])
+/** Com ela aberta, a licença nasce do pagamento, e não daqui. */
+const fatura = computed(() => faturas.value?.itens[0])
 const ultima = computed(() => licencas.value?.[0])
 const noAr = computed(() => ultima.value?.situacao === 'vigente' || ultima.value?.situacao === 'tolerancia')
 const oferecidos = computed(() => planos.value?.filter(p => p.ativo || (noAr.value && p.id === ultima.value?.planoId)) ?? [])
@@ -16,7 +19,7 @@ const ocupado = ref(false)
 async function enviar(rota: string, method: 'POST' | 'PATCH' | 'DELETE', aviso: string, body?: object) {
   ocupado.value = true
   const certo = await api(rota, { method, body }) !== undefined
-  await refresh()
+  await Promise.all([refresh(), recarregarFaturas()])
   ocupado.value = false
   if (certo) avisar(aviso)
   emit('mudou')
@@ -50,8 +53,10 @@ const nomes = { futura: 'Ainda não começou', encerrada: 'Encerrada' }
   <section class="cartao p-5">
     <div class="flex flex-wrap items-center justify-between gap-3">
       <h2 class="text-xl">Licença</h2>
-      <button v-if="licencas && planos && ultima?.situacao !== 'futura'" class="botao" :disabled="ocupado" @click="abrirContrato">{{ noAr ? 'Renovar' : 'Contratar plano' }}</button>
+      <button v-if="licencas && planos && ultima?.situacao !== 'futura' && !fatura" class="botao" :disabled="ocupado" @click="abrirContrato">{{ noAr ? 'Renovar sem fatura' : 'Contratar sem fatura' }}</button>
     </div>
+    <p v-if="fatura" class="mt-3 flex flex-wrap items-center gap-3">Fatura nº {{ fatura.numero }}, de {{ formatarPreco(fatura.valorCentavos) }} <SeloFatura :fatura="fatura" /></p>
+    <NuxtLink :to="{ path: '/admin/faturas', query: { loja: lojaId } }" class="inline-flex min-h-11 items-center text-anil underline underline-offset-4">{{ fatura ? 'Registrar pagamento ou ver as faturas' : 'Emitir ou ver as faturas' }}</NuxtLink>
     <p v-if="error || erroPlanos" role="alert" class="mt-3">Não deu para carregar as licenças. <button class="min-h-11 text-anil underline underline-offset-4" @click="refresh(); recarregarPlanos()">Tentar de novo</button></p>
     <p v-else-if="!licencas?.length" class="mt-2 text-nevoa">Nenhuma licença ainda. A loja vai para a vitrine quando a primeira começar.</p>
     <ul class="mt-2 divide-y divide-linha">

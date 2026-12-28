@@ -30,6 +30,7 @@ export function secoesDaLoja(slug: string): GrupoSecoes[] {
     { nome: 'Conta', itens: [
       { nome: 'Equipe', para: `${b}/equipe`, permissao: 'equipe.gerenciar', pronta: true },
       { nome: 'Plano', para: `${b}/plano`, permissao: 'loja.editar', pronta: true },
+      { nome: 'Faturas', para: `${b}/faturas`, permissao: 'loja.editar', pronta: true },
       { nome: 'Avisos', para: `${b}/avisos`, pronta: true },
       { nome: 'Moderação', para: `${b}/moderacao`, pronta: true },
       { nome: 'Suporte', para: `${b}/suporte` },
@@ -66,6 +67,7 @@ export const secoesDoAdmin: GrupoSecoes[] = [
   { nome: 'Comercial', itens: [
     { nome: 'Planos', para: '/admin/planos', pronta: true },
     { nome: 'Licenças', para: '/admin/licencas', pronta: true },
+    { nome: 'Faturas', para: '/admin/faturas', pronta: true },
     { nome: 'Funcionalidades', para: '/admin/funcionalidades' },
     { nome: 'Campanhas', para: '/admin/campanhas', pronta: true },
     { nome: 'Promoções e cupons', para: '/admin/descontos', pronta: true },

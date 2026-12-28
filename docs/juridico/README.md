@@ -5,7 +5,7 @@ Propostas iniciais, feitas a partir do que o sistema faz em 28/12/2026. **Não s
 - [Termos de uso](../../frontend/app/textos/termos-de-uso.md), em `/termos`
 - [Política de privacidade](../../frontend/app/textos/politica-de-privacidade.md), em `/privacidade`
 
-Os textos descrevem a primeira versão, as promoções, os cupons, as campanhas, as coleções, os banners, as estatísticas da loja e a moderação. O pagamento online exige atualizá-los antes de entrar no ar.
+Os textos descrevem a primeira versão, as promoções, os cupons, as campanhas, as coleções, os banners, as estatísticas da loja, a moderação e as faturas com pagamento fora do site. O pagamento online exige atualizá-los antes de entrar no ar.
 
 ## Como mudar um texto
 
@@ -21,7 +21,7 @@ Pontos em que o sistema ainda não cumpre o que o texto diz ou a lei pede.
 
 1. **A limpeza das contas excluídas precisa rodar todo dia em produção.** O Zitadel mantém no histórico o nome, o e-mail, a senha cifrada e o IP de quem excluiu a conta. `task identidade:limpar` apaga isso, mas ainda não é executado sozinho. As cópias de segurança guardam os dados até serem substituídas.
 2. **Os registros de acesso dependem da hospedagem.** O sistema já guarda data, hora, IP e porta por 6 meses, como manda o Marco Civil da Internet (art. 15). Em produção, o proxy precisa informar o IP real, ou todos os registros sairão com o endereço dele. Não há tela para consultá-los. Se uma autoridade pedir que sejam guardados por mais tempo, é preciso copiá-los antes do fim do prazo. Conferir também se a hospedagem guarda outros registros.
-3. **Excluir uma empresa apaga também as licenças e o histórico.** A proposta é guardar os dados fiscais por 5 anos fora do site. Eles precisam ser copiados antes: "Baixar cópia dos dados", em `/admin/lojas/[id]`, inclui as licenças.
+3. **Excluir uma empresa apaga também as licenças, as faturas e o histórico.** A proposta é guardar os dados fiscais por 5 anos fora do site. Eles precisam ser copiados antes: "Baixar cópia dos dados", em `/admin/lojas/[id]`, inclui as licenças e as faturas.
 4. **Dois prazos dependem de alguém.** O histórico de alterações é apagado sozinho depois de 2 anos. Já a remoção de lojas sem licença há 12 meses, com aviso 30 dias antes, é feita à mão. Os registros de login do Zitadel de quem continua com conta não têm prazo.
 5. **A conta de cliente nasce antes do aceite.** O cadastro é feito na tela do Zitadel, e o aceite vem logo depois, no site. Quem não aceita não salva favoritos, mas a conta existe até ser excluída.
 6. **As imagens de um produto retirado continuam acessíveis** para quem tem o endereço delas. A página e as listas deixam de mostrá-las. Os dias úteis da moderação não descontam feriados.
@@ -42,7 +42,7 @@ Propostas que a empresa precisa confirmar:
 |---|---|
 | Idade mínima | 18 anos, declarada no aceite |
 | Aceite das lojas | No primeiro acesso ao painel. O dono aceita em nome da empresa |
-| Pagamento | Pix ou boleto, antes do início, com nota fiscal |
+| Pagamento | Fatura no painel, 15 dias antes do fim da licença; Pix ou boleto, fora do site, com nota fiscal |
 | Cancelamento e remoção | Sem multa e sem devolução. Se a Konki encerrar o serviço, devolve a parte não usada |
 | Troca do dono e remoção | A pedido do dono, pelo e-mail da conta, ou de um representante legal, com documento |
 | Divulgação | A Konki pode usar o conteúdo das lojas, salvo se a loja pedir que não |

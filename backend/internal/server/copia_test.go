@@ -75,6 +75,8 @@ func TestSoAdminCopiaEmpresa(t *testing.T) {
 func TestCopiaDaEmpresa(t *testing.T) {
 	c := cenarioAdmin(t)
 	c.comImagens()
+	c.executar(`INSERT INTO faturas (loja_id, plano_id, valor_centavos, periodo_meses, vencimento, situacao, pago_em, forma, observacao)
+		SELECT id, (SELECT id FROM planos), 9990, 1, '2026-03-10', 'paga', '2026-03-09', 'pix', 'nota interna' FROM lojas`)
 	z := c.baixar()
 
 	nomes := []string{}
@@ -82,7 +84,7 @@ func TestCopiaDaEmpresa(t *testing.T) {
 		nomes = append(nomes, n)
 	}
 	slices.Sort(nomes)
-	if quer := []string{"LEIA-ME.txt", "dados.json", "imagens/loja/logotipo.jpg", "imagens/loja/loja/1.jpg", "imagens/loja/produtos/vestido/1.jpg",
+	if quer := []string{"LEIA-ME.txt", "dados.json", "faturas.csv", "imagens/loja/logotipo.jpg", "imagens/loja/loja/1.jpg", "imagens/loja/produtos/vestido/1.jpg",
 		"licencas.csv", "produtos.csv"}; !slices.Equal(nomes, quer) {
 		t.Errorf("arquivos = %v", nomes)
 	}
@@ -128,8 +130,8 @@ func TestCopiaDaEmpresa(t *testing.T) {
 		t.Errorf("produtos = %+v", p)
 	}
 	// Nada de outra empresa nem dos clientes.
-	tudo := z["dados.json"] + z["produtos.csv"] + z["licencas.csv"]
-	for _, x := range []string{"Saia", "Outra", "outro@x.com", "Carla", "carla@x.com"} {
+	tudo := z["dados.json"] + z["produtos.csv"] + z["licencas.csv"] + z["faturas.csv"]
+	for _, x := range []string{"nota interna", "Saia", "Outra", "outro@x.com", "Carla", "carla@x.com"} {
 		if strings.Contains(tudo, x) {
 			t.Errorf("a cópia tem %q", x)
 		}
@@ -140,6 +142,12 @@ func TestCopiaDaEmpresa(t *testing.T) {
 	}
 	if li := strings.Split(strings.TrimSpace(z["licencas.csv"]), "\n"); len(li) != 2 || !strings.HasPrefix(li[1], "Loja;P;0,00;1;") {
 		t.Errorf("licencas.csv = %v", li)
+	}
+	if f := strings.Split(strings.TrimSpace(z["faturas.csv"]), "\n"); len(f) != 2 || !strings.Contains(f[1], ";Loja;P;99,90;") || !strings.HasSuffix(f[1], ";10/03/2026;paga;09/03/2026;pix") {
+		t.Errorf("faturas.csv = %v", f)
+	}
+	if !strings.Contains(z["dados.json"], `"valor_centavos": 9990`) {
+		t.Error("dados.json sem as faturas")
 	}
 	if n := c.contar(`SELECT count(*) FROM auditoria WHERE acao = 'empresa.copiou' AND alvo_id = '` + empresaA + `' AND usuario_id = '` + admin + `'`); n != 1 {
 		t.Error("a auditoria não guardou a cópia")

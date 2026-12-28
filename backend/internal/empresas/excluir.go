@@ -56,6 +56,7 @@ func (e *Empresas) Excluir(ctx context.Context, x contas.Excluidor, ator, id str
 		// O resto vai em cascata: fotos, equipe, avisos e favoritos dos clientes.
 		for _, sql := range []string{
 			`DELETE FROM produtos WHERE loja_id::text = ANY($1)`,
+			`DELETE FROM faturas WHERE loja_id::text = ANY($1)`,
 			`DELETE FROM licencas WHERE loja_id::text = ANY($1)`,
 			`DELETE FROM lojas WHERE id::text = ANY($1)`,
 		} {

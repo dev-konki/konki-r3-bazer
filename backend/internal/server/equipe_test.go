@@ -32,6 +32,7 @@ import (
 	"konkilojaslocais/backend/internal/descontos"
 	"konkilojaslocais/backend/internal/empresas"
 	"konkilojaslocais/backend/internal/estatisticas"
+	"konkilojaslocais/backend/internal/faturas"
 	"konkilojaslocais/backend/internal/imagens"
 	"konkilojaslocais/backend/internal/licencas"
 	"konkilojaslocais/backend/internal/moderacao"
@@ -168,7 +169,7 @@ func novoCenario(t *testing.T) *cenario {
 	c := &correio{}
 	a := &armazem{arquivos: map[string][]byte{}}
 	p := novoProvedor()
-	s := &Servidor{DB: db, Clientes: clientes.Novos(db, p, orgClientes), Contas: contas.Novas(db), Catalogo: catalogo.Novo(db), Planos: planos.Novos(db), Empresas: empresas.Novas(db), Licencas: licencas.Novas(db), Imagens: imagens.Novas(a), Produtos: produtos.Novos(db), Vitrine: vitrine.Nova(db), Promocoes: promocoes.Novas(db), Descontos: descontos.Novos(db), Cupons: cupons.Novos(db), Campanhas: campanhas.Novas(db), Estatisticas: estatisticas.Novas(db), Banners: banners.Novos(db), Colecoes: colecoes.Novas(db), Avisos: avisos.Novos(db), Configuracoes: configuracoes.Novas(db), Auditoria: auditoria.NovaConsulta(db), Registros: registros.Novos(db), Moderacao: moderacao.Nova(db), Tokens: tokenComOID{}, Convidador: c, Excluidor: p, ChaveDoSite: chaveDoSite}
+	s := &Servidor{DB: db, Clientes: clientes.Novos(db, p, orgClientes), Contas: contas.Novas(db), Catalogo: catalogo.Novo(db), Planos: planos.Novos(db), Empresas: empresas.Novas(db), Licencas: licencas.Novas(db), Faturas: faturas.Novas(db), Imagens: imagens.Novas(a), Produtos: produtos.Novos(db), Vitrine: vitrine.Nova(db), Promocoes: promocoes.Novas(db), Descontos: descontos.Novos(db), Cupons: cupons.Novos(db), Campanhas: campanhas.Novas(db), Estatisticas: estatisticas.Novas(db), Banners: banners.Novos(db), Colecoes: colecoes.Novas(db), Avisos: avisos.Novos(db), Configuracoes: configuracoes.Novas(db), Auditoria: auditoria.NovaConsulta(db), Registros: registros.Novos(db), Moderacao: moderacao.Nova(db), Tokens: tokenComOID{}, Convidador: c, Excluidor: p, ChaveDoSite: chaveDoSite}
 	return &cenario{t, db, s.Rotas(), c, a, p, s}
 }
 

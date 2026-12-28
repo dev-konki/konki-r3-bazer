@@ -69,7 +69,7 @@ Esta parte vale para a empresa que contrata a Konki, para o dono e para a equipe
 O dono que quiser sair pode escolher, por [E-MAIL DE ATENDIMENTO]:
 
 - **transferir a empresa** para outra pessoa, que passa a ser a dona. As lojas continuam, e a conta do antigo dono é excluída se ele pedir;
-- **remover a empresa.** Apagamos a empresa, todas as lojas, os produtos, as fotos, as licenças, o histórico e as contas do dono e da equipe, menos as de quem participa de outra empresa ou loja. Não dá para desfazer. Guardamos só o que a lei exigir, como os dados fiscais.
+- **remover a empresa.** Apagamos a empresa, todas as lojas, os produtos, as fotos, as licenças, as faturas, o histórico e as contas do dono e da equipe, menos as de quem participa de outra empresa ou loja. Não dá para desfazer. Guardamos só o que a lei exigir, como os dados fiscais.
 
 Antes de remover, a empresa pode pedir uma cópia dos dados. Se houver licença em vigor, ela termina com a remoção, sem devolução do valor já pago.
 
@@ -79,8 +79,8 @@ Quem é da equipe também pode pedir a exclusão da própria conta.
 
 - Cada loja tem uma licença, contratada por um mês, três meses ou um ano, conforme o plano.
 - O plano define quantos produtos podem ficar publicados ao mesmo tempo e quantas pessoas cabem na equipe. O dono não conta nesse limite. O plano define também se a loja pode criar promoções, cupons, campanhas próprias, coleções e banners, e quantos.
-- O valor contratado não muda até o fim da licença. **A renovação usa o preço do plano na data em que é feita.**
-- A licença não se renova sozinha. O pagamento é combinado diretamente com a Konki, fora do site, por Pix ou boleto e antes do início da licença. Enviamos a nota fiscal.
+- O valor contratado não muda até o fim da licença. **A renovação usa o preço do plano na data em que a fatura é emitida.**
+- A licença não se renova sozinha: ela começa quando o pagamento é confirmado. Antes do fim, a fatura da renovação aparece no painel, com o valor, o vencimento e como pagar, e avisamos o dono por e-mail. O pagamento é feito fora do site, por Pix ou boleto, e a Konki o confirma. Quem não quer renovar só precisa não pagar. Enviamos a nota fiscal.
 - A loja pode cancelar quando quiser, sem multa. O valor já pago não é devolvido, e a licença vale até o fim. Se a Konki encerrar o serviço, devolvemos a parte não usada.
 
 ### 10. Fim da licença

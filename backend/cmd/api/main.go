@@ -27,6 +27,7 @@ import (
 	"konkilojaslocais/backend/internal/descontos"
 	"konkilojaslocais/backend/internal/empresas"
 	"konkilojaslocais/backend/internal/estatisticas"
+	"konkilojaslocais/backend/internal/faturas"
 	"konkilojaslocais/backend/internal/imagens"
 	"konkilojaslocais/backend/internal/licencas"
 	"konkilojaslocais/backend/internal/moderacao"
@@ -96,6 +97,7 @@ func run() error {
 		Empresas:      empresas.Novas(db),
 		Estatisticas:  estatisticas.Novas(db),
 		Licencas:      licencas.Novas(db),
+		Faturas:       faturas.Novas(db),
 		Imagens:       imagens.Novas(armazem),
 		Produtos:      produtos.Novos(db),
 		Vitrine:       vitrine.Nova(db),
@@ -123,6 +125,7 @@ func run() error {
 	}
 
 	go ajustarVitrines(ctx, api.Produtos)
+	go gerarFaturas(ctx, api.Faturas)
 	go apagarVencidos(ctx, "registros de acesso antigos", api.Registros.ApagarAntigos)
 	go apagarVencidos(ctx, "itens antigos do histórico", func(ctx context.Context) (int64, error) { return auditoria.ApagarAntigos(ctx, db) })
 	go apagarVencidos(ctx, "telefones de cupons encerrados", func(ctx context.Context) (int64, error) { return cupons.ApagarTelefones(ctx, db) })
@@ -166,6 +169,22 @@ func ajustarVitrines(ctx context.Context, p *produtos.Produtos) {
 		case <-ctx.Done():
 			return
 		case <-time.After(5 * time.Minute):
+		}
+	}
+}
+
+// gerarFaturas emite as das licenças que estão para terminar. Ao abrir a API e a cada hora.
+func gerarFaturas(ctx context.Context, f *faturas.Faturas) {
+	for {
+		if n, err := f.Gerar(ctx); err != nil && ctx.Err() == nil {
+			slog.Error("gerar faturas", "error", err)
+		} else if n > 0 {
+			slog.Info("faturas geradas", "quantas", n)
+		}
+		select {
+		case <-ctx.Done():
+			return
+		case <-time.After(time.Hour):
 		}
 	}
 }

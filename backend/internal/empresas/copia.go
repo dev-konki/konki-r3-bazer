@@ -21,9 +21,9 @@ import (
 type Copia struct {
 	Nome string
 
-	dados              []byte // JSON
-	produtos, licencas [][]string
-	imagens            []imagemDaCopia
+	dados                       []byte // JSON
+	produtos, licencas, faturas [][]string
+	imagens                     []imagemDaCopia
 }
 
 // imagemDaCopia: caminho é o lugar no ZIP, o mesmo que aparece no JSON.
@@ -51,6 +51,8 @@ const (
 					FROM loja_usuarios lu JOIN usuarios m ON m.id = lu.usuario_id WHERE lu.loja_id = l.id),
 				'licencas', (SELECT COALESCE(jsonb_agg(to_jsonb(li) - 'loja_id' - 'plano_id' || jsonb_build_object('plano', pl.nome) ORDER BY li.inicio), '[]')
 					FROM licencas li JOIN planos pl ON pl.id = li.plano_id WHERE li.loja_id = l.id),
+				'faturas', (SELECT COALESCE(jsonb_agg(to_jsonb(f) - 'loja_id' - 'plano_id' - 'renova_id' - 'renova_fim' - 'licenca_id' - 'observacao' || jsonb_build_object('plano', pl.nome) ORDER BY f.numero), '[]')
+					FROM faturas f JOIN planos pl ON pl.id = f.plano_id WHERE f.loja_id = l.id),
 				'produtos', (SELECT COALESCE(jsonb_agg(to_jsonb(p) - 'loja_id' - 'busca' - 'subcategoria_id' - 'manter_na_licenca' || jsonb_build_object(
 					'categoria', c.nome, 'subcategoria', s.nome,
 					'fotos', (SELECT COALESCE(jsonb_agg(jsonb_build_object('arquivo', x.caminho, 'opcao', x.opcao) ORDER BY x.ordem, x.id), '[]') FROM (
@@ -123,6 +125,11 @@ var (
 			to_char(li.criado_em AT TIME ZONE 'America/Sao_Paulo', 'DD/MM/YYYY')]
 		FROM licencas li JOIN lojas l ON l.id = li.loja_id JOIN planos pl ON pl.id = li.plano_id
 		WHERE l.empresa_id = $1 ORDER BY l.nome, li.inicio`
+	faturasDaCopia = `
+		SELECT ARRAY[f.numero::text, l.nome, pl.nome, ` + fmt.Sprintf(reais, "f.valor_centavos") + `, to_char(f.criado_em AT TIME ZONE 'America/Sao_Paulo', 'DD/MM/YYYY'),
+			to_char(f.vencimento, 'DD/MM/YYYY'), f.situacao, COALESCE(to_char(f.pago_em, 'DD/MM/YYYY'), ''), COALESCE(f.forma, '')]
+		FROM faturas f JOIN lojas l ON l.id = f.loja_id JOIN planos pl ON pl.id = f.plano_id
+		WHERE l.empresa_id = $1 ORDER BY f.numero`
 )
 
 // Copiar lê tudo de uma vez, para a cópia não misturar momentos diferentes, e registra que foi feita.
@@ -147,6 +154,9 @@ func (e *Empresas) Copiar(ctx context.Context, ator, id string) (c Copia, err er
 			return err
 		}
 		if c.licencas, err = planilha(licencasDaCopia, "Loja", "Plano", "Valor (R$)", "Meses", "Início", "Fim", "Dias de tolerância", "Contratada em"); err != nil {
+			return err
+		}
+		if c.faturas, err = planilha(faturasDaCopia, "Número", "Loja", "Plano", "Valor (R$)", "Emitida em", "Vencimento", "Situação", "Paga em", "Forma"); err != nil {
 			return err
 		}
 		linhas, err := tx.Query(ctx, imagensDaCopia, id)
@@ -180,7 +190,7 @@ func (c Copia) Escrever(ctx context.Context, w io.Writer, abrir func(ctx context
 	if _, err := d.Write(c.dados); err != nil {
 		return err
 	}
-	for nome, linhas := range map[string][][]string{"produtos.csv": c.produtos, "licencas.csv": c.licencas} {
+	for nome, linhas := range map[string][][]string{"produtos.csv": c.produtos, "licencas.csv": c.licencas, "faturas.csv": c.faturas} {
 		p, err := criar(nome, zip.Deflate)
 		if err != nil {
 			return err
@@ -204,8 +214,8 @@ func (c Copia) Escrever(ctx context.Context, w io.Writer, abrir func(ctx context
 		return err
 	}
 	texto := fmt.Sprintf("Cópia dos dados de %s na Konki, feita em %s.\n\n"+
-		"dados.json: tudo o que guardamos da empresa, com lojas, equipe, produtos, licenças e histórico.\n"+
-		"produtos.csv e licencas.csv: os mesmos dados em planilha.\n"+
+		"dados.json: tudo o que guardamos da empresa, com lojas, equipe, produtos, licenças, faturas e histórico.\n"+
+		"produtos.csv, licencas.csv e faturas.csv: os mesmos dados em planilha.\n"+
 		"imagens: logotipos e fotos.\n\n"+
 		"Este arquivo tem dados pessoais do dono e da equipe. Guarde-o em lugar seguro.\n",
 		c.Nome, time.Now().In(time.FixedZone("BRT", -3*60*60)).Format("02/01/2006 às 15:04"))

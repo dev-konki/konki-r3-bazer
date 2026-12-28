@@ -17,8 +17,8 @@
   - Uma loja nova só aparece na vitrine depois de ter licença.
   - O dono que quer sair escolhe entre transferir a empresa e removê-la. Nos dois casos, pede à plataforma.
     - **Transferir:** é a troca de dono, com a opção de excluir a conta do antigo dono. Ela só é excluída se ele não tiver outra empresa nem loja.
-    - **Remover:** apaga a empresa, todas as lojas, produtos, fotos, licenças e histórico, e as contas de quem fica sem loja nenhuma. Não dá para desfazer, e a tela pede o nome da empresa. O histórico guarda só que aconteceu.
-  - Antes de remover, a plataforma pode baixar uma cópia dos dados: um ZIP com tudo o que há da empresa, planilhas de produtos e de licenças, e as imagens. Não inclui os clientes que favoritaram. O histórico registra quem a baixou.
+    - **Remover:** apaga a empresa, todas as lojas, produtos, fotos, licenças, faturas e histórico, e as contas de quem fica sem loja nenhuma. Não dá para desfazer, e a tela pede o nome da empresa. O histórico guarda só que aconteceu.
+  - Antes de remover, a plataforma pode baixar uma cópia dos dados: um ZIP com tudo o que há da empresa, planilhas de produtos, de licenças e de faturas, e as imagens. Não inclui os clientes que favoritaram. O histórico registra quem a baixou.
   - Quem é da equipe, ou já saiu dela, também pode pedir a exclusão da conta. A plataforma exclui em `/admin/lojistas`. O que a pessoa alterou continua no histórico, sem o nome dela.
   - Um dono não é excluído sem antes decidir o destino da empresa, nem quem administra a plataforma.
 
@@ -136,6 +136,7 @@
 - **O que faz:** muda, sem mexer no código, as regras que valem para todos e os dados de quem opera o site.
 - **Regras:**
   - Cidade atendida, dias na vitrine (15 a 365) e dias de tolerância da licença (0 a 30).
+  - Cobrança: quantos dias antes do fim da licença sai a fatura, e como as lojas pagam.
   - Os prazos valem para as próximas publicações e licenças. As que já existem não mudam.
   - Razão social, CNPJ, endereço, telefone e e-mails de atendimento, denúncias e privacidade. Todos são opcionais e públicos: aparecem no rodapé e nos textos legais. Neles, o que faltar continua entre colchetes.
   - Sem e-mail próprio, denúncias e privacidade usam o de atendimento.
@@ -274,7 +275,7 @@
 - **O que faz:** junta os números de todas as lojas: como está hoje, acessos em um período e crescimento em 12 meses.
 - **Regras:**
   - **Hoje:** lojas, produtos na vitrine, clientes, lojas por plano, licenças que terminam em 30 dias sem renovação e receita contratada por mês.
-  - A receita soma o preço contratado das licenças em vigor, com o de 3 ou 12 meses dividido por mês. Não conta a tolerância nem diz o que foi recebido.
+  - A receita soma o preço contratado das licenças em vigor, com o de 3 ou 12 meses dividido por mês. Não conta a tolerância nem diz o que foi recebido, que está em Faturas.
   - **Acessos:** as mesmas contagens e os mesmos períodos das estatísticas da loja, com as lojas, os produtos e os cupons da plataforma à frente.
   - **Crescimento:** total de lojas, produtos e clientes no fim de cada mês. O que foi excluído não aparece, nem nos meses em que existia.
   - Não mostra dados de clientes, só quantos são.
@@ -330,12 +331,30 @@
   - Ao vencer, a loja tem 7 dias de tolerância. A plataforma muda o padrão das próximas licenças em `/admin/configuracoes`, e o de cada licença, de 0 a 30.
   - Depois da tolerância, a página e os produtos ficam escondidos. Nada é apagado, e tudo volta com a renovação.
 
+### Faturas
+
+- **Quem usa:** plataforma, em `/admin/faturas`; dono e quem edita os dados da loja veem as dela em `/painel/[loja]/faturas`
+- **O que faz:** cobra as licenças. O pagamento é feito fora do site, e a plataforma o registra (baixa manual). A licença nasce desse registro.
+- **Regras:**
+  - A fatura da renovação sai sozinha 15 dias antes do fim da licença (de 1 a 20, em `/admin/configuracoes`), no mesmo plano, e vence no último dia dela. Não sai para plano gratuito, loja desativada, licença já renovada ou depois da tolerância.
+  - O valor e o período são os do plano no dia da emissão, e não mudam depois.
+  - A plataforma também emite à mão: primeira licença, volta de uma loja ou renovação em outro plano. Um plano gratuito não tem fatura.
+  - Só uma fatura aberta por loja. Com ela aberta, a licença não pode ser contratada por fora.
+  - Registrar o pagamento pede a data e a forma, e cria a licença na hora: no dia seguinte ao fim da atual, mesmo na tolerância, ou hoje, se a loja estiver sem licença. A observação só a plataforma vê.
+  - No atraso nada muda na licença: valem os dias de tolerância, e depois a loja sai da vitrine. Paga a fatura, ela volta.
+  - Um pagamento registrado por engano pode ser desfeito enquanto a licença puder: a licença é apagada, e a fatura volta a ficar aberta.
+  - Uma fatura cancelada não volta sozinha, a menos que o fim da licença mude.
+  - O vencimento pode mudar, até 90 dias à frente. Se vencia no fim da licença, acompanha quando esse fim muda.
+  - As instruções de pagamento ficam em `/admin/configuracoes` e só aparecem para as lojas, no painel. Os e-mails levam até lá, sem dados de pagamento.
+  - A nota fiscal é emitida fora do sistema.
+
 ### Avisos da loja
 
 - **Quem usa:** dono e equipe da loja
 - **O que faz:** mostra no painel o que pede atenção agora e avisa por e-mail dos prazos.
 - **Avisos:**
-  - Licença perto do fim, para o dono: 30 dias antes (menos no plano mensal), 7 dias antes e no dia. No painel, continua depois de vencida.
+  - Fatura aberta, para o dono: quando sai, 7 dias antes do vencimento, no dia e no atraso. Entra no lugar do aviso da licença.
+  - Licença perto do fim, sem fatura, para o dono: 30 dias antes (menos no plano mensal), 7 dias antes e no dia. No painel, continua depois de vencida.
   - Produtos nos últimos 7 dias do prazo, para o dono e quem publica.
   - Escolha do que fica no plano menor, para o dono e quem publica: quando a troca é marcada e 7 dias antes. Some depois da escolha.
   - 90% dos produtos do plano na vitrine, para o dono, só no painel.

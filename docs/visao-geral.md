@@ -47,7 +47,8 @@ _A definir: quais planos, com que limites e preços. São cadastrados em `/admin
 - Estatísticas da loja e relatórios da plataforma
 - Moderação
 - Configurações da plataforma e tela de auditoria
-- Faturas e pagamento online das licenças
+- Faturas das licenças, com pagamento registrado pela plataforma
+- Pagamento online das faturas
 
 ### Mais adiante
 

@@ -1,7 +1,7 @@
 # 0003: Cobrança independente do gateway
 
 - **Data:** 2026-12-26
-- **Situação:** aceita. As tabelas e a interface abaixo são proposta e serão revistas ao construir a cobrança.
+- **Situação:** aceita. As faturas com baixa manual estão prontas desde 28/12/2026. `cobrancas`, `avisos_pagamento` e a interface continuam proposta, até haver um gateway.
 
 ## Contexto
 
@@ -34,14 +34,14 @@ Proposta de tabelas:
 
 ## Quando a cobrança online entrar
 
-A primeira versão não tem cobrança no sistema: o pagamento é combinado por fora, e a plataforma cria e renova as licenças à mão. A cobrança online fica para a segunda. O que será preciso:
+Hoje, a fatura sai sozinha, a loja paga por fora, e a plataforma registra o pagamento, que cria a licença. As regras estão em [requisitos](../requisitos.md). Para o pagamento online, será preciso:
 
 ### Decidir
 
 1. O gateway, comparando taxas, prazo de recebimento, Pix, boleto e cartão, e se avisa os pagamentos por webhook.
 2. As formas de pagamento aceitas.
-3. Quantos dias antes do vencimento a fatura é gerada.
-4. O que ocorre no atraso. Hoje, a licença vence e valem os dias de tolerância.
+3. ~~Quantos dias antes do vencimento a fatura é gerada.~~ 15 por padrão, ajustável.
+4. ~~O que ocorre no atraso.~~ Valem os dias de tolerância, e depois a loja sai da vitrine.
 5. Como tratar troca de plano no meio do período, cancelamento e devolução.
 6. A nota fiscal: quem emite e por qual serviço.
 
@@ -53,12 +53,12 @@ A primeira versão não tem cobrança no sistema: o pagamento é combinado por f
 
 ### Construir
 
-1. Migração com `faturas`, `cobrancas` e `avisos_pagamento`.
-2. Faturas com baixa manual, ainda sem gateway.
+1. Migração com `cobrancas` e `avisos_pagamento`. A tabela `faturas` já existe.
+2. ~~Faturas com baixa manual, ainda sem gateway.~~ Pronto.
 3. A interface de cobrança e o pacote do primeiro gateway.
 4. A rota que recebe os avisos: confere a assinatura, ignora os repetidos e, com a fatura paga, renova a licença.
-5. Uma rotina diária que gera faturas, envia lembretes e confere com o gateway os avisos que não chegaram.
-6. As telas: faturas da loja no painel, e todas elas na administração.
+5. Uma rotina diária que confere com o gateway os avisos que não chegaram. As faturas e os lembretes já saem sozinhos.
+6. O botão de pagar na tela de faturas da loja. As telas já existem.
 7. Testes com um gateway fictício, para garantir que o resto não depende do verdadeiro.
 
 ### Virar a chave

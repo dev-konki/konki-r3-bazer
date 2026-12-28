@@ -4,7 +4,7 @@ useHead({ title: 'Avisos' })
 const { acesso } = useAcesso()
 const loja = acesso.value!
 const { data: avisos, error, refresh } = await useAvisosDaLoja()
-const acoes: Record<AvisoDaLoja['tipo'], string> = { licenca: 'Ver plano', limite: 'Ver plano', produtos: 'Ver produtos', revisao: 'Escolher os que ficam', cupom: 'Ver cupons', campanha: 'Ver campanhas', moderacao: 'Ver e responder' }
+const acoes: Record<AvisoDaLoja['tipo'], string> = { licenca: 'Ver plano', fatura: 'Ver como pagar', limite: 'Ver plano', produtos: 'Ver produtos', revisao: 'Escolher os que ficam', cupom: 'Ver cupons', campanha: 'Ver campanhas', moderacao: 'Ver e responder' }
 </script>
 
 <template>

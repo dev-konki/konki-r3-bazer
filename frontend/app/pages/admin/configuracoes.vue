@@ -3,13 +3,14 @@ definePageMeta({ layout: 'painel' })
 useHead({ title: 'Configurações' })
 const { avisar } = useAviso()
 const api = useApi()
-const [{ data: regras, error: semRegras, refresh: verRegras }, { data: empresa, error: semEmpresa, refresh: verEmpresa }] = await Promise.all([
+const [{ data: regras, error: semRegras, refresh: verRegras }, { data: cobranca, error: semCobranca, refresh: verCobranca }, { data: empresa, error: semEmpresa, refresh: verEmpresa }] = await Promise.all([
   useFetch<RegrasDoSite>('/api/admin/configuracoes'),
+  useFetch<CobrancaDoSite>('/api/admin/configuracoes/cobranca'),
   useFetch<EmpresaDoSite>('/api/admin/configuracoes/empresa'),
 ])
 if (empresa.value) empresa.value.cnpj = formatarCnpj(empresa.value.cnpj)
 const ocupado = ref(false)
-async function salvar(caminho: string, body: RegrasDoSite | EmpresaDoSite, refresh: () => Promise<void>, aviso: string) {
+async function salvar(caminho: string, body: RegrasDoSite | CobrancaDoSite | EmpresaDoSite, refresh: () => Promise<void>, aviso: string) {
   ocupado.value = true
   if (await api(caminho, { method: 'PUT', body }) !== undefined) {
     await Promise.all([refresh(), refreshNuxtData('plataforma')])
@@ -18,13 +19,13 @@ async function salvar(caminho: string, body: RegrasDoSite | EmpresaDoSite, refre
   }
   ocupado.value = false
 }
-const tentar = () => Promise.all([verRegras(), verEmpresa()])
+const tentar = () => Promise.all([verRegras(), verCobranca(), verEmpresa()])
 </script>
 
 <template>
   <div>
     <h1 class="text-3xl">Configurações</h1>
-    <p v-if="semRegras || semEmpresa || !regras || !empresa" role="alert" class="cartao mt-6 p-8">Não deu para carregar. <button class="min-h-11 text-anil underline underline-offset-4" @click="tentar()">Tentar de novo</button></p>
+    <p v-if="semRegras || semCobranca || semEmpresa || !regras || !cobranca || !empresa" role="alert" class="cartao mt-6 p-8">Não deu para carregar. <button class="min-h-11 text-anil underline underline-offset-4" @click="tentar()">Tentar de novo</button></p>
     <template v-else>
       <form class="cartao mt-6 grid gap-4 p-5 sm:grid-cols-[1fr_6rem]" @submit.prevent="salvar('/admin/configuracoes', regras, verRegras, 'Regras salvas')">
         <h2 class="text-xl sm:col-span-2">Regras</h2>
@@ -36,6 +37,15 @@ const tentar = () => Promise.all([verRegras(), verEmpresa()])
         <label class="font-medium sm:col-span-2">Dias de tolerância da licença <input v-model.number="regras.diasTolerancia" type="number" min="0" max="30" required class="campo mt-1 block w-28!" aria-describedby="ajuda-tolerancia"></label>
         <p id="ajuda-tolerancia" class="-mt-2 text-sm text-nevoa sm:col-span-2">Por quanto tempo a loja fica no ar depois de a licença vencer. Uma mudança vale para as próximas licenças e aparece nos termos de uso. As atuais mudam em cada loja.</p>
         <div><button class="botao" :disabled="ocupado">Salvar regras</button></div>
+      </form>
+
+      <form class="cartao mt-6 grid gap-4 p-5" @submit.prevent="salvar('/admin/configuracoes/cobranca', cobranca, verCobranca, 'Cobrança salva')">
+        <h2 class="text-xl">Cobrança das licenças</h2>
+        <label class="font-medium">Dias entre a fatura e o fim da licença <input v-model.number="cobranca.diasFatura" type="number" min="1" max="20" required class="campo mt-1 block w-28!" aria-describedby="ajuda-fatura"></label>
+        <p id="ajuda-fatura" class="-mt-2 text-sm text-nevoa">A fatura da renovação sai sozinha com essa antecedência, pelo preço do plano no dia, e vence no último dia da licença.</p>
+        <label class="font-medium">Como pagar <textarea v-model="cobranca.comoPagar" rows="4" maxlength="1000" class="campo mt-1" aria-describedby="ajuda-pagar" /></label>
+        <p id="ajuda-pagar" class="-mt-2 text-sm text-nevoa">A chave Pix ou os dados do depósito, por exemplo. Só as lojas veem, junto da fatura.</p>
+        <div><button class="botao" :disabled="ocupado">Salvar cobrança</button></div>
       </form>
 
       <form class="cartao mt-6 grid gap-4 p-5 sm:grid-cols-2" @submit.prevent="salvar('/admin/configuracoes/empresa', empresa, verEmpresa, 'Empresa e contatos salvos')">

@@ -19,7 +19,7 @@ var Assuntos = map[string][]string{
 	"produtos":      {"produto", "vitrine"},
 	"lojas":         {"loja", "empresa"},
 	"pessoas":       {"equipe", "lojista", "moderador", "cliente"},
-	"licencas":      {"licenca", "plano"},
+	"licencas":      {"licenca", "plano", "fatura"},
 	"descontos":     {"promocao", "cupom"},
 	"divulgacao":    {"campanha", "colecao", "banner"},
 	"categorias":    {"categoria", "subcategoria", "tag"},
@@ -76,7 +76,7 @@ const (
 		UNION ALL SELECT id, nome FROM usuarios UNION ALL SELECT id, nome FROM clientes UNION ALL SELECT id, nome FROM planos
 		UNION ALL SELECT id, nome FROM categorias UNION ALL SELECT id, nome FROM subcategorias UNION ALL SELECT id, nome FROM promocoes
 		UNION ALL SELECT id, nome FROM colecoes UNION ALL SELECT id, codigo FROM cupons UNION ALL SELECT id, titulo FROM campanhas
-		UNION ALL SELECT id, titulo FROM banners UNION ALL SELECT id, 'Caso nº ' || numero FROM casos
+		UNION ALL SELECT id, titulo FROM banners UNION ALL SELECT id, 'Caso nº ' || numero FROM casos UNION ALL SELECT id, 'nº ' || numero FROM faturas
 		UNION ALL SELECT li.id, pl.nome FROM licencas li JOIN planos pl ON pl.id = li.plano_id)`
 
 	nomeNosDados = `COALESCE(x.dados->'para'->>'nome', x.dados->'para'->>'titulo', x.dados->'para'->>'codigo', x.dados->'para'->>'plano',

@@ -12,6 +12,7 @@ import (
 	"konkilojaslocais/backend/internal/campanhas"
 	"konkilojaslocais/backend/internal/contas"
 	"konkilojaslocais/backend/internal/cupons"
+	"konkilojaslocais/backend/internal/faturas"
 	"konkilojaslocais/backend/internal/licencas"
 	"konkilojaslocais/backend/internal/moderacao"
 	"konkilojaslocais/backend/internal/produtos"
@@ -31,6 +32,7 @@ type Aviso struct {
 type Avisos struct {
 	db        *pgxpool.Pool
 	licencas  *licencas.Licencas
+	faturas   *faturas.Faturas
 	produtos  *produtos.Produtos
 	cupons    *cupons.Cupons
 	campanhas *campanhas.Campanhas
@@ -38,7 +40,7 @@ type Avisos struct {
 }
 
 func Novos(db *pgxpool.Pool) *Avisos {
-	return &Avisos{db, licencas.Novas(db), produtos.Novos(db), cupons.Novos(db), campanhas.Novas(db), moderacao.Nova(db)}
+	return &Avisos{db, licencas.Novas(db), faturas.Novas(db), produtos.Novos(db), cupons.Novos(db), campanhas.Novas(db), moderacao.Nova(db)}
 }
 
 // Ver devolve os avisos de agora que cabem à pessoa.
@@ -66,7 +68,14 @@ func (a *Avisos) daLoja(ctx context.Context, loja string) (r []Aviso, err error)
 		return r, err
 	}
 	u := usos[0]
-	if x := daLicenca(u.Atual, u.Proxima); x != nil {
+	// A fatura já diz até quando a loja fica no ar: os dois avisos juntos se repetiriam.
+	f, err := a.faturas.EmAberto(ctx, loja)
+	if err != nil {
+		return nil, err
+	}
+	if f != nil {
+		r = append(r, daFatura(*f, u.Atual))
+	} else if x := daLicenca(u.Atual, u.Proxima); x != nil {
 		r = append(r, *x)
 	}
 	if u.Proxima != nil {
@@ -181,6 +190,37 @@ func daLicenca(l, proxima *licencas.Licenca) *Aviso {
 	default:
 		x.Titulo = "A licença vence em " + contar(l.DiasRestantes, "dia", "dias")
 		x.Texto = fmt.Sprintf("O plano %s vale até %s. Para renovar, fale com a plataforma.", l.Plano, somar(l.Fim, 0))
+		if l.DiasRestantes > 20 && l.PrecoCentavos > 0 { // a fatura ainda não saiu: o prazo dela é de no máximo 20 dias
+			x.Texto = fmt.Sprintf("O plano %s vale até %s. A fatura da renovação sai antes disso. Para mudar de plano, fale com a plataforma.", l.Plano, somar(l.Fim, 0))
+		}
+	}
+	return x
+}
+
+// daFatura avisa quando ela sai, 7 dias antes, no dia do vencimento e no atraso. A chave muda se o vencimento mudar.
+func daFatura(f faturas.Fatura, l *licencas.Licenca) Aviso {
+	x := Aviso{Tipo: "fatura", Caminho: "faturas", Titulo: "A fatura de " + cupons.Reais(f.ValorCentavos)}
+	marco := "emitida"
+	switch d := f.DiasParaVencer; {
+	case d < 0:
+		marco = "atraso"
+		x.Titulo += " está atrasada"
+	case d == 0:
+		marco = "0"
+		x.Titulo += " vence hoje"
+	default:
+		if d <= 7 {
+			marco = "7"
+		}
+		x.Titulo += " vence em " + contar(d, "dia", "dias")
+	}
+	x.chave = fmt.Sprintf("fatura:%s:%s:%s", f.ID, f.Vencimento, marco)
+	x.Texto = fmt.Sprintf("É a fatura nº %d, do plano %s, com vencimento em %s.", f.Numero, f.Plano, somar(f.Vencimento, 0))
+	switch {
+	case l == nil || l.Situacao == licencas.Encerrada:
+		x.Texto += " A loja aparece para os clientes depois do pagamento."
+	case l.DiasRestantes <= 0 || f.DiasParaVencer <= 0:
+		x.Texto += fmt.Sprintf(" Sem o pagamento, a loja fica no ar até %s.", somar(l.Fim, l.DiasTolerancia))
 	}
 	return x
 }

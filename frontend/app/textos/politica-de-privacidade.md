@@ -55,7 +55,7 @@ A loja denunciada não recebe a denúncia nem sabe quem a fez.
 
 ### Das lojas
 
-Razão social, CNPJ, WhatsApp, telefone, Instagram, site, endereço, fotos, plano e licenças. Podem ser dados pessoais quando a loja é de uma pessoa só. A razão social, o CNPJ e as licenças não aparecem para os clientes. O WhatsApp, o telefone, o Instagram, o site e o endereço aparecem, e a loja pode escondê-los.
+Razão social, CNPJ, WhatsApp, telefone, Instagram, site, endereço, fotos, plano, licenças e faturas. Podem ser dados pessoais quando a loja é de uma pessoa só. A razão social, o CNPJ, as licenças e as faturas não aparecem para os clientes. O WhatsApp, o telefone, o Instagram, o site e o endereço aparecem, e a loja pode escondê-los.
 
 Ao receber fotos, geramos uma cópia nova e não guardamos a original. Isso descarta informações embutidas, como o local onde a foto foi tirada.
 
@@ -66,14 +66,14 @@ Ao receber fotos, geramos uma cópia nova e não guardamos a original. Isso desc
 | Criar a conta, permitir o login e guardar os favoritos | Cadastro, senha, acesso e favoritos | Execução de contrato (V) |
 | Enviar e-mails da conta: confirmação, convite e recuperação de senha | Nome e e-mail | Execução de contrato (V) |
 | Oferecer o painel às lojas e definir o que cada pessoa pode fazer | Cadastro e trabalho na loja | Execução de contrato (V) e legítimo interesse (IX) |
-| Avisar as lojas de prazos da licença e dos produtos e de cupons e campanhas da plataforma e dos pedidos e decisões da moderação | Nome, e-mail e avisos enviados | Execução de contrato (V) e legítimo interesse (IX) |
+| Avisar as lojas de faturas, de prazos da licença e dos produtos e de cupons e campanhas da plataforma e dos pedidos e decisões da moderação | Nome, e-mail e avisos enviados | Execução de contrato (V) e legítimo interesse (IX) |
 | Conferir o limite por pessoa de um cupom | Telefone | Legítimo interesse (IX), da loja que registra o uso |
 | Receber denúncias, analisar o que as lojas publicam e responder a quem denunciou | Denúncia, e-mail e histórico da análise | Legítimo interesse (IX) e exercício de direitos (VI) |
 | Comprovar o aceite dos termos de uso | Versão aceita e data | Execução de contrato (V) e exercício de direitos (VI) |
 | Saber quem alterou o quê, resolver erros e disputas | Histórico | Legítimo interesse (IX) e exercício de direitos (VI) |
 | Proteger o site e bloquear abusos | Acesso e dados técnicos | Legítimo interesse (IX) |
 | Guardar os registros de acesso exigidos pelo Marco Civil da Internet | IP, porta, data e hora | Obrigação legal (II) |
-| Cobrar as licenças e cumprir obrigações fiscais | Dados da empresa e do dono | Execução de contrato (V) e obrigação legal (II) |
+| Cobrar as licenças e cumprir obrigações fiscais | Dados da empresa e do dono, faturas e pagamentos | Execução de contrato (V) e obrigação legal (II) |
 
 Não enviamos propaganda por e-mail e não tomamos decisões sobre você só por meios automáticos.
 
@@ -124,7 +124,7 @@ Os cookies de login são cifrados. Se você os apagar ou bloquear, precisará en
 | Contas do dono e da equipe | Até a pessoa pedir a exclusão ou a empresa ser removida |
 | Dados da empresa e das lojas | Até o dono pedir a remoção ou, sem renovação da licença, por 12 meses. Depois podemos apagá-los, com aviso 30 dias antes |
 | Histórico de alterações | 2 anos, ou até a remoção da empresa |
-| Dados fiscais e de cobrança | 5 anos, fora do site |
+| Dados fiscais e de cobrança | No site, enquanto a empresa estiver na Konki. Depois, 5 anos, fora do site |
 | Cópias de segurança | Substituídas em até 30 dias |
 
 Quando um cliente exclui a conta, o histórico guarda só que a exclusão aconteceu, com um código interno, sem nome nem e-mail.

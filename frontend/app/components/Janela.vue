@@ -2,7 +2,10 @@
 const aberta = defineModel<boolean>({ required: true })
 defineProps<{ titulo: string }>()
 const janela = useTemplateRef('janela')
-watch(aberta, v => v ? janela.value?.showModal() : janela.value?.close())
+const mostrar = () => aberta.value ? janela.value?.showModal() : janela.value?.close()
+watch(aberta, mostrar)
+/** Pode já nascer aberta. */
+onMounted(() => { if (aberta.value) mostrar() })
 </script>
 
 <template>

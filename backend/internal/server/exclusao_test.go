@@ -58,6 +58,7 @@ func TestSoAdminExcluiEmpresasEPessoas(t *testing.T) {
 func TestExcluirEmpresa(t *testing.T) {
 	c := cenarioAdmin(t)
 	c.encher()
+	c.executar(`INSERT INTO faturas (loja_id, plano_id, valor_centavos, periodo_meses, vencimento, renova_id) SELECT loja_id, plano_id, 1, 1, fim, id FROM licencas`)
 
 	// Com o login fora do ar nada muda, e dá para tentar de novo.
 	c.provedor.falha = errors.New("fora do ar")
@@ -71,7 +72,7 @@ func TestExcluirEmpresa(t *testing.T) {
 		t.Errorf("resposta = %v", r)
 	}
 	for tabela, quer := range map[string]int{
-		"empresas": 1, "lojas": 1, "produtos": 1, "produto_imagens": 1, "loja_imagens": 0, "licencas": 1,
+		"empresas": 1, "lojas": 1, "produtos": 1, "produto_imagens": 1, "loja_imagens": 0, "licencas": 1, "faturas": 1,
 		"loja_usuarios": 1, "avisos_por_email": 0, "favoritos_lojas": 1, "favoritos_produtos": 1, "clientes": 1,
 	} {
 		if n := c.contar(`SELECT count(*) FROM ` + tabela); n != quer {

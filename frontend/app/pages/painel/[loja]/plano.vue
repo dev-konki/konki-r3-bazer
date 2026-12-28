@@ -21,7 +21,7 @@ const nomes = { futura: 'Ainda não começou', vigente: 'Em vigor', tolerancia: 
       <section class="cartao mt-6 p-5">
         <h2 class="mb-4 text-xl">Uso</h2>
         <LojaUso :loja="loja" />
-        <p class="mt-5 text-sm text-nevoa">O dono não conta como usuário. Para renovar ou mudar de plano, fale com a plataforma.</p>
+        <p class="mt-5 text-sm text-nevoa">O dono não conta como usuário. A renovação é cobrada em <NuxtLink :to="`/painel/${slug}/faturas`" class="text-anil underline underline-offset-4">Faturas</NuxtLink>. Para mudar de plano, fale com a plataforma.</p>
       </section>
       <section v-if="licencas?.length" class="cartao mt-6 p-5">
         <h2 class="text-xl">Licenças</h2>
