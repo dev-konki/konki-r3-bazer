@@ -34,7 +34,7 @@ func filtroDe(r *http.Request) vitrine.Filtro {
 	minimo, _ := strconv.ParseInt(q.Get("min"), 10, 64)
 	maximo, _ := strconv.ParseInt(q.Get("max"), 10, 64)
 	return vitrine.Filtro{Texto: q.Get("q"), Loja: q.Get("loja"), Categoria: q.Get("categoria"), Sub: q.Get("sub"),
-		Bairro: q.Get("bairro"), Tag: q.Get("tag"), Min: minimo, Max: maximo, Pagina: pagina}
+		Bairro: q.Get("bairro"), Tag: q.Get("tag"), Min: minimo, Max: maximo, Promocao: q.Get("promocao") == "1", Ordem: q.Get("ordem"), Pagina: pagina}
 }
 
 func (s *Servidor) inicioDaVitrine(r *http.Request) (any, error) {

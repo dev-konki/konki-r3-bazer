@@ -23,12 +23,11 @@ async function enviar(rota: string, method: 'POST' | 'PATCH' | 'DELETE', aviso: 
   return certo
 }
 
-const hoje = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' })
 const contratando = ref(false)
 const contrato = ref({ planoId: '', inicio: '' })
 const escolhido = computed(() => oferecidos.value.find(p => p.id === contrato.value.planoId))
 function abrirContrato() {
-  contrato.value = { planoId: noAr.value ? ultima.value!.planoId : '', inicio: noAr.value ? '' : hoje() }
+  contrato.value = { planoId: noAr.value ? ultima.value!.planoId : '', inicio: noAr.value ? '' : hojeNoBrasil() }
   contratando.value = true
 }
 async function contratar() {
@@ -79,7 +78,7 @@ const nomes = { futura: 'Ainda não começou', encerrada: 'Encerrada' }
         </label>
         <label v-if="!noAr" class="font-medium">Início <input v-model="contrato.inicio" type="date" required class="campo mt-1"></label>
         <p v-else-if="ultima">Começa em {{ formatarData(diaSeguinte(ultima.fim)) }}, logo depois da atual.</p>
-        <p v-if="escolhido" class="text-sm text-nevoa">Vale por 1 {{ nomesPeriodos[escolhido.periodoMeses] }}, com até {{ contar(escolhido.limiteProdutos, 'produto publicado', 'produtos publicados') }} e {{ contar(escolhido.limiteUsuarios, 'usuário', 'usuários') }} além do dono. O preço fica garantido até o fim desta licença.</p>
+        <p v-if="escolhido" class="text-sm text-nevoa">Vale por 1 {{ nomesPeriodos[escolhido.periodoMeses] }}, com até {{ contar(escolhido.limiteProdutos, 'produto publicado', 'produtos publicados') }}, {{ contar(escolhido.limiteUsuarios, 'usuário', 'usuários') }} além do dono e {{ escolhido.limitePromocoes ? contar(escolhido.limitePromocoes, 'promoção', 'promoções') : 'sem promoções' }}. O preço fica garantido até o fim desta licença.</p>
         <button class="botao justify-self-start" :disabled="ocupado">{{ noAr ? 'Renovar' : 'Contratar' }}</button>
       </form>
     </Janela>

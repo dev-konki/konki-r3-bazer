@@ -25,7 +25,7 @@ func (v *Vitrine) Inicio(ctx context.Context) (i Inicio, err error) {
 	}
 	linhas, err := v.db.Query(ctx, `
 		WITH n AS (SELECT p.id, row_number() OVER (PARTITION BY p.loja_id`+recentes+`) AS posicao `+origem+`)
-		SELECT `+cartao+` FROM n JOIN produtos p USING (id) JOIN lojas l ON l.id = p.loja_id
+		SELECT `+cartao+` FROM n JOIN produtos p USING (id) JOIN lojas l ON l.id = p.loja_id `+promocao+`
 		WHERE n.posicao <= $1`+recentes+`LIMIT $2`, recentesPorLoja, recentesNoInicio)
 	if err != nil {
 		return i, err

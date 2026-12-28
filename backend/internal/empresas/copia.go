@@ -56,6 +56,11 @@ const (
 						SELECT i.ordem, i.id, i.opcao, ` + caminhoDoProduto + ` AS caminho FROM produto_imagens i WHERE i.produto_id = p.id) x)
 					) ORDER BY p.id), '[]')
 					FROM produtos p JOIN subcategorias s ON s.id = p.subcategoria_id JOIN categorias c ON c.id = s.categoria_id WHERE p.loja_id = l.id),
+				'promocoes', (SELECT COALESCE(jsonb_agg(to_jsonb(r) - 'loja_id' || jsonb_build_object(
+					'categorias', (SELECT COALESCE(jsonb_agg(c.nome ORDER BY c.nome), '[]') FROM promocao_categorias x JOIN categorias c ON c.id = x.categoria_id WHERE x.promocao_id = r.id),
+					'subcategorias', (SELECT COALESCE(jsonb_agg(s.nome ORDER BY s.nome), '[]') FROM promocao_subcategorias x JOIN subcategorias s ON s.id = x.subcategoria_id WHERE x.promocao_id = r.id),
+					'produtos', (SELECT COALESCE(jsonb_agg(p.nome ORDER BY p.nome), '[]') FROM promocao_produtos x JOIN produtos p ON p.id = x.produto_id WHERE x.promocao_id = r.id)
+					) ORDER BY r.id), '[]') FROM promocoes r WHERE r.loja_id = l.id),
 				'historico', (SELECT COALESCE(jsonb_agg(` + historico + ` ORDER BY a.id), '[]') FROM auditoria a LEFT JOIN usuarios q ON q.id = a.usuario_id
 					WHERE a.loja_id = l.id)
 				) ORDER BY l.nome, l.id), '[]') FROM lojas l WHERE l.empresa_id = e.id)

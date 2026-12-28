@@ -51,16 +51,17 @@ func (v *Vitrine) Favoritos(ctx context.Context, cliente string) (r Favoritos, e
 		JOIN produtos p ON p.id = f.produto_id
 		JOIN lojas l ON l.id = p.loja_id
 		JOIN subcategorias s ON s.id = p.subcategoria_id
-		JOIN categorias c ON c.id = s.categoria_id,
+		JOIN categorias c ON c.id = s.categoria_id
+		`+promocao+`,
 		LATERAL (SELECT EXISTS (SELECT 1 FROM lojas_visiveis y WHERE y.id = l.id) AS visivel) x
 		WHERE f.cliente_id = $1 ORDER BY f.criado_em DESC, p.id`, cliente)
 	if err != nil {
 		return r, err
 	}
 	r.Produtos, err = pgx.CollectRows(linhas, func(l pgx.CollectableRow) (x ProdutoFavorito, err error) {
-		err = l.Scan(&x.Slug, &x.Nome, &x.Marca, &x.Foto, &x.PrecoCentavos, &x.Disponivel, &x.Loja, &x.NomeLoja, &x.NaVitrine, &x.LojaNaVitrine)
+		err = l.Scan(&x.Slug, &x.Nome, &x.Marca, &x.Foto, &x.PrecoCentavos, &x.PrecoAntesCentavos, &x.PromocaoAte, &x.Disponivel, &x.Loja, &x.NomeLoja, &x.NaVitrine, &x.LojaNaVitrine)
 		if !x.NaVitrine {
-			x.Marca, x.Foto, x.PrecoCentavos, x.Disponivel = "", "", nil, false
+			x.Marca, x.Foto, x.PrecoCentavos, x.PrecoAntesCentavos, x.PromocaoAte, x.Disponivel = "", "", nil, nil, nil, false
 		}
 		return x, err
 	})

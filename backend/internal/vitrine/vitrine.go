@@ -51,9 +51,12 @@ type Cartao struct {
 	Foto  string `json:"foto"`
 	// Nulo quando o preço é informado no contato.
 	PrecoCentavos *int64 `json:"precoCentavos"`
-	Disponivel    bool   `json:"disponivel"`
-	Loja          string `json:"loja"` // slug
-	NomeLoja      string `json:"nomeLoja"`
+	// Só em promoção: o preço de antes e o último dia.
+	PrecoAntesCentavos *int64  `json:"precoAntesCentavos"`
+	PromocaoAte        *string `json:"promocaoAte"`
+	Disponivel         bool    `json:"disponivel"`
+	Loja               string  `json:"loja"` // slug
+	NomeLoja           string  `json:"nomeLoja"`
 }
 
 type Lista struct {
@@ -106,7 +109,8 @@ const (
 
 	cartao = `p.slug, p.nome, p.marca,
 		COALESCE((SELECT arquivo FROM produto_imagens i WHERE i.produto_id = p.id ORDER BY i.ordem, i.id LIMIT 1), ''),
-		` + precoPublico + `, p.disponivel, l.slug, l.nome`
+		` + precoPublico + `, CASE WHEN ` + emPromocao + ` THEN p.preco_centavos END, CASE WHEN ` + emPromocao + ` THEN promo.fim::text END,
+		p.disponivel, l.slug, l.nome`
 
 	recentes = ` ORDER BY p.publicado_em DESC NULLS LAST, p.id DESC `
 )
@@ -161,7 +165,7 @@ func (v *Vitrine) Produto(ctx context.Context, slugLoja, slugProduto string) (p 
 				FROM produto_imagens i WHERE i.produto_id = p.id), '[]'),
 			ARRAY(SELECT jsonb_build_object('valor', t.chave, 'nome', t.nome) FROM unnest(p.tags) WITH ORDINALITY u (chave, n) JOIN tags t USING (chave) ORDER BY n)`+
 		origem+` AND p.loja_id = $1 AND p.slug = $2`, loja, slugProduto).
-		Scan(&id, &x.Slug, &x.Nome, &x.Marca, &x.Foto, &x.PrecoCentavos, &x.Disponivel, &x.Loja, &x.NomeLoja, &x.Descricao, &x.Referencia,
+		Scan(&id, &x.Slug, &x.Nome, &x.Marca, &x.Foto, &x.PrecoCentavos, &x.PrecoAntesCentavos, &x.PromocaoAte, &x.Disponivel, &x.Loja, &x.NomeLoja, &x.Descricao, &x.Referencia,
 			&x.Secao.Categoria, &x.Secao.NomeCategoria, &x.Secao.Sub, &x.Secao.Nome, &x.Caracteristicas, &x.Variacoes, &x.Fotos, &x.Tags)
 	switch {
 	case err == nil:

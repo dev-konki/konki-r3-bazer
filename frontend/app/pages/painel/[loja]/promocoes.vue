@@ -1,88 +1,92 @@
 <script setup lang="ts">
-import { emDias } from '~/mocks/dados'
-
 definePageMeta({ layout: 'painel' })
 useHead({ title: 'Promoções' })
-const loja = useLojaDoPainel()
-const { produtosDaLoja, valeNoProduto, entraNaPromocao, descreverAlcance, limite, emUso, semVaga } = useDados()
-const { registrar } = useAcoes()
+const { acesso, pode } = useAcesso()
 const { avisar } = useAviso()
-const comPreco = computed(() => produtosDaLoja(loja.id).filter(p => p.precoCentavos !== null))
-const incluidos = (r: Promocao) => comPreco.value.filter(p => entraNaPromocao(r, p))
-/** Estariam na promoção, mas o cadastro do produto não permite. */
-const deFora = (r: Promocao) => comPreco.value.filter(p => valeNoProduto(r, p) && !p.aceitaPromocao).map(p => p.nome).join(', ')
+const api = useApi()
+const caminho = `/lojas/${acesso.value!.id}/promocoes`
+const { data, error, refresh } = await useFetch<PromocoesDaLoja>(`/api${caminho}`, { immediate: pode('descontos.gerenciar') })
+const situacoes = { noAr: 'No ar', agendada: 'Agendada', pausada: 'Pausada', encerrada: 'Encerrada' }
 
-const vazia = (): Promocao => ({ id: '', nome: '', desconto: { tipo: 'percentual', quanto: 0 }, alcance: 'loja', categorias: [], subcategorias: [], produtos: [], inicio: emDias(0), fim: emDias(15), ativa: true })
-const form = ref(vazia())
 const aberta = ref(false)
-function abrir(r?: Promocao) {
-  form.value = r ? { ...r, desconto: { ...r.desconto }, categorias: [...r.categorias], subcategorias: [...r.subcategorias], produtos: [...r.produtos] } : vazia()
+const atual = ref<PromocaoGerida>()
+function abrir(r?: PromocaoGerida) {
+  atual.value = r
   aberta.value = true
 }
-const erro = computed(() => {
-  const { desconto: d } = form.value
-  if (d.quanto <= 0) return 'Informe o desconto.'
-  if (d.tipo === 'percentual' && d.quanto > 99) return 'O desconto vai até 99%.'
-  if (!incluidos(form.value).length) return form.value.alcance === 'loja' ? 'Nenhum produto com preço aceita promoções.' : 'Escolha pelo menos um produto ou categoria com produtos que aceitam promoções.'
-  const zerado = incluidos(form.value).find(p => comDesconto(p.precoCentavos!, d) <= 0)
-  return zerado ? `O desconto é maior que o preço de ${zerado.nome}.` : ''
-})
-function salvar() {
-  const atual = loja.promocoes.find(r => r.id === form.value.id)
-  if (semVaga(loja, 'promocoes', form.value, atual)) return avisar('Limite de promoções do plano atingido')
-  if (atual) Object.assign(atual, form.value)
-  else loja.promocoes.push({ ...form.value, id: novoId('pr') })
-  registrar(atual ? 'Editou a promoção' : 'Criou a promoção', form.value.nome, { lojaId: loja.id, para: descreverDesconto(form.value.desconto) })
+async function salva() {
   aberta.value = false
   avisar('Promoção salva')
+  await refresh()
 }
-function excluir(r: Promocao) {
-  loja.promocoes = loja.promocoes.filter(x => x.id !== r.id)
-  registrar('Excluiu a promoção', r.nome, { lojaId: loja.id })
-  avisar('Promoção excluída. Os preços voltaram ao normal.')
+
+const ocupado = ref(false)
+async function enviar(r: PromocaoGerida, method: 'PATCH' | 'DELETE', aviso: string, body?: object) {
+  ocupado.value = true
+  if (await api(`${caminho}/${r.id}`, { method, body }) !== undefined) avisar(aviso)
+  await refresh()
+  ocupado.value = false
 }
+const excluindo = ref<PromocaoGerida>()
+const confirmar = computed({ get: () => !!excluindo.value, set: (v) => { if (!v) excluindo.value = undefined } })
+async function excluir() {
+  const r = excluindo.value!
+  excluindo.value = undefined
+  await enviar(r, 'DELETE', 'Promoção excluída')
+}
+/** Quem ficou de fora e por quê. */
+const deFora = (r: PromocaoGerida) => [
+  r.naoAceitam && `${contar(r.naoAceitam, 'não aceita', 'não aceitam')} promoções`,
+  r.semPreco && `${contar(r.semPreco, 'está', 'estão')} sem preço ou com preço menor que o desconto`,
+].filter(Boolean).join(', e ')
 </script>
 
 <template>
   <div>
     <div class="flex flex-wrap items-center justify-between gap-4">
       <h1 class="text-3xl">Promoções</h1>
-      <button class="botao" :disabled="emUso(loja, 'promocoes') >= limite(loja, 'promocoes')" @click="abrir()">Criar promoção</button>
+      <button v-if="data?.limite" class="botao" :disabled="data.emUso >= data.limite" @click="abrir()">Criar promoção</button>
     </div>
     <p class="mt-1 text-nevoa">O preço muda na vitrine durante o período e volta sozinho no fim. Se duas valerem para o mesmo produto, fica o menor preço.</p>
-    <MedidorUso rotulo="Promoções no plano, sem contar as encerradas" :usado="emUso(loja, 'promocoes')" :limite="limite(loja, 'promocoes')" class="cartao mt-6 p-5" />
-    <ul class="mt-4 space-y-4">
-      <li v-for="r in loja.promocoes" :key="r.id" class="cartao p-5">
-        <div class="flex items-start justify-between gap-4">
-          <div>
-            <h2 class="text-xl">{{ r.nome }}</h2>
-            <p>{{ descreverDesconto(r.desconto) }} · {{ descreverAlcance(r) }}</p>
-            <p class="mt-1 text-sm text-nevoa">{{ situacaoPeriodo(r) }} · {{ formatarData(r.inicio) }} a {{ formatarData(r.fim) }}</p>
+    <p v-if="error" role="alert" class="cartao mt-6 p-8">Não deu para carregar as promoções. <button class="min-h-11 text-anil underline underline-offset-4" @click="refresh()">Tentar de novo</button></p>
+    <template v-else-if="data">
+      <MedidorUso v-if="data.limite" rotulo="Promoções no plano, sem contar as encerradas" :usado="data.emUso" :limite="data.limite" class="cartao mt-6 p-5" />
+      <p v-else class="mt-6 rounded-md bg-etiqueta px-4 py-3">
+        {{ data.limite === null ? 'A loja está sem licença.' : 'O plano da loja não inclui promoções.' }}
+        <template v-if="data.promocoes.length"> As que existem ficam guardadas, mas não mudam os preços.</template> Para ter promoções, fale com a plataforma.
+      </p>
+      <ul class="mt-4 space-y-4">
+        <li v-for="r in data.promocoes" :key="r.id" class="cartao p-5">
+          <div class="flex items-start justify-between gap-4">
+            <div class="min-w-0">
+              <h2 class="text-xl break-words">{{ r.nome }}</h2>
+              <p>{{ descreverDesconto(r) }} · {{ r.alcance === 'loja' ? 'Loja toda' : r.alcance === 'produtos' ? 'Produtos específicos' : r.onde.join(', ') || 'As categorias escolhidas não existem mais' }}</p>
+              <p class="mt-1 text-sm text-nevoa">{{ situacoes[r.situacao] }} · {{ formatarData(r.inicio) }} a {{ formatarData(r.fim) }}</p>
+            </div>
+            <Interruptor v-if="r.situacao !== 'encerrada'" :model-value="r.ativa" :disabled="ocupado" :rotulo="`Promoção ${r.nome} ligada`" @update:model-value="enviar(r, 'PATCH', $event ? 'Promoção ligada' : 'Promoção pausada', { ativa: $event })" />
           </div>
-          <Interruptor v-model="r.ativa" :rotulo="`Promoção ${r.nome} ativa`" />
-        </div>
-        <ul v-if="r.alcance !== 'loja'" class="mt-4 divide-y divide-linha border-y border-linha">
-          <li v-for="p in incluidos(r)" :key="p.id" class="flex flex-wrap justify-between gap-x-4 py-2">
-            <span>{{ p.nome }}<span v-if="!p.publicado" class="text-sm text-nevoa"> (fora da vitrine)</span></span>
-            <span class="tabular-nums"><s class="text-nevoa">{{ formatarPreco(p.precoCentavos!) }}</s> {{ formatarPreco(comDesconto(p.precoCentavos!, r.desconto)) }}</span>
-          </li>
-        </ul>
-        <p v-if="deFora(r)" class="mt-3 text-sm text-nevoa">Não aceitam promoções e ficam de fora: {{ deFora(r) }}.</p>
-        <div class="mt-4 flex flex-wrap gap-3">
-          <button class="botao-leve" :aria-label="`Editar ${r.nome}`" @click="abrir(r)">Editar</button>
-          <button class="botao-leve text-alerta" :aria-label="`Excluir ${r.nome}`" @click="excluir(r)">Excluir</button>
-        </div>
-      </li>
-    </ul>
-    <p v-if="!loja.promocoes.length" class="cartao mt-4 p-8 text-nevoa">Nenhuma promoção ainda.</p>
-    <Janela v-model="aberta" :titulo="form.id ? 'Editar promoção' : 'Criar promoção'">
-      <form class="mt-4 grid grid-cols-2 gap-4" @submit.prevent="salvar">
-        <label class="col-span-2 font-medium">Nome <input v-model="form.nome" required maxlength="60" class="campo mt-1"></label>
-        <CamposDesconto v-model="form" :produtos="comPreco.filter(p => p.aceitaPromocao || form.produtos.includes(p.id))" />
-        <p v-if="deFora(form)" class="col-span-2 text-sm text-nevoa">Não aceitam promoções e ficam de fora: {{ deFora(form) }}.</p>
-        <p v-if="erro" class="col-span-2 text-sm text-nevoa">{{ erro }}</p>
-        <button class="botao justify-self-start" :disabled="!!erro">Salvar</button>
-      </form>
+          <ul v-if="r.alcance === 'produtos'" class="mt-4 max-h-72 divide-y divide-linha overflow-y-auto border-y border-linha">
+            <li v-for="p in r.escolhidos" :key="p.id" class="flex flex-wrap justify-between gap-x-4 py-2">
+              <span class="min-w-0 break-words">{{ p.nome }}<span v-if="!p.publicado" class="text-sm text-nevoa"> (fora da vitrine)</span></span>
+              <span v-if="p.precoNaPromocao !== null" class="tabular-nums"><s class="text-nevoa">{{ formatarPreco(p.precoCentavos!) }}</s> {{ formatarPreco(p.precoNaPromocao) }}</span>
+              <span v-else class="text-sm text-nevoa">Fica de fora</span>
+            </li>
+          </ul>
+          <p class="mt-3 text-sm text-nevoa">{{ contar(r.entram, 'produto entra', 'produtos entram') }}, contando os que estão fora da vitrine.<template v-if="deFora(r)"> Ficam de fora: {{ deFora(r) }}.</template></p>
+          <div class="mt-4 flex flex-wrap gap-3">
+            <button class="botao-leve" :disabled="ocupado" :aria-label="`Editar ${r.nome}`" @click="abrir(r)">Editar</button>
+            <button class="botao-leve text-alerta" :disabled="ocupado" :aria-label="`Excluir ${r.nome}`" @click="excluindo = r">Excluir</button>
+          </div>
+        </li>
+      </ul>
+      <p v-if="data.limite && !data.promocoes.length" class="cartao mt-4 p-8 text-nevoa">Nenhuma promoção ainda.</p>
+    </template>
+    <Janela v-model="aberta" :titulo="atual ? 'Editar promoção' : 'Criar promoção'">
+      <FormPromocao :caminho="caminho" :promocao="atual" @salva="salva" />
+    </Janela>
+    <Janela v-model="confirmar" titulo="Excluir promoção">
+      <p class="mt-3">A promoção {{ excluindo?.nome }} some do painel{{ excluindo?.situacao === 'noAr' ? ', e os preços voltam ao normal agora' : '' }}.</p>
+      <button class="botao mt-5" @click="excluir">Excluir</button>
     </Janela>
   </div>
 </template>

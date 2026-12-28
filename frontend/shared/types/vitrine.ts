@@ -29,7 +29,11 @@ export interface CartaoPublico {
   nome: string
   marca: string
   foto: string
+  /** Já com a promoção. */
   precoCentavos: number | null
+  /** Só em promoção: o preço de antes e o último dia. */
+  precoAntesCentavos: number | null
+  promocaoAte: string | null
   disponivel: boolean
   /** Slug da loja. */
   loja: string

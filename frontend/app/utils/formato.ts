@@ -31,6 +31,11 @@ export function haDias(n: number) {
   return n === 0 ? 'hoje' : `há ${contar(n, 'dia', 'dias')}`
 }
 
+/** Data de hoje, como 2026-12-31, no fuso da plataforma. */
+export function hojeNoBrasil() {
+  return new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' })
+}
+
 /** "2026-12-24" vira "24/12/2026". */
 export function formatarData(iso: string) {
   return iso.split('-').reverse().join('/')

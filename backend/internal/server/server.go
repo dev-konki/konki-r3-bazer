@@ -18,6 +18,7 @@ import (
 	"konkilojaslocais/backend/internal/licencas"
 	"konkilojaslocais/backend/internal/planos"
 	"konkilojaslocais/backend/internal/produtos"
+	"konkilojaslocais/backend/internal/promocoes"
 	"konkilojaslocais/backend/internal/registros"
 	"konkilojaslocais/backend/internal/vitrine"
 )
@@ -47,6 +48,7 @@ type Servidor struct {
 	Imagens       *imagens.Imagens
 	Produtos      *produtos.Produtos
 	Vitrine       *vitrine.Vitrine
+	Promocoes     *promocoes.Promocoes
 	Avisos        *avisos.Avisos
 	Clientes      *clientes.Clientes
 	Configuracoes *configuracoes.Configuracoes
@@ -158,6 +160,16 @@ func (s *Servidor) Rotas() http.Handler {
 	mux.HandleFunc("POST /lojas/{loja}/produtos/{id}/fotos", s.naLoja(contas.EditarProdutos, s.enviarFoto))
 	mux.HandleFunc("PUT /lojas/{loja}/produtos/{id}/fotos", s.naLoja(contas.EditarProdutos, s.arrumarFotos))
 	mux.HandleFunc("DELETE /lojas/{loja}/produtos/{id}/fotos/{foto}", s.naLoja(contas.EditarProdutos, s.tirarFoto))
+	promocoes := func(metodo, resto string, fn comLoja) {
+		mux.HandleFunc(metodo+" /lojas/{loja}/promocoes"+resto, s.naLoja(contas.GerenciarDescontos, fn))
+	}
+	promocoes("GET", "", s.listarPromocoes)
+	promocoes("GET", "/categorias", s.categoriasParaPromocao)
+	promocoes("GET", "/produtos", s.produtosParaPromocao)
+	promocoes("POST", "", s.criarPromocao)
+	promocoes("PUT", "/{id}", s.mudarPromocao)
+	promocoes("PATCH", "/{id}", s.ligarPromocao)
+	promocoes("DELETE", "/{id}", s.excluirPromocao)
 	return mux
 }
 

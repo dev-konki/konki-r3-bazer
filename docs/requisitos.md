@@ -173,12 +173,16 @@
 - **Quem usa:** loja
 - **O que faz:** dá desconto, em porcentagem ou reais, na loja toda, em categorias ou em produtos escolhidos, durante um período.
 - **Regras:**
-  - A vitrine mostra o preço antigo e o novo, e a busca filtra e ordena pelo preço com desconto.
+  - A vitrine mostra o preço antigo e o novo, e até quando vale. A busca filtra e ordena pelo preço com desconto, e pode mostrar só o que está em promoção.
+  - O período inclui o primeiro e o último dia, e dura até um ano. A promoção começa e termina sozinha, e pode ser pausada.
   - Se duas promoções valerem para o mesmo produto, fica o menor preço. Elas não se somam.
   - Por categoria, a loja escolhe categorias inteiras ou só algumas subcategorias. Produtos que entrarem depois também valem.
   - No cadastro, a loja indica se o produto aceita promoções. Quando não aceita, fica fora de todas, inclusive as da loja toda.
-  - Produto sem preço não entra em promoção.
-  - A disponibilidade e a quantidade dependem do plano. As encerradas não contam.
+  - Produto sem preço não entra em promoção. Também fica de fora aquele em que o desconto não deixaria preço nenhum.
+  - Quem esconde os preços não mostra o desconto, e os filtros da busca não o revelam.
+  - Cada plano tem um limite de promoções ao mesmo tempo. Agendadas e pausadas contam; encerradas, não. Zero quer dizer que o plano não inclui promoções.
+  - Diminuir o limite não tira as que existem, só impede novas. Se o plano deixa de incluir promoções, elas ficam guardadas, mas param de mudar os preços.
+  - Criar e mudar promoções exige uma permissão própria, a mesma dos cupons.
 
 ### Cupons de desconto
 
@@ -198,17 +202,17 @@
 ### Planos
 
 - **Quem usa:** plataforma
-- **O que faz:** cadastra os planos, com nome, preço, período de cobrança (mês, trimestre ou ano) e limites de produtos publicados e de usuários.
+- **O que faz:** cadastra os planos, com nome, preço, período de cobrança (mês, trimestre ou ano) e limites de produtos publicados, de usuários e de promoções.
 - **Regras:**
   - O limite de usuários não conta o dono.
   - Um plano não é excluído, só desativado: deixa de ser oferecido, mas continua valendo para quem já o tem.
-  - Mudar um limite vale na hora para as lojas que já têm o plano. Diminuir não apaga nada, só impede novos produtos e usuários.
+  - Mudar um limite vale na hora para as lojas que já têm o plano. Diminuir não apaga nada, só impede novos produtos, usuários e promoções.
   - Mudar o preço ou o período não afeta quem já contratou: a loja mantém o valor contratado até a renovação.
 
 ### Licenças
 
 - **Quem usa:** plataforma
-- **O que faz:** contrata, renova e ajusta o plano de cada loja. O plano define quantos produtos publicados e usuários ela pode ter; na segunda versão, também campanhas, promoções e cupons.
+- **O que faz:** contrata, renova e ajusta o plano de cada loja. O plano define quantos produtos publicados e usuários ela pode ter; também quantas promoções e, mais adiante, campanhas e cupons.
 - **Regras:**
   - A primeira licença começa hoje ou em uma data de até um ano à frente. A duração é o período de cobrança do plano.
   - A renovação usa o preço atual do plano e começa no dia seguinte ao fim da licença, mesmo se feita na tolerância. Depois da tolerância, começa hoje.
@@ -252,4 +256,4 @@
 10. A plataforma analisa os produtos antes de publicar? _No protótipo, vem desligado._
 11. As lojas poderão ter categorias personalizadas? Hoje a regra diz que só a plataforma as define.
 12. Como a página inicial vai destacar as melhores lojas e os melhores produtos? _Será trabalhada de outra forma. Até lá, o protótipo mantém os destaques escolhidos pela plataforma._
-13. Quantas campanhas, promoções e cupons cada plano permite? _Os números do protótipo são exemplos._
+13. Quantas campanhas, promoções e cupons cada plano permite? _As promoções já têm um limite por plano, ajustável em `/admin/planos`. Faltam os números de verdade, e os limites de campanhas e cupons._

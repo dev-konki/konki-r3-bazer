@@ -29,6 +29,7 @@ import (
 	"konkilojaslocais/backend/internal/licencas"
 	"konkilojaslocais/backend/internal/planos"
 	"konkilojaslocais/backend/internal/produtos"
+	"konkilojaslocais/backend/internal/promocoes"
 	"konkilojaslocais/backend/internal/registros"
 	"konkilojaslocais/backend/internal/regras"
 	"konkilojaslocais/backend/internal/termos"
@@ -159,18 +160,24 @@ func novoCenario(t *testing.T) *cenario {
 	c := &correio{}
 	a := &armazem{arquivos: map[string][]byte{}}
 	p := novoProvedor()
-	s := &Servidor{DB: db, Clientes: clientes.Novos(db, p, orgClientes), Contas: contas.Novas(db), Catalogo: catalogo.Novo(db), Planos: planos.Novos(db), Empresas: empresas.Novas(db), Licencas: licencas.Novas(db), Imagens: imagens.Novas(a), Produtos: produtos.Novos(db), Vitrine: vitrine.Nova(db), Avisos: avisos.Novos(db), Configuracoes: configuracoes.Novas(db), Registros: registros.Novos(db), Tokens: tokenComOID{}, Convidador: c, Excluidor: p, ChaveDoSite: chaveDoSite}
+	s := &Servidor{DB: db, Clientes: clientes.Novos(db, p, orgClientes), Contas: contas.Novas(db), Catalogo: catalogo.Novo(db), Planos: planos.Novos(db), Empresas: empresas.Novas(db), Licencas: licencas.Novas(db), Imagens: imagens.Novas(a), Produtos: produtos.Novos(db), Vitrine: vitrine.Nova(db), Promocoes: promocoes.Novas(db), Avisos: avisos.Novos(db), Configuracoes: configuracoes.Novas(db), Registros: registros.Novos(db), Tokens: tokenComOID{}, Convidador: c, Excluidor: p, ChaveDoSite: chaveDoSite}
 	return &cenario{t, db, s.Rotas(), c, a, p, s}
 }
 
-func (c *cenario) pedir(quem, metodo, caminho, corpo string, quer int) map[string]any {
-	c.t.Helper()
+// tentar devolve a resposta sem conferir nada.
+func (c *cenario) tentar(quem, metodo, caminho, corpo string) *httptest.ResponseRecorder {
 	req := httptest.NewRequest(metodo, caminho, strings.NewReader(corpo))
 	if quem != "" {
 		req.Header.Set("Authorization", "Bearer "+quem)
 	}
 	rec := httptest.NewRecorder()
 	c.api.ServeHTTP(rec, req)
+	return rec
+}
+
+func (c *cenario) pedir(quem, metodo, caminho, corpo string, quer int) map[string]any {
+	c.t.Helper()
+	rec := c.tentar(quem, metodo, caminho, corpo)
 	if rec.Code != quer {
 		c.t.Errorf("%s %s = %d, esperado %d: %s", metodo, caminho, rec.Code, quer, rec.Body)
 	}

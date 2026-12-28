@@ -20,7 +20,8 @@ type Uso struct {
 	// Ativa, exibida e com licença vigente ou em tolerância.
 	NaVitrine  bool     `json:"naVitrine"`
 	Publicados int      `json:"publicados"`
-	Usuarios   int      `json:"usuarios"` // sem contar o dono
+	Usuarios   int      `json:"usuarios"`  // sem contar o dono
+	Promocoes  int      `json:"promocoes"` // sem contar as encerradas
 	Atual      *Licenca `json:"atual"`
 	Proxima    *Licenca `json:"proxima"`
 }
@@ -31,14 +32,15 @@ func (s *Licencas) Usos(ctx context.Context, lojas []string) ([]Uso, error) {
 		SELECT l.id, l.slug, l.nome, l.cor, COALESCE(l.logo, ''), l.ativa, l.exibir,
 			EXISTS (SELECT 1 FROM lojas_visiveis v WHERE v.id = l.id),
 			(SELECT count(*) FROM produtos p WHERE p.loja_id = l.id AND p.publicado_ate >= `+database.Hoje+`),
-			(SELECT count(*) FROM loja_usuarios lu WHERE lu.loja_id = l.id)
+			(SELECT count(*) FROM loja_usuarios lu WHERE lu.loja_id = l.id),
+			(SELECT count(*) FROM promocoes r WHERE r.loja_id = l.id AND r.fim >= `+database.Hoje+`)
 		FROM lojas l WHERE l.id = ANY($1::text[]::uuid[])
 		ORDER BY lower(l.nome), l.id`, lojas)
 	if err != nil {
 		return nil, err
 	}
 	usos, err := pgx.CollectRows(linhas, func(l pgx.CollectableRow) (x Uso, err error) {
-		return x, l.Scan(&x.ID, &x.Slug, &x.Nome, &x.Cor, &x.Logo, &x.Ativa, &x.Exibir, &x.NaVitrine, &x.Publicados, &x.Usuarios)
+		return x, l.Scan(&x.ID, &x.Slug, &x.Nome, &x.Cor, &x.Logo, &x.Ativa, &x.Exibir, &x.NaVitrine, &x.Publicados, &x.Usuarios, &x.Promocoes)
 	})
 	if err != nil {
 		return nil, err

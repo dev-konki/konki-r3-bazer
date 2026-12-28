@@ -49,6 +49,7 @@ function escolher(i: number, opcao: string) {
         <p v-if="produto.marca" class="text-nevoa">{{ produto.marca }}</p>
         <h1 class="text-3xl break-words sm:text-4xl">{{ produto.nome }}</h1>
         <EtiquetaPreco :centavos="produto.precoCentavos" class="mt-4 text-xl!" />
+        <PrecoPromocao :produto="produto" com-prazo class="mt-2" />
         <p v-if="!produto.disponivel" class="mt-3 font-medium text-alerta">Indisponível no momento. Pergunte à loja quando volta.</p>
         <p v-if="produto.descricao" class="mt-5 max-w-prose break-words whitespace-pre-line">{{ produto.descricao }}</p>
         <dl v-if="produto.variacoes.length" class="mt-6 space-y-4">

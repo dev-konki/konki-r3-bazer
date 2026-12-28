@@ -10,6 +10,7 @@ const noAr = computed(() => props.loja.atual?.situacao === 'vigente' || props.lo
     <div v-if="loja.atual && noAr" class="grid gap-5 sm:grid-cols-2">
       <MedidorUso rotulo="Produtos publicados" :usado="loja.publicados" :limite="loja.atual.limiteProdutos" />
       <MedidorUso rotulo="Usuários da equipe" :usado="loja.usuarios" :limite="loja.atual.limiteUsuarios" />
+      <MedidorUso v-if="loja.atual.limitePromocoes" rotulo="Promoções, sem contar as encerradas" :usado="loja.promocoes" :limite="loja.atual.limitePromocoes" />
     </div>
   </div>
 </template>

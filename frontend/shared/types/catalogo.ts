@@ -105,6 +105,8 @@ export interface PlanoGerido {
   limiteProdutos: number
   /** Sem contar o dono. */
   limiteUsuarios: number
+  /** Sem contar as encerradas. Zero: o plano não inclui promoções. */
+  limitePromocoes: number
   precoCentavos: number
   periodoMeses: 1 | 3 | 12
   ativo: boolean
@@ -124,6 +126,7 @@ export interface LicencaGerida {
   diasTolerancia: number
   limiteProdutos: number
   limiteUsuarios: number
+  limitePromocoes: number
   /** Até o fim. Negativo depois dele. */
   diasRestantes: number
   situacao: 'futura' | 'vigente' | 'tolerancia' | 'encerrada'
@@ -150,6 +153,8 @@ export interface UsoDaLoja {
   publicados: number
   /** Sem contar o dono. */
   usuarios: number
+  /** Sem contar as encerradas. */
+  promocoes: number
   atual: LicencaEmUso | null
   proxima: LicencaEmUso | null
 }
@@ -422,6 +427,8 @@ export interface CamposProduto {
   /** Nulo quando a loja prefere informar o preço no contato. */
   precoCentavos: number | null
   disponivel: boolean
+  /** Falso deixa o produto fora de toda promoção. */
+  aceitaPromocao: boolean
   tags: string[]
   caracteristicas: { nome: string, valor: string }[]
   variacoes: Variacao[]

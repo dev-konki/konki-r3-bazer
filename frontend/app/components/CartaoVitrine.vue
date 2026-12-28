@@ -15,6 +15,7 @@ defineProps<{ produto: CartaoPublico, mostrarLoja?: boolean }>()
       </div>
       <p class="mt-3 font-medium break-words underline-offset-4 group-hover:underline">{{ produto.nome }}</p>
       <p v-if="produto.marca || mostrarLoja" class="text-sm break-words text-nevoa">{{ [produto.marca, mostrarLoja && produto.nomeLoja].filter(Boolean).join(' · ') }}</p>
+      <PrecoPromocao :produto="produto" class="text-sm" />
       <p v-if="!produto.disponivel" class="text-sm font-medium text-alerta">Indisponível</p>
     </NuxtLink>
     <BotaoFavorito tipo="produtos" :chave="`${produto.loja}/${produto.slug}`" :nome="produto.nome" class="absolute top-2 right-2" />

@@ -27,8 +27,10 @@ type Campos struct {
 	Referencia     string `json:"referencia"`
 	SubcategoriaID string `json:"subcategoriaId"`
 	// Nulo quando a loja prefere informar o preço no contato.
-	PrecoCentavos   *int64           `json:"precoCentavos"`
-	Disponivel      bool             `json:"disponivel"`
+	PrecoCentavos *int64 `json:"precoCentavos"`
+	Disponivel    bool   `json:"disponivel"`
+	// Falso deixa o produto fora de toda promoção.
+	AceitaPromocao  bool             `json:"aceitaPromocao"`
 	Tags            []string         `json:"tags"`
 	Caracteristicas []Caracteristica `json:"caracteristicas"`
 	Variacoes       []Variacao       `json:"variacoes"`

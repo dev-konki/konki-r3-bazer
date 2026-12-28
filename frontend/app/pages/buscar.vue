@@ -1,6 +1,6 @@
 <script setup lang="ts">
 const rota = useRoute('buscar')
-const chaves = ['q', 'loja', 'categoria', 'sub', 'bairro', 'tag', 'min', 'max'] as const
+const chaves = ['q', 'loja', 'categoria', 'sub', 'bairro', 'tag', 'min', 'max', 'promocao', 'ordem'] as const
 type Chave = typeof chaves[number]
 const f = computed(() => Object.fromEntries(chaves.map((c) => {
   const v = rota.query[c]
@@ -30,7 +30,7 @@ const seletores = computed(() => [
   { chave: 'bairro', nome: 'Bairro', todos: 'Todos', opcoes: opcoes.value?.bairros ?? [] },
   { chave: 'tag', nome: 'Tag', todos: 'Todas', opcoes: opcoes.value?.tags ?? [] },
 ] as const)
-const quantos = computed(() => chaves.filter(c => c !== 'q' && f.value[c]).length)
+const quantos = computed(() => chaves.filter(c => c !== 'q' && c !== 'ordem' && f.value[c]).length)
 const filtrosAbertos = ref(false)
 const lojaEscolhida = computed(() => opcoes.value?.lojas.find(l => l.valor === f.value.loja)?.nome)
 const titulo = computed(() => lojaEscolhida.value ? `Produtos de ${lojaEscolhida.value}` : 'Produtos')
@@ -68,6 +68,9 @@ useHead({ title: titulo })
             </div>
             <p v-if="f.min || f.max" class="mt-1 font-normal text-nevoa">Peças sem preço na página ficam de fora.</p>
           </fieldset>
+          <label class="flex min-h-11 items-center gap-3 text-sm font-medium">
+            <input type="checkbox" class="size-4 accent-anil" :checked="f.promocao === '1'" @change="filtrar({ promocao: ($event.target as HTMLInputElement).checked ? '1' : undefined })"> Só em promoção
+          </label>
           <label v-for="s in seletores" :key="s.chave" class="text-sm font-medium">{{ s.nome }}
             <select class="campo mt-1" :value="f[s.chave]" @change="filtrar({ [s.chave]: valor($event) })">
               <option value="">{{ s.todos }}</option>
@@ -83,6 +86,13 @@ useHead({ title: titulo })
           <div class="flex min-h-11 flex-wrap items-center gap-x-6">
             <p aria-live="polite">{{ contar(lista.total, 'produto', 'produtos') }}</p>
             <NuxtLink v-if="quantos || f.q" to="/buscar" class="flex min-h-11 items-center text-anil underline underline-offset-4">Limpar busca</NuxtLink>
+            <label class="ml-auto flex items-center gap-2 text-sm">Ordem
+              <select class="campo" :value="f.ordem" @change="filtrar({ ordem: valor($event) })">
+                <option value="">Mais recentes</option>
+                <option value="menor-preco">Menor preço</option>
+                <option value="maior-preco">Maior preço</option>
+              </select>
+            </label>
           </div>
           <div v-if="lista.produtos.length" class="mt-4 grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3">
             <CartaoVitrine v-for="p in lista.produtos" :key="`${p.loja}/${p.slug}`" :produto="p" mostrar-loja />

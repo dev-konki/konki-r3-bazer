@@ -28,10 +28,12 @@ usuarios ──< empresas ──< lojas ──< licencas >── planos
 | `loja_usuarios` | Equipe de cada loja | cargo livre, lista de permissões e bloqueio |
 | `aceites_dos_termos` | Qual versão dos termos cada pessoa aceitou, e quando | de um usuário ou de um cliente; some com a conta |
 | `auditoria` | Quem alterou o quê | apagada depois de 2 anos; gravada na mesma transação da alteração; o id de quem excluiu a conta permanece, sem levar a ninguém; sai junto com a empresa excluída |
-| `planos` | Tipos de licença | limites de produtos e de usuários, preço e período de cobrança (1, 3 ou 12 meses) |
+| `planos` | Tipos de licença | limites de produtos, de usuários e de promoções (zero: não inclui), preço e período de cobrança (1, 3 ou 12 meses) |
 | `licencas` | Plano contratado por uma loja | preço e período contratados, início, fim e dias de tolerância; períodos não se sobrepõem |
 | `categorias`, `subcategorias` | Classificação da plataforma | o produto aponta só para a subcategoria |
 | `produtos` | Produtos da loja | `variacoes`, `caracteristicas` e as chaves das `tags` ficam no próprio produto; `publicado_ate` é o último dia na vitrine, então o prazo encerra sozinho |
+| `promocoes` | Descontos da loja por um período | porcentagem ou centavos; `alcance` diz se vale na loja toda, em categorias ou em produtos; nada é gravado no preço do produto |
+| `promocao_categorias`, `promocao_subcategorias`, `promocao_produtos` | O que cada promoção alcança | só a tabela do alcance escolhido é usada |
 | `configuracoes` | Regras ajustadas pela plataforma | uma linha só: a cidade atendida e os dias na vitrine |
 | `avisos_por_email` | O que cada pessoa já recebeu por e-mail | loja, pessoa e chave do aviso; impede repetir |
 | `clientes` | Quem usa o site como cliente | nome, e-mail, bloqueio e último acesso; separada de `usuarios` |
@@ -43,9 +45,11 @@ usuarios ──< empresas ──< lojas ──< licencas >── planos
 
 A view `lojas_visiveis` traz as lojas ativas, exibidas e com licença vigente ou em tolerância. Toda consulta do cliente deve partir dela.
 
+A view `precos_em_promocao` traz o preço de hoje de cada produto em promoção, já com o menor quando há mais de uma. O prazo encerra sozinho, pela data. Quem a usa ainda precisa respeitar os preços escondidos pela loja.
+
 ## Regras que ficam na API
 
-- Limites de produtos publicados e de usuários, verificados na mesma transação da alteração.
+- Limites de produtos publicados, de usuários e de promoções, verificados na mesma transação da alteração.
 - Permissões da equipe e acesso do dono às lojas da empresa.
 - Tags gravadas em minúsculas e sem repetição, mesmo com outra grafia.
 

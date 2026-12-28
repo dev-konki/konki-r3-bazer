@@ -7,7 +7,7 @@ declare const process: { env: Record<string, string | undefined> }
 const prototipo = process.env.PROTOTIPO === 'true'
 const telasDePrototipo = [
   'campanhas/[id]',
-  ...['banners', 'campanhas', 'colecoes', 'cupons', 'estatisticas', 'imagens', 'importar', 'promocoes', 'suporte'].map(t => `painel/[loja]/${t}`),
+  ...['banners', 'campanhas', 'colecoes', 'cupons', 'estatisticas', 'imagens', 'importar', 'suporte'].map(t => `painel/[loja]/${t}`),
   ...['auditoria', 'campanhas', 'descontos', 'funcionalidades', 'moderacao', 'produtos', 'relatorios', 'resumo', 'suporte', 'usuarios'].map(t => `admin/${t}`),
 ].map(t => `/pages/${t}.vue`)
 

@@ -14,16 +14,17 @@ import (
 )
 
 const (
-	EditarLoja       = "loja.editar"
-	GerenciarEquipe  = "equipe.gerenciar"
-	EditarProdutos   = "produtos.editar"
-	PublicarProdutos = "produtos.publicar"
+	EditarLoja         = "loja.editar"
+	GerenciarEquipe    = "equipe.gerenciar"
+	EditarProdutos     = "produtos.editar"
+	PublicarProdutos   = "produtos.publicar"
+	GerenciarDescontos = "descontos.gerenciar"
 )
 
 // Permissoes possíveis. Também estão na restrição de loja_usuarios.
 var Permissoes = []string{
 	EditarProdutos, PublicarProdutos, EditarLoja,
-	"descontos.gerenciar", GerenciarEquipe, "relatorios.ver",
+	GerenciarDescontos, GerenciarEquipe, "relatorios.ver",
 }
 
 type Acesso struct {

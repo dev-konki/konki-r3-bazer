@@ -16,7 +16,9 @@ type Filtro struct {
 	Categoria, Sub string // slugs
 	Bairro         string
 	Tag            string // chave
-	Min, Max       int64  // em centavos; zero é sem limite
+	Min, Max       int64  // em centavos, já com a promoção; zero é sem limite
+	Promocao       bool   // só o que está em promoção
+	Ordem          string // "menor-preco", "maior-preco" ou vazia: os mais recentes
 	Pagina         int    // a partir de 1
 }
 
@@ -26,13 +28,18 @@ const (
 		JOIN lojas_visiveis l ON l.id = p.loja_id
 		JOIN subcategorias s ON s.id = p.subcategoria_id
 		JOIN categorias c ON c.id = s.categoria_id AND c.ativa
+		` + promocao + `
 		WHERE p.publicado_ate >= ` + hoje
 
 	// Nome, marca e referência já estão em p.busca, sem acento. Os slugs também não têm.
 	texto = `(p.busca || ' ' || replace(concat_ws(' ', array_to_string(p.tags, ' '), s.slug, c.slug, l.slug), '-', ' '))`
 
+	// O preço de hoje dos que estão em promoção, para juntar a cada produto.
+	promocao = `LEFT JOIN precos_em_promocao promo ON promo.produto_id = p.id`
+
 	// Quem esconde o preço ou o endereço não pode ser descoberto pelo filtro.
-	precoPublico  = `CASE WHEN NOT 'precos' = ANY (l.ocultos) THEN p.preco_centavos END`
+	precoPublico  = `CASE WHEN NOT 'precos' = ANY (l.ocultos) THEN COALESCE(promo.preco_centavos, p.preco_centavos) END`
+	emPromocao    = `(promo.produto_id IS NOT NULL AND NOT 'precos' = ANY (l.ocultos))`
 	bairroPublico = `CASE WHEN 'endereco' = ANY (l.ocultos) THEN '' ELSE l.bairro END`
 
 	cartaoDaLoja = `l.slug, l.nome, l.cor, COALESCE(l.logo, ''), l.descricao, l.segmento, ` + bairroPublico + `, COALESCE(n.produtos, 0)`
@@ -42,7 +49,8 @@ const (
 		AND ($2 = '' OR l.slug = $2) AND ($3 = '' OR c.slug = $3) AND ($4 = '' OR s.slug = $4)
 		AND ($5 = '' OR lower(` + bairroPublico + `) = lower($5))
 		AND ($6 = '' OR p.tags @> ARRAY[$6::text])
-		AND ($7::bigint = 0 OR ` + precoPublico + ` >= $7) AND ($8::bigint = 0 OR ` + precoPublico + ` <= $8)`
+		AND ($7::bigint = 0 OR ` + precoPublico + ` >= $7) AND ($8::bigint = 0 OR ` + precoPublico + ` <= $8)
+		AND (NOT $9::boolean OR ` + emPromocao + `)`
 )
 
 func (f Filtro) valores() []any {
@@ -51,17 +59,26 @@ func (f Filtro) valores() []any {
 	for _, t := range strings.FieldsFunc(slug.Criar(f.Texto), func(r rune) bool { return r == '-' }) {
 		termos = append(termos, "%"+t+"%")
 	}
-	return []any{termos, f.Loja, f.Categoria, f.Sub, strings.TrimSpace(f.Bairro), f.Tag, max(f.Min, 0), max(f.Max, 0)}
+	return []any{termos, f.Loja, f.Categoria, f.Sub, strings.TrimSpace(f.Bairro), f.Tag, max(f.Min, 0), max(f.Max, 0), f.Promocao}
 }
 
-// Buscar devolve uma página, dos publicados ou renovados mais recentemente aos mais antigos.
+// ordem deixa por último o que não mostra o preço.
+func (f Filtro) ordem() string {
+	sentido, ok := map[string]string{"menor-preco": "ASC", "maior-preco": "DESC"}[f.Ordem]
+	if !ok {
+		return recentes
+	}
+	return ` ORDER BY ` + precoPublico + ` ` + sentido + ` NULLS LAST, p.publicado_em DESC NULLS LAST, p.id DESC `
+}
+
+// Buscar devolve uma página, na ordem pedida.
 func (v *Vitrine) Buscar(ctx context.Context, f Filtro) (Lista, error) {
 	lista := Lista{PorPagina: porPagina, Produtos: []Cartao{}}
 	valores := f.valores()
 	if err := v.db.QueryRow(ctx, `SELECT count(*) `+origem+filtros, valores...).Scan(&lista.Total); err != nil {
 		return lista, err
 	}
-	linhas, err := v.db.Query(ctx, `SELECT `+cartao+origem+filtros+recentes+`LIMIT $9 OFFSET $10`,
+	linhas, err := v.db.Query(ctx, `SELECT `+cartao+origem+filtros+f.ordem()+`LIMIT $10 OFFSET $11`,
 		append(valores, porPagina, (min(max(f.Pagina, 1), 1_000_000)-1)*porPagina)...)
 	if err != nil {
 		return lista, err

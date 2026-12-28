@@ -27,6 +27,7 @@ const form = reactive({
   categoriaId: categorias.value?.find(c => c.subcategorias.some(s => s.id === o?.subcategoriaId))?.id ?? '',
   subcategoriaId: o?.subcategoriaId ?? '',
   disponivel: o?.disponivel ?? true,
+  aceitaPromocao: o?.aceitaPromocao ?? true,
   tags: o?.tags.join(', ') ?? '',
   caracteristicas: (o?.caracteristicas ?? []).map(c => ({ ...c })),
   variacoes: (o?.variacoes ?? []).map(v => ({ nome: v.nome, valores: v.valores.join(', ') })),
@@ -114,7 +115,10 @@ async function salvar(publicar: boolean) {
           <input id="preco" v-model="form.preco" inputmode="decimal" maxlength="15" class="campo mt-1" placeholder="89,90" aria-describedby="ajuda-preco" :aria-invalid="!!erroPreco">
           <span id="ajuda-preco" class="mt-1 block text-sm font-normal" :class="erroPreco ? 'text-alerta' : 'text-nevoa'">{{ erroPreco || 'Deixe vazio para mostrar "Consulte"' }}</span>
         </label>
-        <label class="flex items-center gap-3 self-start sm:pt-9"><input v-model="form.disponivel" type="checkbox" class="size-4 accent-anil"> Disponível na loja</label>
+        <div class="self-start sm:pt-7">
+          <label class="flex min-h-11 items-center gap-3"><input v-model="form.disponivel" type="checkbox" class="size-4 accent-anil"> Disponível na loja</label>
+          <label class="flex min-h-11 items-center gap-3"><input v-model="form.aceitaPromocao" type="checkbox" class="size-4 accent-anil"> Aceita promoções</label>
+        </div>
         <label class="font-medium sm:col-span-2">Descrição (opcional) <textarea v-model="form.descricao" rows="4" maxlength="5000" class="campo mt-1" /></label>
         <div class="sm:col-span-2">
           <label class="font-medium">Tags (opcional)

@@ -9,10 +9,10 @@ Os painéis pedem login. As contas de teste estão em [contas-de-teste.md](conta
 | Endereço | Tela |
 |---|---|
 | `/` | Início: busca, categorias com produtos, novidades (no máximo duas por loja) e lojas. Campanhas, destaques, coleções e mais vistos ficam para a segunda versão |
-| `/buscar` | Busca por nome, marca, referência e tags, com filtros de categoria, preço, loja, bairro e tag |
+| `/buscar` | Busca por nome, marca, referência e tags, com filtros de categoria, preço, promoção, loja, bairro e tag, e ordem por data ou preço |
 | `/lojas` | Lojas por nome, segmento e bairro |
-| `/lojas/[loja]` | Página da loja: capa, fotos, contatos e produtos, com filtro por subcategoria. Banners, promoções, cupons, coleções e avaliações voltam na segunda versão |
-| `/lojas/[loja]/[produto]` | Fotos, variações, características, contatos e compartilhar. Se o produto saiu da vitrine, avisa e leva à loja |
+| `/lojas/[loja]` | Página da loja: capa, fotos, contatos e produtos, com filtro por subcategoria. Banners, cupons, coleções e avaliações voltam na segunda versão |
+| `/lojas/[loja]/[produto]` | Fotos, preço com a promoção, variações, características, contatos e compartilhar. Se o produto saiu da vitrine, avisa e leva à loja |
 | `/campanhas/[id]` | _(protótipo)_ Produtos de uma campanha do site ou de uma loja |
 | `/favoritos` | Produtos e lojas salvos, com o que saiu da vitrine à parte. Exige entrar como cliente |
 | `/entrar` | Escolha entre entrar como cliente ou como lojista. O login, o cadastro e a recuperação de senha ficam no Zitadel |
@@ -34,7 +34,7 @@ Os painéis pedem login. As contas de teste estão em [contas-de-teste.md](conta
 | `/painel/[loja]/dados` | Logotipo, fotos, identificação, contatos e localização da loja |
 | `/painel/[loja]/banners` | _(protótipo)_ Banners e lançamentos |
 | `/painel/[loja]/campanhas` | _(protótipo)_ Campanhas próprias da loja, e indicação de produtos para as campanhas do site |
-| `/painel/[loja]/promocoes` | _(protótipo)_ Promoções por período, na loja toda, por categoria ou em produtos escolhidos |
+| `/painel/[loja]/promocoes` | Promoções por período, na loja toda, por categoria ou em produtos escolhidos |
 | `/painel/[loja]/cupons` | _(protótipo)_ Conferência e registro de uso; criação de cupons e adesão aos da plataforma, para quem tem permissão |
 | `/painel/[loja]/publicacao` | Se a loja aparece e o que o cliente vê dela |
 | `/painel/[loja]/estatisticas` | _(protótipo)_ Visitas, cliques e compartilhamentos |
