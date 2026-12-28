@@ -20,7 +20,7 @@ export function secoesDaLoja(slug: string): GrupoSecoes[] {
     ] },
     { nome: 'Vitrine', itens: [
       { nome: 'Dados da loja', para: `${b}/dados`, permissao: 'loja.editar', pronta: true },
-      { nome: 'Banners', para: `${b}/banners`, permissao: 'loja.editar', recurso: 'banners' },
+      { nome: 'Banners', para: `${b}/banners`, permissao: 'loja.editar', pronta: true },
       { nome: 'Campanhas', para: `${b}/campanhas`, permissao: 'produtos.publicar', pronta: true },
       { nome: 'Promoções', para: `${b}/promocoes`, permissao: 'descontos.gerenciar', pronta: true },
       { nome: 'Cupons', para: `${b}/cupons`, pronta: true },

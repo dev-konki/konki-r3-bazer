@@ -44,6 +44,7 @@ type PaginaDaLoja struct {
 	Secoes    []Secao   `json:"secoes"`
 	Cupons    []Cupom   `json:"cupons"`
 	Campanhas []Faixa   `json:"campanhas"`
+	Banners   []Banner  `json:"banners"`
 	Colecoes  []Colecao `json:"colecoes"`
 }
 
@@ -58,6 +59,7 @@ type Cartao struct {
 	PrecoAntesCentavos *int64  `json:"precoAntesCentavos"`
 	PromocaoAte        *string `json:"promocaoAte"`
 	Disponivel         bool    `json:"disponivel"`
+	Lancamento         bool    `json:"lancamento"`
 	Loja               string  `json:"loja"` // slug
 	NomeLoja           string  `json:"nomeLoja"`
 }
@@ -116,7 +118,7 @@ const (
 
 	cartao = `p.slug, p.nome, p.marca, ` + primeiraFoto + `,
 		` + precoPublico + `, CASE WHEN ` + emPromocao + ` THEN p.preco_centavos END, CASE WHEN ` + emPromocao + ` THEN promo.fim::text END,
-		p.disponivel, l.slug, l.nome`
+		p.disponivel, p.lancamento, l.slug, l.nome`
 
 	recentes = ` ORDER BY p.publicado_em DESC NULLS LAST, p.id DESC `
 )
@@ -150,6 +152,9 @@ func (v *Vitrine) Loja(ctx context.Context, slug string) (p PaginaDaLoja, err er
 	if p.Campanhas, err = v.faixas(ctx, id, ""); err != nil {
 		return p, err
 	}
+	if p.Banners, err = v.banners(ctx, id); err != nil {
+		return p, err
+	}
 	if p.Colecoes, err = v.colecoesDaLoja(ctx, id); err != nil {
 		return p, err
 	}
@@ -180,7 +185,7 @@ func (v *Vitrine) Produto(ctx context.Context, slugLoja, slugProduto string) (p 
 				FROM produto_imagens i WHERE i.produto_id = p.id), '[]'),
 			ARRAY(SELECT jsonb_build_object('valor', t.chave, 'nome', t.nome) FROM unnest(p.tags) WITH ORDINALITY u (chave, n) JOIN tags t USING (chave) ORDER BY n), `+aceitaCupom+
 		origem+` AND p.loja_id = $1 AND p.slug = $2`, loja, slugProduto).
-		Scan(&id, &x.Slug, &x.Nome, &x.Marca, &x.Foto, &x.PrecoCentavos, &x.PrecoAntesCentavos, &x.PromocaoAte, &x.Disponivel, &x.Loja, &x.NomeLoja, &x.Descricao, &x.Referencia,
+		Scan(&id, &x.Slug, &x.Nome, &x.Marca, &x.Foto, &x.PrecoCentavos, &x.PrecoAntesCentavos, &x.PromocaoAte, &x.Disponivel, &x.Lancamento, &x.Loja, &x.NomeLoja, &x.Descricao, &x.Referencia,
 			&x.Secao.Categoria, &x.Secao.NomeCategoria, &x.Secao.Sub, &x.Secao.Nome, &x.Caracteristicas, &x.Variacoes, &x.Fotos, &x.Tags, &x.AceitaCupom)
 	switch {
 	case err == nil:

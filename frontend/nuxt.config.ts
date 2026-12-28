@@ -6,7 +6,7 @@ declare const process: { env: Record<string, string | undefined> }
 /** As telas que ainda são protótipo só existem com PROTOTIPO=true. Sem isso, nem elas nem os dados fictícios vão para o navegador. */
 const prototipo = process.env.PROTOTIPO === 'true'
 const telasDePrototipo = [
-  ...['banners', 'estatisticas', 'imagens', 'importar', 'suporte'].map(t => `painel/[loja]/${t}`),
+  ...['estatisticas', 'imagens', 'importar', 'suporte'].map(t => `painel/[loja]/${t}`),
   ...['auditoria', 'funcionalidades', 'moderacao', 'produtos', 'relatorios', 'resumo', 'suporte', 'usuarios'].map(t => `admin/${t}`),
 ].map(t => `/pages/${t}.vue`)
 

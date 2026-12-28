@@ -32,6 +32,7 @@ type Campos struct {
 	// Falso deixa o produto fora de toda promoção.
 	AceitaPromocao  bool             `json:"aceitaPromocao"`
 	AceitaCupom     bool             `json:"aceitaCupom"` // falso recusa todos, também os da plataforma
+	Lancamento      bool             `json:"lancamento"`  // mostra "Lançamento" no cartão, até a loja desmarcar
 	Tags            []string         `json:"tags"`
 	Caracteristicas []Caracteristica `json:"caracteristicas"`
 	Variacoes       []Variacao       `json:"variacoes"`

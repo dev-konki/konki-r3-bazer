@@ -11,6 +11,7 @@ defineProps<{ produto: CartaoPublico, mostrarLoja?: boolean }>()
           alt="" loading="lazy" class="aspect-4/5 w-full rounded-lg bg-linha object-cover"
         >
         <div v-else class="aspect-4/5 w-full rounded-lg bg-linha" />
+        <span v-if="produto.lancamento" class="absolute top-3 left-3 rounded bg-tinta px-2 py-1 text-sm font-medium text-white">Lançamento</span>
         <EtiquetaPreco :centavos="produto.precoCentavos" class="absolute bottom-3 left-3" />
       </div>
       <p class="mt-3 font-medium break-words underline-offset-4 group-hover:underline">{{ produto.nome }}</p>

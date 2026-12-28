@@ -23,7 +23,7 @@ export interface SecaoPublica {
   nome: string
   produtos: number
 }
-export interface PaginaDaLoja { loja: LojaPublica, secoes: SecaoPublica[], cupons: CupomPublico[], campanhas: FaixaPublica[], colecoes: ColecaoPublica[] }
+export interface PaginaDaLoja { loja: LojaPublica, secoes: SecaoPublica[], cupons: CupomPublico[], banners: BannerPublico[], campanhas: FaixaPublica[], colecoes: ColecaoPublica[] }
 export interface CupomPublico extends Pick<CamposCupom, 'codigo' | 'tipo' | 'quanto' | 'alcance' | 'minimoCentavos' | 'limitePorPessoa' | 'comPromocao' | 'fim'> { onde: string[] }
 /** Preço nulo se a loja o esconde ou se só o produto não chega à compra mínima. */
 export interface CupomNoProduto extends CupomPublico { precoCentavos: number | null }
@@ -38,6 +38,7 @@ export interface CartaoPublico {
   precoAntesCentavos: number | null
   promocaoAte: string | null
   disponivel: boolean
+  lancamento: boolean
   /** Slug da loja. */
   loja: string
   nomeLoja: string

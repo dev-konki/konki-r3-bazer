@@ -113,6 +113,8 @@ export interface PlanoGerido {
   limiteCampanhas: number
   /** Contando as escondidas. Zero: o plano não as inclui. */
   limiteColecoes: number
+  /** Contando os escondidos. Zero: o plano não os inclui. */
+  limiteBanners: number
   precoCentavos: number
   periodoMeses: 1 | 3 | 12
   ativo: boolean
@@ -138,6 +140,8 @@ export interface LicencaGerida {
   limiteCampanhas: number
   /** Contando as escondidas. Zero: o plano não as inclui. */
   limiteColecoes: number
+  /** Contando os escondidos. Zero: o plano não os inclui. */
+  limiteBanners: number
   /** Até o fim. Negativo depois dele. */
   diasRestantes: number
   situacao: 'futura' | 'vigente' | 'tolerancia' | 'encerrada'
@@ -172,6 +176,8 @@ export interface UsoDaLoja {
   campanhas: number
   /** Contando as escondidas. */
   colecoes: number
+  /** Contando os escondidos. */
+  banners: number
   atual: LicencaEmUso | null
   proxima: LicencaEmUso | null
 }
@@ -435,6 +441,8 @@ export interface CamposProduto {
   aceitaPromocao: boolean
   /** Falso recusa todo cupom, também os da plataforma. */
   aceitaCupom: boolean
+  /** Mostra "Lançamento" no cartão, até a loja desmarcar. */
+  lancamento: boolean
   tags: string[]
   caracteristicas: { nome: string, valor: string }[]
   variacoes: Variacao[]

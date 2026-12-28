@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"konkilojaslocais/backend/internal/avisos"
+	"konkilojaslocais/backend/internal/banners"
 	"konkilojaslocais/backend/internal/campanhas"
 	"konkilojaslocais/backend/internal/catalogo"
 	"konkilojaslocais/backend/internal/clientes"
@@ -56,6 +57,7 @@ type Servidor struct {
 	Descontos     *descontos.Descontos
 	Cupons        *cupons.Cupons
 	Campanhas     *campanhas.Campanhas
+	Banners       *banners.Banners
 	Colecoes      *colecoes.Colecoes
 	Avisos        *avisos.Avisos
 	Clientes      *clientes.Clientes
@@ -212,6 +214,17 @@ func (s *Servidor) Rotas() http.Handler {
 	colecoes("PUT", "/{id}", s.mudarColecao)
 	colecoes("PATCH", "/{id}", s.mostrarColecao)
 	colecoes("DELETE", "/{id}", s.excluirColecao)
+
+	banners := func(metodo, resto string, fn comLoja) {
+		mux.HandleFunc(metodo+" /lojas/{loja}/banners"+resto, s.naLoja(contas.EditarLoja, fn))
+	}
+	banners("GET", "", s.listarBanners)
+	banners("POST", "", s.criarBanner)
+	banners("PUT", "/{id}", s.mudarBanner)
+	banners("PATCH", "/{id}", s.mostrarBanner)
+	banners("DELETE", "/{id}", s.excluirBanner)
+	banners("PUT", "/{id}/imagem", s.enviarImagemDoBanner)
+	banners("DELETE", "/{id}/imagem", s.tirarImagemDoBanner)
 	return mux
 }
 

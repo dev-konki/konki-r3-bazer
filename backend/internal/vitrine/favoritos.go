@@ -59,9 +59,9 @@ func (v *Vitrine) Favoritos(ctx context.Context, cliente string) (r Favoritos, e
 		return r, err
 	}
 	r.Produtos, err = pgx.CollectRows(linhas, func(l pgx.CollectableRow) (x ProdutoFavorito, err error) {
-		err = l.Scan(&x.Slug, &x.Nome, &x.Marca, &x.Foto, &x.PrecoCentavos, &x.PrecoAntesCentavos, &x.PromocaoAte, &x.Disponivel, &x.Loja, &x.NomeLoja, &x.NaVitrine, &x.LojaNaVitrine)
+		err = l.Scan(&x.Slug, &x.Nome, &x.Marca, &x.Foto, &x.PrecoCentavos, &x.PrecoAntesCentavos, &x.PromocaoAte, &x.Disponivel, &x.Lancamento, &x.Loja, &x.NomeLoja, &x.NaVitrine, &x.LojaNaVitrine)
 		if !x.NaVitrine {
-			x.Marca, x.Foto, x.PrecoCentavos, x.PrecoAntesCentavos, x.PromocaoAte, x.Disponivel = "", "", nil, nil, nil, false
+			x.Marca, x.Foto, x.PrecoCentavos, x.PrecoAntesCentavos, x.PromocaoAte, x.Disponivel, x.Lancamento = "", "", nil, nil, nil, false, false
 		}
 		return x, err
 	})

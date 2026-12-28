@@ -77,7 +77,7 @@ A versão `v0.1.0` marca as etapas 1 a 6 prontas. Falta a publicação.
 - [ ] Preencher os dados da empresa nos textos e confirmar as propostas _(depende da empresa)_
 - [x] Textos em `/termos` e `/privacidade`, com os links do rodapé e o aviso de proposta inicial
 - [ ] Revisão dos textos por um advogado, logo antes de publicar. Depois, tirar o aviso de proposta inicial
-- [ ] Cadastrar os planos de verdade em `/admin/planos` _(definir tipos, limites, inclusive de promoções, cupons, campanhas e coleções, e preços)_
+- [ ] Cadastrar os planos de verdade em `/admin/planos` _(definir tipos, limites, inclusive de promoções, cupons, campanhas, coleções e banners, e preços)_
 - [ ] Informar a cidade atendida em `/admin/configuracoes`
 - [ ] _(espera a VPS)_ Hospedagem, HTTPS, segredos e servidor de e-mail da produção
 - [ ] Rodar `task identidade:limpar` todo dia em produção
@@ -93,8 +93,8 @@ A versão `v0.1.0` marca as etapas 1 a 6 prontas. Falta a publicação.
 - [x] Cupons da loja e da plataforma, com limite por plano e telefones apagados quando o cupom vence
 - [x] Campanhas da loja, com limite por plano, e do site, com participação livre
 - [x] Coleções da loja, com limite por plano
-- [ ] **Próxima atividade:** banners
-- [ ] Estatísticas da loja
+- [x] Banners da loja, com imagem e limite por plano, e marca de lançamento nos produtos
+- [ ] **Próxima atividade:** estatísticas da loja
 - [ ] Relatórios da plataforma
 - [ ] Moderação: denúncias e análise de produtos
 - [ ] Configurações da plataforma, além da cidade e do prazo na vitrine
@@ -115,4 +115,4 @@ Ainda não estão na divisão em versões:
 - [ ] Usuários da plataforma em `/admin/usuarios` (hoje administradores são convidados por `task identidade:admin`)
 - [ ] Funcionalidades por plano, com exceções por loja
 - [ ] Escolha do que aparece na página da loja
-- [ ] Produtos: ordem no catálogo, destaque, selo de lançamento, duplicar, mudar vários de uma vez e código (SKU) por variação
+- [ ] Produtos: ordem no catálogo, destaque, duplicar, mudar vários de uma vez e código (SKU) por variação

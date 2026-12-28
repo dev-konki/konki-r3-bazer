@@ -45,6 +45,7 @@ func (e *Empresas) Excluir(ctx context.Context, x contas.Excluidor, ator, id str
 		}
 		if r.Fotos, err = textos(`
 			SELECT arquivo FROM loja_imagens WHERE loja_id::text = ANY($1) UNION ALL
+			SELECT imagem FROM banners WHERE imagem IS NOT NULL AND loja_id::text = ANY($1) UNION ALL
 			SELECT i.arquivo FROM produto_imagens i JOIN produtos p ON p.id = i.produto_id WHERE p.loja_id::text = ANY($1)`, lojas); err != nil {
 			return err
 		}

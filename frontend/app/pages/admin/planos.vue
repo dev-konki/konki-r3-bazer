@@ -16,13 +16,13 @@ async function enviar(rota: string, method: 'POST' | 'PATCH', body: object) {
 }
 
 const aberta = ref(false)
-const vazio = { nome: '', limiteProdutos: 20, limiteUsuarios: 3, limitePromocoes: 0, limiteCupons: 0, limiteCampanhas: 0, limiteColecoes: 0, periodoMeses: 1 as PlanoGerido['periodoMeses'] }
+const vazio = { nome: '', limiteProdutos: 20, limiteUsuarios: 3, limitePromocoes: 0, limiteCupons: 0, limiteCampanhas: 0, limiteColecoes: 0, limiteBanners: 0, periodoMeses: 1 as PlanoGerido['periodoMeses'] }
 const atual = ref<PlanoGerido>()
 const form = ref({ ...vazio })
 const preco = ref('')
 function abrir(p?: PlanoGerido) {
   atual.value = p
-  form.value = p ? { nome: p.nome, limiteProdutos: p.limiteProdutos, limiteUsuarios: p.limiteUsuarios, limitePromocoes: p.limitePromocoes, limiteCupons: p.limiteCupons, limiteCampanhas: p.limiteCampanhas, limiteColecoes: p.limiteColecoes, periodoMeses: p.periodoMeses } : { ...vazio }
+  form.value = p ? { nome: p.nome, limiteProdutos: p.limiteProdutos, limiteUsuarios: p.limiteUsuarios, limitePromocoes: p.limitePromocoes, limiteCupons: p.limiteCupons, limiteCampanhas: p.limiteCampanhas, limiteColecoes: p.limiteColecoes, limiteBanners: p.limiteBanners, periodoMeses: p.periodoMeses } : { ...vazio }
   preco.value = p ? escreverPreco(p.precoCentavos) : ''
   aberta.value = true
 }
@@ -58,6 +58,7 @@ async function salvar() {
           <div><dt class="text-nevoa">Cupons ao mesmo tempo</dt><dd class="font-medium tabular-nums">{{ p.limiteCupons ? formatarNumero(p.limiteCupons) : 'Não inclui' }}</dd></div>
           <div><dt class="text-nevoa">Campanhas ao mesmo tempo</dt><dd class="font-medium tabular-nums">{{ p.limiteCampanhas ? formatarNumero(p.limiteCampanhas) : 'Não inclui' }}</dd></div>
           <div><dt class="text-nevoa">Coleções</dt><dd class="font-medium tabular-nums">{{ p.limiteColecoes ? formatarNumero(p.limiteColecoes) : 'Não inclui' }}</dd></div>
+          <div><dt class="text-nevoa">Banners</dt><dd class="font-medium tabular-nums">{{ p.limiteBanners ? formatarNumero(p.limiteBanners) : 'Não inclui' }}</dd></div>
         </dl>
         <button class="botao-leve mt-4" :disabled="ocupado" :aria-label="`Editar ${p.nome}`" @click="abrir(p)">Editar</button>
       </li>
@@ -73,8 +74,9 @@ async function salvar() {
         <label class="flex flex-col justify-end font-medium">Cupons ao mesmo tempo <input v-model.number="form.limiteCupons" type="number" min="0" max="1000" required class="campo mt-1" aria-describedby="ajuda-descontos"></label>
         <label class="flex flex-col justify-end font-medium">Campanhas ao mesmo tempo <input v-model.number="form.limiteCampanhas" type="number" min="0" max="1000" required class="campo mt-1" aria-describedby="ajuda-descontos"></label>
         <label class="flex flex-col justify-end font-medium">Coleções <input v-model.number="form.limiteColecoes" type="number" min="0" max="1000" required class="campo mt-1" aria-describedby="ajuda-descontos"></label>
-        <p id="ajuda-descontos" class="col-span-2 text-sm text-nevoa">Nos quatro últimos limites, o que está agendado, pausado ou escondido conta, e o que encerrou, não. Com zero, o plano não inclui. Sem cupons, a loja também não aceita os da plataforma. Participar das campanhas do site é livre.</p>
-        <p v-if="atual?.lojas" class="col-span-2 rounded-md bg-etiqueta px-4 py-3 text-sm">Os limites mudam na hora para {{ contar(atual.lojas, 'loja', 'lojas') }}. Diminuir não apaga nada, só impede novos. Com zero em um dos quatro últimos, os que existem param de valer. O preço novo só vale na renovação de cada uma.</p>
+        <label class="flex flex-col justify-end font-medium">Banners <input v-model.number="form.limiteBanners" type="number" min="0" max="20" required class="campo mt-1" aria-describedby="ajuda-descontos"></label>
+        <p id="ajuda-descontos" class="col-span-2 text-sm text-nevoa">Nos cinco últimos limites, o que está agendado, pausado ou escondido conta, e o que encerrou, não. Com zero, o plano não inclui. Sem cupons, a loja também não aceita os da plataforma. Participar das campanhas do site é livre.</p>
+        <p v-if="atual?.lojas" class="col-span-2 rounded-md bg-etiqueta px-4 py-3 text-sm">Os limites mudam na hora para {{ contar(atual.lojas, 'loja', 'lojas') }}. Diminuir não apaga nada, só impede novos. Com zero em um dos cinco últimos, os que existem param de valer. O preço novo só vale na renovação de cada uma.</p>
         <button class="botao justify-self-start" :disabled="ocupado">Salvar</button>
       </form>
     </Janela>

@@ -29,6 +29,7 @@ const form = reactive({
   disponivel: o?.disponivel ?? true,
   aceitaPromocao: o?.aceitaPromocao ?? true,
   aceitaCupom: o?.aceitaCupom ?? true,
+  lancamento: o?.lancamento ?? false,
   tags: o?.tags.join(', ') ?? '',
   caracteristicas: (o?.caracteristicas ?? []).map(c => ({ ...c })),
   variacoes: (o?.variacoes ?? []).map(v => ({ nome: v.nome, valores: v.valores.join(', ') })),
@@ -120,6 +121,7 @@ async function salvar(publicar: boolean) {
           <label class="flex min-h-11 items-center gap-3"><input v-model="form.disponivel" type="checkbox" class="size-4 accent-anil"> Disponível na loja</label>
           <label class="flex min-h-11 items-center gap-3"><input v-model="form.aceitaPromocao" type="checkbox" class="size-4 accent-anil"> Aceita promoções</label>
           <label class="flex min-h-11 items-center gap-3"><input v-model="form.aceitaCupom" type="checkbox" class="size-4 accent-anil"> Aceita cupons</label>
+          <label class="flex min-h-11 items-center gap-3"><input v-model="form.lancamento" type="checkbox" class="size-4 accent-anil"> Mostrar como lançamento</label>
         </div>
         <label class="font-medium sm:col-span-2">Descrição (opcional) <textarea v-model="form.descricao" rows="4" maxlength="5000" class="campo mt-1" /></label>
         <div class="sm:col-span-2">

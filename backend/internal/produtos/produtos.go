@@ -100,13 +100,13 @@ type consultavel interface {
 // ler devolve também se o produto já esteve na vitrine alguma vez.
 func ler(ctx context.Context, db consultavel, loja, id, trava string) (x Produto, jaPublicado bool, err error) {
 	err = db.QueryRow(ctx, `
-		SELECT p.id, p.slug, p.nome, p.descricao, p.marca, p.referencia, p.subcategoria_id, p.preco_centavos, p.disponivel, p.aceita_promocao, p.aceita_cupom,
+		SELECT p.id, p.slug, p.nome, p.descricao, p.marca, p.referencia, p.subcategoria_id, p.preco_centavos, p.disponivel, p.aceita_promocao, p.aceita_cupom, p.lancamento,
 			ARRAY(SELECT t.nome FROM unnest(p.tags) WITH ORDINALITY u (chave, n) JOIN tags t USING (chave) ORDER BY n),
 			p.caracteristicas, p.variacoes, `+naVitrine+`, `+restantes+`, `+vencendo+`, p.publicado_em IS NOT NULL,
 			COALESCE((SELECT jsonb_agg(jsonb_build_object('id', i.id, 'arquivo', i.arquivo, 'opcao', i.opcao) ORDER BY i.ordem, i.id)
 				FROM produto_imagens i WHERE i.produto_id = p.id), '[]')
 		FROM produtos p WHERE p.loja_id = $1 AND p.id::text = $2 `+trava, loja, id).
-		Scan(&x.ID, &x.Slug, &x.Nome, &x.Descricao, &x.Marca, &x.Referencia, &x.SubcategoriaID, &x.PrecoCentavos, &x.Disponivel, &x.AceitaPromocao, &x.AceitaCupom,
+		Scan(&x.ID, &x.Slug, &x.Nome, &x.Descricao, &x.Marca, &x.Referencia, &x.SubcategoriaID, &x.PrecoCentavos, &x.Disponivel, &x.AceitaPromocao, &x.AceitaCupom, &x.Lancamento,
 			&x.Tags, &x.Caracteristicas, &x.Variacoes, &x.Publicado, &x.DiasRestantes, &x.PodeRenovar, &jaPublicado, &x.Fotos)
 	return x, jaPublicado, err
 }
@@ -139,10 +139,10 @@ func (p *Produtos) Criar(ctx context.Context, ator, loja string, c Campos) (id s
 		}
 		if err := tx.QueryRow(ctx, `
 			INSERT INTO produtos (loja_id, slug, nome, descricao, marca, referencia, subcategoria_id, preco_centavos, disponivel,
-				tags, caracteristicas, variacoes, busca, aceita_promocao, aceita_cupom)
-			VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15) RETURNING id`,
+				tags, caracteristicas, variacoes, busca, aceita_promocao, aceita_cupom, lancamento)
+			VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16) RETURNING id`,
 			loja, endereco, c.Nome, c.Descricao, c.Marca, c.Referencia, c.SubcategoriaID, c.PrecoCentavos, c.Disponivel,
-			chaves, caracteristicas, variacoes, c.busca(), c.AceitaPromocao, c.AceitaCupom).Scan(&id); err != nil {
+			chaves, caracteristicas, variacoes, c.busca(), c.AceitaPromocao, c.AceitaCupom, c.Lancamento).Scan(&id); err != nil {
 			return err
 		}
 		return auditoria.Registrar(ctx, tx, auditoria.Registro{Usuario: ator, Loja: loja, Acao: "produto.criou", Alvo: id,
@@ -188,9 +188,9 @@ func (p *Produtos) Mudar(ctx context.Context, ator, loja, id string, c Campos) e
 		}
 		if _, err := tx.Exec(ctx, `
 			UPDATE produtos SET slug = $2, nome = $3, descricao = $4, marca = $5, referencia = $6, subcategoria_id = $7,
-				preco_centavos = $8, disponivel = $9, tags = $10, caracteristicas = $11, variacoes = $12, busca = $13, aceita_promocao = $14, aceita_cupom = $15
+				preco_centavos = $8, disponivel = $9, tags = $10, caracteristicas = $11, variacoes = $12, busca = $13, aceita_promocao = $14, aceita_cupom = $15, lancamento = $16
 			WHERE id = $1`, id, endereco, c.Nome, c.Descricao, c.Marca, c.Referencia, c.SubcategoriaID, c.PrecoCentavos,
-			c.Disponivel, chaves, caracteristicas, variacoes, c.busca(), c.AceitaPromocao, c.AceitaCupom); err != nil {
+			c.Disponivel, chaves, caracteristicas, variacoes, c.busca(), c.AceitaPromocao, c.AceitaCupom, c.Lancamento); err != nil {
 			return err
 		}
 		// A foto de uma opção que saiu passa a valer para todas.

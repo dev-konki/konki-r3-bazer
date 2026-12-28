@@ -11,7 +11,7 @@ Os painéis pedem login. As contas de teste estão em [contas-de-teste.md](conta
 | `/` | Início: busca, categorias com produtos, novidades (no máximo duas por loja), campanhas do site, coleções e lojas. Destaques e mais vistos ficam para a segunda versão |
 | `/buscar` | Busca por nome, marca, referência e tags, com filtros de categoria, preço, promoção, loja, bairro e tag, e ordem por data ou preço |
 | `/lojas` | Lojas por nome, segmento e bairro |
-| `/lojas/[loja]` | Página da loja: capa, fotos, contatos, campanhas, cupons públicos, coleções e produtos, com filtro por subcategoria. Banners e avaliações voltam na segunda versão |
+| `/lojas/[loja]` | Página da loja: capa, fotos, contatos, banners, campanhas, cupons públicos, coleções e produtos, com filtro por subcategoria. As avaliações voltam na segunda versão |
 | `/lojas/[loja]/[produto]` | Fotos, preço com a promoção, campo de cupom, variações, características, contatos e compartilhar. Se o produto saiu da vitrine, avisa e leva à loja |
 | `/campanhas/[campanha]` | Produtos de uma campanha do site |
 | `/lojas/[loja]/campanhas/[campanha]` | Produtos de uma campanha da loja |
@@ -34,7 +34,7 @@ Os painéis pedem login. As contas de teste estão em [contas-de-teste.md](conta
 | `/painel/[loja]/imagens` | _(protótipo)_ Imagens e armazenamento |
 | `/painel/[loja]/importar` | _(protótipo)_ Importação com conferência de erros, e exportação em CSV |
 | `/painel/[loja]/dados` | Logotipo, fotos, identificação, contatos e localização da loja |
-| `/painel/[loja]/banners` | _(protótipo)_ Banners e lançamentos |
+| `/painel/[loja]/banners` | Banners da loja: criar, editar, pôr imagem, esconder e excluir |
 | `/painel/[loja]/campanhas` | Campanhas próprias da loja, e indicação de produtos para as campanhas do site |
 | `/painel/[loja]/promocoes` | Promoções por período, na loja toda, por categoria ou em produtos escolhidos |
 | `/painel/[loja]/cupons` | Conferência e registro de uso; criação de cupons e adesão aos da plataforma, para quem tem permissão |
@@ -83,7 +83,7 @@ Os painéis pedem login. As contas de teste estão em [contas-de-teste.md](conta
 - Bloqueio de acesso e sessões em `/admin`
 - Envio de e-mails, fora convite e recuperação de senha
 - Exclusão automática dos telefones quando o cupom vence
-- Imagens dos banners e das campanhas
+- Imagens das campanhas
 - Importação de `.xlsx` (só CSV)
 - Categorias personalizadas por loja (existe só o limite)
 - Lojas e produtos novos não abrem por link direto, porque somem ao recarregar

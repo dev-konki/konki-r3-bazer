@@ -13,6 +13,7 @@ if (error.value || !data.value) {
 }
 const loja = computed(() => data.value!.loja)
 const cupons = computed(() => data.value!.cupons)
+const banners = computed(() => data.value!.banners)
 const colecoes = computed(() => data.value!.colecoes)
 const campanhas = computed(() => data.value!.campanhas)
 const secoes = computed(() => data.value!.secoes)
@@ -51,6 +52,9 @@ useSeoMeta({
       </div>
     </section>
     <div class="conteudo pt-8">
+      <div v-if="banners.length" class="mb-8 grid items-start gap-4" :class="banners.length > 1 && 'md:grid-cols-2'">
+        <BannerLoja v-for="(b, i) in banners" :key="i" :banner="b" />
+      </div>
       <ul v-if="loja.fotos.length > 1" class="mb-8 flex gap-3 overflow-x-auto" tabindex="0" aria-label="Fotos da loja">
         <li v-for="(f, i) in loja.fotos.slice(1)" :key="f" class="shrink-0"><img :src="urlImagem(f, 900)" :alt="`${loja.nome}, foto ${i + 2}`" loading="lazy" class="h-48 rounded-lg object-cover"></li>
       </ul>

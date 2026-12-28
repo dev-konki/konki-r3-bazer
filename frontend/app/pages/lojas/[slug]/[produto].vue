@@ -47,6 +47,7 @@ function escolher(i: number, opcao: string) {
         </ul>
       </div>
       <div class="min-w-0">
+        <p v-if="produto.lancamento" class="mb-3 w-fit rounded bg-tinta px-2 py-1 text-sm font-medium text-white">Lançamento</p>
         <p v-if="produto.marca" class="text-nevoa">{{ produto.marca }}</p>
         <h1 class="text-3xl break-words sm:text-4xl">{{ produto.nome }}</h1>
         <EtiquetaPreco :centavos="produto.precoCentavos" class="mt-4 text-xl!" />
