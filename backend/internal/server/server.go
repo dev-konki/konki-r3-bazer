@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"konkilojaslocais/backend/internal/avisos"
+	"konkilojaslocais/backend/internal/campanhas"
 	"konkilojaslocais/backend/internal/catalogo"
 	"konkilojaslocais/backend/internal/clientes"
 	"konkilojaslocais/backend/internal/configuracoes"
@@ -53,6 +54,7 @@ type Servidor struct {
 	Promocoes     *promocoes.Promocoes
 	Descontos     *descontos.Descontos
 	Cupons        *cupons.Cupons
+	Campanhas     *campanhas.Campanhas
 	Avisos        *avisos.Avisos
 	Clientes      *clientes.Clientes
 	Configuracoes *configuracoes.Configuracoes
@@ -76,6 +78,8 @@ func (s *Servidor) Rotas() http.Handler {
 	mux.HandleFunc("GET /vitrine/lojas/{loja}/produtos", publica(s.produtosNaVitrine))
 	mux.HandleFunc("GET /vitrine/lojas/{loja}/produtos/{produto}", publica(s.produtoNaVitrine))
 	mux.HandleFunc("GET /vitrine/lojas/{loja}/produtos/{produto}/cupom", publica(s.cupomNaVitrine))
+	mux.HandleFunc("GET /vitrine/lojas/{loja}/campanhas/{campanha}", publica(s.campanhaNaVitrine))
+	mux.HandleFunc("GET /vitrine/campanhas/{campanha}", publica(s.campanhaNaVitrine))
 
 	mux.HandleFunc("POST /cliente/entrada", s.comToken(s.entrarComoCliente))
 	mux.HandleFunc("GET /cliente", s.doCliente(s.verCliente))
@@ -182,10 +186,19 @@ func (s *Servidor) Rotas() http.Handler {
 	mux.HandleFunc("PUT /lojas/{loja}/cupons/{id}/resposta", s.naLoja(contas.GerenciarDescontos, s.responderCupom))
 	mux.HandleFunc("GET /admin/cupons", s.naPlataforma(s.cuponsDaPlataforma))
 	mux.HandleFunc("GET /admin/descontos", s.naPlataforma(s.descontosDasLojas))
-	s.cuponsNasRotas(mux, "POST", "", s.criarCupom)
-	s.cuponsNasRotas(mux, "PUT", "/{id}", s.mudarCupom)
-	s.cuponsNasRotas(mux, "PATCH", "/{id}", s.ligarCupom)
-	s.cuponsNasRotas(mux, "DELETE", "/{id}", s.excluirCupom)
+	s.nasDuas(mux, "POST", "/cupons", contas.GerenciarDescontos, s.criarCupom)
+	s.nasDuas(mux, "PUT", "/cupons/{id}", contas.GerenciarDescontos, s.mudarCupom)
+	s.nasDuas(mux, "PATCH", "/cupons/{id}", contas.GerenciarDescontos, s.ligarCupom)
+	s.nasDuas(mux, "DELETE", "/cupons/{id}", contas.GerenciarDescontos, s.excluirCupom)
+
+	mux.HandleFunc("GET /lojas/{loja}/campanhas", s.naLoja(contas.PublicarProdutos, s.listarCampanhas))
+	mux.HandleFunc("GET /lojas/{loja}/campanhas/produtos", s.naLoja(contas.PublicarProdutos, s.produtosParaDesconto))
+	mux.HandleFunc("PUT /lojas/{loja}/campanhas/{id}/produtos", s.naLoja(contas.PublicarProdutos, s.indicarProdutos))
+	mux.HandleFunc("GET /admin/campanhas", s.naPlataforma(s.consultarCampanhas))
+	s.nasDuas(mux, "POST", "/campanhas", contas.PublicarProdutos, s.criarCampanha)
+	s.nasDuas(mux, "PUT", "/campanhas/{id}", contas.PublicarProdutos, s.mudarCampanha)
+	s.nasDuas(mux, "PATCH", "/campanhas/{id}", contas.PublicarProdutos, s.ligarCampanha)
+	s.nasDuas(mux, "DELETE", "/campanhas/{id}", contas.PublicarProdutos, s.excluirCampanha)
 	return mux
 }
 

@@ -79,12 +79,12 @@ func (s *Servidor) cuponsDaPlataforma(w http.ResponseWriter, r *http.Request, _ 
 // daLojaOuDaPlataforma liga a mesma função às duas rotas. Na da plataforma, a loja vai vazia.
 type daLojaOuDaPlataforma func(w http.ResponseWriter, r *http.Request, u contas.Usuario, loja string) error
 
-func (s *Servidor) cuponsNasRotas(mux *http.ServeMux, metodo, resto string, fn daLojaOuDaPlataforma) {
-	mux.HandleFunc(metodo+" /lojas/{loja}/cupons"+resto, s.naLoja(contas.GerenciarDescontos,
+func (s *Servidor) nasDuas(mux *http.ServeMux, metodo, caminho, permissao string, fn daLojaOuDaPlataforma) {
+	mux.HandleFunc(metodo+" /lojas/{loja}"+caminho, s.naLoja(permissao,
 		func(w http.ResponseWriter, r *http.Request, u contas.Usuario, l contas.Acesso) error {
 			return fn(w, r, u, l.ID)
 		}))
-	mux.HandleFunc(metodo+" /admin/cupons"+resto, s.naPlataforma(
+	mux.HandleFunc(metodo+" /admin"+caminho, s.naPlataforma(
 		func(w http.ResponseWriter, r *http.Request, u contas.Usuario) error { return fn(w, r, u, "") }))
 }
 

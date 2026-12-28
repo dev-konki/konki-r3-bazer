@@ -13,6 +13,7 @@ import (
 	"konkilojaslocais/backend/internal/auditoria"
 	"konkilojaslocais/backend/internal/autenticacao"
 	"konkilojaslocais/backend/internal/avisos"
+	"konkilojaslocais/backend/internal/campanhas"
 	"konkilojaslocais/backend/internal/catalogo"
 	"konkilojaslocais/backend/internal/clientes"
 	"konkilojaslocais/backend/internal/config"
@@ -96,6 +97,7 @@ func run() error {
 		Promocoes:     promocoes.Novas(db),
 		Descontos:     descontos.Novos(db),
 		Cupons:        cupons.Novos(db),
+		Campanhas:     campanhas.Novas(db),
 		Avisos:        avisos.Novos(db),
 		Configuracoes: configuracoes.Novas(db),
 		Registros:     registros.Novos(db),

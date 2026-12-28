@@ -9,6 +9,7 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
+	"konkilojaslocais/backend/internal/campanhas"
 	"konkilojaslocais/backend/internal/contas"
 	"konkilojaslocais/backend/internal/cupons"
 	"konkilojaslocais/backend/internal/licencas"
@@ -27,14 +28,15 @@ type Aviso struct {
 }
 
 type Avisos struct {
-	db       *pgxpool.Pool
-	licencas *licencas.Licencas
-	produtos *produtos.Produtos
-	cupons   *cupons.Cupons
+	db        *pgxpool.Pool
+	licencas  *licencas.Licencas
+	produtos  *produtos.Produtos
+	cupons    *cupons.Cupons
+	campanhas *campanhas.Campanhas
 }
 
 func Novos(db *pgxpool.Pool) *Avisos {
-	return &Avisos{db, licencas.Novas(db), produtos.Novos(db), cupons.Novos(db)}
+	return &Avisos{db, licencas.Novas(db), produtos.Novos(db), cupons.Novos(db), campanhas.Novas(db)}
 }
 
 // Ver devolve os avisos de agora que cabem à pessoa.
@@ -94,6 +96,13 @@ func (a *Avisos) daLoja(ctx context.Context, loja string) (r []Aviso, err error)
 		for _, x := range novos {
 			r = append(r, doCupom(x))
 		}
+	}
+	abertas, err := a.campanhas.SemResposta(ctx, loja)
+	if err != nil {
+		return nil, err
+	}
+	for _, x := range abertas {
+		r = append(r, daCampanha(x))
 	}
 	return r, nil
 }
@@ -158,6 +167,12 @@ func doCupom(c cupons.SemResposta) Aviso {
 	return Aviso{Tipo: "cupom", Titulo: "Cupom da plataforma: " + c.Codigo, Caminho: "cupons", permissao: contas.GerenciarDescontos,
 		chave: fmt.Sprintf("cupom:%s:%d", c.ID, c.CondicoesEm.UnixMilli()),
 		Texto: fmt.Sprintf("%s de desconto, até %s. Diga se a sua loja aceita. Quem paga o desconto é a loja.", desconto, somar(c.Fim, 0))}
+}
+
+func daCampanha(c campanhas.SemResposta) Aviso {
+	return Aviso{Tipo: "campanha", Titulo: "Campanha do site: " + c.Titulo, Caminho: "campanhas", permissao: contas.PublicarProdutos, chave: "campanha:" + c.ID,
+		Texto: fmt.Sprintf("De %s a %s. Para participar, indique até %s da sua loja. É grátis e não ocupa o limite do plano.",
+			somar(c.Inicio, 0), somar(c.Fim, 0), contar(c.MaximoPorLoja, "produto", "produtos"))}
 }
 
 const nomesNoAviso = 5

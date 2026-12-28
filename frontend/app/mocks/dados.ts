@@ -11,7 +11,6 @@ export interface Dados {
   produtos: Produto[]
   avaliacoes: Avaliacao[]
   denuncias: Denuncia[]
-  campanhas: CampanhaSite[]
   auditoria: Registro[]
   notificacoes: Notificacao[]
   chamados: Chamado[]
@@ -212,10 +211,6 @@ export const dadosIniciais: Dados = {
   denuncias: [
     { id: 'd1', tipo: 'produto', alvoId: 'p10', motivo: 'Preço diferente na loja', texto: 'Na loja estava mais caro.', quando: 'há 1 dia', situacao: 'aberta' },
     { id: 'd2', tipo: 'loja', alvoId: 'primeiro-passo', motivo: 'Endereço ou contato errado', texto: 'O número da rua mudou.', quando: 'há 3 dias', situacao: 'aberta' },
-  ],
-  campanhas: [
-    { id: 'festas', titulo: 'Roupa para as festas', texto: 'Peças das lojas da região para o fim de ano.', espaco: 'inicio-topo', inicio: emDias(-10), fim: emDias(20), ativa: true, maximoPorLoja: 4, produtos: ['p5', 'p1', 'p15', 'p16'] },
-    { id: 'algodao', titulo: 'Tudo em algodão', texto: 'Camisetas, camisas e shorts para o dia a dia.', espaco: 'inicio-meio', inicio: emDias(-5), fim: emDias(40), ativa: true, maximoPorLoja: 3, produtos: ['p7', 'p13', 'p15'] },
   ],
   auditoria: [
     { id: 'r1', quando: 'há 2 dias', quem: 'Rita Campos', acao: 'Cadastrou a loja', alvo: 'Brisa', lojaId: 'brisa' },

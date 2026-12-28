@@ -58,7 +58,7 @@ Ao receber fotos, geramos uma cópia nova e não guardamos a original. Isso desc
 | Criar a conta, permitir o login e guardar os favoritos | Cadastro, senha, acesso e favoritos | Execução de contrato (V) |
 | Enviar e-mails da conta: confirmação, convite e recuperação de senha | Nome e e-mail | Execução de contrato (V) |
 | Oferecer o painel às lojas e definir o que cada pessoa pode fazer | Cadastro e trabalho na loja | Execução de contrato (V) e legítimo interesse (IX) |
-| Avisar as lojas de prazos da licença e dos produtos e de cupons da plataforma | Nome, e-mail e avisos enviados | Execução de contrato (V) e legítimo interesse (IX) |
+| Avisar as lojas de prazos da licença e dos produtos e de cupons e campanhas da plataforma | Nome, e-mail e avisos enviados | Execução de contrato (V) e legítimo interesse (IX) |
 | Conferir o limite por pessoa de um cupom | Telefone | Legítimo interesse (IX), da loja que registra o uso |
 | Comprovar o aceite dos termos de uso | Versão aceita e data | Execução de contrato (V) e exercício de direitos (VI) |
 | Saber quem alterou o quê, resolver erros e disputas | Histórico | Legítimo interesse (IX) e exercício de direitos (VI) |

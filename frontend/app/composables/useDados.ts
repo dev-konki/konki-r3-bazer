@@ -22,51 +22,6 @@ export function useDados() {
   const lojaVisivel = (l: Loja) =>
     l.situacao === 'ativa' && l.exibir && !['vencida', 'suspensa'].includes(situacaoLicenca(l.licenca))
   const lojasVisiveis = computed(() => dados.value.lojas.filter(lojaVisivel))
-  const produtosVisiveis = computed(() => {
-    const ids = new Set(lojasVisiveis.value.map(l => l.id))
-    return dados.value.produtos
-      .filter(p => p.publicado && p.disponibilidade !== 'oculto' && p.moderacao === 'aprovado'
-        && ids.has(p.lojaId) && categoriaDe(p.subcategoriaId)?.ativa)
-      .sort((a, b) => a.ordem - b.ordem)
-  })
-  /** Preço que o cliente vê. Nulo vira "Consulte". */
-  const precoPublico = (p: Produto) => {
-    if (p.disponibilidade === 'consulta' || !loja(p.lojaId)?.publico.precos || p.precoCentavos === null) return null
-    const promocao = promocaoDe(p)
-    return promocao ? comDesconto(p.precoCentavos, promocao.desconto) : p.precoCentavos
-  }
-  function valeNoProduto(r: RegraDesconto, p: Produto) {
-    if (r.alcance === 'produtos') return r.produtos.includes(p.id)
-    return r.alcance === 'loja' || r.subcategorias.includes(p.subcategoriaId) || r.categorias.includes(categoriaDe(p.subcategoriaId)?.id ?? '')
-  }
-  /** A escolha do produto vale mais que a da promoção. */
-  const entraNaPromocao = (r: Promocao, p: Produto) => p.aceitaPromocao && p.precoCentavos !== null && valeNoProduto(r, p)
-  /** Promoção que vale agora para o produto. Havendo mais de uma, a de menor preço. */
-  function promocaoDe(p: Produto): Promocao | undefined {
-    const l = loja(p.lojaId)
-    const preco = p.precoCentavos
-    if (!l || preco === null || !temRecurso(l, 'promocoes')) return undefined
-    return l.promocoes
-      .filter(x => situacaoPeriodo(x) === 'No ar' && entraNaPromocao(x, p) && comDesconto(preco, x.desconto) > 0)
-      .sort((a, b) => comDesconto(preco, a.desconto) - comDesconto(preco, b.desconto))[0]
-  }
-  /** Preço antes da promoção. Nulo quando não há promoção à vista. */
-  const precoAntes = (p: Produto) => precoPublico(p) !== null && promocaoDe(p) ? p.precoCentavos : null
-  const ehNovidade = (p: Produto) => p.criadoHaDias <= dados.value.configuracoes.diasNovidade
-  const produtosDaCampanha = (c: Campanha) => produtosVisiveis.value.filter(p => c.produtos.includes(p.id))
-  /** Sem produto na vitrine, a campanha não aparece. */
-  const campanhaVisivel = (c: Campanha) => situacaoPeriodo(c) === 'No ar' && produtosDaCampanha(c).length > 0
-  /** Campanhas do site. */
-  const campanhasDe = (espaco: CampanhaSite['espaco']) =>
-    dados.value.campanhas.filter(c => c.espaco === espaco && campanhaVisivel(c))
-  /** Campanhas da própria loja. Aparecem só na página dela. */
-  const campanhasDaLoja = (l: Loja) => temRecurso(l, 'campanhas') ? l.campanhas.filter(campanhaVisivel) : []
-  const avaliacoesDe = (lojaId: string) => dados.value.avaliacoes.filter(a => a.lojaId === lojaId && a.visivel)
-  const nota = (lojaId: string) => {
-    const l = avaliacoesDe(lojaId)
-    return l.length ? l.reduce((s, a) => s + a.nota, 0) / l.length : null
-  }
-
   const produtosDaLoja = (lojaId: string) =>
     dados.value.produtos.filter(p => p.lojaId === lojaId).sort((a, b) => a.ordem - b.ordem)
 
@@ -78,11 +33,6 @@ export function useDados() {
     if (!estado || estado === 'desligado' || estado === 'descontinuado') return false
     return l.licenca.recursos[id] ?? (estado === 'ativo' && !!plano(l.licenca.planoId)?.recursos.includes(id))
   }
-  /** Campanhas, promoções e cupons próprios. Os encerrados não ocupam o limite. */
-  const emUso = (l: Loja, qual: 'campanhas' | 'promocoes' | 'cupons') => l[qual].filter(x => situacaoPeriodo(x) !== 'Encerrada').length
-  /** Criar, ou reabrir um encerrado, passaria do limite do plano? */
-  const semVaga = (l: Loja, qual: 'campanhas' | 'promocoes' | 'cupons', novo: { inicio: string, fim: string, ativa: boolean }, atual?: typeof novo) =>
-    (!atual || situacaoPeriodo(atual) === 'Encerrada') && situacaoPeriodo(novo) !== 'Encerrada' && emUso(l, qual) >= limite(l, qual)
   const armazenamentoMb = (lojaId: string) =>
     Math.round(produtosDaLoja(lojaId).flatMap(p => p.fotos).reduce((s, f) => s + f.tamanhoKb, 0) / 102.4) / 10
   const uso = (l: Loja) => ({
@@ -96,7 +46,7 @@ export function useDados() {
 
   return {
     dados, loja, produto, empresa, plano, categoriaDe, subcategoria, categoriasAtivas,
-    lojaVisivel, lojasVisiveis, produtosVisiveis, precoPublico, precoAntes, promocaoDe, ehNovidade, produtosDaCampanha, campanhasDe, campanhasDaLoja, avaliacoesDe, nota,
-    produtosDaLoja, limite, temRecurso, uso, emUso, semVaga,
+    lojaVisivel, lojasVisiveis,
+    produtosDaLoja, limite, temRecurso, uso,
   }
 }

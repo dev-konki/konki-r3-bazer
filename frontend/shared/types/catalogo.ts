@@ -109,6 +109,8 @@ export interface PlanoGerido {
   limitePromocoes: number
   /** Só os próprios contam. Zero: o plano não inclui cupons, nem os da plataforma. */
   limiteCupons: number
+  /** Só as próprias. Zero: o plano não as inclui. */
+  limiteCampanhas: number
   precoCentavos: number
   periodoMeses: 1 | 3 | 12
   ativo: boolean
@@ -130,6 +132,8 @@ export interface LicencaGerida {
   limiteUsuarios: number
   limitePromocoes: number
   limiteCupons: number
+  /** Só as próprias. Zero: o plano não as inclui. */
+  limiteCampanhas: number
   /** Até o fim. Negativo depois dele. */
   diasRestantes: number
   situacao: 'futura' | 'vigente' | 'tolerancia' | 'encerrada'
@@ -160,6 +164,8 @@ export interface UsoDaLoja {
   promocoes: number
   /** Só os próprios, sem contar os encerrados. */
   cupons: number
+  /** Só as próprias, sem contar as encerradas. */
+  campanhas: number
   atual: LicencaEmUso | null
   proxima: LicencaEmUso | null
 }
@@ -296,13 +302,6 @@ export interface Campanha {
   ativa: boolean
   /** Escolhidos sempre pelas lojas, nunca pela plataforma. */
   produtos: string[]
-}
-
-/** Campanha do site, lançada pela plataforma e aberta a todas as lojas. */
-export interface CampanhaSite extends Campanha {
-  espaco: 'inicio-topo' | 'inicio-meio' | 'busca'
-  /** Quantos produtos cada loja pode indicar. */
-  maximoPorLoja: number
 }
 
 export interface Desconto {

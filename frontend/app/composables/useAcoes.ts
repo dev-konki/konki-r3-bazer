@@ -64,7 +64,6 @@ export function useAcoes() {
   function excluirProduto(p: Produto) {
     dados.value.produtos = dados.value.produtos.filter(x => x.id !== p.id)
     for (const l of dados.value.lojas) for (const c of [...l.colecoes, ...l.campanhas, ...l.promocoes, ...l.cupons]) c.produtos = c.produtos.filter(id => id !== p.id)
-    for (const c of dados.value.campanhas) c.produtos = c.produtos.filter(id => id !== p.id)
     registrar('Excluiu o produto', p.nome, { lojaId: p.lojaId })
   }
 

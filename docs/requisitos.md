@@ -157,6 +157,9 @@
   - A plataforma define título, texto, espaço, período e o máximo de produtos por loja. Não escolhe os produtos.
   - A participação é opcional, e cada loja indica apenas os próprios produtos.
   - A indicação vale na hora, sem aprovação da plataforma.
+  - Aparece no topo ou no meio da página inicial, ou na busca, e tem página e link próprios. Sem nenhum produto na vitrine, não é anunciada.
+  - A loja é avisada de uma campanha nova, no painel e por e-mail, e pode dizer que não participa. Pode mudar de ideia enquanto a campanha durar.
+  - Diminuir o máximo por loja não tira produtos já indicados. Vale na próxima mudança de cada loja.
   - Indica quem tem a permissão de publicar produtos, seja o dono ou não.
 
 ### Campanhas da loja
@@ -166,7 +169,10 @@
 - **Regras:**
   - Não aparecem no restante do site.
   - Existem ao lado dos banners, que são avisos sem período nem produtos.
-  - A disponibilidade e a quantidade dependem do plano. Participar das campanhas do site é livre.
+  - A disponibilidade e a quantidade dependem do plano. Participar das campanhas do site é livre. Agendadas e pausadas contam; encerradas, não. Zero quer dizer que o plano não as inclui: as que existem ficam guardadas, mas não aparecem.
+  - Cria e muda quem tem a permissão de publicar produtos.
+  - Tem de 1 a 200 produtos. Os que estão fora da vitrine podem ser escolhidos, mas só aparecem quando publicados.
+  - O endereço da página acompanha o título até o começo da campanha. Depois não muda, para não quebrar links.
 
 ### Promoções
 
@@ -207,17 +213,17 @@
 ### Planos
 
 - **Quem usa:** plataforma
-- **O que faz:** cadastra os planos, com nome, preço, período de cobrança (mês, trimestre ou ano) e limites de produtos publicados, de usuários, de promoções e de cupons.
+- **O que faz:** cadastra os planos, com nome, preço, período de cobrança (mês, trimestre ou ano) e limites de produtos publicados, de usuários, de promoções, de cupons e de campanhas próprias.
 - **Regras:**
   - O limite de usuários não conta o dono.
   - Um plano não é excluído, só desativado: deixa de ser oferecido, mas continua valendo para quem já o tem.
-  - Mudar um limite vale na hora para as lojas que já têm o plano. Diminuir não apaga nada, só impede novos produtos, usuários, promoções e cupons.
+  - Mudar um limite vale na hora para as lojas que já têm o plano. Diminuir não apaga nada, só impede novos produtos, usuários, promoções, cupons e campanhas.
   - Mudar o preço ou o período não afeta quem já contratou: a loja mantém o valor contratado até a renovação.
 
 ### Licenças
 
 - **Quem usa:** plataforma
-- **O que faz:** contrata, renova e ajusta o plano de cada loja. O plano define quantos produtos publicados e usuários ela pode ter; também quantas promoções e cupons e, mais adiante, campanhas.
+- **O que faz:** contrata, renova e ajusta o plano de cada loja. O plano define quantos produtos publicados e usuários ela pode ter; também quantas promoções, cupons e campanhas próprias.
 - **Regras:**
   - A primeira licença começa hoje ou em uma data de até um ano à frente. A duração é o período de cobrança do plano.
   - A renovação usa o preço atual do plano e começa no dia seguinte ao fim da licença, mesmo se feita na tolerância. Depois da tolerância, começa hoje.
@@ -260,5 +266,5 @@
 9. Existe aprovação de lojas se só a plataforma as cadastra? Ou haverá autocadastro?
 10. A plataforma analisa os produtos antes de publicar? _No protótipo, vem desligado._
 11. As lojas poderão ter categorias personalizadas? Hoje a regra diz que só a plataforma as define.
-12. Como a página inicial vai destacar as melhores lojas e os melhores produtos? _Será trabalhada de outra forma. Até lá, o protótipo mantém os destaques escolhidos pela plataforma._
-13. Quantas campanhas, promoções e cupons cada plano permite? _Promoções e cupons já têm um limite por plano, ajustável em `/admin/planos`. Faltam os números de verdade, e o limite de campanhas._
+12. Como a página inicial vai destacar as melhores lojas e os melhores produtos? _Será trabalhada de outra forma. Os destaques escolhidos à mão, que havia no protótipo, saíram. Até lá, a plataforma destaca com as campanhas do site._
+13. Quantas campanhas, promoções e cupons cada plano permite? _Os três já têm um limite por plano, ajustável em `/admin/planos`. Faltam os números de verdade._

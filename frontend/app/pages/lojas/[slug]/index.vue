@@ -13,6 +13,7 @@ if (error.value || !data.value) {
 }
 const loja = computed(() => data.value!.loja)
 const cupons = computed(() => data.value!.cupons)
+const campanhas = computed(() => data.value!.campanhas)
 const secoes = computed(() => data.value!.secoes)
 const paginas = computed(() => Math.max(1, Math.ceil((lista.value?.total ?? 0) / (lista.value?.porPagina ?? 1))))
 const naPagina = (n: number) => ({ query: { ...rota.query, pagina: n > 1 ? n : undefined }, hash: '#produtos' })
@@ -52,6 +53,9 @@ useSeoMeta({
       <ul v-if="loja.fotos.length > 1" class="mb-8 flex gap-3 overflow-x-auto" tabindex="0" aria-label="Fotos da loja">
         <li v-for="(f, i) in loja.fotos.slice(1)" :key="f" class="shrink-0"><img :src="urlImagem(f, 900)" :alt="`${loja.nome}, foto ${i + 2}`" loading="lazy" class="h-48 rounded-lg object-cover"></li>
       </ul>
+      <div v-if="campanhas.length" class="mb-10 space-y-4">
+        <FaixaCampanha v-for="c in campanhas" :key="c.slug" :campanha="c" :para="`${rota.path.replace(/\/$/, '')}/campanhas/${c.slug}`" />
+      </div>
       <section v-if="cupons.length" class="mb-10">
         <h2 class="text-2xl">Cupons</h2>
         <p class="mt-1 text-nevoa">Digite o código na página do produto ou apresente-o à loja.</p>

@@ -23,9 +23,11 @@ type Dados struct {
 	// Sem contar as encerradas. Zero: o plano não inclui promoções.
 	LimitePromocoes int `json:"limitePromocoes"`
 	// Só os da própria loja contam. Zero: o plano não inclui cupons, nem os da plataforma.
-	LimiteCupons  int   `json:"limiteCupons"`
-	PrecoCentavos int64 `json:"precoCentavos"`
-	PeriodoMeses  int   `json:"periodoMeses"`
+	LimiteCupons int `json:"limiteCupons"`
+	// Só as da própria loja. Zero: o plano não as inclui. Participar das do site é livre.
+	LimiteCampanhas int   `json:"limiteCampanhas"`
+	PrecoCentavos   int64 `json:"precoCentavos"`
+	PeriodoMeses    int   `json:"periodoMeses"`
 	// Desativado, não é oferecido a novas lojas, mas continua valendo para quem já o tem.
 	Ativo bool `json:"ativo"`
 }
@@ -46,7 +48,7 @@ const repetido = regras.Recusa("Já existe um plano com esse nome.")
 // Listar devolve todos, do mais barato por mês ao mais caro.
 func (p *Planos) Listar(ctx context.Context) ([]Plano, error) {
 	linhas, err := p.db.Query(ctx, `
-		SELECT p.id, p.nome, p.limite_produtos, p.limite_usuarios, p.limite_promocoes, p.limite_cupons, p.preco_centavos, p.periodo_meses, p.ativo, (
+		SELECT p.id, p.nome, p.limite_produtos, p.limite_usuarios, p.limite_promocoes, p.limite_cupons, p.limite_campanhas, p.preco_centavos, p.periodo_meses, p.ativo, (
 			SELECT count(*) FROM licencas li
 			WHERE li.plano_id = p.id
 			  AND `+database.Hoje+` BETWEEN li.inicio AND li.fim + li.dias_tolerancia
@@ -61,7 +63,7 @@ func (p *Planos) Listar(ctx context.Context) ([]Plano, error) {
 		return nil, err
 	}
 	return pgx.CollectRows(linhas, func(l pgx.CollectableRow) (x Plano, err error) {
-		err = l.Scan(&x.ID, &x.Nome, &x.LimiteProdutos, &x.LimiteUsuarios, &x.LimitePromocoes, &x.LimiteCupons, &x.PrecoCentavos, &x.PeriodoMeses, &x.Ativo, &x.Lojas)
+		err = l.Scan(&x.ID, &x.Nome, &x.LimiteProdutos, &x.LimiteUsuarios, &x.LimitePromocoes, &x.LimiteCupons, &x.LimiteCampanhas, &x.PrecoCentavos, &x.PeriodoMeses, &x.Ativo, &x.Lojas)
 		return x, err
 	})
 }
@@ -77,6 +79,8 @@ func (d *Dados) conferir() error {
 		return regras.Recusa("O limite de usuários deve ficar entre 0 e 10.000.")
 	case d.LimiteCupons < 0 || d.LimiteCupons > 1000:
 		return regras.Recusa("O limite de cupons deve ficar entre 0 e 1.000.")
+	case d.LimiteCampanhas < 0 || d.LimiteCampanhas > 1000:
+		return regras.Recusa("O limite de campanhas deve ficar entre 0 e 1.000.")
 	case d.LimitePromocoes < 0 || d.LimitePromocoes > 1000:
 		return regras.Recusa("O limite de promoções deve ficar entre 0 e 1.000.")
 	case d.PrecoCentavos < 0 || d.PrecoCentavos > 100_000_000:
@@ -95,9 +99,9 @@ func (p *Planos) Criar(ctx context.Context, ator string, d Dados) (id string, er
 	}
 	err = pgx.BeginFunc(ctx, p.db, func(tx pgx.Tx) error {
 		if err := tx.QueryRow(ctx, `
-			INSERT INTO planos (nome, limite_produtos, limite_usuarios, preco_centavos, periodo_meses, ativo, limite_promocoes, limite_cupons)
-			VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING id`,
-			d.Nome, d.LimiteProdutos, d.LimiteUsuarios, d.PrecoCentavos, d.PeriodoMeses, d.Ativo, d.LimitePromocoes, d.LimiteCupons).Scan(&id); err != nil {
+			INSERT INTO planos (nome, limite_produtos, limite_usuarios, preco_centavos, periodo_meses, ativo, limite_promocoes, limite_cupons, limite_campanhas)
+			VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING id`,
+			d.Nome, d.LimiteProdutos, d.LimiteUsuarios, d.PrecoCentavos, d.PeriodoMeses, d.Ativo, d.LimitePromocoes, d.LimiteCupons, d.LimiteCampanhas).Scan(&id); err != nil {
 			return err
 		}
 		return auditoria.Registrar(ctx, tx, auditoria.Registro{Usuario: ator, Acao: "plano.criou", Alvo: id, Para: d})
@@ -112,6 +116,7 @@ type Mudanca struct {
 	LimiteUsuarios  *int    `json:"limiteUsuarios"`
 	LimitePromocoes *int    `json:"limitePromocoes"`
 	LimiteCupons    *int    `json:"limiteCupons"`
+	LimiteCampanhas *int    `json:"limiteCampanhas"`
 	PrecoCentavos   *int64  `json:"precoCentavos"`
 	PeriodoMeses    *int    `json:"periodoMeses"`
 	Ativo           *bool   `json:"ativo"`
@@ -123,6 +128,7 @@ func (m Mudanca) aplicar(d Dados) Dados {
 	trocar(&d.LimiteUsuarios, m.LimiteUsuarios)
 	trocar(&d.LimitePromocoes, m.LimitePromocoes)
 	trocar(&d.LimiteCupons, m.LimiteCupons)
+	trocar(&d.LimiteCampanhas, m.LimiteCampanhas)
 	trocar(&d.PrecoCentavos, m.PrecoCentavos)
 	trocar(&d.PeriodoMeses, m.PeriodoMeses)
 	trocar(&d.Ativo, m.Ativo)
@@ -137,15 +143,15 @@ func trocar[T any](destino, valor *T) {
 
 // Mudar os limites vale na hora para as lojas que já têm o plano. O preço, só na renovação:
 // cada licença guarda o que foi contratado.
-// Um limite menor não remove nada: só impede novos produtos, usuários, promoções e cupons.
-// Com zero promoções ou cupons, os que existem param de valer até voltarem ao plano.
+// Um limite menor não remove nada: só impede novos produtos, usuários, promoções, cupons e campanhas.
+// Com zero promoções, cupons ou campanhas, os que existem param de valer até voltarem ao plano.
 func (p *Planos) Mudar(ctx context.Context, ator, id string, m Mudanca) error {
 	err := pgx.BeginFunc(ctx, p.db, func(tx pgx.Tx) error {
 		var de Dados
 		if err := tx.QueryRow(ctx, `
-			SELECT nome, limite_produtos, limite_usuarios, preco_centavos, periodo_meses, ativo, limite_promocoes, limite_cupons
+			SELECT nome, limite_produtos, limite_usuarios, preco_centavos, periodo_meses, ativo, limite_promocoes, limite_cupons, limite_campanhas
 			FROM planos WHERE id::text = $1 FOR UPDATE`, id).
-			Scan(&de.Nome, &de.LimiteProdutos, &de.LimiteUsuarios, &de.PrecoCentavos, &de.PeriodoMeses, &de.Ativo, &de.LimitePromocoes, &de.LimiteCupons); err != nil {
+			Scan(&de.Nome, &de.LimiteProdutos, &de.LimiteUsuarios, &de.PrecoCentavos, &de.PeriodoMeses, &de.Ativo, &de.LimitePromocoes, &de.LimiteCupons, &de.LimiteCampanhas); err != nil {
 			return err
 		}
 		para := m.aplicar(de)
@@ -156,8 +162,8 @@ func (p *Planos) Mudar(ctx context.Context, ator, id string, m Mudanca) error {
 			return nil
 		}
 		if _, err := tx.Exec(ctx, `
-			UPDATE planos SET nome = $2, limite_produtos = $3, limite_usuarios = $4, preco_centavos = $5, periodo_meses = $6, ativo = $7, limite_promocoes = $8, limite_cupons = $9
-			WHERE id = $1`, id, para.Nome, para.LimiteProdutos, para.LimiteUsuarios, para.PrecoCentavos, para.PeriodoMeses, para.Ativo, para.LimitePromocoes, para.LimiteCupons); err != nil {
+			UPDATE planos SET nome = $2, limite_produtos = $3, limite_usuarios = $4, preco_centavos = $5, periodo_meses = $6, ativo = $7, limite_promocoes = $8, limite_cupons = $9, limite_campanhas = $10
+			WHERE id = $1`, id, para.Nome, para.LimiteProdutos, para.LimiteUsuarios, para.PrecoCentavos, para.PeriodoMeses, para.Ativo, para.LimitePromocoes, para.LimiteCupons, para.LimiteCampanhas); err != nil {
 			return err
 		}
 		return auditoria.Registrar(ctx, tx, auditoria.Registro{Usuario: ator, Acao: "plano.mudou", Alvo: id, De: de, Para: para})

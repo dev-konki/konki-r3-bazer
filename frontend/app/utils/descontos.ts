@@ -1,9 +1,5 @@
 type Quanto = Pick<CamposRegra, 'tipo' | 'quanto'>
 
-export function comDesconto(centavos: number, d: Quanto) {
-  return d.tipo === 'percentual' ? Math.round(centavos * (100 - d.quanto) / 100) : Math.max(0, centavos - d.quanto)
-}
-
 export function descreverDesconto(d: Quanto) {
   return `${d.tipo === 'percentual' ? `${d.quanto}%` : formatarPreco(d.quanto)} de desconto`
 }

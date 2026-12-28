@@ -28,7 +28,7 @@ usuarios ──< empresas ──< lojas ──< licencas >── planos
 | `loja_usuarios` | Equipe de cada loja | cargo livre, lista de permissões e bloqueio |
 | `aceites_dos_termos` | Qual versão dos termos cada pessoa aceitou, e quando | de um usuário ou de um cliente; some com a conta |
 | `auditoria` | Quem alterou o quê | apagada depois de 2 anos; gravada na mesma transação da alteração; o id de quem excluiu a conta permanece, sem levar a ninguém; sai junto com a empresa excluída |
-| `planos` | Tipos de licença | limites de produtos, de usuários, de promoções e de cupons (zero: não inclui), preço e período de cobrança (1, 3 ou 12 meses) |
+| `planos` | Tipos de licença | limites de produtos, de usuários, de promoções, de cupons e de campanhas (zero: não inclui), preço e período de cobrança (1, 3 ou 12 meses) |
 | `licencas` | Plano contratado por uma loja | preço e período contratados, início, fim e dias de tolerância; períodos não se sobrepõem |
 | `categorias`, `subcategorias` | Classificação da plataforma | o produto aponta só para a subcategoria |
 | `produtos` | Produtos da loja | `variacoes`, `caracteristicas` e as chaves das `tags` ficam no próprio produto; `publicado_ate` é o último dia na vitrine, então o prazo encerra sozinho |
@@ -38,6 +38,9 @@ usuarios ──< empresas ──< lojas ──< licencas >── planos
 | `cupom_categorias`, `cupom_subcategorias`, `cupom_produtos` | O que cada cupom alcança | como nas promoções |
 | `cupom_lojas` | Resposta das lojas aos cupons da plataforma | sem linha, a loja não respondeu; apagada quando as condições mudam |
 | `cupom_usos` | Usos registrados pelas lojas | valor e desconto; o telefone só existe com limite por pessoa e é apagado quando o cupom vence |
+| `campanhas` | Campanhas das lojas e do site | da loja ou, sem `loja_id`, do site, com espaço e máximo por loja; o endereço não se repete na loja, nem entre as do site |
+| `campanha_produtos` | Produtos de cada campanha | escolhidos sempre pelas lojas |
+| `campanha_recusas` | Lojas que não participam de uma campanha do site | sem linha e sem produtos, a loja não respondeu |
 | `configuracoes` | Regras ajustadas pela plataforma | uma linha só: a cidade atendida e os dias na vitrine |
 | `avisos_por_email` | O que cada pessoa já recebeu por e-mail | loja, pessoa e chave do aviso; impede repetir |
 | `clientes` | Quem usa o site como cliente | nome, e-mail, bloqueio e último acesso; separada de `usuarios` |
@@ -51,11 +54,11 @@ A view `lojas_visiveis` traz as lojas ativas, exibidas e com licença vigente ou
 
 A view `precos_em_promocao` traz o preço de hoje de cada produto em promoção, já com o menor quando há mais de uma. O prazo encerra sozinho, pela data. Quem a usa ainda precisa respeitar os preços escondidos pela loja.
 
-A view `cupons_valendo` diz quais cupons cada loja aceita agora, já conferidos o período, os usos e o plano. `produtos_do_cupom` diz onde cada um vale.
+A view `cupons_valendo` diz quais cupons cada loja aceita agora, já conferidos o período, os usos e o plano. `produtos_do_cupom` diz onde cada um vale. `campanhas_no_ar` faz o mesmo com as campanhas.
 
 ## Regras que ficam na API
 
-- Limites de produtos publicados, de usuários, de promoções e de cupons, verificados na mesma transação da alteração.
+- Limites de produtos publicados, de usuários, de promoções, de cupons e de campanhas, verificados na mesma transação da alteração.
 - Permissões da equipe e acesso do dono às lojas da empresa.
 - Tags gravadas em minúsculas e sem repetição, mesmo com outra grafia.
 

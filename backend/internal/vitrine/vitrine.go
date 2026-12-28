@@ -40,9 +40,10 @@ type Secao struct {
 }
 
 type PaginaDaLoja struct {
-	Loja   Loja    `json:"loja"`
-	Secoes []Secao `json:"secoes"`
-	Cupons []Cupom `json:"cupons"`
+	Loja      Loja    `json:"loja"`
+	Secoes    []Secao `json:"secoes"`
+	Cupons    []Cupom `json:"cupons"`
+	Campanhas []Faixa `json:"campanhas"`
 }
 
 type Cartao struct {
@@ -110,8 +111,9 @@ const (
 
 	hoje = database.Hoje
 
-	cartao = `p.slug, p.nome, p.marca,
-		COALESCE((SELECT arquivo FROM produto_imagens i WHERE i.produto_id = p.id ORDER BY i.ordem, i.id LIMIT 1), ''),
+	primeiraFoto = `COALESCE((SELECT arquivo FROM produto_imagens i WHERE i.produto_id = p.id ORDER BY i.ordem, i.id LIMIT 1), '')`
+
+	cartao = `p.slug, p.nome, p.marca, ` + primeiraFoto + `,
 		` + precoPublico + `, CASE WHEN ` + emPromocao + ` THEN p.preco_centavos END, CASE WHEN ` + emPromocao + ` THEN promo.fim::text END,
 		p.disponivel, l.slug, l.nome`
 
@@ -142,6 +144,9 @@ func (v *Vitrine) Loja(ctx context.Context, slug string) (p PaginaDaLoja, err er
 	}
 	p.Loja = l
 	if p.Cupons, err = v.cuponsPublicos(ctx, id); err != nil {
+		return p, err
+	}
+	if p.Campanhas, err = v.faixas(ctx, id, ""); err != nil {
 		return p, err
 	}
 	p.Secoes, err = v.secoes(ctx, slug)

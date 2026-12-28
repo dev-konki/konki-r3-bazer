@@ -23,7 +23,7 @@ export interface SecaoPublica {
   nome: string
   produtos: number
 }
-export interface PaginaDaLoja { loja: LojaPublica, secoes: SecaoPublica[], cupons: CupomPublico[] }
+export interface PaginaDaLoja { loja: LojaPublica, secoes: SecaoPublica[], cupons: CupomPublico[], campanhas: FaixaPublica[] }
 export interface CupomPublico extends Pick<CamposCupom, 'codigo' | 'tipo' | 'quanto' | 'alcance' | 'minimoCentavos' | 'limitePorPessoa' | 'comPromocao' | 'fim'> { onde: string[] }
 /** Preço nulo se a loja o esconde ou se só o produto não chega à compra mínima. */
 export interface CupomNoProduto extends CupomPublico { precoCentavos: number | null }
@@ -44,8 +44,8 @@ export interface CartaoPublico {
 }
 export interface Opcao { valor: string, nome: string }
 /** Só o que tem algum produto na vitrine. */
-export interface FiltrosPublicos { secoes: SecaoPublica[], lojas: Opcao[], bairros: Opcao[], tags: Opcao[] }
-export interface PaginaInicial { secoes: SecaoPublica[], recentes: CartaoPublico[], lojas: LojaNaLista[] }
+export interface FiltrosPublicos { secoes: SecaoPublica[], lojas: Opcao[], bairros: Opcao[], tags: Opcao[], campanhas: FaixaPublica[] }
+export interface PaginaInicial { secoes: SecaoPublica[], recentes: CartaoPublico[], lojas: LojaNaLista[], noTopo: FaixaPublica[], noMeio: FaixaPublica[] }
 export interface LojaNaLista {
   slug: string
   nome: string

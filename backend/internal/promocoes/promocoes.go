@@ -76,7 +76,7 @@ func (p *Promocoes) Listar(ctx context.Context, loja string) (l Lista, err error
 	}
 	linhas, err := p.db.Query(ctx, `
 		SELECT r.id, `+campos+`, r.ativa,
-			`+descontos.SituacaoDaPromocao+`, `+descontos.Onde(descontos.Promocao)+`,
+			`+descontos.SituacaoNoPeriodo+`, `+descontos.Onde(descontos.Promocao)+`,
 			(SELECT COALESCE(jsonb_agg(`+descontos.ProdutoJSON+` || jsonb_build_object('precoNaPromocao', CASE WHEN p.aceita_promocao THEN d.preco_centavos END)
 					ORDER BY lower(p.nome), p.id), '[]')
 				FROM promocao_produtos x JOIN produtos p ON p.id = x.produto_id JOIN produtos_da_promocao d ON d.promocao_id = r.id AND d.produto_id = p.id

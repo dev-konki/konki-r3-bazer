@@ -112,14 +112,7 @@ export const nomesSituacaoLoja: Record<SituacaoLoja, string> = {
   reprovada: 'Reprovada',
 }
 
-export function situacaoPeriodo(c: Pick<Campanha, 'inicio' | 'fim' | 'ativa'>) {
-  const hoje = new Date().toISOString().slice(0, 10)
-  if (c.fim < hoje) return 'Encerrada'
-  if (!c.ativa) return 'Pausada'
-  return c.inicio > hoje ? 'Agendada' : 'No ar'
-}
-
-export const nomesEspacos: Record<CampanhaSite['espaco'], string> = {
+export const nomesEspacos: Record<EspacoDoSite, string> = {
   'inicio-topo': 'Início, topo',
   'inicio-meio': 'Início, meio da página',
   busca: 'Resultados da busca',

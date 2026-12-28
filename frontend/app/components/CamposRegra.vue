@@ -17,32 +17,18 @@ const form = reactive({
 const quanto = ref(!r ? '' : r.tipo === 'valor' ? escreverPreco(r.quanto) : String(r.quanto))
 const escolhidos = ref<Pick<ProdutoDoDesconto, 'id' | 'nome'>[]>(r?.escolhidos.map(({ id, nome }) => ({ id, nome })) ?? [])
 
-const origem = props.lojaId ? `/api/lojas/${props.lojaId}/descontos` : ''
-const { data: categorias, error: semCategorias, refresh } = useFetch<CategoriaDoDesconto[]>(origem ? `${origem}/categorias` : '/api/admin/categorias', { server: false })
+const { data: categorias, error: semCategorias, refresh } = useFetch<CategoriaDoDesconto[]>(props.lojaId ? `/api/lojas/${props.lojaId}/descontos/categorias` : '/api/admin/categorias', { server: false })
 /** A categoria inteira já inclui as subcategorias dela. */
 function semSubcategorias(c: CategoriaDoDesconto) {
   form.subcategorias = form.subcategorias.filter(id => !c.subcategorias.some(s => s.id === id))
 }
 const quantos = (n?: number) => n === undefined ? '' : contar(n, 'produto', 'produtos')
 
-const digitado = ref('')
-const busca = ref('')
-let espera: ReturnType<typeof setTimeout> | undefined
-watch(digitado, (v) => {
-  clearTimeout(espera)
-  espera = setTimeout(() => { busca.value = v.trim() }, 300)
-})
-onBeforeUnmount(() => clearTimeout(espera))
-const { data: produtos, error: semProdutos, refresh: recarregar } = useFetch<ProdutoDoDesconto[]>(`${origem}/produtos`, { query: { busca }, server: false, immediate: !!origem, watch: origem ? undefined : false })
-const escolhido = (id: string) => escolhidos.value.some(e => e.id === id)
 /** Por que o produto ficaria de fora. */
 function impedimento(p: ProdutoDoDesconto) {
   if (props.para === 'cupom') return p.aceitaCupom ? '' : 'não aceita cupons'
   if (!p.aceitaPromocao) return 'não aceita promoções'
   return p.precoCentavos === null ? 'sem preço' : ''
-}
-function alternar({ id, nome }: Pick<ProdutoDoDesconto, 'id' | 'nome'>) {
-  escolhidos.value = escolhido(id) ? escolhidos.value.filter(e => e.id !== id) : [...escolhidos.value, { id, nome }]
 }
 
 const erro = ref('')
@@ -89,21 +75,6 @@ defineExpose({ ler })
         <p v-if="!categorias.length" class="p-3 text-nevoa">{{ lojaId ? 'A loja ainda não tem produtos em nenhuma categoria.' : 'Nenhuma categoria cadastrada.' }}</p>
       </div>
     </fieldset>
-    <fieldset v-if="form.alcance === 'produtos'" class="col-span-2 min-w-0">
-      <legend class="font-medium">Produtos <span class="font-normal text-nevoa">({{ escolhidos.length }})</span></legend>
-      <ul v-if="escolhidos.length" aria-label="Escolhidos" class="mt-1 flex max-h-32 flex-wrap gap-2 overflow-y-auto">
-        <li v-for="e in escolhidos" :key="e.id" class="max-w-full"><button type="button" class="min-h-11 max-w-full rounded border border-linha px-3 text-sm break-words hover:border-tinta" :aria-label="`Tirar ${e.nome}`" @click="alternar(e)">{{ e.nome }} ×</button></li>
-      </ul>
-      <input v-model="digitado" type="search" class="campo mt-2" placeholder="Buscar produto" aria-label="Buscar produto para incluir" @keydown.enter.prevent>
-      <p v-if="semProdutos" role="alert">Não deu para buscar. <button type="button" class="min-h-11 text-anil underline underline-offset-4" @click="recarregar()">Tentar de novo</button></p>
-      <div v-else-if="produtos" class="mt-2 max-h-60 overflow-y-auto rounded-md border border-linha">
-        <label v-for="p in produtos" :key="p.id" class="flex min-h-11 items-center gap-3 px-3 py-1 hover:bg-parede" :class="impedimento(p) && !escolhido(p.id) && 'text-nevoa'">
-          <input type="checkbox" :checked="escolhido(p.id)" :disabled="!!impedimento(p) && !escolhido(p.id)" class="size-4 shrink-0 accent-anil" @change="alternar(p)">
-          <span class="min-w-0 break-words">{{ p.nome }} <span class="text-sm text-nevoa">{{ [p.precoCentavos !== null && formatarPreco(p.precoCentavos), impedimento(p) || (!p.publicado && 'fora da vitrine')].filter(Boolean).join(' · ') }}</span></span>
-        </label>
-        <p v-if="!produtos.length" class="p-3 text-nevoa">Nenhum produto encontrado.</p>
-        <p v-else-if="produtos.length === 30" class="p-3 text-sm text-nevoa">Mostrando 30. Busque pelo nome para achar outros.</p>
-      </div>
-    </fieldset>
+    <EscolhaDeProdutos v-if="lojaId && form.alcance === 'produtos'" v-model="escolhidos" :origem="`/lojas/${lojaId}/descontos/produtos`" :impedimento="impedimento" class="col-span-2" />
   </div>
 </template>

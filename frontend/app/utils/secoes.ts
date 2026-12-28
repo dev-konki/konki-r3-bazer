@@ -21,7 +21,7 @@ export function secoesDaLoja(slug: string): GrupoSecoes[] {
     { nome: 'Vitrine', itens: [
       { nome: 'Dados da loja', para: `${b}/dados`, permissao: 'loja.editar', pronta: true },
       { nome: 'Banners', para: `${b}/banners`, permissao: 'loja.editar', recurso: 'banners' },
-      { nome: 'Campanhas', para: `${b}/campanhas`, permissao: 'produtos.publicar' },
+      { nome: 'Campanhas', para: `${b}/campanhas`, permissao: 'produtos.publicar', pronta: true },
       { nome: 'Promoções', para: `${b}/promocoes`, permissao: 'descontos.gerenciar', pronta: true },
       { nome: 'Cupons', para: `${b}/cupons`, pronta: true },
       { nome: 'Publicação', para: `${b}/publicacao`, permissao: 'loja.editar', pronta: true },
@@ -51,7 +51,7 @@ export const secoesDoAdmin: GrupoSecoes[] = [
     { nome: 'Planos', para: '/admin/planos', pronta: true },
     { nome: 'Licenças', para: '/admin/licencas', pronta: true },
     { nome: 'Funcionalidades', para: '/admin/funcionalidades' },
-    { nome: 'Campanhas e destaques', para: '/admin/campanhas' },
+    { nome: 'Campanhas', para: '/admin/campanhas', pronta: true },
     { nome: 'Promoções e cupons', para: '/admin/descontos', pronta: true },
     { nome: 'Relatórios', para: '/admin/relatorios' },
   ] },

@@ -18,6 +18,7 @@ type Filtro struct {
 	Tag            string // chave
 	Min, Max       int64  // em centavos, já com a promoção; zero é sem limite
 	Promocao       bool   // só o que está em promoção
+	Campanha       string // id; quem chama confere se ela está no ar
 	Ordem          string // "menor-preco", "maior-preco" ou vazia: os mais recentes
 	Pagina         int    // a partir de 1
 }
@@ -50,7 +51,8 @@ const (
 		AND ($5 = '' OR lower(` + bairroPublico + `) = lower($5))
 		AND ($6 = '' OR p.tags @> ARRAY[$6::text])
 		AND ($7::bigint = 0 OR ` + precoPublico + ` >= $7) AND ($8::bigint = 0 OR ` + precoPublico + ` <= $8)
-		AND (NOT $9::boolean OR ` + emPromocao + `)`
+		AND (NOT $9::boolean OR ` + emPromocao + `)
+		AND ($10 = '' OR p.id IN (SELECT produto_id FROM campanha_produtos WHERE campanha_id::text = $10))`
 )
 
 func (f Filtro) valores() []any {
@@ -59,7 +61,7 @@ func (f Filtro) valores() []any {
 	for _, t := range strings.FieldsFunc(slug.Criar(f.Texto), func(r rune) bool { return r == '-' }) {
 		termos = append(termos, "%"+t+"%")
 	}
-	return []any{termos, f.Loja, f.Categoria, f.Sub, strings.TrimSpace(f.Bairro), f.Tag, max(f.Min, 0), max(f.Max, 0), f.Promocao}
+	return []any{termos, f.Loja, f.Categoria, f.Sub, strings.TrimSpace(f.Bairro), f.Tag, max(f.Min, 0), max(f.Max, 0), f.Promocao, f.Campanha}
 }
 
 // ordem deixa por último o que não mostra o preço.
@@ -78,7 +80,7 @@ func (v *Vitrine) Buscar(ctx context.Context, f Filtro) (Lista, error) {
 	if err := v.db.QueryRow(ctx, `SELECT count(*) `+origem+filtros, valores...).Scan(&lista.Total); err != nil {
 		return lista, err
 	}
-	linhas, err := v.db.Query(ctx, `SELECT `+cartao+origem+filtros+f.ordem()+`LIMIT $10 OFFSET $11`,
+	linhas, err := v.db.Query(ctx, `SELECT `+cartao+origem+filtros+f.ordem()+`LIMIT $11 OFFSET $12`,
 		append(valores, porPagina, (min(max(f.Pagina, 1), 1_000_000)-1)*porPagina)...)
 	if err != nil {
 		return lista, err
@@ -94,14 +96,18 @@ type Opcao struct {
 
 // Opcoes dos filtros. Só o que tem algum produto na vitrine.
 type Opcoes struct {
-	Secoes  []Secao `json:"secoes"`
-	Lojas   []Opcao `json:"lojas"`
-	Bairros []Opcao `json:"bairros"`
-	Tags    []Opcao `json:"tags"`
+	Secoes    []Secao `json:"secoes"`
+	Lojas     []Opcao `json:"lojas"`
+	Bairros   []Opcao `json:"bairros"`
+	Tags      []Opcao `json:"tags"`
+	Campanhas []Faixa `json:"campanhas"` // as que aparecem nos resultados
 }
 
 func (v *Vitrine) Opcoes(ctx context.Context) (o Opcoes, err error) {
 	if o.Secoes, err = v.secoes(ctx, ""); err != nil {
+		return o, err
+	}
+	if o.Campanhas, err = v.faixas(ctx, "", "busca"); err != nil {
 		return o, err
 	}
 	for _, x := range []struct {

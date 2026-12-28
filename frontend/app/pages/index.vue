@@ -19,6 +19,10 @@ useSeoMeta({ description: descricao, ogDescription: descricao, ogType: 'website'
     <p v-if="error" role="alert" class="conteudo mt-12">Não deu para carregar a vitrine. <button class="min-h-11 text-anil underline underline-offset-4" @click="refresh()">Tentar de novo</button></p>
     <p v-else-if="!data?.recentes.length" class="conteudo mt-12 text-lg text-nevoa">As lojas ainda não publicaram produtos. <NuxtLink to="/lojas" class="text-anil underline underline-offset-4">Ver as lojas</NuxtLink></p>
     <template v-else>
+      <div v-if="data.noTopo.length" class="conteudo mt-8 space-y-4">
+        <FaixaCampanha v-for="c in data.noTopo" :key="c.slug" :campanha="c" :para="`/campanhas/${c.slug}`" />
+      </div>
+
       <section class="conteudo mt-12">
         <h2 class="text-2xl">Categorias</h2>
         <div class="mt-4 grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-4">
@@ -42,6 +46,10 @@ useSeoMeta({ description: descricao, ogDescription: descricao, ogType: 'website'
           <CartaoVitrine v-for="p in data.recentes" :key="`${p.loja}/${p.slug}`" :produto="p" mostrar-loja />
         </div>
       </section>
+
+      <div v-if="data.noMeio.length" class="conteudo mt-14 space-y-4">
+        <FaixaCampanha v-for="c in data.noMeio" :key="c.slug" :campanha="c" :para="`/campanhas/${c.slug}`" />
+      </div>
 
       <section class="conteudo mt-14">
         <div class="flex items-baseline justify-between gap-4">

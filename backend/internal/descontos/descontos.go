@@ -116,13 +116,13 @@ func (d *Descontos) DasLojas(ctx context.Context) (r DasLojas, err error) {
 		}
 		return pgx.CollectRows(linhas, pgx.RowToStructByPos[DaLoja])
 	}
-	if r.Promocoes, err = listar(Promocao, "promocoes", "r.nome", SituacaoDaPromocao); err != nil {
+	if r.Promocoes, err = listar(Promocao, "promocoes", "r.nome", SituacaoNoPeriodo); err != nil {
 		return r, err
 	}
 	r.Cupons, err = listar(Cupom, "cupons", "r.codigo", "situacao_do_cupom(r)")
 	return r, err
 }
 
-// SituacaoDaPromocao r, só pelo período. O plano é conferido à parte.
-const SituacaoDaPromocao = `CASE WHEN r.fim < ` + database.Hoje + ` THEN 'encerrada' WHEN NOT r.ativa THEN 'pausada'
+// SituacaoNoPeriodo da promoção ou da campanha r. O plano é conferido à parte.
+const SituacaoNoPeriodo = `CASE WHEN r.fim < ` + database.Hoje + ` THEN 'encerrada' WHEN NOT r.ativa THEN 'pausada'
 	WHEN r.inicio > ` + database.Hoje + ` THEN 'agendada' ELSE 'noAr' END`

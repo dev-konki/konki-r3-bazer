@@ -41,6 +41,7 @@ useHead({ title: titulo })
   <div class="conteudo pt-8">
     <h1 class="text-3xl break-words">{{ titulo }}</h1>
     <CampoBusca :inicial="f.q" dica="Nome, marca, referência ou tag" class="mt-4 max-w-2xl" />
+    <FaixaCampanha v-for="c in opcoes?.campanhas" :key="c.slug" :campanha="c" :para="`/campanhas/${c.slug}`" class="mt-6" />
 
     <div class="mt-6 grid gap-8 lg:grid-cols-[14rem_1fr]">
       <div>

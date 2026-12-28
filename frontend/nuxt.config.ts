@@ -6,9 +6,8 @@ declare const process: { env: Record<string, string | undefined> }
 /** As telas que ainda são protótipo só existem com PROTOTIPO=true. Sem isso, nem elas nem os dados fictícios vão para o navegador. */
 const prototipo = process.env.PROTOTIPO === 'true'
 const telasDePrototipo = [
-  'campanhas/[id]',
-  ...['banners', 'campanhas', 'colecoes', 'estatisticas', 'imagens', 'importar', 'suporte'].map(t => `painel/[loja]/${t}`),
-  ...['auditoria', 'campanhas', 'funcionalidades', 'moderacao', 'produtos', 'relatorios', 'resumo', 'suporte', 'usuarios'].map(t => `admin/${t}`),
+  ...['banners', 'colecoes', 'estatisticas', 'imagens', 'importar', 'suporte'].map(t => `painel/[loja]/${t}`),
+  ...['auditoria', 'funcionalidades', 'moderacao', 'produtos', 'relatorios', 'resumo', 'suporte', 'usuarios'].map(t => `admin/${t}`),
 ].map(t => `/pages/${t}.vue`)
 
 /** Deixa o empacotador descartar os dados fictícios quando nenhuma tela os usa. */

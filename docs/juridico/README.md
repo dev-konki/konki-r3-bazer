@@ -5,7 +5,7 @@ Propostas iniciais, feitas a partir do que o sistema faz em 28/12/2026. **Não s
 - [Termos de uso](../../frontend/app/textos/termos-de-uso.md), em `/termos`
 - [Política de privacidade](../../frontend/app/textos/politica-de-privacidade.md), em `/privacidade`
 
-Os textos descrevem a primeira versão, as promoções e os cupons. Estatísticas, moderação e pagamento online exigem atualizá-los antes de entrar no ar.
+Os textos descrevem a primeira versão, as promoções, os cupons e as campanhas. Estatísticas, moderação e pagamento online exigem atualizá-los antes de entrar no ar.
 
 ## Como mudar um texto
 

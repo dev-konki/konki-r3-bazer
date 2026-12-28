@@ -14,7 +14,7 @@ import (
 
 const maximoProdutos = 200
 
-// Regra é preenchida pela loja. As datas, como 2026-12-31, estão incluídas no período.
+// Regra é preenchida pela loja.
 type Regra struct {
 	Tipo string `json:"tipo"` // "percentual" ou "valor"
 	// Porcentagem inteira, ou centavos.
@@ -24,8 +24,13 @@ type Regra struct {
 	Categorias    []string `json:"categorias"`
 	Subcategorias []string `json:"subcategorias"`
 	Produtos      []string `json:"produtos"`
-	Inicio        string   `json:"inicio"`
-	Fim           string   `json:"fim"`
+	Periodo
+}
+
+// Periodo tem datas como 2026-12-31, com os dois dias incluídos. As campanhas também o usam.
+type Periodo struct {
+	Inicio string `json:"inicio"`
+	Fim    string `json:"fim"`
 }
 
 // Conferir recusa o que está errado e esvazia as listas que o alcance não usa.
@@ -62,8 +67,12 @@ func (r *Regra) Conferir() error {
 	if len(r.Produtos) > maximoProdutos {
 		return regras.Recusa("Escolha até 200 produtos. Para mais, use as categorias ou a loja toda.")
 	}
-	inicio, erroInicio := time.Parse(time.DateOnly, r.Inicio)
-	fim, erroFim := time.Parse(time.DateOnly, r.Fim)
+	return r.ConferirPeriodo()
+}
+
+func (p *Periodo) ConferirPeriodo() error {
+	inicio, erroInicio := time.Parse(time.DateOnly, p.Inicio)
+	fim, erroFim := time.Parse(time.DateOnly, p.Fim)
 	switch {
 	case erroInicio != nil || erroFim != nil:
 		return regras.Recusa("Informe as datas de início e de fim.")
@@ -137,9 +146,9 @@ func (r *Regra) GravarAlcance(ctx context.Context, tx pgx.Tx, tipo, loja, id str
 }
 
 // ConferirFim recusa o período que já passou.
-func (r *Regra) ConferirFim(ctx context.Context, tx pgx.Tx) error {
+func (p *Periodo) ConferirFim(ctx context.Context, tx pgx.Tx) error {
 	var passou bool
-	if err := tx.QueryRow(ctx, `SELECT $1::date < `+database.Hoje, r.Fim).Scan(&passou); err != nil {
+	if err := tx.QueryRow(ctx, `SELECT $1::date < `+database.Hoje, p.Fim).Scan(&passou); err != nil {
 		return err
 	}
 	if passou {
