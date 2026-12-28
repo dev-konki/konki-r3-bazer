@@ -3,6 +3,7 @@
 !.env.example
 .task/
 .zitadel/
+/backups/
 .DS_Store
 .idea/
 .vscode/

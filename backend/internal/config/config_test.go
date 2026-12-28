@@ -97,3 +97,21 @@ func TestLoadEmail(t *testing.T) {
 		})
 	}
 }
+
+func TestLoadBackup(t *testing.T) {
+	t.Setenv("DATABASE_URL", "postgres://a:b@localhost:5432/konki?sslmode=disable")
+	t.Setenv("ZITADEL_DATABASE_URL", "postgres://c:d@localhost:5432/zitadel")
+	t.Setenv("BACKUP_PASTA", "/copias")
+	b, err := LoadBackup()
+	if err != nil || strings.Join(b.Bancos, " ") != "konki zitadel" || b.Pasta != "/copias" {
+		t.Errorf("LoadBackup() = %+v, %v", b, err)
+	}
+	for nome, valor := range map[string]string{"DATABASE_URL": "", "BACKUP_PASTA": "", "ZITADEL_DATABASE_URL": "postgres://localhost"} {
+		t.Run(nome, func(t *testing.T) {
+			t.Setenv(nome, valor)
+			if _, err := LoadBackup(); err == nil || !strings.Contains(err.Error(), nome) {
+				t.Errorf("erro = %v, esperado um que cite %s", err, nome)
+			}
+		})
+	}
+}

@@ -7,6 +7,7 @@ SaaS com backend em Go, frontend em Nuxt e PostgreSQL.
 ```
 backend/             API em Go
   cmd/api/           ponto de entrada
+  cmd/backup/        cópia e restauração dos bancos e das imagens
   cmd/identidade/    configuração do Zitadel, convites e contas de teste
   internal/          autenticacao, catalogo, contas e as demais partes da API
   migrations/        migrações SQL

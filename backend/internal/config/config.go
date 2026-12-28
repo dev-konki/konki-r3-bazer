@@ -2,8 +2,10 @@
 package config
 
 import (
+	"errors"
 	"fmt"
 	"net/mail"
+	"net/url"
 	"os"
 )
 
@@ -100,4 +102,26 @@ func obrigatorias(campos map[string]*string) error {
 		}
 	}
 	return nil
+}
+
+// Backup diz o que copiar e onde guardar as cópias.
+type Backup struct {
+	DatabaseURL, Pasta string
+	Bancos             []string // o nosso e o do Zitadel
+}
+
+func LoadBackup() (Backup, error) {
+	var b Backup
+	var zitadel string
+	if err := obrigatorias(map[string]*string{"DATABASE_URL": &b.DatabaseURL, "ZITADEL_DATABASE_URL": &zitadel, "BACKUP_PASTA": &b.Pasta}); err != nil {
+		return b, err
+	}
+	for _, x := range []string{b.DatabaseURL, zitadel} {
+		u, err := url.Parse(x)
+		if err != nil || len(u.Path) < 2 {
+			return b, errors.New("DATABASE_URL e ZITADEL_DATABASE_URL precisam dizer o nome do banco")
+		}
+		b.Bancos = append(b.Bancos, u.Path[1:])
+	}
+	return b, nil
 }

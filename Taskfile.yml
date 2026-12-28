@@ -11,6 +11,7 @@ env:
   RUSTFS_ADMIN_KEY: '{{.RUSTFS_ADMIN_KEY | default "konki-dev"}}'
   RUSTFS_ADMIN_SECRET: '{{.RUSTFS_ADMIN_SECRET | default "konki-dev-2026"}}'
   ZITADEL_DATABASE_URL: '{{.ZITADEL_DATABASE_URL | default (printf "postgres://zitadel:%s@localhost:%s/zitadel?sslmode=disable" (.ZITADEL_DB_PASSWORD | default "zitadel") (.POSTGRES_PORT | default "5432"))}}'
+  BACKUP_PASTA: '{{.BACKUP_PASTA | default (printf "%s/backups" .ROOT_DIR)}}'
   S3_BUCKET: '{{.S3_BUCKET | default "imagens"}}'
 
 includes:
@@ -121,6 +122,31 @@ tasks:
     dir: backend
     cmds:
       - go run ./cmd/identidade limpar-excluidos
+
+  backup:
+    desc: Copia os dois bancos e as imagens, e apaga as cópias com mais de 29 dias
+    dir: backend
+    cmds:
+      - go run ./cmd/backup criar
+
+  backup:testar:
+    desc: 'Restaura uma cópia em bancos temporários, sem mexer nos atuais. Sem nome, a última: task backup:testar -- 20261228T190000Z'
+    dir: backend
+    cmds:
+      - go run ./cmd/backup testar {{.CLI_ARGS}}
+
+  backup:restaurar:
+    desc: 'Volta os bancos e as imagens ao que eram na cópia: task backup:restaurar -- 20261228T190000Z'
+    prompt: Isso para o site e troca os bancos atuais pelos da cópia. Os atuais ficam guardados com outro nome. Continuar?
+    dir: backend
+    preconditions:
+      - sh: test -n "{{.CLI_ARGS}}"
+        msg: 'Diga qual cópia: task backup:restaurar -- 20261228T190000Z'
+    cmds:
+      - docker compose stop frontend api zitadel-login zitadel
+      # Com ou sem erro, o site volta.
+      - defer: docker compose up -d --wait api frontend login
+      - go run ./cmd/backup restaurar {{.CLI_ARGS}}
 
   check:
     desc: Roda as verificações do backend e do frontend

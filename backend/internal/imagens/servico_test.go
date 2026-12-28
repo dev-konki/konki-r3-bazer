@@ -68,6 +68,13 @@ func TestS3(t *testing.T) {
 		t.Errorf("lido %q, %v", b, err)
 	}
 	_ = r.Close()
+	var chaves []string
+	if err := s.Listar(ctx, func(c string) error { chaves = append(chaves, c); return nil }); err != nil || len(chaves) != 1 || chaves[0] != chave {
+		t.Errorf("listou %v, %v", chaves, err)
+	}
+	if err := s.Listar(ctx, func(string) error { return io.EOF }); err != io.EOF {
+		t.Errorf("a falha de quem recebe virou %v", err)
+	}
 	if err := s.Apagar(ctx, chave); err != nil {
 		t.Error(err)
 	}

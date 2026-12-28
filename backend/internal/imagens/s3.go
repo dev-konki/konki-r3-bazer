@@ -67,3 +67,18 @@ func (s *S3) Abrir(ctx context.Context, chave string) (io.ReadCloser, error) {
 func (s *S3) Apagar(ctx context.Context, chave string) error {
 	return s.cliente.RemoveObject(ctx, s.balde, chave, minio.RemoveObjectOptions{})
 }
+
+// Listar chama fn com a chave de cada imagem guardada.
+func (s *S3) Listar(ctx context.Context, fn func(chave string) error) error {
+	ctx, cancelar := context.WithCancel(ctx) // sem isso, parar no meio deixaria a listagem presa
+	defer cancelar()
+	for o := range s.cliente.ListObjects(ctx, s.balde, minio.ListObjectsOptions{Recursive: true}) {
+		if o.Err != nil {
+			return o.Err
+		}
+		if err := fn(o.Key); err != nil {
+			return err
+		}
+	}
+	return ctx.Err()
+}

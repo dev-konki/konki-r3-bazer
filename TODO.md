@@ -79,16 +79,17 @@ A versão `v0.1.0` marca as etapas 1 a 6 prontas. Falta a publicação.
 - [ ] Revisão dos textos por um advogado, logo antes de publicar. Depois, tirar o aviso de proposta inicial
 - [ ] Cadastrar os planos de verdade em `/admin/planos` _(definir tipos, limites e preços)_
 - [ ] Informar a cidade atendida em `/admin/configuracoes`
-- [ ] **Próxima atividade:** hospedagem, HTTPS, segredos e servidor de e-mail da produção
+- [ ] _(espera a VPS)_ Hospedagem, HTTPS, segredos e servidor de e-mail da produção
 - [ ] Rodar `task identidade:limpar` todo dia em produção
 - [ ] Proxy da produção: informar o IP e a porta reais e ligar `NUXT_ATRAS_DE_PROXY`. Conferir em `registros_de_acesso`
 - [x] RustFS: chave de serviço para a API, com acesso só às imagens
 - [ ] RustFS: conferência dos avisos de segurança, logo antes de publicar
-- [ ] Backup dos dois bancos, o nosso e o do Zitadel, e das imagens
+- [x] Backup dos dois bancos, o nosso e o do Zitadel, e das imagens, com teste e restauração ([docs/backup.md](docs/backup.md))
+- [ ] Rodar `task backup` todo dia em produção, com aviso de falha e cópia cifrada fora do servidor
 
 ## Segunda versão
 
-- [ ] Promoções da loja
+- [ ] **Próxima atividade:** promoções da loja
 - [ ] Cupons da loja e da plataforma
 - [ ] Campanhas da loja e do site
 - [ ] Coleções
