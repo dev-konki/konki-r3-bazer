@@ -199,6 +199,9 @@ func (p *Promocoes) Mudar(ctx context.Context, ator, loja, id string, c Campos) 
 		if err := gravarAlcance(ctx, tx, loja, id, c); err != nil {
 			return err
 		}
+		if _, mudou := depois["quanto"]; mudou {
+			antes["tipo"], depois["tipo"] = de.Tipo, c.Tipo // sem ele, não se sabe se são reais ou porcentagem
+		}
 		return auditoria.Registrar(ctx, tx, auditoria.Registro{Usuario: ator, Loja: loja, Acao: "promocao.mudou", Alvo: id, De: antes, Para: depois})
 	})
 	return database.Traduzir(err, "", "")

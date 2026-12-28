@@ -107,6 +107,7 @@ func run() error {
 		Colecoes:      colecoes.Novas(db),
 		Avisos:        avisos.Novos(db),
 		Configuracoes: configuracoes.Novas(db),
+		Auditoria:     auditoria.NovaConsulta(db),
 		Registros:     registros.Novos(db),
 		Moderacao:     moderacao.Nova(db),
 		ChaveDoSite:   zit.ChaveDoSite,

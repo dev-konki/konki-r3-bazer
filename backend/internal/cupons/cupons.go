@@ -314,6 +314,9 @@ func (c *Cupons) Mudar(ctx context.Context, ator, loja, id string, x Campos) err
 				return err
 			}
 		}
+		if _, mudou := depois["quanto"]; mudou {
+			antes["tipo"], depois["tipo"] = de.Tipo, x.Tipo // sem ele, não se sabe se são reais ou porcentagem
+		}
 		return auditoria.Registrar(ctx, tx, auditoria.Registro{Usuario: ator, Loja: loja, Acao: "cupom.mudou", Alvo: id, De: antes, Para: depois})
 	})
 	return database.Traduzir(err, "", "")

@@ -100,6 +100,7 @@ async function excluir() {
         <div><dt class="text-sm text-nevoa">WhatsApp</dt><dd class="tabular-nums">+{{ loja.whatsapp }}</dd></div>
         <div><dt class="text-sm text-nevoa">Endereço</dt><dd>{{ loja.endereco || 'Não informado' }}</dd></div>
       </dl>
+      <NuxtLink :to="{ path: '/admin/auditoria', query: { loja: loja.id } }" class="mt-3 inline-flex min-h-11 items-center text-anil underline underline-offset-4">Ver o que mudou na loja</NuxtLink>
     </section>
     <Janela v-model="aberta" titulo="Trocar dono">
       <form class="mt-4 grid gap-4" @submit.prevent="trocar">

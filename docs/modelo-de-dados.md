@@ -27,7 +27,7 @@ usuarios ──< empresas ──< lojas ──< licencas >── planos
 | `loja_imagens` | Fotos da fachada e do interior | chave no RustFS e ordem; a primeira é a capa |
 | `loja_usuarios` | Equipe de cada loja | cargo livre, lista de permissões e bloqueio |
 | `aceites_dos_termos` | Qual versão dos termos cada pessoa aceitou, e quando | de um usuário ou de um cliente; some com a conta |
-| `auditoria` | Quem alterou o quê | apagada depois de 2 anos; gravada na mesma transação da alteração; o id de quem excluiu a conta permanece, sem levar a ninguém; sai junto com a empresa excluída |
+| `auditoria` | Quem alterou o quê | `acao` como `produto.publicou`, e em `dados` o valor anterior e o novo; toda ação nova precisa de texto em `frontend/app/utils/auditoria.ts`; apagada depois de 2 anos; gravada na mesma transação da alteração; o id de quem excluiu a conta permanece, sem levar a ninguém; sai junto com a empresa excluída |
 | `planos` | Tipos de licença | limites de produtos, de usuários, de promoções, de cupons, de campanhas, de coleções e de banners (zero: não inclui), preço e período de cobrança (1, 3 ou 12 meses) |
 | `licencas` | Plano contratado por uma loja | preço e período contratados, início, fim e dias de tolerância; períodos não se sobrepõem |
 | `categorias`, `subcategorias` | Classificação da plataforma | o produto aponta só para a subcategoria |

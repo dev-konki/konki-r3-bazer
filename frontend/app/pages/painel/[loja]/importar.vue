@@ -5,7 +5,6 @@ definePageMeta({ layout: 'painel' })
 useHead({ title: 'Importar e exportar' })
 const loja = useLojaDoPainel()
 const { dados, produtosDaLoja, limite } = useDados()
-const { registrar } = useAcoes()
 const { avisar } = useAviso()
 const colunas = ['referencia', 'nome', 'descricao', 'marca', 'subcategoria', 'preco', 'tags', 'disponibilidade']
 
@@ -67,7 +66,6 @@ function importar() {
       })
     }
   }
-  registrar('Importou produtos', contar(boas.value.length, 'linha', 'linhas'), { lojaId: loja.id })
   avisar(`${contar(boas.value.length, 'produto importado', 'produtos importados')}. Os novos entram como rascunho.`)
   linhas.value = []
 }

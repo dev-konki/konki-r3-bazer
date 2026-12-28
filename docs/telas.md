@@ -68,7 +68,7 @@ Os painéis pedem login. As contas de teste estão em [contas-de-teste.md](conta
 | `/admin/descontos` | Cupons da plataforma, e consulta das promoções e dos cupons das lojas |
 | `/admin/relatorios` | Números de hoje, lojas por plano, acessos no período e crescimento em 12 meses |
 | `/admin/categorias` | Categorias, subcategorias e tags sugeridas |
-| `/admin/auditoria` | _(protótipo)_ Alterações com valor anterior e novo, e sessões |
+| `/admin/auditoria` | Quem alterou o quê, com valor anterior e novo, e filtros por pessoa, item, loja, assunto e período |
 | `/admin/configuracoes` | Regras (cidade, dias na vitrine e tolerância das licenças) e dados e contatos da empresa que opera o site |
 
 ## Moderação

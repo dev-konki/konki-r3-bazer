@@ -145,7 +145,13 @@
 
 ### Histórico de alterações
 
-- Guarda por 2 anos quem alterou o quê nos painéis. Depois disso, é apagado sozinho.
+- **Quem usa:** administradores da plataforma, em `/admin/auditoria`. Quem modera e as lojas não veem.
+- **O que faz:** mostra quem alterou o quê nos painéis, com o valor anterior e o novo.
+- **Regras:**
+  - Filtros por pessoa, item, loja, assunto e período. Dá para ver só o que aconteceu com um item, mesmo já excluído.
+  - Só consulta: ninguém muda nem apaga um registro pela tela.
+  - Quem excluiu a conta aparece como "Conta excluída".
+  - É guardado por 2 anos. Depois disso, é apagado sozinho.
 
 ### Registros de acesso
 

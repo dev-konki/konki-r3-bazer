@@ -2,7 +2,6 @@
 definePageMeta({ layout: 'painel' })
 useHead({ title: 'Funcionalidades' })
 const { dados, temRecurso } = useDados()
-const { registrar } = useAcoes()
 const { avisar } = useAviso()
 const estados: Record<Recurso['estado'], string> = { ativo: 'Ativa', experimental: 'Experimental', desligado: 'Desligada', descontinuado: 'Descontinuada' }
 const ajuda: Record<Recurso['estado'], string> = {
@@ -12,18 +11,15 @@ const ajuda: Record<Recurso['estado'], string> = {
 const comAcesso = (id: string) => dados.value.lojas.filter(l => temRecurso(l, id))
 function mudarEstado(r: Recurso, e: Event) {
   const novo = (e.target as HTMLSelectElement).value as Recurso['estado']
-  registrar('Mudou a funcionalidade', r.nome, { de: estados[r.estado], para: estados[novo] })
   r.estado = novo
 }
 function mudarPlano(p: Plano, r: Recurso, e: Event) {
   const liga = (e.target as HTMLInputElement).checked
   p.recursos = liga ? [...p.recursos, r.id] : p.recursos.filter(x => x !== r.id)
-  registrar(liga ? 'Incluiu no plano' : 'Tirou do plano', `${r.nome}, plano ${p.nome}`)
 }
 const form = reactive({ nome: '', descricao: '' })
 function criar() {
   dados.value.recursos.push({ id: novoId('rec'), ...form, estado: 'experimental' })
-  registrar('Criou a funcionalidade', form.nome)
   Object.assign(form, { nome: '', descricao: '' })
   avisar('Funcionalidade experimental criada')
 }

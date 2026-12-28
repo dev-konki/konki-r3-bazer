@@ -27,7 +27,7 @@ export function prazoDoCaso(c: CasoNaLista) {
   return c.atrasado ? `Atrasado, venceu em ${formatarData(c.prazo)}` : `Até ${formatarData(c.prazo)}`
 }
 
-const feitos: Record<EventoDoCaso['tipo'], string> = {
+export const feitosNosCasos: Record<EventoDoCaso['tipo'], string> = {
   abrir: 'abriu o caso ao conferir o produto',
   assumir: 'assumiu o caso',
   devolver: 'devolveu o caso à fila',
@@ -45,7 +45,7 @@ const feitos: Record<EventoDoCaso['tipo'], string> = {
   saiu: 'saiu da moderação, e o caso ficou sem responsável',
 }
 export function descreverEvento(e: EventoDoCaso) {
-  return `${e.quem ?? 'Conta excluída'} ${feitos[e.tipo]}${e.tipo === 'passar' ? ` para ${e.para ?? 'uma conta excluída'}` : ''}`
+  return `${e.quem ?? 'Conta excluída'} ${feitosNosCasos[e.tipo]}${e.tipo === 'passar' ? ` para ${e.para ?? 'uma conta excluída'}` : ''}`
 }
 
 /** As mesmas falas, vistas pela loja. */

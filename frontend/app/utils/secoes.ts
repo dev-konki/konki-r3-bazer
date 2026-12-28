@@ -73,7 +73,7 @@ export const secoesDoAdmin: GrupoSecoes[] = [
   ] },
   { nome: 'Sistema', itens: [
     { nome: 'Categorias e tags', para: '/admin/categorias', pronta: true },
-    { nome: 'Auditoria', para: '/admin/auditoria' },
+    { nome: 'Auditoria', para: '/admin/auditoria', pronta: true },
     { nome: 'Configurações', para: '/admin/configuracoes', pronta: true },
   ] },
 ]

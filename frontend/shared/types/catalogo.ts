@@ -357,17 +357,6 @@ export interface Cupom extends RegraDesconto {
   comPromocao: boolean
 }
 
-export interface Registro {
-  id: string
-  quando: string
-  quem: string
-  acao: string
-  alvo: string
-  lojaId?: string
-  de?: string
-  para?: string
-}
-
 export interface Notificacao {
   id: string
   /** Id da loja, ou "admin". */
@@ -401,13 +390,6 @@ export interface ContaCliente {
   email: string
   cidade: string
   bloqueado: boolean
-}
-
-export interface Sessao {
-  id: string
-  usuario: string
-  aparelho: string
-  quando: string
 }
 
 export interface RegrasDoSite {

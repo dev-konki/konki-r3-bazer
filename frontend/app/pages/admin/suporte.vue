@@ -2,7 +2,7 @@
 definePageMeta({ layout: 'painel' })
 useHead({ title: 'Suporte' })
 const { dados, loja } = useDados()
-const { notificar, registrar } = useAcoes()
+const { notificar } = useAcoes()
 const { avisar } = useAviso()
 const mostrar = ref<'aberto' | 'resolvido'>('aberto')
 const chamados = computed(() => dados.value.chamados.filter(c => c.situacao === mostrar.value))
@@ -14,7 +14,6 @@ const form = reactive({ titulo: '', texto: '' })
 function comunicar() {
   dados.value.comunicados.unshift({ id: novoId('com'), ...form, quando: 'agora' })
   for (const l of dados.value.lojas) notificar(l.id, form.titulo, form.texto)
-  registrar('Enviou o comunicado', form.titulo)
   Object.assign(form, { titulo: '', texto: '' })
   avisar('Comunicado enviado a todas as lojas')
 }

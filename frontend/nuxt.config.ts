@@ -7,7 +7,7 @@ declare const process: { env: Record<string, string | undefined> }
 const prototipo = process.env.PROTOTIPO === 'true'
 const telasDePrototipo = [
   ...['imagens', 'importar', 'suporte'].map(t => `painel/[loja]/${t}`),
-  ...['auditoria', 'funcionalidades', 'produtos', 'resumo', 'suporte', 'usuarios'].map(t => `admin/${t}`),
+  ...['funcionalidades', 'produtos', 'resumo', 'suporte', 'usuarios'].map(t => `admin/${t}`),
 ].map(t => `/pages/${t}.vue`)
 
 /** Deixa o empacotador descartar os dados fictícios quando nenhuma tela os usa. */

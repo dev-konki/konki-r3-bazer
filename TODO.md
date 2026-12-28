@@ -99,8 +99,8 @@ A versão `v0.1.0` marca as etapas 1 a 6 prontas. Falta a publicação.
 - [x] Relatórios da plataforma: hoje, acessos e crescimento
 - [x] Moderação: papel de moderador, denúncias, fila de casos com prazo e responsável, conferência de produtos, resposta e contestação da loja
 - [x] Configurações da plataforma: tolerância das licenças, e dados e contatos da empresa no site, nos textos legais e nos e-mails
-- [ ] **Próxima atividade:** tela de auditoria
-- [ ] Faturas e cobrança das licenças, com gateway de pagamento substituível. O que será preciso está na [decisão 0003](docs/decisoes/0003-cobranca-independente-do-gateway.md)
+- [x] Tela de auditoria, com filtros e valores anterior e novo
+- [ ] **Próxima atividade:** faturas e cobrança das licenças, com gateway de pagamento substituível. O que será preciso está na [decisão 0003](docs/decisoes/0003-cobranca-independente-do-gateway.md)
 
 ## Mais adiante
 

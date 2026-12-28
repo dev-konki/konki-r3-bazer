@@ -2,7 +2,6 @@
 definePageMeta({ layout: 'painel' })
 useHead({ title: 'Usuários' })
 const { dados, uso, empresa } = useDados()
-const { registrar } = useAcoes()
 const { avisar } = useAviso()
 const abas = { equipes: 'Donos e equipes', administradores: 'Administradores', clientes: 'Clientes' }
 const aba = ref<keyof typeof abas>('equipes')
@@ -16,12 +15,9 @@ const clientes = computed(() => dados.value.clientes.filter(c => acha(c.nome, c.
 
 function bloquear(u: { nome: string, bloqueado: boolean }, loja?: string) {
   u.bloqueado = !u.bloqueado
-  registrar(u.bloqueado ? 'Bloqueou o usuário' : 'Desbloqueou o usuário', u.nome, { lojaId: loja })
   avisar(`${u.nome} ${u.bloqueado ? 'sem acesso' : 'com acesso liberado'}`)
 }
 function redefinir(nome: string, loja?: string) {
-  registrar('Redefiniu o acesso', nome, { lojaId: loja })
-  dados.value.sessoes = dados.value.sessoes.filter(s => s.usuario !== nome)
   avisar(`Sessões de ${nome} encerradas. Aqui enviaríamos o link de nova senha.`)
 }
 const aberta = ref(false)
@@ -47,7 +43,6 @@ function salvar() {
     if (uso(loja).usuarios >= uso(loja).limiteUsuarios) return avisar(`A equipe da ${loja.nome} está no limite do plano.`)
     loja.equipe.push({ id: novoId('m'), nome, email, cargo: perfil, permissoes: [...perfisEquipe[perfil]!], bloqueado: false, convitePendente: true })
   }
-  registrar(alvo ? 'Editou o usuário' : 'Criou o usuário', nome, ehAdmin ? {} : { lojaId: loja.id })
   aberta.value = false
   avisar('Usuário salvo')
 }

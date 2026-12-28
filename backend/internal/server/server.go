@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"time"
 
+	"konkilojaslocais/backend/internal/auditoria"
 	"konkilojaslocais/backend/internal/avisos"
 	"konkilojaslocais/backend/internal/banners"
 	"konkilojaslocais/backend/internal/campanhas"
@@ -65,6 +66,7 @@ type Servidor struct {
 	Avisos        *avisos.Avisos
 	Clientes      *clientes.Clientes
 	Configuracoes *configuracoes.Configuracoes
+	Auditoria     *auditoria.Consulta
 	Registros     *registros.Registros
 	Moderacao     *moderacao.Moderacao
 	Tokens        Verificador
@@ -163,6 +165,7 @@ func (s *Servidor) Rotas() http.Handler {
 	mux.HandleFunc("GET /admin/configuracoes", s.naPlataforma(s.verConfiguracoes))
 	mux.HandleFunc("GET /admin/configuracoes/empresa", s.naPlataforma(s.verEmpresaDoSite))
 	mux.HandleFunc("PUT /admin/configuracoes/empresa", s.naPlataforma(s.mudarEmpresaDoSite))
+	mux.HandleFunc("GET /admin/auditoria", s.naPlataforma(s.verAuditoria))
 	mux.HandleFunc("GET /admin/relatorios", s.naPlataforma(s.verRelatorios))
 	mux.HandleFunc("PUT /admin/configuracoes", s.naPlataforma(s.mudarConfiguracoes))
 	mux.HandleFunc("GET /admin/tags", s.naPlataforma(s.listarTags))

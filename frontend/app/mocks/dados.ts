@@ -11,13 +11,11 @@ export interface Dados {
   produtos: Produto[]
   avaliacoes: Avaliacao[]
   denuncias: Denuncia[]
-  auditoria: Registro[]
   notificacoes: Notificacao[]
   chamados: Chamado[]
   comunicados: { id: string, titulo: string, texto: string, quando: string }[]
   administradores: Administrador[]
   clientes: ContaCliente[]
-  sessoes: Sessao[]
 }
 
 type Resumo = [
@@ -211,11 +209,6 @@ export const dadosIniciais: Dados = {
     { id: 'd1', tipo: 'produto', alvoId: 'p10', motivo: 'Preço diferente na loja', texto: 'Na loja estava mais caro.', quando: 'há 1 dia', situacao: 'aberta' },
     { id: 'd2', tipo: 'loja', alvoId: 'primeiro-passo', motivo: 'Endereço ou contato errado', texto: 'O número da rua mudou.', quando: 'há 3 dias', situacao: 'aberta' },
   ],
-  auditoria: [
-    { id: 'r1', quando: 'há 2 dias', quem: 'Rita Campos', acao: 'Cadastrou a loja', alvo: 'Brisa', lojaId: 'brisa' },
-    { id: 'r2', quando: 'há 5 dias', quem: 'Rita Campos', acao: 'Mudou o plano', alvo: 'Trilho Street', lojaId: 'trilho-street', de: 'Arara', para: 'Vitrine' },
-    { id: 'r3', quando: 'há 8 dias', quem: 'Helena Prado', acao: 'Mudou o preço', alvo: 'Saia evasê jeans', lojaId: 'atelie-aurora', de: 'R$ 139,90', para: 'R$ 129,90' },
-  ],
   notificacoes: [
     { id: 'n1', destino: 'atelie-aurora', titulo: 'Comunicado da plataforma', texto: 'Agora dá para criar coleções com link próprio.', quando: 'há 3 dias', lida: false },
     { id: 'n2', destino: 'admin', titulo: 'Loja aguardando aprovação', texto: 'Brisa foi cadastrada e precisa de revisão.', quando: 'há 2 dias', lida: false },
@@ -234,10 +227,5 @@ export const dadosIniciais: Dados = {
     { id: 'co1', nome: 'Marina Alves', email: 'marina@exemplo.com', cidade: 'Vila Serena', bloqueado: false },
     { id: 'co2', nome: 'Igor Nunes', email: 'igor@exemplo.com', cidade: 'Vila Serena', bloqueado: false },
     { id: 'co3', nome: 'Joana Melo', email: 'joana@exemplo.com', cidade: 'Porto Claro', bloqueado: false },
-  ],
-  sessoes: [
-    { id: 's1', usuario: 'Rita Campos', aparelho: 'Computador, Firefox', quando: 'Agora' },
-    { id: 's2', usuario: 'Helena Prado', aparelho: 'Celular, Chrome', quando: 'há 1 hora' },
-    { id: 's3', usuario: 'Bianca Lopes', aparelho: 'Computador, Chrome', quando: 'há 1 dia' },
   ],
 }
