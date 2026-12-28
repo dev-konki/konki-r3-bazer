@@ -459,6 +459,8 @@ export interface SituacaoVitrine {
   /** Nulo no rascunho, negativo com o prazo encerrado, zero no último dia. */
   diasRestantes: number | null
   podeRenovar: boolean
+  /** Pela moderação. A loja não o publica de novo até ser liberado. */
+  retirado: boolean
 }
 export interface ResultadoPublicacao {
   publicados: number
@@ -466,6 +468,7 @@ export interface ResultadoPublicacao {
   semFoto: number
   semVaga: number
   cedo: number
+  retirados: number
 }
 /** Produto como a loja o vê, já vindo da API. */
 export interface ProdutoGerido extends CamposProduto, SituacaoVitrine {

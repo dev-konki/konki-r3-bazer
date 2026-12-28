@@ -31,6 +31,8 @@ type Publicacao struct {
 	// Nulo se nunca foi publicado ou se a loja o tirou. Negativo com o prazo encerrado. Zero no último dia.
 	DiasRestantes *int `json:"diasRestantes"`
 	PodeRenovar   bool `json:"podeRenovar"`
+	// Tirado pela moderação. A loja não publica de novo até ele ser liberado.
+	Retirado bool `json:"retirado"`
 }
 
 // Resultado conta o que aconteceu com cada produto pedido.
@@ -38,8 +40,9 @@ type Resultado struct {
 	Publicados int `json:"publicados"`
 	Renovados  int `json:"renovados"`
 	SemFoto    int `json:"semFoto"`
-	SemVaga    int `json:"semVaga"` // o plano está cheio
-	Cedo       int `json:"cedo"`    // já publicados, e a renovação ainda não abriu
+	SemVaga    int `json:"semVaga"`   // o plano está cheio
+	Cedo       int `json:"cedo"`      // já publicados, e a renovação ainda não abriu
+	Retirados  int `json:"retirados"` // pela moderação
 }
 
 const maximoPorVez = 100
@@ -56,7 +59,7 @@ func travarLoja(ctx context.Context, tx pgx.Tx, loja string) error {
 type item struct {
 	id                  string
 	naVitrine, vencendo bool
-	temFoto             bool
+	temFoto, retirado   bool
 }
 
 // travar devolve os produtos na ordem pedida, sem repetir.
@@ -68,14 +71,14 @@ func travar(ctx context.Context, tx pgx.Tx, loja string, ids []string) ([]item, 
 		return nil, err
 	}
 	linhas, err := tx.Query(ctx, `
-		SELECT p.id, `+naVitrine+`, `+vencendo+`, EXISTS (SELECT 1 FROM produto_imagens i WHERE i.produto_id = p.id)
+		SELECT p.id, `+naVitrine+`, `+vencendo+`, EXISTS (SELECT 1 FROM produto_imagens i WHERE i.produto_id = p.id), p.retirado
 		FROM produtos p WHERE p.loja_id = $1 AND p.id::text = ANY ($2) ORDER BY p.id FOR UPDATE OF p`, loja, ids)
 	if err != nil {
 		return nil, err
 	}
 	achados := map[string]item{}
 	var i item
-	if _, err := pgx.ForEachRow(linhas, []any{&i.id, &i.naVitrine, &i.vencendo, &i.temFoto}, func() error {
+	if _, err := pgx.ForEachRow(linhas, []any{&i.id, &i.naVitrine, &i.vencendo, &i.temFoto, &i.retirado}, func() error {
 		achados[i.id] = i
 		return nil
 	}); err != nil {
@@ -113,6 +116,9 @@ func (p *Produtos) Publicar(ctx context.Context, ator, loja string, ids []string
 		for _, x := range itens {
 			acao := "produto.publicou"
 			switch {
+			case x.retirado:
+				r.Retirados++
+				continue
 			case x.naVitrine && !x.vencendo:
 				r.Cedo++
 				continue

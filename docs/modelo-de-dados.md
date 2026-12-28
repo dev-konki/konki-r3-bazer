@@ -20,7 +20,7 @@ usuarios ──< empresas ──< lojas ──< licencas >── planos
 
 | Tabela | O que guarda | Observações |
 |---|---|---|
-| `usuarios` | Quem acessa a administração | `admin_plataforma` identifica a nossa equipe; a senha fica no provedor de login |
+| `usuarios` | Quem acessa a administração | `admin_plataforma` identifica quem administra, e `moderador`, quem só trata denúncias; a senha fica no provedor de login |
 | `identidades` | Conta de cada pessoa no provedor de login | par emissor (`iss`) e sujeito (`sub`) do OpenID Connect; uma por provedor |
 | `empresas` | Quem contrata a plataforma | `owner_id` obrigatório: não existe empresa sem dono |
 | `lojas` | Lojas de uma empresa | `slug` único, usado no endereço da página; `ativa` é da plataforma, `exibir` e `ocultos` são da loja |
@@ -31,7 +31,7 @@ usuarios ──< empresas ──< lojas ──< licencas >── planos
 | `planos` | Tipos de licença | limites de produtos, de usuários, de promoções, de cupons, de campanhas, de coleções e de banners (zero: não inclui), preço e período de cobrança (1, 3 ou 12 meses) |
 | `licencas` | Plano contratado por uma loja | preço e período contratados, início, fim e dias de tolerância; períodos não se sobrepõem |
 | `categorias`, `subcategorias` | Classificação da plataforma | o produto aponta só para a subcategoria |
-| `produtos` | Produtos da loja | `variacoes`, `caracteristicas` e as chaves das `tags` ficam no próprio produto; `publicado_ate` é o último dia na vitrine, então o prazo encerra sozinho |
+| `produtos` | Produtos da loja | `variacoes`, `caracteristicas` e as chaves das `tags` ficam no próprio produto; `publicado_ate` é o último dia na vitrine, então o prazo encerra sozinho; `retirado` é da moderação e impede publicar; `conferido_em` fica vazio até alguém da moderação olhar |
 | `promocoes` | Descontos da loja por um período | porcentagem ou centavos; `alcance` diz se vale na loja toda, em categorias ou em produtos; nada é gravado no preço do produto |
 | `promocao_categorias`, `promocao_subcategorias`, `promocao_produtos` | O que cada promoção alcança | só a tabela do alcance escolhido é usada |
 | `cupons` | Códigos de desconto | da loja ou, sem `loja_id`, da plataforma; o código não se repete na loja nem com os da plataforma |
@@ -44,6 +44,9 @@ usuarios ──< empresas ──< lojas ──< licencas >── planos
 | `colecoes`, `colecao_produtos` | Grupos de produtos montados pela loja | sem período; o endereço não se repete na loja nem muda depois de criado |
 | `banners` | Avisos no topo da página da loja | sem período; imagem opcional |
 | `acessos_por_dia` | Visitas, contatos e compartilhamentos, somados | loja, produto (vazio na página da loja), dia, tipo e quantos; nada de quem visitou |
+| `casos` | O que a moderação trata | de uma loja ou de um produto; só um aberto por alvo; situação, responsável, prazo e última decisão |
+| `denuncias` | O que as pessoas denunciaram | motivo, texto e, até a resposta, o e-mail |
+| `caso_eventos` | Histórico de cada caso | quem, o quê e o texto; `para_loja` marca o que a loja vê |
 | `configuracoes` | Regras ajustadas pela plataforma | uma linha só: a cidade atendida e os dias na vitrine |
 | `avisos_por_email` | O que cada pessoa já recebeu por e-mail | loja, pessoa e chave do aviso; impede repetir |
 | `clientes` | Quem usa o site como cliente | nome, e-mail, bloqueio e último acesso; separada de `usuarios` |

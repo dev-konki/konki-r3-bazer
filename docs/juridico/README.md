@@ -5,7 +5,7 @@ Propostas iniciais, feitas a partir do que o sistema faz em 28/12/2026. **Não s
 - [Termos de uso](../../frontend/app/textos/termos-de-uso.md), em `/termos`
 - [Política de privacidade](../../frontend/app/textos/politica-de-privacidade.md), em `/privacidade`
 
-Os textos descrevem a primeira versão, as promoções, os cupons, as campanhas, as coleções, os banners e as estatísticas da loja. Moderação e pagamento online exigem atualizá-los antes de entrar no ar.
+Os textos descrevem a primeira versão, as promoções, os cupons, as campanhas, as coleções, os banners, as estatísticas da loja e a moderação. O pagamento online exige atualizá-los antes de entrar no ar.
 
 ## Como mudar um texto
 
@@ -24,7 +24,7 @@ Pontos em que o sistema ainda não cumpre o que o texto diz ou a lei pede.
 3. **Excluir uma empresa apaga também as licenças e o histórico.** A proposta é guardar os dados fiscais por 5 anos fora do site. Eles precisam ser copiados antes: "Baixar cópia dos dados", em `/admin/lojas/[id]`, inclui as licenças.
 4. **Dois prazos dependem de alguém.** O histórico de alterações é apagado sozinho depois de 2 anos. Já a remoção de lojas sem licença há 12 meses, com aviso 30 dias antes, é feita à mão. Os registros de login do Zitadel de quem continua com conta não têm prazo.
 5. **A conta de cliente nasce antes do aceite.** O cadastro é feito na tela do Zitadel, e o aceite vem logo depois, no site. Quem não aceita não salva favoritos, mas a conta existe até ser excluída.
-6. **A plataforma não tira um produto do ar.** Diante de uma denúncia, só pode desativar a loja inteira ou pedir a ela que o retire. As imagens continuam acessíveis para quem tem o endereço delas.
+6. **As imagens de um produto retirado continuam acessíveis** para quem tem o endereço delas. A página e as listas deixam de mostrá-las. Os dias úteis da moderação não descontam feriados.
 7. **O cliente não vê a razão social nem o CNPJ da loja.** O CNPJ é opcional e só aparece no painel.
 
 ## 2. Dados e decisões da empresa
@@ -51,7 +51,9 @@ Propostas que a empresa precisa confirmar:
 | Dados fiscais | 5 anos, fora do site |
 | Telefones dos cupons | Apagados em até 1 dia depois do fim do cupom |
 | Cópias de segurança | Substituídas em até 30 dias |
-| Resposta a denúncias | 5 dias úteis |
+| Resposta a denúncias | 5 dias úteis; 1 dia útil para produto proibido, conteúdo ofensivo ou exposição de pessoas |
+| Correção pedida a uma loja | 5 dias úteis |
+| Denúncias e análises | 2 anos depois da decisão |
 | Aviso antes de desativar uma loja | 5 dias, salvo urgência |
 | Pedidos sobre dados pessoais | 15 dias |
 | Aviso de mudança nos termos | 15 dias |
@@ -62,7 +64,7 @@ Propostas que a empresa precisa confirmar:
 2. As bases legais da política estão corretas, em especial o legítimo interesse para o histórico de alterações?
 3. A empresa se enquadra como agente de pequeno porte (Resolução CD/ANPD nº 2/2022), com dispensa de encarregado e prazos maiores?
 4. O que o ECA Digital (Lei nº 15.211/2025, em vigor desde 17/03/2026) exige de um site aberto que também mostra moda infantil? Basta limitar a conta a maiores de 18 anos sem perguntar a idade?
-5. O que a decisão do STF sobre o art. 19 do Marco Civil (Temas 533 e 987, com teses ajustadas em junho de 2026) exige da Konki: canal de denúncias, prazos e regras de moderação?
+5. O que a decisão do STF sobre o art. 19 do Marco Civil (Temas 533 e 987, com teses ajustadas em junho de 2026) exige da Konki: o canal de denúncias, os prazos e as regras de moderação que propusemos bastam? A denúncia sem identificação pode ser aceita em todos os casos?
 6. A Konki precisa mostrar a razão social e o CNPJ de cada loja, mesmo sem vender pelo site?
 7. O que pode limitar a responsabilidade da Konki perante as lojas, e qual foro usar?
 8. Os prazos propostos acima estão corretos?

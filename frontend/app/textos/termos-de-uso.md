@@ -48,7 +48,9 @@ O contato com a loja abre o WhatsApp, e as páginas podem levar ao Instagram, ao
 
 ### 7. Denúncias
 
-Encontrou um produto falsificado, uma foto usada sem autorização, um anúncio enganoso ou outro conteúdo ilegal? Escreva para [E-MAIL DE DENÚNCIAS] com o endereço da página e o motivo. Analisaremos o pedido em até 5 dias úteis e responderemos a você. Se for o caso, tiraremos a loja do ar ou pediremos a ela que retire o conteúdo.
+Encontrou um produto falsificado, uma foto usada sem autorização, um anúncio enganoso ou outro conteúdo ilegal? Use o link "Denunciar", na página do produto ou da loja, ou escreva para [E-MAIL DE DENÚNCIAS] com o endereço da página e o motivo. Não é preciso ter conta. Analisaremos em até 5 dias úteis, com prioridade para os casos mais graves. Se você deixar um e-mail, contaremos o resultado.
+
+A loja não fica sabendo quem denunciou. Se for o caso, pediremos a ela uma correção, tiraremos o produto da vitrine ou tiraremos a loja do ar.
 
 ## Parte 2. Para as lojas
 
@@ -124,9 +126,11 @@ A loja se compromete a:
 
 O conteúdo continua sendo da loja. Ela nos autoriza, sem custo e enquanto o conteúdo estiver na Konki, a guardá-lo, ajustar o tamanho e o formato das imagens e mostrá-lo no site. Também podemos usá-lo para divulgar a Konki, como em redes sociais. Se a loja não quiser esse uso, basta avisar por [E-MAIL DE ATENDIMENTO].
 
-### 15. Desativação da loja
+### 15. Moderação e desativação da loja
 
-Podemos desativar a loja que descumprir estes termos ou a lei. Ela sai da vitrine, o dono continua com acesso ao painel e nada é apagado nesse momento. Avisaremos o dono, com o motivo, 5 dias antes, ou logo depois quando houver ilegalidade, risco a outras pessoas ou ordem de autoridade. A loja pode contestar por [E-MAIL DE ATENDIMENTO].
+Conferimos os produtos publicados e analisamos as denúncias. Um produto que descumpra estes termos ou a lei pode sair da vitrine. A loja recebe o motivo e só volta a publicá-lo se nós o liberarmos. Quando der para resolver sem isso, pediremos antes uma correção, com 5 dias úteis para a loja responder. A loja pode contestar cada caso uma vez pelo painel, em "Moderação".
+
+Podemos desativar a loja que descumprir estes termos ou a lei. Ela sai da vitrine, o dono continua com acesso ao painel e nada é apagado nesse momento. Avisaremos o dono, com o motivo, 5 dias antes, ou logo depois quando houver ilegalidade, risco a outras pessoas ou ordem de autoridade. A loja também pode contestar pelo painel ou por [E-MAIL DE ATENDIMENTO].
 
 ## Parte 3. Regras gerais
 

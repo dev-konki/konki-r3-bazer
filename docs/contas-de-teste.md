@@ -12,15 +12,16 @@ Entre em http://localhost:3000/entrar, como lojista, menos a Carla. A senha de t
 | `helena@exemplo.com` | Helena Prado | Administra a plataforma e é dona de Ateliê Aurora, Trilho Street e Primeiro Passo |
 | `otavio@exemplo.com` | Otávio Reis | Dono da Alfaia |
 | `davi@exemplo.com` | Davi Rocha | Equipe da Trilho Street: edita e publica produtos |
+| `noa@exemplo.com` | Noa Martins | Modera a plataforma, sem administrar |
 | `carla@exemplo.com` | Carla Dias | Cliente. Entre como cliente |
 
 Para criá-las, rode `task identidade:teste` com o `task dev` no ar. Contas que já existem não são alteradas.
 
-No primeiro acesso, o site pede o aceite dos termos de uso, menos a quem administra a plataforma.
+No primeiro acesso, o site pede o aceite dos termos de uso, menos a quem administra ou só modera a plataforma.
 
 Para testar o cadastro de um cliente, escolha "Entrar como cliente" e crie a conta. O código de confirmação chega ao Mailpit.
 
-Para testar um convite, use a tela **Equipe**. Para convidar quem administra a plataforma, rode `task identidade:admin -- "Nome" email`.
+Para testar um convite, use a tela **Equipe**. Para convidar quem modera, entre como administrador e use **Moderação › Equipe**. Para convidar quem administra a plataforma, rode `task identidade:admin -- "Nome" email`.
 
 ## Serviços
 

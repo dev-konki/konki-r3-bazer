@@ -83,7 +83,8 @@ function escolher(i: number, opcao: string) {
             <li v-for="t in produto.tags" :key="t.valor"><NuxtLink :to="{ path: '/buscar', query: { tag: t.valor } }" class="flex min-h-11 items-center rounded border border-linha bg-white px-3 hover:border-tinta">{{ t.nome }}</NuxtLink></li>
           </ul>
         </section>
-        <NuxtLink :to="`/lojas/${loja.slug}`" class="mt-8 flex items-center gap-4 border-t border-linha pt-6">
+        <NuxtLink :to="{ path: '/denunciar', query: { loja: loja.slug, produto: produto.slug } }" rel="nofollow" class="mt-6 flex min-h-11 w-fit items-center text-sm text-nevoa underline underline-offset-4">Denunciar este produto</NuxtLink>
+        <NuxtLink :to="`/lojas/${loja.slug}`" class="mt-4 flex items-center gap-4 border-t border-linha pt-6">
           <LojaMarca :loja="{ nome: loja.nome, cor: loja.cor, logo: loja.logo ? urlImagem(loja.logo, 400) : undefined }" />
           <span><span class="block font-medium underline underline-offset-4">{{ loja.nome }}</span>
             <span class="text-sm text-nevoa">{{ [loja.endereco, loja.bairro].filter(Boolean).join(', ') }}</span></span>

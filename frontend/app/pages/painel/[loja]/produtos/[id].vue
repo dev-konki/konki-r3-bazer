@@ -57,7 +57,7 @@ function usarTag(t: string) {
   campoTags.value?.focus()
 }
 
-const podePublicar = !!o && (!o.publicado || o.podeRenovar) && pode('produtos.publicar')
+const podePublicar = !!o && !o.retirado && (!o.publicado || o.podeRenovar) && pode('produtos.publicar')
 const erroPreco = ref('')
 const ocupado = ref(false)
 async function salvar(publicar: boolean) {
@@ -90,6 +90,7 @@ async function salvar(publicar: boolean) {
     <NuxtLink :to="`/painel/${loja.slug}/produtos`" class="text-anil underline underline-offset-4">Voltar aos produtos</NuxtLink>
     <h1 class="mt-3 text-3xl break-words">{{ o?.nome ?? 'Cadastrar produto' }}</h1>
     <p v-if="o" class="mt-1 text-nevoa">{{ situacaoNaVitrine(o) }}.<template v-if="o.publicado"> O que você salvar aparece na hora.</template></p>
+    <p v-if="o?.retirado" class="mt-3 rounded-md bg-etiqueta px-4 py-3">A moderação tirou este produto da vitrine. <NuxtLink :to="`/painel/${loja.slug}/moderacao`" class="underline underline-offset-4">Ver o motivo</NuxtLink></p>
 
     <div class="mt-6 space-y-6">
       <EditorFotos v-if="o" :caminho="`${caminho}/${id}`" :iniciais="o.fotos" :maximo="8" primeira="principal" ajuda="A primeira é a principal e aparece na vitrine." :opcoes="[...new Set(o.variacoes.flatMap(v => v.valores))]" />

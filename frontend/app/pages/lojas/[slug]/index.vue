@@ -98,6 +98,7 @@ useSeoMeta({
         </nav>
       </template>
       <p v-else class="mt-6 text-nevoa">{{ secoes.length ? 'Nenhum produto aqui.' : 'Esta loja ainda não publicou produtos.' }} <NuxtLink v-if="secoes.length" :to="rota.path" class="text-anil underline underline-offset-4">Ver todos</NuxtLink></p>
+      <NuxtLink :to="{ path: '/denunciar', query: { loja: loja.slug } }" rel="nofollow" class="mt-10 flex min-h-11 w-fit items-center text-sm text-nevoa underline underline-offset-4">Denunciar esta loja</NuxtLink>
     </div>
   </div>
 </template>

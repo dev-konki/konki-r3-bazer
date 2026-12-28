@@ -1,7 +1,7 @@
 /** Os painéis só abrem para quem entrou e tem acesso. A API confere de novo em cada pedido. */
 export default defineNuxtRouteMiddleware(async (to) => {
-  const admin = /^\/admin(\/|$)/.test(to.path)
-  if (!admin && !/^\/painel(\/|$)/.test(to.path)) return
+  const area = /^\/(admin|moderacao|painel)(\/|$)/.exec(to.path)?.[1]
+  if (!area) return
 
   // O servidor já recusou e mostrou a página de erro.
   const nuxt = useNuxtApp()
@@ -20,12 +20,17 @@ export default defineNuxtRouteMiddleware(async (to) => {
         : { statusCode: 503, message: 'O sistema está fora do ar.', fatal: true }))
     }
   }
-  if (!eu.value.aceitouTermos) return navigateTo(enderecoAceite('lojista', to.fullPath))
-  if (admin) {
-    if (eu.value.adminPlataforma) return
-    return abortNavigation(createError({ statusCode: 403, message: 'Só quem administra a plataforma abre esta página.', fatal: true }))
+  const { adminPlataforma, moderador, lojas } = eu.value
+  const recusar = (message: string) => abortNavigation(createError({ statusCode: 403, message, fatal: true }))
+  if (area === 'moderacao') {
+    // Os termos são de quem tem loja. Quem só modera não os aceita.
+    if (!adminPlataforma && !moderador) return recusar('Só quem modera a plataforma abre esta página.')
+    if (!adminPlataforma && /^\/moderacao\/(encaminhados|equipe)/.test(to.path)) return recusar('Só quem administra a plataforma abre esta página.')
+    return
   }
-  if (to.path === '/painel' && !eu.value.lojas.length && eu.value.adminPlataforma) return navigateTo('/admin')
+  if (area === 'admin') return adminPlataforma ? undefined : recusar('Só quem administra a plataforma abre esta página.')
+  if (to.path === '/painel' && !lojas.length && (adminPlataforma || moderador)) return navigateTo(adminPlataforma ? '/admin' : '/moderacao')
+  if (!eu.value.aceitouTermos) return navigateTo(enderecoAceite('lojista', to.fullPath))
   const { loja } = to.params as { loja?: string }
   if (loja && !useAcesso().acessoA(loja)) return abortNavigation(createError({ statusCode: 404, message: 'Loja não encontrada', fatal: true }))
 })

@@ -46,6 +46,7 @@ type Usuario struct {
 	Nome            string `json:"nome"`
 	Email           string `json:"email"`
 	AdminPlataforma bool   `json:"adminPlataforma"`
+	Moderador       bool   `json:"moderador"` // trata denúncias, mas não administra
 	// Da versão atual. Quem administra a plataforma não precisa aceitar.
 	AceitouTermos bool     `json:"aceitouTermos"`
 	Lojas         []Acesso `json:"lojas"`
@@ -76,11 +77,11 @@ func Novas(db *pgxpool.Pool) *Contas { return &Contas{db} }
 func (c *Contas) Usuario(ctx context.Context, i Identidade) (Usuario, error) {
 	var u Usuario
 	err := c.db.QueryRow(ctx, `
-		SELECT u.id, u.nome, u.email, u.admin_plataforma,
+		SELECT u.id, u.nome, u.email, u.admin_plataforma, u.moderador,
 			u.admin_plataforma OR EXISTS (SELECT 1 FROM aceites_dos_termos WHERE usuario_id = u.id AND versao = $3::date)
 		FROM identidades i JOIN usuarios u ON u.id = i.usuario_id
 		WHERE i.emissor = $1 AND i.sujeito = $2 AND u.ativo`, i.Emissor, i.Sujeito, termos.Versao).
-		Scan(&u.ID, &u.Nome, &u.Email, &u.AdminPlataforma, &u.AceitouTermos)
+		Scan(&u.ID, &u.Nome, &u.Email, &u.AdminPlataforma, &u.Moderador, &u.AceitouTermos)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return u, regras.ErrNaoEncontrado
 	}
@@ -100,6 +101,9 @@ func (c *Contas) Usuario(ctx context.Context, i Identidade) (Usuario, error) {
 	u.Lojas, err = pgx.CollectRows(linhas, pgx.RowToStructByPos[Acesso])
 	return u, err
 }
+
+// Modera diz se a pessoa pode tratar denúncias.
+func (u Usuario) Modera() bool { return u.Moderador || u.AdminPlataforma }
 
 // Vincular liga a pessoa à conta dela no provedor. Se a conta de lá foi recriada, vale a nova.
 // Uma conta que já é de outra pessoa é recusada pelo banco.

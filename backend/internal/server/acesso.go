@@ -63,6 +63,16 @@ func (s *Servidor) naPlataforma(fn comUsuario) http.HandlerFunc {
 	})
 }
 
+// naModeracao aceita quem modera e quem administra. O resto da administração continua fechado para quem só modera.
+func (s *Servidor) naModeracao(fn comUsuario) http.HandlerFunc {
+	return s.autenticado(func(w http.ResponseWriter, r *http.Request, u contas.Usuario) error {
+		if !u.Modera() {
+			return regras.ErrSemPermissao
+		}
+		return fn(w, r, u)
+	})
+}
+
 // comTermos exige também o aceite da versão atual dos termos de uso.
 func (s *Servidor) comTermos(fn comUsuario) http.HandlerFunc {
 	return s.autenticado(func(w http.ResponseWriter, r *http.Request, u contas.Usuario) error {

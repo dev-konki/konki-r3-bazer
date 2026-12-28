@@ -31,8 +31,24 @@ export function secoesDaLoja(slug: string): GrupoSecoes[] {
       { nome: 'Equipe', para: `${b}/equipe`, permissao: 'equipe.gerenciar', pronta: true },
       { nome: 'Plano', para: `${b}/plano`, permissao: 'loja.editar', pronta: true },
       { nome: 'Avisos', para: `${b}/avisos`, pronta: true },
+      { nome: 'Moderação', para: `${b}/moderacao`, pronta: true },
       { nome: 'Suporte', para: `${b}/suporte` },
     ] },
+  ]
+}
+
+/** Quem só modera não vê o que é da administração. */
+export function secoesDaModeracao(admin: boolean): GrupoSecoes[] {
+  return [
+    { nome: 'Casos', itens: [
+      { nome: 'Fila', para: '/moderacao/fila', pronta: true },
+      { nome: 'Meus casos', para: '/moderacao/meus', pronta: true },
+      ...(admin ? [{ nome: 'Encaminhados', para: '/moderacao/encaminhados', pronta: true }] : []),
+      { nome: 'Em andamento', para: '/moderacao/andamento', pronta: true },
+      { nome: 'Encerrados', para: '/moderacao/encerrados', pronta: true },
+    ] },
+    { nome: 'Vitrine', itens: [{ nome: 'Conferir produtos', para: '/moderacao/conferir', pronta: true }] },
+    ...(admin ? [{ nome: 'Administração', itens: [{ nome: 'Equipe', para: '/moderacao/equipe', pronta: true }] }] : []),
   ]
 }
 
@@ -44,7 +60,7 @@ export const secoesDoAdmin: GrupoSecoes[] = [
     { nome: 'Lojistas', para: '/admin/lojistas', pronta: true },
     { nome: 'Usuários', para: '/admin/usuarios' },
     { nome: 'Produtos', para: '/admin/produtos' },
-    { nome: 'Moderação', para: '/admin/moderacao' },
+    { nome: 'Moderação', para: '/moderacao', pronta: true },
     { nome: 'Suporte', para: '/admin/suporte' },
   ] },
   { nome: 'Comercial', itens: [

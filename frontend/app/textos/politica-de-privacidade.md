@@ -46,6 +46,13 @@ As palavras buscadas são usadas para mostrar o resultado, e não as guardamos e
 
 Dos outros cupons, a loja registra só o valor da compra e o do desconto, sem saber de quem. O código digitado na página de um produto não é guardado.
 
+### De quem faz uma denúncia
+
+- **Denúncia:** o motivo e o que a pessoa escrever. Não anotamos quem ela é, mesmo que tenha entrado com uma conta.
+- **E-mail:** só se a pessoa quiser saber o resultado. Nem quem analisa a denúncia o vê, e ele é apagado assim que a resposta sai.
+
+A loja denunciada não recebe a denúncia nem sabe quem a fez.
+
 ### Das lojas
 
 Razão social, CNPJ, WhatsApp, telefone, Instagram, site, endereço, fotos, plano e licenças. Podem ser dados pessoais quando a loja é de uma pessoa só. A razão social, o CNPJ e as licenças não aparecem para os clientes. O WhatsApp, o telefone, o Instagram, o site e o endereço aparecem, e a loja pode escondê-los.
@@ -59,8 +66,9 @@ Ao receber fotos, geramos uma cópia nova e não guardamos a original. Isso desc
 | Criar a conta, permitir o login e guardar os favoritos | Cadastro, senha, acesso e favoritos | Execução de contrato (V) |
 | Enviar e-mails da conta: confirmação, convite e recuperação de senha | Nome e e-mail | Execução de contrato (V) |
 | Oferecer o painel às lojas e definir o que cada pessoa pode fazer | Cadastro e trabalho na loja | Execução de contrato (V) e legítimo interesse (IX) |
-| Avisar as lojas de prazos da licença e dos produtos e de cupons e campanhas da plataforma | Nome, e-mail e avisos enviados | Execução de contrato (V) e legítimo interesse (IX) |
+| Avisar as lojas de prazos da licença e dos produtos e de cupons e campanhas da plataforma e dos pedidos e decisões da moderação | Nome, e-mail e avisos enviados | Execução de contrato (V) e legítimo interesse (IX) |
 | Conferir o limite por pessoa de um cupom | Telefone | Legítimo interesse (IX), da loja que registra o uso |
+| Receber denúncias, analisar o que as lojas publicam e responder a quem denunciou | Denúncia, e-mail e histórico da análise | Legítimo interesse (IX) e exercício de direitos (VI) |
 | Comprovar o aceite dos termos de uso | Versão aceita e data | Execução de contrato (V) e exercício de direitos (VI) |
 | Saber quem alterou o quê, resolver erros e disputas | Histórico | Legítimo interesse (IX) e exercício de direitos (VI) |
 | Proteger o site e bloquear abusos | Acesso e dados técnicos | Legítimo interesse (IX) |
@@ -109,6 +117,8 @@ Os cookies de login são cifrados. Se você os apagar ou bloquear, precisará en
 | Aceite dos termos de uso | Enquanto a conta existir |
 | Dados da conta excluída no histórico do login | Até 1 dia depois da exclusão |
 | Telefone de quem usou um cupom | Até 1 dia depois do fim do cupom |
+| E-mail de quem denunciou | Até a resposta sair. Se ela não puder ser entregue, até 30 dias depois da decisão |
+| Denúncias e análises da moderação | 2 anos depois da decisão, até a remoção da empresa ou enquanto o produto continuar fora da vitrine |
 | Registros de acesso ao site | 6 meses, como exige o Marco Civil da Internet |
 | Contagem de visitas, sem dados pessoais | Enquanto a loja ou o produto existir na Konki |
 | Contas do dono e da equipe | Até a pessoa pedir a exclusão ou a empresa ser removida |

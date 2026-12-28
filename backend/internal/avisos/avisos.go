@@ -13,6 +13,7 @@ import (
 	"konkilojaslocais/backend/internal/contas"
 	"konkilojaslocais/backend/internal/cupons"
 	"konkilojaslocais/backend/internal/licencas"
+	"konkilojaslocais/backend/internal/moderacao"
 	"konkilojaslocais/backend/internal/produtos"
 )
 
@@ -33,10 +34,11 @@ type Avisos struct {
 	produtos  *produtos.Produtos
 	cupons    *cupons.Cupons
 	campanhas *campanhas.Campanhas
+	moderacao *moderacao.Moderacao
 }
 
 func Novos(db *pgxpool.Pool) *Avisos {
-	return &Avisos{db, licencas.Novas(db), produtos.Novos(db), cupons.Novos(db), campanhas.Novas(db)}
+	return &Avisos{db, licencas.Novas(db), produtos.Novos(db), cupons.Novos(db), campanhas.Novas(db), moderacao.Nova(db)}
 }
 
 // Ver devolve os avisos de agora que cabem à pessoa.
@@ -56,9 +58,12 @@ func doPublico(todos []Aviso, l contas.Acesso) []Aviso {
 }
 
 func (a *Avisos) daLoja(ctx context.Context, loja string) (r []Aviso, err error) {
+	if r, err = a.daModeracao(ctx, loja); err != nil {
+		return nil, err
+	}
 	usos, err := a.licencas.Usos(ctx, []string{loja})
 	if err != nil || len(usos) == 0 {
-		return nil, err
+		return r, err
 	}
 	u := usos[0]
 	if x := daLicenca(u.Atual, u.Proxima); x != nil {
@@ -105,6 +110,42 @@ func (a *Avisos) daLoja(ctx context.Context, loja string) (r []Aviso, err error)
 		r = append(r, daCampanha(x))
 	}
 	return r, nil
+}
+
+// daModeracao vale também para uma loja desativada ou sem licença.
+func (a *Avisos) daModeracao(ctx context.Context, loja string) (r []Aviso, err error) {
+	lista, err := a.moderacao.Pendencias(ctx, loja)
+	for _, p := range lista {
+		x := Aviso{Tipo: "moderacao", Caminho: "moderacao", permissao: moderacao.Permissao(p.Alvo), chave: "moderacao:" + p.Tipo + ":" + p.Chave}
+		oque := p.Produto
+		if oque == "" {
+			oque = "a página da loja"
+		}
+		switch p.Tipo {
+		case "correcao":
+			x.Titulo = "A moderação pediu uma correção: " + oque
+			x.Texto = fmt.Sprintf("%s Corrija e responda até %s.", frase(p.Texto), somar(p.Prazo, 0))
+		case "retirado":
+			x.Titulo = "A moderação tirou um produto da vitrine: " + oque
+			x.Texto = frase(p.Texto) + " Você pode contestar ou excluir o produto."
+		case "desativada":
+			x.Titulo = "A moderação tirou a loja do ar"
+			x.Texto = frase(p.Texto) + " Nada foi apagado. Você pode contestar."
+		case "liberado":
+			x.Titulo = "A moderação liberou um produto: " + oque
+			x.Texto = "Ele já pode ser publicado de novo."
+		}
+		r = append(r, x)
+	}
+	return r, err
+}
+
+// frase termina com ponto, para emendar outra.
+func frase(texto string) string {
+	if texto == "" || strings.ContainsAny(texto[len(texto)-1:], ".!?") {
+		return texto
+	}
+	return texto + "."
 }
 
 // daLicenca avisa quem ainda não renovou.

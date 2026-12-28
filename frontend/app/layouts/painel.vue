@@ -6,22 +6,27 @@ const ficticios = __PROTOTIPO__ ? useDados() : null
 const { eu, acesso, secoesDe, pode } = useAcesso()
 const { data: avisos, refresh: atualizarAvisos } = useAvisosDaLoja()
 
-const admin = computed(() => rota.path.startsWith('/admin'))
+const area = computed(() => (/^\/(admin|moderacao)(\/|$)/.exec(rota.path)?.[1] ?? 'painel') as 'admin' | 'moderacao' | 'painel')
+const nomesDasAreas = { admin: 'Administração', moderacao: 'Moderação', painel: 'Painel do lojista' }
+const modera = computed(() => !!eu.value && (eu.value.moderador || eu.value.adminPlataforma))
+const { data: casos, refresh: atualizarCasos } = useContagensModeracao(() => modera.value && area.value !== 'painel')
 const loja = computed(() => ficticios?.loja(String((rota.params as Record<string, string>).loja ?? '')))
 const grupos = computed(() => {
-  if (admin.value) return secoesDoAdmin.map(g => ({ ...g, itens: g.itens.filter(i => i.pronta || __PROTOTIPO__) })).filter(g => g.itens.length)
+  if (area.value === 'moderacao') return secoesDaModeracao(!!eu.value?.adminPlataforma)
+  if (area.value === 'admin') return secoesDoAdmin.map(g => ({ ...g, itens: g.itens.filter(i => i.pronta || __PROTOTIPO__) })).filter(g => g.itens.length)
   return acesso.value ? secoesDaLoja(acesso.value.slug) : []
 })
-const visiveis = computed(() => acesso.value && !admin.value ? secoesDe(acesso.value.slug) : grupos.value)
+const visiveis = computed(() => acesso.value && area.value === 'painel' ? secoesDe(acesso.value.slug) : grupos.value)
 const ehAtual = (para: string) => rota.path === para || rota.path.startsWith(`${para}/`)
 const atual = computed(() => grupos.value.flatMap(g => g.itens).find(i => ehAtual(i.para)))
 
 const semPermissao = computed(() => !!atual.value && !pode(atual.value.permissao))
 const semRecurso = computed(() => !!loja.value && !!atual.value?.recurso && !ficticios!.temRecurso(loja.value, atual.value.recurso))
 function contador(i: Secao) {
-  if (i.para === '/admin/moderacao') return ficticios?.dados.value.denuncias.filter(d => d.situacao === 'aberta').length
+  if (i.para === '/moderacao') return casos.value.fila + casos.value.encaminhados
+  if (i.para.startsWith('/moderacao/')) return casos.value[i.para.split('/')[2] as keyof ContagensModeracao]
   if (i.para === '/admin/suporte') return ficticios?.dados.value.chamados.filter(c => c.situacao === 'aberto').length
-  if (!admin.value && i.para.endsWith('/avisos')) return avisos.value.length
+  if (area.value === 'painel' && i.para.endsWith('/avisos')) return avisos.value.length
   return 0
 }
 
@@ -31,6 +36,7 @@ watch(() => rota.path, () => {
   menu.value = false
   // A pessoa pode ter acabado de resolver algum.
   if (acesso.value) atualizarAvisos()
+  else atualizarCasos()
 })
 function trocar(e: Event) {
   const slug = (e.target as HTMLSelectElement).value
@@ -46,8 +52,8 @@ function trocar(e: Event) {
     <aside class="border-b border-linha bg-white md:border-r md:border-b-0">
       <div class="flex items-center justify-between gap-4 p-4 md:px-5 md:pt-5">
         <div>
-          <NuxtLink :to="admin ? '/admin' : '/painel'" class="font-titulo text-2xl font-bold tracking-tight">{{ marca.nome }}</NuxtLink>
-          <p class="text-sm text-nevoa">{{ admin ? 'Administração' : 'Painel do lojista' }}</p>
+          <NuxtLink :to="`/${area}`" class="font-titulo text-2xl font-bold tracking-tight">{{ marca.nome }}</NuxtLink>
+          <p class="text-sm text-nevoa">{{ nomesDasAreas[area] }}</p>
         </div>
         <button v-if="grupos.length" type="button" class="botao-leve md:hidden" :aria-expanded="menu" aria-controls="menu-painel" @click="menu = !menu">
           {{ menu ? 'Fechar' : atual?.nome ?? 'Menu' }}
@@ -76,8 +82,9 @@ function trocar(e: Event) {
         <div class="mt-6 border-t border-linha px-3 pt-4">
           <p class="font-medium">{{ eu?.nome }}</p>
           <p class="truncate text-sm text-nevoa">{{ eu?.email }}</p>
-          <NuxtLink v-if="admin && eu?.lojas.length" to="/painel" :class="atalho">Minhas lojas</NuxtLink>
-          <NuxtLink v-if="!admin && eu?.adminPlataforma" to="/admin" :class="atalho">Administração</NuxtLink>
+          <NuxtLink v-if="area !== 'painel' && eu?.lojas.length" to="/painel" :class="atalho">Minhas lojas</NuxtLink>
+          <NuxtLink v-if="area !== 'admin' && eu?.adminPlataforma" to="/admin" :class="atalho">Administração</NuxtLink>
+          <NuxtLink v-if="area === 'painel' && modera" to="/moderacao" :class="atalho">Moderação</NuxtLink>
           <NuxtLink to="/" :class="atalho">Ver o site</NuxtLink>
           <form method="post" action="/auth/sair"><button :class="atalho">Sair</button></form>
         </div>

@@ -54,7 +54,7 @@ const PorPagina = 50
 
 type Filtro struct {
 	Busca    string // nome, marca ou referência
-	Situacao string // "publicados", "vencendo", "encerrados", "rascunhos", "indisponiveis" ou vazio
+	Situacao string // "publicados", "vencendo", "encerrados", "rascunhos", "retirados", "indisponiveis" ou vazio
 	Pagina   int    // a partir de 1
 }
 
@@ -74,7 +74,8 @@ func (p *Produtos) Listar(ctx context.Context, loja string, f Filtro) (Pagina, e
 		WHERE p.loja_id = $1 AND p.busca LIKE ALL ($2::text[])
 		  AND CASE $3 WHEN 'publicados' THEN ` + naVitrine + ` WHEN 'vencendo' THEN ` + vencendo + `
 			WHEN 'encerrados' THEN p.publicado_ate IS NOT NULL AND NOT ` + naVitrine + `
-			WHEN 'rascunhos' THEN p.publicado_ate IS NULL
+			WHEN 'rascunhos' THEN p.publicado_ate IS NULL AND NOT p.retirado
+			WHEN 'retirados' THEN p.retirado
 			WHEN 'indisponiveis' THEN NOT p.disponivel ELSE true END`
 	if err := p.db.QueryRow(ctx, `SELECT count(*) FROM produtos p `+onde, loja, termos, f.Situacao).Scan(&pagina.Total); err != nil {
 		return pagina, err
@@ -82,7 +83,7 @@ func (p *Produtos) Listar(ctx context.Context, loja string, f Filtro) (Pagina, e
 	linhas, err := p.db.Query(ctx, `
 		SELECT p.id, p.nome, p.referencia, s.nome, p.preco_centavos, p.disponivel,
 			COALESCE((SELECT arquivo FROM produto_imagens i WHERE i.produto_id = p.id ORDER BY i.ordem, i.id LIMIT 1), ''),
-			`+naVitrine+`, `+restantes+`, `+vencendo+`
+			`+naVitrine+`, `+restantes+`, `+vencendo+`, p.retirado
 		FROM produtos p JOIN subcategorias s ON s.id = p.subcategoria_id `+onde+`
 		ORDER BY p.criado_em DESC, p.id DESC LIMIT $4 OFFSET $5`,
 		loja, termos, f.Situacao, PorPagina, (min(max(f.Pagina, 1), 1_000_000)-1)*PorPagina)
@@ -102,12 +103,12 @@ func ler(ctx context.Context, db consultavel, loja, id, trava string) (x Produto
 	err = db.QueryRow(ctx, `
 		SELECT p.id, p.slug, p.nome, p.descricao, p.marca, p.referencia, p.subcategoria_id, p.preco_centavos, p.disponivel, p.aceita_promocao, p.aceita_cupom, p.lancamento,
 			ARRAY(SELECT t.nome FROM unnest(p.tags) WITH ORDINALITY u (chave, n) JOIN tags t USING (chave) ORDER BY n),
-			p.caracteristicas, p.variacoes, `+naVitrine+`, `+restantes+`, `+vencendo+`, p.publicado_em IS NOT NULL,
+			p.caracteristicas, p.variacoes, `+naVitrine+`, `+restantes+`, `+vencendo+`, p.retirado, p.publicado_em IS NOT NULL,
 			COALESCE((SELECT jsonb_agg(jsonb_build_object('id', i.id, 'arquivo', i.arquivo, 'opcao', i.opcao) ORDER BY i.ordem, i.id)
 				FROM produto_imagens i WHERE i.produto_id = p.id), '[]')
 		FROM produtos p WHERE p.loja_id = $1 AND p.id::text = $2 `+trava, loja, id).
 		Scan(&x.ID, &x.Slug, &x.Nome, &x.Descricao, &x.Marca, &x.Referencia, &x.SubcategoriaID, &x.PrecoCentavos, &x.Disponivel, &x.AceitaPromocao, &x.AceitaCupom, &x.Lancamento,
-			&x.Tags, &x.Caracteristicas, &x.Variacoes, &x.Publicado, &x.DiasRestantes, &x.PodeRenovar, &jaPublicado, &x.Fotos)
+			&x.Tags, &x.Caracteristicas, &x.Variacoes, &x.Publicado, &x.DiasRestantes, &x.PodeRenovar, &x.Retirado, &jaPublicado, &x.Fotos)
 	return x, jaPublicado, err
 }
 
@@ -188,9 +189,10 @@ func (p *Produtos) Mudar(ctx context.Context, ator, loja, id string, c Campos) e
 		}
 		if _, err := tx.Exec(ctx, `
 			UPDATE produtos SET slug = $2, nome = $3, descricao = $4, marca = $5, referencia = $6, subcategoria_id = $7,
-				preco_centavos = $8, disponivel = $9, tags = $10, caracteristicas = $11, variacoes = $12, busca = $13, aceita_promocao = $14, aceita_cupom = $15, lancamento = $16
+				preco_centavos = $8, disponivel = $9, tags = $10, caracteristicas = $11, variacoes = $12, busca = $13, aceita_promocao = $14, aceita_cupom = $15, lancamento = $16,
+				conferido_em = CASE WHEN $17 THEN NULL ELSE conferido_em END
 			WHERE id = $1`, id, endereco, c.Nome, c.Descricao, c.Marca, c.Referencia, c.SubcategoriaID, c.PrecoCentavos,
-			c.Disponivel, chaves, caracteristicas, variacoes, c.busca(), c.AceitaPromocao, c.AceitaCupom, c.Lancamento); err != nil {
+			c.Disponivel, chaves, caracteristicas, variacoes, c.busca(), c.AceitaPromocao, c.AceitaCupom, c.Lancamento, mudouOTexto(de.Campos, c)); err != nil {
 			return err
 		}
 		// A foto de uma opção que saiu passa a valer para todas.
@@ -200,6 +202,11 @@ func (p *Produtos) Mudar(ctx context.Context, ator, loja, id string, c Campos) e
 		return auditoria.Registrar(ctx, tx, auditoria.Registro{Usuario: ator, Loja: loja, Acao: "produto.mudou", Alvo: id, De: antes, Para: depois})
 	})
 	return database.Traduzir(err, "", "")
+}
+
+// mudouOTexto diz se a moderação precisa olhar o produto de novo.
+func mudouOTexto(de, para Campos) bool {
+	return de.Nome != para.Nome || de.Descricao != para.Descricao || de.Marca != para.Marca || !slices.Equal(de.Caracteristicas, para.Caracteristicas)
 }
 
 // Excluir apaga de vez. Um produto na vitrine só sai por quem pode publicar.

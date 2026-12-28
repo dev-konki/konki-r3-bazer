@@ -29,6 +29,7 @@ import (
 	"konkilojaslocais/backend/internal/estatisticas"
 	"konkilojaslocais/backend/internal/imagens"
 	"konkilojaslocais/backend/internal/licencas"
+	"konkilojaslocais/backend/internal/moderacao"
 	"konkilojaslocais/backend/internal/planos"
 	"konkilojaslocais/backend/internal/produtos"
 	"konkilojaslocais/backend/internal/promocoes"
@@ -107,6 +108,7 @@ func run() error {
 		Avisos:        avisos.Novos(db),
 		Configuracoes: configuracoes.Novas(db),
 		Registros:     registros.Novos(db),
+		Moderacao:     moderacao.Nova(db),
 		ChaveDoSite:   zit.ChaveDoSite,
 		Tokens:        autenticacao.Novo(context.Background(), rede, zit.Issuer, zit.ProjectID),
 		Convidador:    login,
@@ -123,9 +125,12 @@ func run() error {
 	go apagarVencidos(ctx, "registros de acesso antigos", api.Registros.ApagarAntigos)
 	go apagarVencidos(ctx, "itens antigos do histórico", func(ctx context.Context) (int64, error) { return auditoria.ApagarAntigos(ctx, db) })
 	go apagarVencidos(ctx, "telefones de cupons encerrados", func(ctx context.Context) (int64, error) { return cupons.ApagarTelefones(ctx, db) })
-	go enviarAvisos(ctx, api.Avisos, &correio.SMTP{
+	go apagarVencidos(ctx, "casos antigos da moderação", api.Moderacao.ApagarAntigos)
+	smtp := &correio.SMTP{
 		Endereco: email.Endereco, Usuario: email.Usuario, Senha: email.Senha, Remetente: email.Remetente,
-	}, email.Site)
+	}
+	go enviarDeHoraEmHora(ctx, "avisos", func() (int, error) { return api.Avisos.EnviarPorEmail(ctx, smtp, email.Site) })
+	go enviarDeHoraEmHora(ctx, "respostas a denúncias", func() (int, error) { return api.Moderacao.ResponderDenuncias(ctx, smtp) })
 
 	errCh := make(chan error, 1)
 	go func() {
@@ -179,17 +184,17 @@ func apagarVencidos(ctx context.Context, oque string, apagar func(context.Contex
 	}
 }
 
-// enviarAvisos manda os e-mails das lojas, de hora em hora, entre 8h e 20h de Brasília.
-func enviarAvisos(ctx context.Context, a *avisos.Avisos, c avisos.Correio, site string) {
+// enviarDeHoraEmHora manda e-mails só entre 8h e 20h de Brasília.
+func enviarDeHoraEmHora(ctx context.Context, oque string, enviar func() (int, error)) {
 	brasilia := time.FixedZone("BRT", -3*60*60)
 	for {
 		if h := time.Now().In(brasilia).Hour(); h >= 8 && h < 20 {
-			n, err := a.EnviarPorEmail(ctx, c, site)
+			n, err := enviar()
 			if err != nil && ctx.Err() == nil {
-				slog.Error("enviar avisos por e-mail", "error", err)
+				slog.Error("enviar "+oque+" por e-mail", "error", err)
 			}
 			if n > 0 {
-				slog.Info("avisos enviados por e-mail", "emails", n)
+				slog.Info(oque+" por e-mail", "emails", n)
 			}
 		}
 		select {

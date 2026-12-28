@@ -16,7 +16,7 @@ const novas = computed(() => dados.value.notificacoes.filter(n => n.destino === 
       class="mt-6" :itens="[
         { nome: 'Lojas cadastradas', valor: dados.lojas.length, para: '/admin/lojas' }, { nome: 'Lojas na vitrine', valor: lojasVisiveis.length },
         { nome: 'Aguardando aprovação', valor: pendentes.length }, { nome: 'Produtos', valor: dados.produtos.length, para: '/admin/produtos' },
-        { nome: 'Clientes', valor: dados.clientes.length, para: '/admin/usuarios' }, { nome: 'Denúncias abertas', valor: dados.denuncias.filter(d => d.situacao === 'aberta').length, para: '/admin/moderacao' },
+        { nome: 'Clientes', valor: dados.clientes.length, para: '/admin/usuarios' }, { nome: 'Denúncias abertas', valor: dados.denuncias.filter(d => d.situacao === 'aberta').length, para: '/moderacao' },
         { nome: 'Atendimentos abertos', valor: dados.chamados.filter(c => c.situacao === 'aberto').length, para: '/admin/suporte' }, { nome: 'Licenças a vencer em 30 dias', valor: vencendo.length, para: '/admin/licencas' },
       ]"
     />

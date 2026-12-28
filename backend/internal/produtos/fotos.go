@@ -50,6 +50,10 @@ func (p *Produtos) AdicionarFoto(ctx context.Context, ator, loja, id, arquivo st
 			SELECT $1, $2, COALESCE(max(ordem), 0) + 1 FROM produto_imagens WHERE produto_id = $1 RETURNING id`, id, arquivo).Scan(&f.ID); err != nil {
 			return err
 		}
+		// A moderação ainda não viu esta foto.
+		if _, err := tx.Exec(ctx, `UPDATE produtos SET conferido_em = NULL WHERE id = $1`, id); err != nil {
+			return err
+		}
 		return auditoria.Registrar(ctx, tx, auditoria.Registro{Usuario: ator, Loja: loja, Acao: "produto.adicionou_foto", Alvo: id, Para: f})
 	})
 	return f, database.Traduzir(err, "", "")

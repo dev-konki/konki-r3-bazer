@@ -88,6 +88,7 @@ async function excluir() {
         <option value="vencendo">Saem em até 7 dias</option>
         <option value="encerrados">Prazo encerrado</option>
         <option value="rascunhos">Rascunhos</option>
+        <option value="retirados">Retirados pela moderação</option>
         <option value="indisponiveis">Indisponíveis</option>
       </select>
     </div>
@@ -110,10 +111,11 @@ async function excluir() {
           <div class="min-w-0 flex-1 basis-36">
             <NuxtLink :to="`/painel/${loja.slug}/produtos/${p.id}`" class="font-medium break-words underline underline-offset-4">{{ p.nome }}</NuxtLink>
             <p class="text-sm break-words text-nevoa">{{ [p.referencia, p.subcategoria, p.precoCentavos === null ? 'Sem preço' : formatarPreco(p.precoCentavos)].filter(Boolean).join(' · ') }}</p>
-            <p class="text-sm"><span :class="p.podeRenovar && 'font-semibold text-alerta'">{{ situacaoNaVitrine(p) }}</span><template v-if="!p.disponivel">, indisponível</template></p>
+            <p class="text-sm"><span :class="(p.podeRenovar || p.retirado) && 'font-semibold text-alerta'">{{ situacaoNaVitrine(p) }}</span><template v-if="!p.disponivel">, indisponível</template></p>
           </div>
           <template v-if="pode('produtos.publicar')">
-            <button v-if="!p.publicado || p.podeRenovar" class="min-h-11 text-sm text-anil underline underline-offset-4" :disabled="ocupado" :aria-label="`${p.podeRenovar ? 'Renovar' : 'Publicar'} ${p.nome}`" @click="naVitrine('publicar', [p.id])">{{ p.podeRenovar ? 'Renovar' : 'Publicar' }}</button>
+            <NuxtLink v-if="p.retirado" :to="`/painel/${loja.slug}/moderacao`" class="flex min-h-11 items-center text-sm text-anil underline underline-offset-4">Ver o motivo</NuxtLink>
+            <button v-else-if="!p.publicado || p.podeRenovar" class="min-h-11 text-sm text-anil underline underline-offset-4" :disabled="ocupado" :aria-label="`${p.podeRenovar ? 'Renovar' : 'Publicar'} ${p.nome}`" @click="naVitrine('publicar', [p.id])">{{ p.podeRenovar ? 'Renovar' : 'Publicar' }}</button>
             <button v-if="p.publicado" class="min-h-11 text-sm text-anil underline underline-offset-4" :disabled="ocupado" :aria-label="`Tirar ${p.nome} da vitrine`" @click="naVitrine('tirar', [p.id])">Tirar da vitrine</button>
           </template>
           <button v-if="!p.publicado || pode('produtos.publicar')" class="min-h-11 text-sm text-alerta underline underline-offset-4" :aria-label="`Excluir ${p.nome}`" @click="excluindo = p">Excluir</button>

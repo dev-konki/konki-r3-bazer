@@ -27,19 +27,27 @@ type pessoa struct {
 // EnviarPorEmail manda a cada pessoa o que ela ainda não recebeu, no máximo um e-mail por dia para cada loja.
 // Roda de tempos em tempos, e pode rodar em mais de uma API ao mesmo tempo. Devolve quantos e-mails saíram.
 func (a *Avisos) EnviarPorEmail(ctx context.Context, c Correio, site string) (enviados int, err error) {
-	linhas, err := a.db.Query(ctx, `SELECT id, slug, nome FROM lojas WHERE ativa ORDER BY id`)
+	linhas, err := a.db.Query(ctx, `SELECT id, slug, nome, ativa FROM lojas ORDER BY id`)
 	if err != nil {
 		return 0, err
 	}
-	lojas, err := pgx.CollectRows(linhas, func(l pgx.CollectableRow) (x contas.Acesso, err error) {
-		return x, l.Scan(&x.ID, &x.Slug, &x.Nome)
+	type destino struct {
+		contas.Acesso
+		ativa bool
+	}
+	lojas, err := pgx.CollectRows(linhas, func(l pgx.CollectableRow) (x destino, err error) {
+		return x, l.Scan(&x.ID, &x.Slug, &x.Nome, &x.ativa)
 	})
 	if err != nil {
 		return 0, err
 	}
 	var erros []error
 	for _, l := range lojas {
-		todos, err := a.daLoja(ctx, l.ID)
+		avisar := a.daLoja
+		if !l.ativa {
+			avisar = a.daModeracao // é por ela que a loja sabe por que saiu do ar
+		}
+		todos, err := avisar(ctx, l.ID)
 		if err != nil {
 			erros = append(erros, err) // uma loja com problema não segura as outras
 			continue
@@ -47,7 +55,7 @@ func (a *Avisos) EnviarPorEmail(ctx context.Context, c Correio, site string) (en
 		if !slices.ContainsFunc(todos, func(x Aviso) bool { return len(x.chaves()) > 0 }) {
 			continue
 		}
-		pessoas, err := a.pessoas(ctx, l)
+		pessoas, err := a.pessoas(ctx, l.Acesso)
 		if err != nil {
 			erros = append(erros, err)
 			continue

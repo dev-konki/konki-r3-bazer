@@ -16,6 +16,7 @@ Os painéis pedem login. As contas de teste estão em [contas-de-teste.md](conta
 | `/campanhas/[campanha]` | Produtos de uma campanha do site |
 | `/lojas/[loja]/campanhas/[campanha]` | Produtos de uma campanha da loja |
 | `/lojas/[loja]/colecoes/[colecao]` | Produtos de uma coleção |
+| `/denunciar` | Denúncia de um produto ou de uma loja, sem precisar de conta |
 | `/favoritos` | Produtos e lojas salvos, com o que saiu da vitrine à parte. Exige entrar como cliente |
 | `/entrar` | Escolha entre entrar como cliente ou como lojista. O login, o cadastro e a recuperação de senha ficam no Zitadel |
 | `/conta` | Dados do cliente, sair e excluir a conta |
@@ -42,7 +43,8 @@ Os painéis pedem login. As contas de teste estão em [contas-de-teste.md](conta
 | `/painel/[loja]/estatisticas` | Visitas, contatos, compartilhamentos e usos de cupons, em 7 dias, 30 dias ou 3 meses, com os produtos mais vistos |
 | `/painel/[loja]/equipe` | Convites, perfis e permissões |
 | `/painel/[loja]/plano` | Uso, situação e histórico das licenças |
-| `/painel/[loja]/avisos` | O que pede atenção agora: licença, prazo dos produtos, troca de plano, limite, cupons da plataforma e campanhas do site |
+| `/painel/[loja]/avisos` | O que pede atenção agora: licença, prazo dos produtos, troca de plano, limite, cupons da plataforma, campanhas do site e moderação |
+| `/painel/[loja]/moderacao` | Pedidos e decisões da moderação, com resposta e contestação |
 | `/painel/[loja]/suporte` | _(protótipo)_ Atendimentos |
 
 ## Plataforma
@@ -58,7 +60,6 @@ Os painéis pedem login. As contas de teste estão em [contas-de-teste.md](conta
 | `/admin/clientes` | Clientes, com busca, bloqueio e exclusão |
 | `/admin/usuarios` | _(protótipo)_ Donos, equipes e administradores |
 | `/admin/produtos` | _(protótipo)_ Produtos de todas as lojas, denunciados e duplicados |
-| `/admin/moderacao` | _(protótipo)_ Denúncias, produtos em análise e avaliações |
 | `/admin/suporte` | _(protótipo)_ Atendimentos e comunicados |
 | `/admin/planos` | Planos, limites, preços e periodicidade |
 | `/admin/licencas` | Vencimentos de todas as lojas |
@@ -69,6 +70,22 @@ Os painéis pedem login. As contas de teste estão em [contas-de-teste.md](conta
 | `/admin/categorias` | Categorias, subcategorias e tags sugeridas |
 | `/admin/auditoria` | _(protótipo)_ Alterações com valor anterior e novo, e sessões |
 | `/admin/configuracoes` | Cidade atendida e dias na vitrine. _(protótipo)_ Identidade, regras gerais e avisos |
+
+## Moderação
+
+Abre para quem modera e para quem administra. Quem só modera não abre `/admin`.
+
+| Endereço | Tela |
+|---|---|
+| `/moderacao` | Leva a `/moderacao/fila` |
+| `/moderacao/fila` | Casos sem responsável, na ordem em que devem ser tratados |
+| `/moderacao/meus` | Casos de quem está usando, inclusive os que esperam uma loja |
+| `/moderacao/encaminhados` | Casos que só a administração decide. Só administradores |
+| `/moderacao/andamento` | O que cada pessoa da equipe está tratando |
+| `/moderacao/encerrados` | Decisões, com filtro por motivo e decisão |
+| `/moderacao/casos/[id]` | Um caso: produto ou loja, denúncias, ações e histórico |
+| `/moderacao/conferir` | Produtos publicados que ninguém conferiu desde a última mudança |
+| `/moderacao/equipe` | Convite, remoção e volume de casos de cada moderador. Só administradores |
 
 ## Como o acesso é decidido no protótipo
 

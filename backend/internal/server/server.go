@@ -22,6 +22,7 @@ import (
 	"konkilojaslocais/backend/internal/estatisticas"
 	"konkilojaslocais/backend/internal/imagens"
 	"konkilojaslocais/backend/internal/licencas"
+	"konkilojaslocais/backend/internal/moderacao"
 	"konkilojaslocais/backend/internal/planos"
 	"konkilojaslocais/backend/internal/produtos"
 	"konkilojaslocais/backend/internal/promocoes"
@@ -65,6 +66,7 @@ type Servidor struct {
 	Clientes      *clientes.Clientes
 	Configuracoes *configuracoes.Configuracoes
 	Registros     *registros.Registros
+	Moderacao     *moderacao.Moderacao
 	Tokens        Verificador
 	Convidador    Convidador
 	Excluidor     contas.Excluidor
@@ -87,6 +89,7 @@ func (s *Servidor) Rotas() http.Handler {
 	mux.HandleFunc("GET /vitrine/lojas/{loja}/campanhas/{campanha}", publica(s.campanhaNaVitrine))
 	mux.HandleFunc("GET /vitrine/lojas/{loja}/colecoes/{colecao}", publica(s.colecaoNaVitrine))
 	mux.HandleFunc("POST /vitrine/lojas/{loja}/acessos", s.contarAcesso)
+	mux.HandleFunc("POST /vitrine/denuncias", s.denunciar)
 	mux.HandleFunc("GET /vitrine/campanhas/{campanha}", publica(s.campanhaNaVitrine))
 
 	mux.HandleFunc("POST /cliente/entrada", s.comToken(s.entrarComoCliente))
@@ -230,6 +233,22 @@ func (s *Servidor) Rotas() http.Handler {
 	banners("DELETE", "/{id}", s.excluirBanner)
 	banners("PUT", "/{id}/imagem", s.enviarImagemDoBanner)
 	banners("DELETE", "/{id}/imagem", s.tirarImagemDoBanner)
+
+	mux.HandleFunc("GET /moderacao/contagens", s.naModeracao(s.contarCasos))
+	mux.HandleFunc("GET /moderacao/casos/{id}/colegas", s.naModeracao(s.listarColegas))
+	mux.HandleFunc("GET /moderacao/casos", s.naModeracao(s.listarCasos))
+	mux.HandleFunc("POST /moderacao/casos", s.naModeracao(s.abrirCaso))
+	mux.HandleFunc("GET /moderacao/casos/{id}", s.naModeracao(s.verCaso))
+	mux.HandleFunc("POST /moderacao/casos/{id}/acoes", s.naModeracao(s.agirNoCaso))
+	mux.HandleFunc("GET /moderacao/produtos", s.naModeracao(s.produtosParaConferir))
+	mux.HandleFunc("POST /moderacao/produtos/conferidos", s.naModeracao(s.conferirProdutos))
+	mux.HandleFunc("GET /admin/moderadores", s.naPlataforma(s.listarModeradores))
+	mux.HandleFunc("POST /admin/moderadores", s.naPlataforma(s.adicionarModerador))
+	mux.HandleFunc("DELETE /admin/moderadores/{id}", s.naPlataforma(s.removerModerador))
+	mux.HandleFunc("POST /admin/moderadores/{id}/convite", s.naPlataforma(s.reenviarConviteModerador))
+	// Cada pessoa vê só o que as permissões dela deixam resolver.
+	mux.HandleFunc("GET /lojas/{loja}/moderacao", s.naLoja("", s.casosDaLoja))
+	mux.HandleFunc("POST /lojas/{loja}/moderacao/{id}/resposta", s.naLoja("", s.responderCaso))
 	return mux
 }
 

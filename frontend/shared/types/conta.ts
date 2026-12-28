@@ -13,6 +13,8 @@ export interface Eu {
   nome: string
   email: string
   adminPlataforma: boolean
+  /** Trata denúncias, sem administrar. */
+  moderador: boolean
   /** Da versão atual. */
   aceitouTermos: boolean
   lojas: AcessoLoja[]
@@ -93,7 +95,7 @@ export interface RespostaDados {
 }
 
 export interface AvisoDaLoja {
-  tipo: 'licenca' | 'revisao' | 'produtos' | 'limite' | 'cupom' | 'campanha'
+  tipo: 'licenca' | 'revisao' | 'produtos' | 'limite' | 'cupom' | 'campanha' | 'moderacao'
   titulo: string
   texto: string
   /** Parte do painel da loja onde se resolve. */

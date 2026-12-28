@@ -46,7 +46,7 @@ func ExcluirSemVinculo(ctx context.Context, tx pgx.Tx, x Excluidor, pessoas []st
 		return 0, err
 	}
 	linhas, err := tx.Query(ctx, `
-		SELECT id::text FROM usuarios u WHERE id::text = ANY($1) AND NOT admin_plataforma
+		SELECT id::text FROM usuarios u WHERE id::text = ANY($1) AND NOT admin_plataforma AND NOT moderador
 			AND NOT EXISTS (SELECT 1 FROM empresas WHERE owner_id = u.id)
 			AND NOT EXISTS (SELECT 1 FROM loja_usuarios WHERE usuario_id = u.id)`, pessoas)
 	if err != nil {
@@ -65,14 +65,17 @@ func ExcluirSemVinculo(ctx context.Context, tx pgx.Tx, x Excluidor, pessoas []st
 // Excluir apaga a conta de um lojista, a pedido dele. Quem é dono decide antes o que acontece com a empresa.
 func (c *Contas) Excluir(ctx context.Context, x Excluidor, ator, id string) error {
 	err := pgx.BeginFunc(ctx, c.db, func(tx pgx.Tx) error {
-		var admin, dono bool
+		var admin, moderador, dono bool
 		if err := tx.QueryRow(ctx, `
-			SELECT id, admin_plataforma, EXISTS (SELECT 1 FROM empresas WHERE owner_id = u.id)
-			FROM usuarios u WHERE id::text = $1 FOR UPDATE`, id).Scan(&id, &admin, &dono); err != nil {
+			SELECT id, admin_plataforma, moderador, EXISTS (SELECT 1 FROM empresas WHERE owner_id = u.id)
+			FROM usuarios u WHERE id::text = $1 FOR UPDATE`, id).Scan(&id, &admin, &moderador, &dono); err != nil {
 			return err
 		}
 		if admin {
 			return regras.Recusa("Esta pessoa administra a plataforma e não pode ser excluída por aqui.")
+		}
+		if moderador {
+			return regras.Recusa("Esta pessoa modera a plataforma. Antes, tire-a da equipe de moderação.")
 		}
 		if dono {
 			return regras.Recusa("Esta pessoa é dona de uma empresa. Antes, troque o dono ou exclua a empresa.")
@@ -101,9 +104,10 @@ type PaginaLojistas struct {
 
 const lojistasPorPagina = 50
 
-// Lojistas vem em ordem de nome. A busca vale para nome e e-mail. Quem administra a plataforma fica de fora.
+// Lojistas vem em ordem de nome. A busca vale para nome e e-mail. Quem administra a plataforma fica de fora, e quem só modera também.
 func (c *Contas) Lojistas(ctx context.Context, busca string, pagina int) (PaginaLojistas, error) {
-	const filtro = ` FROM usuarios u WHERE NOT admin_plataforma AND position(lower($1) IN lower(nome || ' ' || email)) > 0 `
+	const filtro = ` FROM usuarios u WHERE NOT admin_plataforma AND position(lower($1) IN lower(nome || ' ' || email)) > 0
+		AND (NOT moderador OR EXISTS (SELECT 1 FROM empresas WHERE owner_id = u.id) OR EXISTS (SELECT 1 FROM loja_usuarios WHERE usuario_id = u.id)) `
 	p := PaginaLojistas{PorPagina: lojistasPorPagina}
 	busca = strings.TrimSpace(busca)
 	if err := c.db.QueryRow(ctx, `SELECT count(*)`+filtro, busca).Scan(&p.Total); err != nil {

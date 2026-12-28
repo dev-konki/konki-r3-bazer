@@ -82,7 +82,7 @@ A versão `v0.1.0` marca as etapas 1 a 6 prontas. Falta a publicação.
 - [ ] _(espera a VPS)_ Hospedagem, HTTPS, segredos e servidor de e-mail da produção
 - [ ] Rodar `task identidade:limpar` todo dia em produção
 - [ ] Proxy da produção: informar o IP e a porta reais e ligar `NUXT_ATRAS_DE_PROXY`. Conferir em `registros_de_acesso`
-- [ ] Proxy da produção: limitar os pedidos por IP. As contagens de visitas são abertas a qualquer um
+- [ ] Proxy da produção: limitar os pedidos por IP. As contagens de visitas e as denúncias são abertas a qualquer um
 - [x] RustFS: chave de serviço para a API, com acesso só às imagens
 - [ ] RustFS: conferência dos avisos de segurança, logo antes de publicar
 - [x] Backup dos dois bancos, o nosso e o do Zitadel, e das imagens, com teste e restauração ([docs/backup.md](docs/backup.md))
@@ -97,8 +97,8 @@ A versão `v0.1.0` marca as etapas 1 a 6 prontas. Falta a publicação.
 - [x] Banners da loja, com imagem e limite por plano, e marca de lançamento nos produtos
 - [x] Estatísticas da loja, só com somas por dia
 - [x] Relatórios da plataforma: hoje, acessos e crescimento
-- [ ] **Próxima atividade:** moderação: denúncias e análise de produtos
-- [ ] Configurações da plataforma, além da cidade e do prazo na vitrine
+- [x] Moderação: papel de moderador, denúncias, fila de casos com prazo e responsável, conferência de produtos, resposta e contestação da loja
+- [ ] **Próxima atividade:** configurações da plataforma, além da cidade e do prazo na vitrine
 - [ ] Tela de auditoria
 - [ ] Faturas e cobrança das licenças, com gateway de pagamento substituível. O que será preciso está na [decisão 0003](docs/decisoes/0003-cobranca-independente-do-gateway.md)
 
@@ -113,7 +113,8 @@ A versão `v0.1.0` marca as etapas 1 a 6 prontas. Falta a publicação.
 
 Ainda não estão na divisão em versões:
 
-- [ ] Usuários da plataforma em `/admin/usuarios` (hoje administradores são convidados por `task identidade:admin`)
+- [ ] Administradores convidados pela tela, em `/admin/usuarios` (hoje, por `task identidade:admin`). Os moderadores já são, em `/moderacao/equipe`
+- [ ] Moderação: resumo por e-mail para a equipe e feriados no cálculo do prazo
 - [ ] Funcionalidades por plano, com exceções por loja
 - [ ] Escolha do que aparece na página da loja
 - [ ] Produtos: ordem no catálogo, destaque, duplicar, mudar vários de uma vez e código (SKU) por variação

@@ -260,6 +260,32 @@
   - **Crescimento:** total de lojas, produtos e clientes no fim de cada mês. O que foi excluído não aparece, nem nos meses em que existia.
   - Não mostra dados de clientes, só quantos são.
 
+### Moderação
+
+- **Quem usa:** quem modera e quem administra a plataforma; qualquer pessoa denuncia; a loja responde
+- **O que faz:** recebe denúncias, confere os produtos publicados e organiza a análise de cada caso, com prazo e responsável.
+- **Quem modera:**
+  - É um papel da plataforma, separado do administrador. Só abre a área de moderação: não vê clientes, planos nem licenças.
+  - O administrador convida e remove moderadores, e também pode moderar. Quem sai perde o acesso na hora, e os casos dele voltam para a fila.
+  - Ninguém trata casos nem confere produtos de uma loja em que trabalha, nem o administrador.
+- **Denúncia:**
+  - De um produto ou de uma loja que estejam no site, sem precisar de conta. O e-mail é opcional, serve só para contar o resultado e é apagado depois.
+  - A moderação não vê o e-mail, e a loja não sabe que houve denúncia nem de quem.
+  - Denúncias do mesmo produto, ou da mesma loja, entram no mesmo caso enquanto ele está aberto.
+- **Casos:**
+  - Ordem da fila: urgentes, depois os de prazo mais curto. O prazo é de 5 dias úteis, ou 1 nos urgentes: produto proibido, conteúdo ofensivo e exposição de pessoas. Feriados contam como dia útil.
+  - Uma pessoa por vez: quem assume tira o caso da fila. Ela pode devolver, passar para outra ou encaminhar à administração, que redistribui quando quiser.
+  - Tudo fica no histórico do caso, com anotações internas.
+- **Decisões:**
+  - Pedir correção: a loja tem 5 dias úteis para responder, e nada sai do ar enquanto isso. Se ela não responder, quem está com o caso decide.
+  - Tirar o produto da vitrine: some para os clientes, e a loja não o publica de novo até ser liberado.
+  - Tirar a loja do ar: só a administração.
+  - Encerrar sem problema ou como corrigido. Isso libera um produto que estava retirado, e a loja decide se o publica.
+  - Um caso encerrado pode ser reaberto.
+- **Loja:** recebe o pedido ou a decisão com o motivo, no painel e por e-mail. Pode contestar uma vez; o caso volta para a fila, para outra pessoa poder analisar. Não vê quem analisou.
+- **Conferência:** todo produto publicado entra em uma lista para ser olhado, sem deixar de aparecer. Volta a ela se mudar de nome, texto, marca, características ou se ganhar uma foto.
+- **Guarda:** casos encerrados são apagados depois de 2 anos, menos os de produtos ainda retirados.
+
 ### Planos
 
 - **Quem usa:** plataforma
@@ -294,10 +320,11 @@
   - Produtos nos últimos 7 dias do prazo, para o dono e quem publica.
   - Escolha do que fica no plano menor, para o dono e quem publica: quando a troca é marcada e 7 dias antes. Some depois da escolha.
   - 90% dos produtos do plano na vitrine, para o dono, só no painel.
+  - Pedidos e decisões da moderação, para quem publica ou, quando são da loja, para quem edita os dados dela.
 - **Regras:**
   - Um aviso some do painel quando é resolvido.
   - No máximo um e-mail por dia para cada pessoa em cada loja, entre 8h e 20h de Brasília. O mesmo aviso não se repete.
-  - Não recebe e-mail quem nunca entrou, quem está bloqueado e quem é de loja desativada.
+  - Não recebe e-mail quem nunca entrou, quem está bloqueado e quem é de loja desativada, menos os da moderação.
   - Se o envio falha, a rodada da hora seguinte tenta de novo.
 
 ## Perguntas em aberto

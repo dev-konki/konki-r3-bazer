@@ -19,12 +19,13 @@ const senhaDeTeste = "Konki-dev-2026"
 // Ids fixos: recriar só o banco, ou só o Zitadel, não separa as contas.
 var pessoas = []struct {
 	id, nome, email string
-	admin           bool
+	admin, modera   bool
 }{
-	{"01900000-0000-7000-8000-000000000001", "Rita Campos", "rita@exemplo.com", true},
-	{"01900000-0000-7000-8000-000000000002", "Helena Prado", "helena@exemplo.com", true},
-	{"01900000-0000-7000-8000-000000000003", "Otávio Reis", "otavio@exemplo.com", false},
-	{"01900000-0000-7000-8000-000000000004", "Davi Rocha", "davi@exemplo.com", false},
+	{"01900000-0000-7000-8000-000000000001", "Rita Campos", "rita@exemplo.com", true, false},
+	{"01900000-0000-7000-8000-000000000002", "Helena Prado", "helena@exemplo.com", true, false},
+	{"01900000-0000-7000-8000-000000000003", "Otávio Reis", "otavio@exemplo.com", false, false},
+	{"01900000-0000-7000-8000-000000000004", "Davi Rocha", "davi@exemplo.com", false, false},
+	{"01900000-0000-7000-8000-000000000005", "Noa Martins", "noa@exemplo.com", false, true},
 }
 
 // As lojas têm o mesmo slug das fictícias do protótipo, que ainda preenchem as telas.
@@ -78,8 +79,8 @@ func dadosDeTeste(ctx context.Context, db *pgxpool.Pool, z *zitadel.Cliente) err
 	}
 	for _, p := range pessoas {
 		if _, err := db.Exec(ctx, `
-			INSERT INTO usuarios (id, nome, email, admin_plataforma, primeiro_acesso_em) VALUES ($1, $2, $3, $4, now())
-			ON CONFLICT DO NOTHING`, p.id, p.nome, p.email, p.admin); err != nil {
+			INSERT INTO usuarios (id, nome, email, admin_plataforma, moderador, primeiro_acesso_em) VALUES ($1, $2, $3, $4, $5, now())
+			ON CONFLICT DO NOTHING`, p.id, p.nome, p.email, p.admin, p.modera); err != nil {
 			return err
 		}
 		identidade, err := z.Criar(ctx, p.id, p.nome, p.email, senhaDeTeste)
@@ -115,6 +116,7 @@ func dadosDeTeste(ctx context.Context, db *pgxpool.Pool, z *zitadel.Cliente) err
 	fmt.Println("  helena@exemplo.com  administra a plataforma e é dona de três lojas")
 	fmt.Println("  otavio@exemplo.com  é dono da Alfaia")
 	fmt.Println("  davi@exemplo.com    é da equipe da Trilho Street")
+	fmt.Println("  noa@exemplo.com     modera a plataforma")
 	fmt.Println("  carla@exemplo.com   é cliente")
 	return nil
 }

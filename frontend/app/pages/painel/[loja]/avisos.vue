@@ -4,7 +4,7 @@ useHead({ title: 'Avisos' })
 const { acesso } = useAcesso()
 const loja = acesso.value!
 const { data: avisos, error, refresh } = await useAvisosDaLoja()
-const acoes: Record<AvisoDaLoja['tipo'], string> = { licenca: 'Ver plano', limite: 'Ver plano', produtos: 'Ver produtos', revisao: 'Escolher os que ficam', cupom: 'Ver cupons', campanha: 'Ver campanhas' }
+const acoes: Record<AvisoDaLoja['tipo'], string> = { licenca: 'Ver plano', limite: 'Ver plano', produtos: 'Ver produtos', revisao: 'Escolher os que ficam', cupom: 'Ver cupons', campanha: 'Ver campanhas', moderacao: 'Ver e responder' }
 </script>
 
 <template>
@@ -19,6 +19,6 @@ const acoes: Record<AvisoDaLoja['tipo'], string> = { licenca: 'Ver plano', limit
       </li>
     </ul>
     <p v-else class="cartao mt-6 p-8 text-nevoa">Nada pede a sua atenção agora.</p>
-    <p class="mt-6 text-sm text-nevoa">Um aviso sai daqui quando é resolvido. Os de prazo, de cupons e de campanhas também vão por e-mail, no máximo um por dia.</p>
+    <p class="mt-6 text-sm text-nevoa">Um aviso sai daqui quando é resolvido. Os de prazo, de cupons, de campanhas e da moderação também vão por e-mail, no máximo um por dia.</p>
   </div>
 </template>
