@@ -96,8 +96,8 @@ A versão `v0.1.0` marca as etapas 1 a 6 prontas. Falta a publicação.
 - [x] Coleções da loja, com limite por plano
 - [x] Banners da loja, com imagem e limite por plano, e marca de lançamento nos produtos
 - [x] Estatísticas da loja, só com somas por dia
-- [ ] **Próxima atividade:** relatórios da plataforma
-- [ ] Moderação: denúncias e análise de produtos
+- [x] Relatórios da plataforma: hoje, acessos e crescimento
+- [ ] **Próxima atividade:** moderação: denúncias e análise de produtos
 - [ ] Configurações da plataforma, além da cidade e do prazo na vitrine
 - [ ] Tela de auditoria
 - [ ] Faturas e cobrança das licenças, com gateway de pagamento substituível. O que será preciso está na [decisão 0003](docs/decisoes/0003-cobranca-independente-do-gateway.md)

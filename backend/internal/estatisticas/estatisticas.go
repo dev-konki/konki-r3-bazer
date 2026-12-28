@@ -68,8 +68,9 @@ type Item struct {
 	Quantos int    `json:"quantos"`
 }
 
-type Resumo struct {
-	// Primeiro dia com alguma contagem na loja. Nulo se ainda não houve nenhuma.
+// Periodo traz os totais e o gráfico, de uma loja ou de todas.
+type Periodo struct {
+	// Primeiro dia com alguma contagem. Nulo se ainda não houve nenhuma.
 	Desde  *string `json:"desde"`
 	Inicio string  `json:"inicio"`
 	Agora  Numeros `json:"agora"`
@@ -77,50 +78,67 @@ type Resumo struct {
 	Antes *Numeros `json:"antes"`
 	// Visitas à loja e aos produtos, um número por dia, de Inicio até hoje.
 	PorDia []int `json:"porDia"`
+}
+
+// Resumo é o que uma loja vê.
+type Resumo struct {
+	Periodo
 	// Os 5 produtos com mais de cada tipo.
 	Produtos map[string][]Item `json:"produtos"`
 	Cupons   []Item            `json:"cupons"`
 }
 
-func (e *Estatisticas) Ver(ctx context.Context, loja string, dias int) (r Resumo, err error) {
+// ler confere o período e lê tudo de uma vez: os totais precisam bater com o gráfico e com as listas.
+func (e *Estatisticas) ler(ctx context.Context, dias int, fn func(tx pgx.Tx) error) error {
 	if !slices.Contains(Periodos, dias) {
-		return r, regras.Recusa("Escolha um dos períodos disponíveis.")
+		return regras.Recusa("Escolha um dos períodos disponíveis.")
 	}
-	// De uma vez só: os totais precisam bater com o gráfico e com as listas.
-	err = pgx.BeginTxFunc(ctx, e.db, pgx.TxOptions{IsoLevel: pgx.RepeatableRead, AccessMode: pgx.ReadOnly}, func(tx pgx.Tx) error {
-		var cobre bool
-		if err := tx.QueryRow(ctx, `
-			SELECT min(dia)::text, (`+database.Hoje+` - $2::int + 1)::text, COALESCE(min(dia) <= `+database.Hoje+` - 2 * $2::int + 1, false)
-			FROM acessos_por_dia WHERE loja_id = $1`, loja, dias).Scan(&r.Desde, &r.Inicio, &cobre); err != nil {
-			return err
-		}
-		somar := func(n *Numeros, atras int) error {
-			return tx.QueryRow(ctx, `
-				SELECT COALESCE(sum(quantos) FILTER (WHERE tipo = 'visita' AND produto_id IS NULL), 0)::bigint,
-					COALESCE(sum(quantos) FILTER (WHERE tipo = 'visita' AND produto_id IS NOT NULL), 0)::bigint,
-					COALESCE(sum(quantos) FILTER (WHERE tipo = 'whatsapp'), 0)::bigint,
-					COALESCE(sum(quantos) FILTER (WHERE tipo = 'contato'), 0)::bigint,
-					COALESCE(sum(quantos) FILTER (WHERE tipo = 'compartilhamento'), 0)::bigint,
-					(SELECT count(*) FROM cupom_usos WHERE loja_id = $1 AND (criado_em AT TIME ZONE 'America/Sao_Paulo')::date BETWEEN $2::date - $4::int AND $2::date - $4::int + $3::int - 1)
-				FROM acessos_por_dia WHERE loja_id = $1 AND dia BETWEEN $2::date - $4::int AND $2::date - $4::int + $3::int - 1`, loja, r.Inicio, dias, atras).
-				Scan(&n.VisitasLoja, &n.VisitasProdutos, &n.WhatsApp, &n.Contatos, &n.Compartilhamentos, &n.Cupons)
-		}
-		if err := somar(&r.Agora, 0); err != nil {
-			return err
-		}
-		if cobre {
-			r.Antes = &Numeros{}
-			if err := somar(r.Antes, dias); err != nil {
-				return err
-			}
-		}
-		if err := tx.QueryRow(ctx, `
-			SELECT array_agg(COALESCE(v.soma, 0) ORDER BY n) FROM generate_series(0, $3::int - 1) n
-			LEFT JOIN (SELECT dia, sum(quantos)::bigint AS soma FROM acessos_por_dia WHERE loja_id = $1 AND tipo = 'visita' GROUP BY dia) v ON v.dia = $2::date + n`,
-			loja, r.Inicio, dias).Scan(&r.PorDia); err != nil {
-			return err
-		}
+	return pgx.BeginTxFunc(ctx, e.db, pgx.TxOptions{IsoLevel: pgx.RepeatableRead, AccessMode: pgx.ReadOnly}, fn)
+}
 
+// periodo soma uma loja ou, se ela for nula, todas.
+func periodo(ctx context.Context, tx pgx.Tx, loja *string, dias int) (r Periodo, err error) {
+	var cobre bool
+	if err := tx.QueryRow(ctx, `
+		SELECT min(dia)::text, (`+database.Hoje+` - $2::int + 1)::text, COALESCE(min(dia) <= `+database.Hoje+` - 2 * $2::int + 1, false)
+		FROM acessos_por_dia WHERE $1::uuid IS NULL OR loja_id = $1`, loja, dias).Scan(&r.Desde, &r.Inicio, &cobre); err != nil {
+		return r, err
+	}
+	somar := func(n *Numeros, atras int) error {
+		return tx.QueryRow(ctx, `
+			SELECT COALESCE(sum(quantos) FILTER (WHERE tipo = 'visita' AND produto_id IS NULL), 0)::bigint,
+				COALESCE(sum(quantos) FILTER (WHERE tipo = 'visita' AND produto_id IS NOT NULL), 0)::bigint,
+				COALESCE(sum(quantos) FILTER (WHERE tipo = 'whatsapp'), 0)::bigint,
+				COALESCE(sum(quantos) FILTER (WHERE tipo = 'contato'), 0)::bigint,
+				COALESCE(sum(quantos) FILTER (WHERE tipo = 'compartilhamento'), 0)::bigint,
+				(SELECT count(*) FROM cupom_usos WHERE ($1::uuid IS NULL OR loja_id = $1)
+					AND (criado_em AT TIME ZONE 'America/Sao_Paulo')::date BETWEEN $2::date - $4::int AND $2::date - $4::int + $3::int - 1)
+			FROM acessos_por_dia WHERE ($1::uuid IS NULL OR loja_id = $1) AND dia BETWEEN $2::date - $4::int AND $2::date - $4::int + $3::int - 1`,
+			loja, r.Inicio, dias, atras).
+			Scan(&n.VisitasLoja, &n.VisitasProdutos, &n.WhatsApp, &n.Contatos, &n.Compartilhamentos, &n.Cupons)
+	}
+	if err := somar(&r.Agora, 0); err != nil {
+		return r, err
+	}
+	if cobre {
+		r.Antes = &Numeros{}
+		if err := somar(r.Antes, dias); err != nil {
+			return r, err
+		}
+	}
+	return r, tx.QueryRow(ctx, `
+		SELECT array_agg(COALESCE(v.soma, 0) ORDER BY n) FROM generate_series(0, $3::int - 1) n
+		LEFT JOIN (
+			SELECT dia, sum(quantos)::bigint AS soma FROM acessos_por_dia
+			WHERE ($1::uuid IS NULL OR loja_id = $1) AND tipo = 'visita' AND dia >= $2::date GROUP BY dia
+		) v ON v.dia = $2::date + n`, loja, r.Inicio, dias).Scan(&r.PorDia)
+}
+
+func (e *Estatisticas) Ver(ctx context.Context, loja string, dias int) (r Resumo, err error) {
+	err = e.ler(ctx, dias, func(tx pgx.Tx) (err error) {
+		if r.Periodo, err = periodo(ctx, tx, &loja, dias); err != nil {
+			return err
+		}
 		r.Produtos = map[string][]Item{}
 		for _, t := range Tipos {
 			r.Produtos[t] = []Item{}
@@ -141,13 +159,10 @@ func (e *Estatisticas) Ver(ctx context.Context, loja string, dias int) (r Resumo
 		}); err != nil {
 			return err
 		}
-		if linhas, err = tx.Query(ctx, `
+		r.Cupons, err = listar[Item](ctx, tx, `
 			SELECT c.codigo, count(*) FROM cupom_usos u JOIN cupons c ON c.id = u.cupom_id
 			WHERE u.loja_id = $1 AND (u.criado_em AT TIME ZONE 'America/Sao_Paulo')::date >= $2::date
-			GROUP BY c.id ORDER BY 2 DESC, 1, c.id LIMIT 5`, loja, r.Inicio); err != nil {
-			return err
-		}
-		r.Cupons, err = pgx.CollectRows(linhas, pgx.RowToStructByPos[Item])
+			GROUP BY c.id ORDER BY 2 DESC, 1, c.id LIMIT 5`, loja, r.Inicio)
 		return err
 	})
 	return r, err

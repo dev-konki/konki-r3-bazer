@@ -21,11 +21,25 @@ func (s *Servidor) contarAcesso(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Servidor) verEstatisticas(w http.ResponseWriter, r *http.Request, _ contas.Usuario, l contas.Acesso) error {
-	dias, _ := strconv.Atoi(r.URL.Query().Get("dias"))
-	resumo, err := s.Estatisticas.Ver(r.Context(), l.ID, dias)
+	resumo, err := s.Estatisticas.Ver(r.Context(), l.ID, diasPedidos(r))
 	if err != nil {
 		return err
 	}
 	writeJSON(w, http.StatusOK, resumo)
 	return nil
+}
+
+func (s *Servidor) verRelatorios(w http.ResponseWriter, r *http.Request, _ contas.Usuario) error {
+	relatorio, err := s.Estatisticas.DaPlataforma(r.Context(), diasPedidos(r))
+	if err != nil {
+		return err
+	}
+	writeJSON(w, http.StatusOK, relatorio)
+	return nil
+}
+
+// diasPedidos devolve zero, que é recusado, se não vier um número.
+func diasPedidos(r *http.Request) int {
+	dias, _ := strconv.Atoi(r.URL.Query().Get("dias"))
+	return dias
 }

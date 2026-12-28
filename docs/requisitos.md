@@ -249,6 +249,17 @@
   - Excluir um produto apaga os números dele.
   - Vê quem tem a permissão de ver relatórios. Não depende do plano.
 
+### Relatórios da plataforma
+
+- **Quem usa:** plataforma
+- **O que faz:** junta os números de todas as lojas: como está hoje, acessos em um período e crescimento em 12 meses.
+- **Regras:**
+  - **Hoje:** lojas, produtos na vitrine, clientes, lojas por plano, licenças que terminam em 30 dias sem renovação e receita contratada por mês.
+  - A receita soma o preço contratado das licenças em vigor, com o de 3 ou 12 meses dividido por mês. Não conta a tolerância nem diz o que foi recebido.
+  - **Acessos:** as mesmas contagens e os mesmos períodos das estatísticas da loja, com as lojas, os produtos e os cupons da plataforma à frente.
+  - **Crescimento:** total de lojas, produtos e clientes no fim de cada mês. O que foi excluído não aparece, nem nos meses em que existia.
+  - Não mostra dados de clientes, só quantos são.
+
 ### Planos
 
 - **Quem usa:** plataforma

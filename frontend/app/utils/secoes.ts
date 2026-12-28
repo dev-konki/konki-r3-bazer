@@ -53,7 +53,7 @@ export const secoesDoAdmin: GrupoSecoes[] = [
     { nome: 'Funcionalidades', para: '/admin/funcionalidades' },
     { nome: 'Campanhas', para: '/admin/campanhas', pronta: true },
     { nome: 'Promoções e cupons', para: '/admin/descontos', pronta: true },
-    { nome: 'Relatórios', para: '/admin/relatorios' },
+    { nome: 'Relatórios', para: '/admin/relatorios', pronta: true },
   ] },
   { nome: 'Sistema', itens: [
     { nome: 'Categorias e tags', para: '/admin/categorias', pronta: true },

@@ -157,6 +157,7 @@ func (s *Servidor) Rotas() http.Handler {
 	mux.HandleFunc("GET /imagens/{caminho...}", s.verImagem)
 
 	mux.HandleFunc("GET /admin/configuracoes", s.naPlataforma(s.verConfiguracoes))
+	mux.HandleFunc("GET /admin/relatorios", s.naPlataforma(s.verRelatorios))
 	mux.HandleFunc("PUT /admin/configuracoes", s.naPlataforma(s.mudarConfiguracoes))
 	mux.HandleFunc("GET /admin/tags", s.naPlataforma(s.listarTags))
 	mux.HandleFunc("PUT /admin/tags", s.naPlataforma(s.sugerirTag))

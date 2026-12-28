@@ -19,7 +19,7 @@ Para assuntos de privacidade: [E-MAIL DE PRIVACIDADE].
 ### De quem só visita
 
 - **Registros de acesso:** data, hora, endereço IP e porta da conexão. Não anotamos quais páginas você viu nem quem você é.
-- **Contagem de visitas:** quantas vezes cada página de loja e de produto foi aberta e quantas vezes os botões de contato e de compartilhar foram tocados, somadas por dia. São só totais, sem IP, conta ou aparelho. Não dá para saber, por eles, quem visitou nem o que cada pessoa viu. A loja vê os totais dela.
+- **Contagem de visitas:** quantas vezes cada página de loja e de produto foi aberta e quantas vezes os botões de contato e de compartilhar foram tocados, somadas por dia. São só totais, sem IP, conta ou aparelho. Não dá para saber, por eles, quem visitou nem o que cada pessoa viu. A loja vê os totais dela, e a Konki, os de todas.
 
 As palavras buscadas são usadas para mostrar o resultado, e não as guardamos em um perfil seu.
 

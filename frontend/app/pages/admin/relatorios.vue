@@ -1,41 +1,52 @@
 <script setup lang="ts">
 definePageMeta({ layout: 'painel' })
 useHead({ title: 'Relatórios' })
-const { dados, uso, temRecurso, loja } = useDados()
-const meses = 8
-const ano = new Date()
-/** Total acumulado no fim de cada mês, a partir da idade dos cadastros. */
-function crescimento(idades: number[]) {
-  return Array.from({ length: meses }, (_, i) => {
-    const atras = meses - 1 - i
-    const nome = new Date(ano.getFullYear(), ano.getMonth() - atras, 1).toLocaleDateString('pt-BR', { month: 'short' }).replace('.', '')
-    return { nome, valor: idades.filter(d => d >= atras * 30).length }
-  })
-}
-const soma = (m: keyof Metricas) => dados.value.lojas.reduce((s, l) => s + l.metricas[m], 0)
-const topo = <T extends { nome: string, valor: number }>(l: T[]) => l.filter(x => x.valor).sort((a, b) => b.valor - a.valor).slice(0, 5)
-const lojas = (v: (l: Loja) => number) => topo(dados.value.lojas.map(l => ({ nome: l.nome, valor: v(l), para: `/admin/lojas?busca=${encodeURIComponent(l.nome)}` })))
+const dias = ref(30)
+const { data, error, status, refresh } = await useFetch<RelatorioDaPlataforma>('/api/admin/relatorios', { query: { dias } })
+const hoje = computed(() => {
+  const h = data.value!.hoje
+  return [
+    { nome: 'Lojas cadastradas', valor: h.lojas, para: '/admin/lojas' }, { nome: 'Lojas na vitrine', valor: h.lojasNaVitrine },
+    { nome: 'Produtos na vitrine', valor: h.produtosNaVitrine }, { nome: 'Clientes com conta', valor: h.clientes, para: '/admin/clientes' },
+    { nome: 'Licenças a vencer em 30 dias, sem renovação', valor: h.vencendo, para: '/admin/licencas' }, { nome: 'Receita contratada por mês', valor: formatarPreco(h.receitaCentavos) },
+  ]
+})
+const nomeDoMes = new Intl.DateTimeFormat('pt-BR', { month: 'short', timeZone: 'UTC' })
+const meses = (qual: 'lojas' | 'produtos' | 'clientes') => data.value!.meses.map(m => ({
+  nome: `${nomeDoMes.format(new Date(`${m.mes}-01T00:00:00Z`)).replace('.', '')}/${m.mes.slice(2, 4)}`, valor: m[qual],
+}))
 </script>
 
 <template>
   <div>
     <h1 class="text-3xl">Relatórios</h1>
-    <p class="mt-1 text-nevoa">Números de exemplo, somados ao que você clicar no protótipo.</p>
-    <Numeros
-      class="mt-6" :itens="[
-        { nome: 'Visitas às lojas', valor: soma('visitas') }, { nome: 'Cliques no WhatsApp', valor: soma('whatsapp') },
-        { nome: 'Cliques em outros contatos', valor: soma('links') }, { nome: 'Compartilhamentos', valor: soma('compartilhamentos') },
-      ]"
-    />
-    <div class="mt-6 grid gap-6 md:grid-cols-2">
-      <GraficoColunas titulo="Lojas cadastradas, total por mês" medida="Lojas" :pontos="crescimento(dados.lojas.map(l => l.criadaHaDias))" />
-      <GraficoColunas titulo="Produtos cadastrados, total por mês" medida="Produtos" :pontos="crescimento(dados.produtos.map(p => p.criadoHaDias))" />
-      <ListaBarras titulo="Lojas mais acessadas" :itens="lojas(l => l.metricas.visitas)" />
-      <ListaBarras titulo="Produtos mais acessados" :itens="topo(dados.produtos.map(p => ({ nome: `${p.nome}, ${loja(p.lojaId)?.nome}`, valor: p.metricas.visitas })))" />
-      <ListaBarras titulo="Cliques em contatos por loja" :itens="lojas(l => l.metricas.whatsapp + l.metricas.links)" />
-      <ListaBarras titulo="Armazenamento por loja" :itens="lojas(l => uso(l).armazenamento)" sufixo=" MB" />
-      <ListaBarras titulo="Produtos publicados por plano" :itens="dados.planos.map(p => ({ nome: p.nome, valor: dados.lojas.filter(l => l.licenca.planoId === p.id).reduce((s, l) => s + uso(l).publicados, 0) }))" />
-      <ListaBarras titulo="Lojas com cada funcionalidade" :itens="topo(dados.recursos.map(r => ({ nome: r.nome, valor: dados.lojas.filter(l => temRecurso(l, r.id)).length })))" />
-    </div>
+    <template v-if="data">
+      <h2 class="mt-6 text-xl">Hoje</h2>
+      <Numeros class="mt-3 sm:grid-cols-3!" :itens="hoje" />
+      <p class="mt-2 text-sm text-nevoa">A receita soma o preço contratado das licenças em vigor, dividido por mês. Não é o que já foi recebido.</p>
+      <ListaBarras titulo="Lojas por plano" :itens="contados(data.planos)" class="mt-6" />
+    </template>
+    <h2 class="mt-10 text-xl">Acessos</h2>
+    <p class="mt-1 text-nevoa">De todas as lojas. A mesma pessoa pode contar mais de uma vez. Lojistas e administradores não contam.</p>
+    <AcessosNoPeriodo
+      v-model:dias="dias" todas :dados="data" :erro="!!error" :carregando="status === 'pending'"
+      vazio="Ainda não há visitas contadas. A contagem começa quando alguém abrir a página de uma loja ou de um produto." @tentar="refresh()"
+    >
+      <template v-if="data">
+        <ListaBarras titulo="Lojas mais visitadas, com os produtos" :itens="contados(data.visitadas)" />
+        <ListaBarras titulo="Lojas com mais toques em contatos" :itens="contados(data.contatadas)" />
+        <ListaBarras titulo="Produtos mais vistos" :itens="contados(data.produtos)" />
+        <ListaBarras titulo="Cupons da plataforma mais usados" :itens="contados(data.cupons)" />
+      </template>
+    </AcessosNoPeriodo>
+    <template v-if="data">
+      <h2 class="mt-10 text-xl">Crescimento em 12 meses</h2>
+      <p class="mt-1 text-nevoa">Total no fim de cada mês. O que já foi excluído não aparece, nem nos meses em que existia.</p>
+      <div class="mt-4 grid gap-6 md:grid-cols-2">
+        <GraficoColunas titulo="Lojas cadastradas" medida="Lojas" :pontos="meses('lojas')" />
+        <GraficoColunas titulo="Produtos cadastrados" medida="Produtos" :pontos="meses('produtos')" />
+        <GraficoColunas titulo="Clientes com conta" medida="Clientes" :pontos="meses('clientes')" />
+      </div>
+    </template>
   </div>
 </template>

@@ -65,7 +65,7 @@ Os painéis pedem login. As contas de teste estão em [contas-de-teste.md](conta
 | `/admin/funcionalidades` | _(protótipo)_ Situação de cada funcionalidade e planos que a incluem |
 | `/admin/campanhas` | Campanhas do site por espaço e período, com as lojas participantes; consulta das campanhas das lojas |
 | `/admin/descontos` | Cupons da plataforma, e consulta das promoções e dos cupons das lojas |
-| `/admin/relatorios` | _(protótipo)_ Crescimento, acessos e uso |
+| `/admin/relatorios` | Números de hoje, lojas por plano, acessos no período e crescimento em 12 meses |
 | `/admin/categorias` | Categorias, subcategorias e tags sugeridas |
 | `/admin/auditoria` | _(protótipo)_ Alterações com valor anterior e novo, e sessões |
 | `/admin/configuracoes` | Cidade atendida e dias na vitrine. _(protótipo)_ Identidade, regras gerais e avisos |

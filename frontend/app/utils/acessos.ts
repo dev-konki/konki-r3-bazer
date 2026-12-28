@@ -10,3 +10,7 @@ export function contarAcesso(loja: string, tipo: TipoAcesso, produto = '') {
   }
   $fetch(`/api/vitrine/lojas/${encodeURIComponent(loja)}/acessos`, { method: 'POST', body: { tipo, produto }, keepalive: true }).catch(() => {})
 }
+
+/** Para a ListaBarras. O que é de uma loja leva à página dela na administração. */
+export const contados = (itens: (ItemContado & { lojaId?: string })[]) =>
+  itens.map(i => ({ nome: i.nome, valor: i.quantos, para: i.lojaId && `/admin/lojas/${i.lojaId}` }))
