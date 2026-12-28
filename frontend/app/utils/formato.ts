@@ -36,6 +36,12 @@ export function hojeNoBrasil() {
   return new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' })
 }
 
+export function maisDias(iso: string, n: number) {
+  const d = new Date(`${iso}T00:00:00Z`)
+  d.setUTCDate(d.getUTCDate() + n)
+  return d.toISOString().slice(0, 10)
+}
+
 /** "2026-12-24" vira "24/12/2026". */
 export function formatarData(iso: string) {
   return iso.split('-').reverse().join('/')

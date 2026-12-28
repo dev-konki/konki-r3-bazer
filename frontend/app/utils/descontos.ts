@@ -1,33 +1,31 @@
-export function comDesconto(centavos: number, d: Desconto) {
+type Quanto = Pick<CamposRegra, 'tipo' | 'quanto'>
+
+export function comDesconto(centavos: number, d: Quanto) {
   return d.tipo === 'percentual' ? Math.round(centavos * (100 - d.quanto) / 100) : Math.max(0, centavos - d.quanto)
 }
 
-export function descreverDesconto(d: Desconto) {
+export function descreverDesconto(d: Quanto) {
   return `${d.tipo === 'percentual' ? `${d.quanto}%` : formatarPreco(d.quanto)} de desconto`
 }
 
-/** "Verão 10" vira "VERAO10". */
-export function lerCodigo(texto: string) {
-  return criarSlug(texto).replace(/-/g, '').toUpperCase()
+export function descreverAlcance(d: { alcance: CamposRegra['alcance'], onde: string[] }) {
+  if (d.alcance === 'loja') return 'Loja toda'
+  if (d.alcance === 'produtos') return 'Produtos específicos'
+  return d.onde.join(', ') || 'As categorias escolhidas não existem mais'
 }
 
-/** Só os números. Vazio se não parecer um telefone com DDD. */
-export function lerTelefone(texto: string) {
-  const numeros = texto.replace(/\D/g, '').replace(/^55(?=\d{10,11}$)/, '')
-  return /^\d{10,11}$/.test(numeros) ? numeros : ''
+export const situacoesDosDescontos: Record<PromocaoGerida['situacao'] | CupomGerido['situacao'], string> = {
+  noAr: 'No ar', agendada: 'Agendada', pausada: 'Pausada', encerrada: 'Encerrada',
+  valendo: 'Valendo', agendado: 'Agendado', pausado: 'Pausado', esgotado: 'Esgotado', encerrado: 'Encerrado',
 }
 
-export function situacaoCupom(c: Cupom) {
-  if (c.limiteUsos !== null && c.usos >= c.limiteUsos) return 'Esgotado'
-  return { 'No ar': 'Valendo', 'Agendada': 'Agendado', 'Pausada': 'Pausado', 'Encerrada': 'Vencido' }[situacaoPeriodo(c)]
-}
-
-export function condicoesCupom(c: Cupom, alcance: string) {
+/** Tudo o que limita o cupom, em uma linha. */
+export function condicoesCupom(c: Omit<CupomPublico, 'codigo' | 'tipo' | 'quanto'>) {
   return [
-    c.minimoCentavos ? `Compras a partir de ${formatarPreco(c.minimoCentavos)}` : '',
-    c.alcance === 'loja' ? '' : alcance,
-    c.comPromocao ? '' : 'Não soma com promoções',
-    c.limitePorPessoa ? `${contar(c.limitePorPessoa, 'uso', 'usos')} por pessoa` : '',
+    c.minimoCentavos && `Compras a partir de ${formatarPreco(c.minimoCentavos)}`,
+    c.alcance !== 'loja' && descreverAlcance(c),
+    !c.comPromocao && 'Não vale para produtos em promoção',
+    c.limitePorPessoa && `${contar(c.limitePorPessoa, 'uso', 'usos')} por pessoa`,
     `Até ${formatarData(c.fim)}`,
   ].filter(Boolean).join(' · ')
 }

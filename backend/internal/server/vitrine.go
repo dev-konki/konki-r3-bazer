@@ -56,3 +56,7 @@ func (s *Servidor) lojasNaVitrine(r *http.Request) (any, error) {
 func (s *Servidor) produtoNaVitrine(r *http.Request) (any, error) {
 	return s.Vitrine.Produto(r.Context(), r.PathValue("loja"), r.PathValue("produto"))
 }
+
+func (s *Servidor) cupomNaVitrine(r *http.Request) (any, error) {
+	return s.Vitrine.Cupom(r.Context(), r.PathValue("loja"), r.PathValue("produto"), r.URL.Query().Get("codigo"))
+}

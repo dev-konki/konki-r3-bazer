@@ -19,6 +19,7 @@ useSeoMeta({
 
 const foto = ref(produto?.fotos[0])
 const escolha = ref<string[]>(produto?.variacoes.map(() => '') ?? [])
+const cupom = ref<CupomNoProduto | null>(null)
 function escolher(i: number, opcao: string) {
   escolha.value[i] = escolha.value[i] === opcao ? '' : opcao
   if (escolha.value[i]) foto.value = produto?.fotos.find(f => f.opcao === opcao) ?? foto.value
@@ -64,7 +65,8 @@ function escolher(i: number, opcao: string) {
             </dd>
           </div>
         </dl>
-        <LojaContatos :loja="loja" :produto="produto.nome" :escolha="escolha.filter(Boolean).join(', ')" class="mt-8" />
+        <CupomDoProduto v-if="produto.aceitaCupom" v-model="cupom" :loja="loja.slug" :produto="produto.slug" class="mt-6" />
+        <LojaContatos :loja="loja" :produto="produto.nome" :escolha="escolha.filter(Boolean).join(', ')" :cupom="cupom?.codigo" class="mt-8" />
         <div class="mt-2 flex items-center gap-3"><BotaoCompartilhar :titulo="produto.nome" :caminho="rota.path" /><BotaoFavorito tipo="produtos" :chave="`${loja.slug}/${produto.slug}`" :nome="produto.nome" /></div>
         <section v-if="produto.caracteristicas.length || produto.referencia" class="mt-8">
           <h2 class="text-lg">Características</h2>

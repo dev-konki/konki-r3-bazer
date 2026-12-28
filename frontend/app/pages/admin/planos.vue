@@ -16,13 +16,13 @@ async function enviar(rota: string, method: 'POST' | 'PATCH', body: object) {
 }
 
 const aberta = ref(false)
-const vazio = { nome: '', limiteProdutos: 20, limiteUsuarios: 3, limitePromocoes: 0, periodoMeses: 1 as PlanoGerido['periodoMeses'] }
+const vazio = { nome: '', limiteProdutos: 20, limiteUsuarios: 3, limitePromocoes: 0, limiteCupons: 0, periodoMeses: 1 as PlanoGerido['periodoMeses'] }
 const atual = ref<PlanoGerido>()
 const form = ref({ ...vazio })
 const preco = ref('')
 function abrir(p?: PlanoGerido) {
   atual.value = p
-  form.value = p ? { nome: p.nome, limiteProdutos: p.limiteProdutos, limiteUsuarios: p.limiteUsuarios, limitePromocoes: p.limitePromocoes, periodoMeses: p.periodoMeses } : { ...vazio }
+  form.value = p ? { nome: p.nome, limiteProdutos: p.limiteProdutos, limiteUsuarios: p.limiteUsuarios, limitePromocoes: p.limitePromocoes, limiteCupons: p.limiteCupons, periodoMeses: p.periodoMeses } : { ...vazio }
   preco.value = p ? escreverPreco(p.precoCentavos) : ''
   aberta.value = true
 }
@@ -55,6 +55,7 @@ async function salvar() {
           <div><dt class="text-nevoa">Produtos publicados</dt><dd class="font-medium tabular-nums">{{ formatarNumero(p.limiteProdutos) }}</dd></div>
           <div><dt class="text-nevoa">Usuários, além do dono</dt><dd class="font-medium tabular-nums">{{ formatarNumero(p.limiteUsuarios) }}</dd></div>
           <div><dt class="text-nevoa">Promoções ao mesmo tempo</dt><dd class="font-medium tabular-nums">{{ p.limitePromocoes ? formatarNumero(p.limitePromocoes) : 'Não inclui' }}</dd></div>
+          <div><dt class="text-nevoa">Cupons ao mesmo tempo</dt><dd class="font-medium tabular-nums">{{ p.limiteCupons ? formatarNumero(p.limiteCupons) : 'Não inclui' }}</dd></div>
         </dl>
         <button class="botao-leve mt-4" :disabled="ocupado" :aria-label="`Editar ${p.nome}`" @click="abrir(p)">Editar</button>
       </li>
@@ -66,9 +67,10 @@ async function salvar() {
         <label class="font-medium">Cobrança a cada <select v-model="form.periodoMeses" class="campo mt-1"><option v-for="(nome, meses) in nomesPeriodos" :key="meses" :value="Number(meses)">{{ nome }}</option></select></label>
         <label class="flex flex-col justify-end font-medium">Produtos publicados <input v-model.number="form.limiteProdutos" type="number" min="1" max="1000000" required class="campo mt-1"></label>
         <label class="flex flex-col justify-end font-medium">Usuários, além do dono <input v-model.number="form.limiteUsuarios" type="number" min="0" max="10000" required class="campo mt-1"></label>
-        <label class="col-span-2 font-medium">Promoções ao mesmo tempo <input v-model.number="form.limitePromocoes" type="number" min="0" max="1000" required class="campo mt-1" aria-describedby="ajuda-promocoes">
-          <span id="ajuda-promocoes" class="mt-1 block text-sm font-normal text-nevoa">Agendadas e pausadas contam, encerradas não. Com zero, o plano não inclui promoções.</span></label>
-        <p v-if="atual?.lojas" class="col-span-2 rounded-md bg-etiqueta px-4 py-3 text-sm">Os limites mudam na hora para {{ contar(atual.lojas, 'loja', 'lojas') }}. Diminuir não apaga nada, só impede novos. Com zero promoções, as que existem param de valer. O preço novo só vale na renovação de cada uma.</p>
+        <label class="flex flex-col justify-end font-medium">Promoções ao mesmo tempo <input v-model.number="form.limitePromocoes" type="number" min="0" max="1000" required class="campo mt-1" aria-describedby="ajuda-descontos"></label>
+        <label class="flex flex-col justify-end font-medium">Cupons ao mesmo tempo <input v-model.number="form.limiteCupons" type="number" min="0" max="1000" required class="campo mt-1" aria-describedby="ajuda-descontos"></label>
+        <p id="ajuda-descontos" class="col-span-2 text-sm text-nevoa">Agendados e pausados contam, encerrados não. Com zero, o plano não os inclui. Sem cupons, a loja também não aceita os da plataforma.</p>
+        <p v-if="atual?.lojas" class="col-span-2 rounded-md bg-etiqueta px-4 py-3 text-sm">Os limites mudam na hora para {{ contar(atual.lojas, 'loja', 'lojas') }}. Diminuir não apaga nada, só impede novos. Com zero promoções ou cupons, os que existem param de valer. O preço novo só vale na renovação de cada uma.</p>
         <button class="botao justify-self-start" :disabled="ocupado">Salvar</button>
       </form>
     </Janela>

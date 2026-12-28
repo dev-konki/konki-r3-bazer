@@ -1,57 +1,47 @@
 <script setup lang="ts">
-/** Cadastro de cupom, usado pela loja e pela plataforma. */
-const props = defineProps<{ cupom?: Cupom, produtos: Produto[], daPlataforma?: boolean, codigoEmUso: (codigo: string) => boolean }>()
-const emit = defineEmits<{ salvar: [cupom: Cupom] }>()
-const { valeNoProduto } = useDados()
-
+/** Cadastro de cupom, da loja ou, sem ela, da plataforma. */
+const props = defineProps<{ lojaId?: string, cupom?: CupomGerido, lojasQueAceitam?: number }>()
+const emit = defineEmits<{ salvo: [] }>()
+const api = useApi()
+const { avisar } = useAviso()
 const c = props.cupom
-const hoje = Date.now()
-const dia = (n: number) => new Date(hoje + n * 86_400_000).toISOString().slice(0, 10)
-const form = ref<Cupom>(c
-  ? { ...c, desconto: { ...c.desconto }, categorias: [...c.categorias], subcategorias: [...c.subcategorias], produtos: [...c.produtos] }
-  : {
-      id: '', codigo: '', desconto: { tipo: 'percentual', quanto: 0 }, alcance: 'loja', categorias: [], subcategorias: [], produtos: [],
-      inicio: dia(0), fim: dia(30), ativa: true, minimoCentavos: null, limiteUsos: null, limitePorPessoa: null, usos: 0, usosPorTelefone: {}, publico: true, comPromocao: false,
-    })
-const minimo = ref(escreverPreco(form.value.minimoCentavos))
-const limite = ref<number | ''>(form.value.limiteUsos ?? '')
-const porPessoa = ref<number | ''>(form.value.limitePorPessoa ?? '')
-
-const deFora = computed(() => props.daPlataforma ? '' : props.produtos.filter(p => valeNoProduto(form.value, p) && !p.aceitaCupom).map(p => p.nome).join(', '))
-const erro = computed(() => {
-  const { desconto: d, codigo, alcance, categorias, subcategorias, produtos } = form.value
-  if (!lerCodigo(codigo)) return 'Informe o código, com letras e números.'
-  if (props.codigoEmUso(lerCodigo(codigo))) return 'Já existe um cupom com esse código.'
-  if (d.quanto <= 0) return 'Informe o desconto.'
-  if (d.tipo === 'percentual' && d.quanto > 99) return 'O desconto vai até 99%.'
-  if (Number.isNaN(lerPreco(minimo.value))) return 'Compra mínima inválida.'
-  if (d.tipo === 'valor' && (lerPreco(minimo.value) ?? 0) <= d.quanto) return 'Com desconto em reais, a compra mínima precisa ser maior que o desconto.'
-  if (alcance === 'categorias' && !categorias.length && !subcategorias.length) return 'Escolha pelo menos uma categoria.'
-  if (alcance === 'produtos' && !produtos.length) return 'Escolha pelo menos um produto.'
-  return props.produtos.some(p => p.aceitaCupom && valeNoProduto(form.value, p)) ? '' : 'Nenhum produto dessa escolha aceita cupons.'
-})
-function salvar() {
-  emit('salvar', {
-    ...form.value, codigo: lerCodigo(form.value.codigo), minimoCentavos: lerPreco(minimo.value) || null,
-    limiteUsos: limite.value || null, limitePorPessoa: porPessoa.value || null,
-  })
+const form = reactive({ codigo: c?.codigo ?? '', publico: c?.publico ?? true, comPromocao: c?.comPromocao ?? false })
+const minimo = ref(escreverPreco(c?.minimoCentavos ?? null))
+const limiteUsos = ref<number | ''>(c?.limiteUsos ?? '')
+const porPessoa = ref<number | ''>(c?.limitePorPessoa ?? '')
+const regra = useTemplateRef('regra')
+const ocupado = ref(false)
+async function salvar() {
+  const lida = regra.value!.ler()
+  if (!lida) return
+  const minimoCentavos = lerPreco(minimo.value)
+  if (Number.isNaN(minimoCentavos)) return avisar('Digite a compra mínima como 100,00')
+  const caminho = props.lojaId ? `/lojas/${props.lojaId}/cupons` : '/admin/cupons'
+  const body: CamposCupom = { ...form, ...lida, minimoCentavos: minimoCentavos || null, limiteUsos: limiteUsos.value || null, limitePorPessoa: porPessoa.value || null }
+  ocupado.value = true
+  const certo = await api(c ? `${caminho}/${c.id}` : caminho, { method: c ? 'PUT' : 'POST', body }) !== undefined
+  ocupado.value = false
+  if (certo) emit('salvo')
 }
 </script>
 
 <template>
-  <form class="mt-4 grid grid-cols-2 gap-4" @submit.prevent="salvar">
-    <label class="col-span-2 font-medium">Código <input v-model="form.codigo" required maxlength="20" autocomplete="off" class="campo mt-1 uppercase"></label>
-    <CamposDesconto v-model="form" :produtos="produtos.filter(p => p.aceitaCupom || form.produtos.includes(p.id))" :sem-produtos="daPlataforma" />
-    <p v-if="deFora" class="col-span-2 text-sm text-nevoa">Não aceitam cupons e ficam de fora: {{ deFora }}.</p>
-    <label class="col-span-2 font-medium">Compra mínima em reais <input v-model="minimo" inputmode="decimal" placeholder="Sem mínimo" class="campo mt-1"></label>
-    <label class="font-medium">Limite de usos <input v-model.number="limite" type="number" min="1" placeholder="Sem limite" class="campo mt-1"></label>
-    <label class="font-medium">Usos por pessoa <input v-model.number="porPessoa" type="number" min="1" placeholder="Sem limite" class="campo mt-1"></label>
-    <p v-if="porPessoa" class="col-span-2 text-sm text-nevoa">Para conferir, a loja pede o telefone da pessoa ao registrar o uso. Os telefones são apagados quando o cupom vence.</p>
-    <div class="col-span-2">
-      <label class="flex min-h-11 items-center gap-3"><input v-model="form.publico" type="checkbox" class="size-4 accent-anil"> {{ daPlataforma ? 'Mostrar na página das lojas participantes' : 'Mostrar na página da loja' }}</label>
-      <label class="flex min-h-11 items-center gap-3"><input v-model="form.comPromocao" type="checkbox" class="size-4 accent-anil"> Vale também para produtos em promoção</label>
+  <form class="mt-4 grid gap-4" @submit.prevent="salvar">
+    <label class="font-medium">Código <input v-model="form.codigo" required maxlength="30" autocomplete="off" autocapitalize="characters" class="campo mt-1 uppercase" aria-describedby="ajuda-codigo">
+      <span id="ajuda-codigo" class="mt-1 block text-sm font-normal text-nevoa">De 3 a 20 letras e números. Acentos e espaços são retirados.</span></label>
+    <CamposRegra ref="regra" para="cupom" :loja-id="lojaId" :inicial="c" :dias="30" />
+    <label class="font-medium">Compra mínima em reais <input v-model="minimo" inputmode="decimal" maxlength="15" placeholder="Sem mínimo" class="campo mt-1" aria-describedby="ajuda-minimo">
+      <span id="ajuda-minimo" class="mt-1 block text-sm font-normal text-nevoa">Obrigatória quando o desconto é em reais.</span></label>
+    <div class="grid grid-cols-2 gap-4">
+      <label class="font-medium">Limite de usos <input v-model.number="limiteUsos" type="number" min="1" placeholder="Sem limite" class="campo mt-1"></label>
+      <label class="font-medium">Usos por pessoa <input v-model.number="porPessoa" type="number" min="1" max="1000" placeholder="Sem limite" class="campo mt-1"></label>
     </div>
-    <p v-if="erro" class="col-span-2 text-sm text-nevoa">{{ erro }}</p>
-    <button class="botao justify-self-start" :disabled="!!erro">Salvar</button>
+    <p v-if="porPessoa" class="text-sm text-nevoa">Para conferir, a loja pede o telefone da pessoa ao registrar o uso. Os telefones são apagados quando o cupom vence.</p>
+    <div>
+      <label class="flex min-h-11 items-center gap-3"><input v-model="form.publico" type="checkbox" class="size-4 shrink-0 accent-anil"> {{ lojaId ? 'Mostrar na página da loja' : 'Mostrar na página das lojas que aceitarem' }}</label>
+      <label class="flex min-h-11 items-center gap-3"><input v-model="form.comPromocao" type="checkbox" class="size-4 shrink-0 accent-anil"> Vale também para produtos em promoção</label>
+    </div>
+    <p v-if="lojasQueAceitam" class="rounded-md bg-etiqueta px-4 py-3 text-sm">{{ contar(lojasQueAceitam, 'loja aceita', 'lojas aceitam') }} este cupom. Se você mudar algo além do código e de onde ele aparece, elas precisarão aceitar de novo.</p>
+    <button class="botao justify-self-start" :disabled="ocupado">Salvar</button>
   </form>
 </template>

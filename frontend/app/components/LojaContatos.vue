@@ -1,10 +1,10 @@
 <script setup lang="ts">
-const props = defineProps<{ loja: LojaPublica, produto?: string, escolha?: string }>()
+const props = defineProps<{ loja: LojaPublica, produto?: string, escolha?: string, cupom?: string }>()
 const pagina = useRequestURL()
 const rota = useRoute()
 const whatsapp = computed(() => {
   const texto = props.produto
-    ? `Olá! Vi "${props.produto}"${props.escolha ? ` (${props.escolha})` : ''} na Konki e quero saber mais. ${pagina.origin}${rota.path}`
+    ? `Olá! Vi "${props.produto}"${props.escolha ? ` (${props.escolha})` : ''} na Konki e quero saber mais.${props.cupom ? ` Tenho o cupom ${props.cupom}.` : ''} ${pagina.origin}${rota.path}`
     : `Olá! Encontrei a ${props.loja.nome} na Konki.`
   return `https://wa.me/${props.loja.whatsapp}?text=${encodeURIComponent(texto)}`
 })

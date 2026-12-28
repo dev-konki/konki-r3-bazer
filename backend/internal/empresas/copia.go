@@ -61,10 +61,21 @@ const (
 					'subcategorias', (SELECT COALESCE(jsonb_agg(s.nome ORDER BY s.nome), '[]') FROM promocao_subcategorias x JOIN subcategorias s ON s.id = x.subcategoria_id WHERE x.promocao_id = r.id),
 					'produtos', (SELECT COALESCE(jsonb_agg(p.nome ORDER BY p.nome), '[]') FROM promocao_produtos x JOIN produtos p ON p.id = x.produto_id WHERE x.promocao_id = r.id)
 					) ORDER BY r.id), '[]') FROM promocoes r WHERE r.loja_id = l.id),
+				'cupons', (SELECT COALESCE(jsonb_agg(to_jsonb(r) - 'loja_id' - 'condicoes_em' || jsonb_build_object(
+					'categorias', (SELECT COALESCE(jsonb_agg(c.nome ORDER BY c.nome), '[]') FROM cupom_categorias x JOIN categorias c ON c.id = x.categoria_id WHERE x.cupom_id = r.id),
+					'subcategorias', (SELECT COALESCE(jsonb_agg(s.nome ORDER BY s.nome), '[]') FROM cupom_subcategorias x JOIN subcategorias s ON s.id = x.subcategoria_id WHERE x.cupom_id = r.id),
+					'produtos', (SELECT COALESCE(jsonb_agg(p.nome ORDER BY p.nome), '[]') FROM cupom_produtos x JOIN produtos p ON p.id = x.produto_id WHERE x.cupom_id = r.id)
+					, 'usos', (SELECT COALESCE(jsonb_agg(` + usoDoCupom + ` ORDER BY u.id), '[]') FROM cupom_usos u WHERE u.cupom_id = r.id)
+					) ORDER BY r.id), '[]') FROM cupons r WHERE r.loja_id = l.id),
+				'usosDeCuponsDaPlataforma', (SELECT COALESCE(jsonb_agg(` + usoDoCupom + ` || jsonb_build_object('codigo', r.codigo) ORDER BY u.id), '[]')
+					FROM cupom_usos u JOIN cupons r ON r.id = u.cupom_id WHERE u.loja_id = l.id AND r.loja_id IS NULL),
 				'historico', (SELECT COALESCE(jsonb_agg(` + historico + ` ORDER BY a.id), '[]') FROM auditoria a LEFT JOIN usuarios q ON q.id = a.usuario_id
 					WHERE a.loja_id = l.id)
 				) ORDER BY l.nome, l.id), '[]') FROM lojas l WHERE l.empresa_id = e.id)
 		)) FROM empresas e JOIN usuarios u ON u.id = e.owner_id WHERE e.id = $1`
+
+	// Os telefones ficam de fora: são dos clientes, e saem quando o cupom vence.
+	usoDoCupom = `jsonb_build_object('quando', u.criado_em, 'valor_centavos', u.valor_centavos, 'desconto_centavos', u.desconto_centavos)`
 
 	// Sem nome quando partiu do sistema ou de quem já excluiu a conta.
 	historico = `jsonb_build_object('quando', a.criado_em, 'quem', q.nome, 'acao', a.acao, 'alvo', a.alvo_id, 'dados', a.dados)`

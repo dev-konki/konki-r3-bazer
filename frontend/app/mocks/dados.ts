@@ -12,7 +12,6 @@ export interface Dados {
   avaliacoes: Avaliacao[]
   denuncias: Denuncia[]
   campanhas: CampanhaSite[]
-  cupons: CupomSite[]
   auditoria: Registro[]
   notificacoes: Notificacao[]
   chamados: Chamado[]
@@ -217,9 +216,6 @@ export const dadosIniciais: Dados = {
   campanhas: [
     { id: 'festas', titulo: 'Roupa para as festas', texto: 'Peças das lojas da região para o fim de ano.', espaco: 'inicio-topo', inicio: emDias(-10), fim: emDias(20), ativa: true, maximoPorLoja: 4, produtos: ['p5', 'p1', 'p15', 'p16'] },
     { id: 'algodao', titulo: 'Tudo em algodão', texto: 'Camisetas, camisas e shorts para o dia a dia.', espaco: 'inicio-meio', inicio: emDias(-5), fim: emDias(40), ativa: true, maximoPorLoja: 3, produtos: ['p7', 'p13', 'p15'] },
-  ],
-  cupons: [
-    { id: 'cs1', codigo: 'KONKI5', desconto: { tipo: 'percentual', quanto: 5 }, alcance: 'loja', categorias: [], subcategorias: [], produtos: [], inicio: emDias(-6), fim: emDias(30), ativa: true, minimoCentavos: null, limiteUsos: 500, usos: 9, limitePorPessoa: 1, usosPorTelefone: {}, publico: true, comPromocao: true, lojas: ['alfaia'], usosPorLoja: { alfaia: 9 } },
   ],
   auditoria: [
     { id: 'r1', quando: 'há 2 dias', quem: 'Rita Campos', acao: 'Cadastrou a loja', alvo: 'Brisa', lojaId: 'brisa' },

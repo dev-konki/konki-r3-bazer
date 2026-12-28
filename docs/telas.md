@@ -11,8 +11,8 @@ Os painéis pedem login. As contas de teste estão em [contas-de-teste.md](conta
 | `/` | Início: busca, categorias com produtos, novidades (no máximo duas por loja) e lojas. Campanhas, destaques, coleções e mais vistos ficam para a segunda versão |
 | `/buscar` | Busca por nome, marca, referência e tags, com filtros de categoria, preço, promoção, loja, bairro e tag, e ordem por data ou preço |
 | `/lojas` | Lojas por nome, segmento e bairro |
-| `/lojas/[loja]` | Página da loja: capa, fotos, contatos e produtos, com filtro por subcategoria. Banners, cupons, coleções e avaliações voltam na segunda versão |
-| `/lojas/[loja]/[produto]` | Fotos, preço com a promoção, variações, características, contatos e compartilhar. Se o produto saiu da vitrine, avisa e leva à loja |
+| `/lojas/[loja]` | Página da loja: capa, fotos, contatos, cupons públicos e produtos, com filtro por subcategoria. Banners, coleções e avaliações voltam na segunda versão |
+| `/lojas/[loja]/[produto]` | Fotos, preço com a promoção, campo de cupom, variações, características, contatos e compartilhar. Se o produto saiu da vitrine, avisa e leva à loja |
 | `/campanhas/[id]` | _(protótipo)_ Produtos de uma campanha do site ou de uma loja |
 | `/favoritos` | Produtos e lojas salvos, com o que saiu da vitrine à parte. Exige entrar como cliente |
 | `/entrar` | Escolha entre entrar como cliente ou como lojista. O login, o cadastro e a recuperação de senha ficam no Zitadel |
@@ -35,12 +35,12 @@ Os painéis pedem login. As contas de teste estão em [contas-de-teste.md](conta
 | `/painel/[loja]/banners` | _(protótipo)_ Banners e lançamentos |
 | `/painel/[loja]/campanhas` | _(protótipo)_ Campanhas próprias da loja, e indicação de produtos para as campanhas do site |
 | `/painel/[loja]/promocoes` | Promoções por período, na loja toda, por categoria ou em produtos escolhidos |
-| `/painel/[loja]/cupons` | _(protótipo)_ Conferência e registro de uso; criação de cupons e adesão aos da plataforma, para quem tem permissão |
+| `/painel/[loja]/cupons` | Conferência e registro de uso; criação de cupons e adesão aos da plataforma, para quem tem permissão |
 | `/painel/[loja]/publicacao` | Se a loja aparece e o que o cliente vê dela |
 | `/painel/[loja]/estatisticas` | _(protótipo)_ Visitas, cliques e compartilhamentos |
 | `/painel/[loja]/equipe` | Convites, perfis e permissões |
 | `/painel/[loja]/plano` | Uso, situação e histórico das licenças |
-| `/painel/[loja]/avisos` | O que pede atenção agora: licença, prazo dos produtos, troca de plano e limite |
+| `/painel/[loja]/avisos` | O que pede atenção agora: licença, prazo dos produtos, troca de plano, limite e cupons da plataforma |
 | `/painel/[loja]/suporte` | _(protótipo)_ Atendimentos |
 
 ## Plataforma
@@ -62,7 +62,7 @@ Os painéis pedem login. As contas de teste estão em [contas-de-teste.md](conta
 | `/admin/licencas` | Vencimentos de todas as lojas |
 | `/admin/funcionalidades` | _(protótipo)_ Situação de cada funcionalidade e planos que a incluem |
 | `/admin/campanhas` | _(protótipo)_ Campanhas do site por espaço e período, com as lojas participantes; consulta das campanhas das lojas; lojas e produtos em destaque |
-| `/admin/descontos` | _(protótipo)_ Cupons da plataforma, e consulta das promoções e dos cupons das lojas |
+| `/admin/descontos` | Cupons da plataforma, e consulta das promoções e dos cupons das lojas |
 | `/admin/relatorios` | _(protótipo)_ Crescimento, acessos e uso |
 | `/admin/categorias` | Categorias, subcategorias e tags sugeridas |
 | `/admin/auditoria` | _(protótipo)_ Alterações com valor anterior e novo, e sessões |

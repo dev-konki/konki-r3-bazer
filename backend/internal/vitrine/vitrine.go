@@ -42,6 +42,7 @@ type Secao struct {
 type PaginaDaLoja struct {
 	Loja   Loja    `json:"loja"`
 	Secoes []Secao `json:"secoes"`
+	Cupons []Cupom `json:"cupons"`
 }
 
 type Cartao struct {
@@ -89,6 +90,8 @@ type Produto struct {
 	Variacoes       []Variacao `json:"variacoes"`
 	Fotos           []Foto     `json:"fotos"`
 	Tags            []Opcao    `json:"tags"`
+	// Há algum cupom valendo para ele, mesmo que secreto.
+	AceitaCupom bool `json:"aceitaCupom"`
 }
 
 type PaginaDoProduto struct {
@@ -133,11 +136,14 @@ func (v *Vitrine) loja(ctx context.Context, slug string) (id string, l Loja, err
 }
 
 func (v *Vitrine) Loja(ctx context.Context, slug string) (p PaginaDaLoja, err error) {
-	_, l, err := v.loja(ctx, slug)
+	id, l, err := v.loja(ctx, slug)
 	if err != nil {
 		return p, err
 	}
 	p.Loja = l
+	if p.Cupons, err = v.cuponsPublicos(ctx, id); err != nil {
+		return p, err
+	}
 	p.Secoes, err = v.secoes(ctx, slug)
 	return p, err
 }
@@ -163,10 +169,10 @@ func (v *Vitrine) Produto(ctx context.Context, slugLoja, slugProduto string) (p 
 		SELECT p.id, `+cartao+`, p.descricao, p.referencia, c.slug, c.nome, s.slug, s.nome, p.caracteristicas, p.variacoes,
 			COALESCE((SELECT jsonb_agg(jsonb_build_object('arquivo', i.arquivo, 'opcao', i.opcao) ORDER BY i.ordem, i.id)
 				FROM produto_imagens i WHERE i.produto_id = p.id), '[]'),
-			ARRAY(SELECT jsonb_build_object('valor', t.chave, 'nome', t.nome) FROM unnest(p.tags) WITH ORDINALITY u (chave, n) JOIN tags t USING (chave) ORDER BY n)`+
+			ARRAY(SELECT jsonb_build_object('valor', t.chave, 'nome', t.nome) FROM unnest(p.tags) WITH ORDINALITY u (chave, n) JOIN tags t USING (chave) ORDER BY n), `+aceitaCupom+
 		origem+` AND p.loja_id = $1 AND p.slug = $2`, loja, slugProduto).
 		Scan(&id, &x.Slug, &x.Nome, &x.Marca, &x.Foto, &x.PrecoCentavos, &x.PrecoAntesCentavos, &x.PromocaoAte, &x.Disponivel, &x.Loja, &x.NomeLoja, &x.Descricao, &x.Referencia,
-			&x.Secao.Categoria, &x.Secao.NomeCategoria, &x.Secao.Sub, &x.Secao.Nome, &x.Caracteristicas, &x.Variacoes, &x.Fotos, &x.Tags)
+			&x.Secao.Categoria, &x.Secao.NomeCategoria, &x.Secao.Sub, &x.Secao.Nome, &x.Caracteristicas, &x.Variacoes, &x.Fotos, &x.Tags, &x.AceitaCupom)
 	switch {
 	case err == nil:
 		p.Produto = &x

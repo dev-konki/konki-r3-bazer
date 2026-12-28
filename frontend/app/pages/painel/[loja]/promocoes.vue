@@ -6,7 +6,6 @@ const { avisar } = useAviso()
 const api = useApi()
 const caminho = `/lojas/${acesso.value!.id}/promocoes`
 const { data, error, refresh } = await useFetch<PromocoesDaLoja>(`/api${caminho}`, { immediate: pode('descontos.gerenciar') })
-const situacoes = { noAr: 'No ar', agendada: 'Agendada', pausada: 'Pausada', encerrada: 'Encerrada' }
 
 const aberta = ref(false)
 const atual = ref<PromocaoGerida>()
@@ -60,8 +59,8 @@ const deFora = (r: PromocaoGerida) => [
           <div class="flex items-start justify-between gap-4">
             <div class="min-w-0">
               <h2 class="text-xl break-words">{{ r.nome }}</h2>
-              <p>{{ descreverDesconto(r) }} · {{ r.alcance === 'loja' ? 'Loja toda' : r.alcance === 'produtos' ? 'Produtos específicos' : r.onde.join(', ') || 'As categorias escolhidas não existem mais' }}</p>
-              <p class="mt-1 text-sm text-nevoa">{{ situacoes[r.situacao] }} · {{ formatarData(r.inicio) }} a {{ formatarData(r.fim) }}</p>
+              <p>{{ descreverDesconto(r) }} · {{ descreverAlcance(r) }}</p>
+              <p class="mt-1 text-sm text-nevoa">{{ situacoesDosDescontos[r.situacao] }} · {{ formatarData(r.inicio) }} a {{ formatarData(r.fim) }}</p>
             </div>
             <Interruptor v-if="r.situacao !== 'encerrada'" :model-value="r.ativa" :disabled="ocupado" :rotulo="`Promoção ${r.nome} ligada`" @update:model-value="enviar(r, 'PATCH', $event ? 'Promoção ligada' : 'Promoção pausada', { ativa: $event })" />
           </div>
@@ -82,7 +81,7 @@ const deFora = (r: PromocaoGerida) => [
       <p v-if="data.limite && !data.promocoes.length" class="cartao mt-4 p-8 text-nevoa">Nenhuma promoção ainda.</p>
     </template>
     <Janela v-model="aberta" :titulo="atual ? 'Editar promoção' : 'Criar promoção'">
-      <FormPromocao :caminho="caminho" :promocao="atual" @salva="salva" />
+      <FormPromocao :loja-id="acesso!.id" :promocao="atual" @salva="salva" />
     </Janela>
     <Janela v-model="confirmar" titulo="Excluir promoção">
       <p class="mt-3">A promoção {{ excluindo?.nome }} some do painel{{ excluindo?.situacao === 'noAr' ? ', e os preços voltam ao normal agora' : '' }}.</p>

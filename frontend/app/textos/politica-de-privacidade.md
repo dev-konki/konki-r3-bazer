@@ -39,6 +39,12 @@ As palavras buscadas são usadas para mostrar o resultado, e não as guardamos e
 - **Histórico:** o que cada pessoa alterou no painel e quando, com os valores de antes e de depois.
 - **Avisos:** quais avisos já foram enviados por e-mail.
 
+### De quem usa um cupom em uma loja
+
+- **Telefone:** só nos cupons com limite de usos por pessoa. A loja o anota ao registrar o uso, para conferir esse limite. Ele não aparece em nenhuma tela depois disso, e é apagado quando o cupom vence.
+
+Dos outros cupons, a loja registra só o valor da compra e o do desconto, sem saber de quem. O código digitado na página de um produto não é guardado.
+
 ### Das lojas
 
 Razão social, CNPJ, WhatsApp, telefone, Instagram, site, endereço, fotos, plano e licenças. Podem ser dados pessoais quando a loja é de uma pessoa só. A razão social, o CNPJ e as licenças não aparecem para os clientes. O WhatsApp, o telefone, o Instagram, o site e o endereço aparecem, e a loja pode escondê-los.
@@ -52,7 +58,8 @@ Ao receber fotos, geramos uma cópia nova e não guardamos a original. Isso desc
 | Criar a conta, permitir o login e guardar os favoritos | Cadastro, senha, acesso e favoritos | Execução de contrato (V) |
 | Enviar e-mails da conta: confirmação, convite e recuperação de senha | Nome e e-mail | Execução de contrato (V) |
 | Oferecer o painel às lojas e definir o que cada pessoa pode fazer | Cadastro e trabalho na loja | Execução de contrato (V) e legítimo interesse (IX) |
-| Avisar as lojas de prazos da licença e dos produtos | Nome, e-mail e avisos enviados | Execução de contrato (V) e legítimo interesse (IX) |
+| Avisar as lojas de prazos da licença e dos produtos e de cupons da plataforma | Nome, e-mail e avisos enviados | Execução de contrato (V) e legítimo interesse (IX) |
+| Conferir o limite por pessoa de um cupom | Telefone | Legítimo interesse (IX), da loja que registra o uso |
 | Comprovar o aceite dos termos de uso | Versão aceita e data | Execução de contrato (V) e exercício de direitos (VI) |
 | Saber quem alterou o quê, resolver erros e disputas | Histórico | Legítimo interesse (IX) e exercício de direitos (VI) |
 | Proteger o site e bloquear abusos | Acesso e dados técnicos | Legítimo interesse (IX) |
@@ -63,7 +70,7 @@ Não enviamos propaganda por e-mail e não tomamos decisões sobre você só por
 
 ## 4. Quando você fala com uma loja
 
-O botão de contato abre o WhatsApp com uma mensagem pronta, que leva o nome da loja ou o nome do produto, a opção escolhida e o link. Você pode alterá-la antes de enviar.
+O botão de contato abre o WhatsApp com uma mensagem pronta, que leva o nome da loja ou o nome do produto, a opção escolhida, o cupom aplicado e o link. Você pode alterá-la antes de enviar.
 
 A conversa acontece fora da Konki, e nós não a vemos. A partir daí, a loja recebe o seu número e o que você escrever, e responde pelo uso desses dados.
 
@@ -99,6 +106,7 @@ Os cookies de login são cifrados. Se você os apagar ou bloquear, precisará en
 | Conta de cliente e favoritos | Até você excluir a conta |
 | Aceite dos termos de uso | Enquanto a conta existir |
 | Dados da conta excluída no histórico do login | Até 1 dia depois da exclusão |
+| Telefone de quem usou um cupom | Até 1 dia depois do fim do cupom |
 | Registros de acesso ao site | 6 meses, como exige o Marco Civil da Internet |
 | Contas do dono e da equipe | Até a pessoa pedir a exclusão ou a empresa ser removida |
 | Dados da empresa e das lojas | Até o dono pedir a remoção ou, sem renovação da licença, por 12 meses. Depois podemos apagá-los, com aviso 30 dias antes |

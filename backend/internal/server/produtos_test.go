@@ -27,7 +27,7 @@ func cenarioProdutos(t *testing.T) *cenario {
 }
 
 func produto(nome, tags string) string {
-	return fmt.Sprintf(`{"nome":%q,"descricao":"","marca":"","referencia":"","subcategoriaId":%q,"precoCentavos":18990,"disponivel":true,"aceitaPromocao":true,
+	return fmt.Sprintf(`{"nome":%q,"descricao":"","marca":"","referencia":"","subcategoriaId":%q,"precoCentavos":18990,"disponivel":true,"aceitaPromocao":true,"aceitaCupom":true,
 		"tags":[%s],"caracteristicas":[],"variacoes":[]}`, nome, vestidos, tags)
 }
 

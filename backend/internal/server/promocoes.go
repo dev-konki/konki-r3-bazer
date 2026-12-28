@@ -17,8 +17,8 @@ func (s *Servidor) listarPromocoes(w http.ResponseWriter, r *http.Request, _ con
 	return nil
 }
 
-func (s *Servidor) categoriasParaPromocao(w http.ResponseWriter, r *http.Request, _ contas.Usuario, l contas.Acesso) error {
-	lista, err := s.Promocoes.Categorias(r.Context(), l.ID)
+func (s *Servidor) categoriasParaDesconto(w http.ResponseWriter, r *http.Request, _ contas.Usuario, l contas.Acesso) error {
+	lista, err := s.Descontos.Categorias(r.Context(), l.ID)
 	if err != nil {
 		return err
 	}
@@ -26,8 +26,8 @@ func (s *Servidor) categoriasParaPromocao(w http.ResponseWriter, r *http.Request
 	return nil
 }
 
-func (s *Servidor) produtosParaPromocao(w http.ResponseWriter, r *http.Request, _ contas.Usuario, l contas.Acesso) error {
-	lista, err := s.Promocoes.Produtos(r.Context(), l.ID, r.URL.Query().Get("busca"))
+func (s *Servidor) produtosParaDesconto(w http.ResponseWriter, r *http.Request, _ contas.Usuario, l contas.Acesso) error {
+	lista, err := s.Descontos.Produtos(r.Context(), l.ID, r.URL.Query().Get("busca"))
 	if err != nil {
 		return err
 	}

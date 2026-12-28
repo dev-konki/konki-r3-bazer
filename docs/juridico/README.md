@@ -5,7 +5,7 @@ Propostas iniciais, feitas a partir do que o sistema faz em 28/12/2026. **Não s
 - [Termos de uso](../../frontend/app/textos/termos-de-uso.md), em `/termos`
 - [Política de privacidade](../../frontend/app/textos/politica-de-privacidade.md), em `/privacidade`
 
-Os textos descrevem só a primeira versão. Cupons (que guardam telefones), estatísticas, moderação e pagamento online exigem atualizá-los antes de entrar no ar.
+Os textos descrevem a primeira versão, as promoções e os cupons. Estatísticas, moderação e pagamento online exigem atualizá-los antes de entrar no ar.
 
 ## Como mudar um texto
 
@@ -49,6 +49,7 @@ Propostas que a empresa precisa confirmar:
 | Histórico de alterações | 2 anos |
 | Loja sem licença | 12 meses, e aviso 30 dias antes de apagar |
 | Dados fiscais | 5 anos, fora do site |
+| Telefones dos cupons | Apagados em até 1 dia depois do fim do cupom |
 | Cópias de segurança | Substituídas em até 30 dias |
 | Resposta a denúncias | 5 dias úteis |
 | Aviso antes de desativar uma loja | 5 dias, salvo urgência |
@@ -65,4 +66,5 @@ Propostas que a empresa precisa confirmar:
 6. A Konki precisa mostrar a razão social e o CNPJ de cada loja, mesmo sem vender pelo site?
 7. O que pode limitar a responsabilidade da Konki perante as lojas, e qual foro usar?
 8. Os prazos propostos acima estão corretos?
-9. O aceite por uma caixa de seleção basta para as lojas, ou é preciso um contrato assinado?
+9. Nos cupons com limite por pessoa, a loja anota o telefone de quem usa, e ele é apagado quando o cupom vence. O legítimo interesse basta, ou é preciso pedir autorização? A loja é a controladora desse dado, e a Konki, a operadora?
+10. O aceite por uma caixa de seleção basta para as lojas, ou é preciso um contrato assinado?

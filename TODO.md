@@ -77,7 +77,7 @@ A versão `v0.1.0` marca as etapas 1 a 6 prontas. Falta a publicação.
 - [ ] Preencher os dados da empresa nos textos e confirmar as propostas _(depende da empresa)_
 - [x] Textos em `/termos` e `/privacidade`, com os links do rodapé e o aviso de proposta inicial
 - [ ] Revisão dos textos por um advogado, logo antes de publicar. Depois, tirar o aviso de proposta inicial
-- [ ] Cadastrar os planos de verdade em `/admin/planos` _(definir tipos, limites, inclusive de promoções, e preços)_
+- [ ] Cadastrar os planos de verdade em `/admin/planos` _(definir tipos, limites, inclusive de promoções e cupons, e preços)_
 - [ ] Informar a cidade atendida em `/admin/configuracoes`
 - [ ] _(espera a VPS)_ Hospedagem, HTTPS, segredos e servidor de e-mail da produção
 - [ ] Rodar `task identidade:limpar` todo dia em produção
@@ -90,8 +90,8 @@ A versão `v0.1.0` marca as etapas 1 a 6 prontas. Falta a publicação.
 ## Segunda versão
 
 - [x] Promoções da loja, com limite por plano em `/admin/planos`
-- [ ] **Próxima atividade:** cupons da loja e da plataforma
-- [ ] Campanhas da loja e do site
+- [x] Cupons da loja e da plataforma, com limite por plano e telefones apagados quando o cupom vence
+- [ ] **Próxima atividade:** campanhas da loja e do site
 - [ ] Coleções
 - [ ] Banners
 - [ ] Estatísticas da loja

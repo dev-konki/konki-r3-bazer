@@ -17,6 +17,8 @@ A Konki é uma vitrine de lojas de roupas de [CIDADE/UF]. Cada loja publica os p
 
 Preços e disponibilidade podem mudar. Confirme com a loja antes de comprar. Produto sem preço aparece como "Consulte".
 
+Promoções e cupons são oferecidos por cada loja, pelo período e nas condições mostradas. O cupom não garante a compra nem reserva o produto: é a loja que confere o código e dá o desconto.
+
 Nada nestes termos reduz os direitos que o Código de Defesa do Consumidor garante a você.
 
 ### 3. Conta de cliente
@@ -74,7 +76,7 @@ Quem é da equipe também pode pedir a exclusão da própria conta.
 ### 9. Licença
 
 - Cada loja tem uma licença, contratada por um mês, três meses ou um ano, conforme o plano.
-- O plano define quantos produtos podem ficar publicados ao mesmo tempo e quantas pessoas cabem na equipe. O dono não conta nesse limite.
+- O plano define quantos produtos podem ficar publicados ao mesmo tempo e quantas pessoas cabem na equipe. O dono não conta nesse limite. O plano define também se a loja pode criar promoções e cupons, e quantos.
 - O valor contratado não muda até o fim da licença. **A renovação usa o preço do plano na data em que é feita.**
 - A licença não se renova sozinha. O pagamento é combinado diretamente com a Konki, fora do site, por Pix ou boleto e antes do início da licença. Enviamos a nota fiscal.
 - A loja pode cancelar quando quiser, sem multa. O valor já pago não é devolvido, e a licença vale até o fim. Se a Konki encerrar o serviço, devolvemos a parte não usada.
@@ -96,6 +98,12 @@ Quem passa para um plano com menos produtos escolhe, no painel, quais continuam 
 - A publicação tem prazo, hoje de 60 dias. No fim, o produto sai da vitrine sozinho e continua no painel. A loja pode renovar a partir de 7 dias antes, ou depois do fim.
 - Podemos mudar esse prazo. A mudança vale só para as próximas publicações e renovações.
 - As categorias são definidas pela Konki.
+
+#### Promoções e cupons
+
+- A loja define os próprios descontos e deve cumpri-los no período e nas condições anunciadas. O preço de antes precisa ser o que ela realmente praticava.
+- A Konki pode criar cupons que valem em várias lojas. Cada loja decide se aceita, pode deixar de aceitar quando quiser e **paga o desconto que der**. Se as condições de um cupom mudarem, pediremos que a loja aceite de novo.
+- Quando um cupom tem limite por pessoa, a loja pede o telefone de quem o usa. Ela deve explicar para que serve e não pode usá-lo, a partir da Konki, para outro fim.
 
 ### 13. Responsabilidades da loja
 

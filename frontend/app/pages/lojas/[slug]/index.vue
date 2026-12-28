@@ -12,6 +12,7 @@ if (error.value || !data.value) {
   throw createError({ statusCode: sumiu ? 404 : 502, message: sumiu ? 'Loja não encontrada' : 'Não deu para carregar a loja', fatal: true })
 }
 const loja = computed(() => data.value!.loja)
+const cupons = computed(() => data.value!.cupons)
 const secoes = computed(() => data.value!.secoes)
 const paginas = computed(() => Math.max(1, Math.ceil((lista.value?.total ?? 0) / (lista.value?.porPagina ?? 1))))
 const naPagina = (n: number) => ({ query: { ...rota.query, pagina: n > 1 ? n : undefined }, hash: '#produtos' })
@@ -51,6 +52,17 @@ useSeoMeta({
       <ul v-if="loja.fotos.length > 1" class="mb-8 flex gap-3 overflow-x-auto" tabindex="0" aria-label="Fotos da loja">
         <li v-for="(f, i) in loja.fotos.slice(1)" :key="f" class="shrink-0"><img :src="urlImagem(f, 900)" :alt="`${loja.nome}, foto ${i + 2}`" loading="lazy" class="h-48 rounded-lg object-cover"></li>
       </ul>
+      <section v-if="cupons.length" class="mb-10">
+        <h2 class="text-2xl">Cupons</h2>
+        <p class="mt-1 text-nevoa">Digite o código na página do produto ou apresente-o à loja.</p>
+        <ul class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <li v-for="c in cupons" :key="c.codigo" class="cartao p-5">
+            <p class="text-xl font-semibold break-words">{{ c.codigo }}</p>
+            <p>{{ descreverDesconto(c) }}</p>
+            <p class="mt-1 text-sm break-words text-nevoa">{{ condicoesCupom(c) }}</p>
+          </li>
+        </ul>
+      </section>
       <h2 id="produtos" class="scroll-mt-4 text-2xl">Produtos</h2>
       <CampoBusca v-if="secoes.length" :loja="loja.slug" dica="Buscar nesta loja" class="mt-4 max-w-md" />
       <nav v-if="secoes.length > 1" class="mt-4 flex flex-wrap gap-2" aria-label="Filtrar por subcategoria">

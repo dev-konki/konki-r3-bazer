@@ -107,6 +107,8 @@ export interface PlanoGerido {
   limiteUsuarios: number
   /** Sem contar as encerradas. Zero: o plano não inclui promoções. */
   limitePromocoes: number
+  /** Só os próprios contam. Zero: o plano não inclui cupons, nem os da plataforma. */
+  limiteCupons: number
   precoCentavos: number
   periodoMeses: 1 | 3 | 12
   ativo: boolean
@@ -127,6 +129,7 @@ export interface LicencaGerida {
   limiteProdutos: number
   limiteUsuarios: number
   limitePromocoes: number
+  limiteCupons: number
   /** Até o fim. Negativo depois dele. */
   diasRestantes: number
   situacao: 'futura' | 'vigente' | 'tolerancia' | 'encerrada'
@@ -155,6 +158,8 @@ export interface UsoDaLoja {
   usuarios: number
   /** Sem contar as encerradas. */
   promocoes: number
+  /** Só os próprios, sem contar os encerrados. */
+  cupons: number
   atual: LicencaEmUso | null
   proxima: LicencaEmUso | null
 }
@@ -341,12 +346,6 @@ export interface Cupom extends RegraDesconto {
   comPromocao: boolean
 }
 
-/** Cupom da plataforma. Vale nas lojas que aceitarem participar. */
-export interface CupomSite extends Cupom {
-  lojas: string[]
-  usosPorLoja: Record<string, number>
-}
-
 export interface Registro {
   id: string
   quando: string
@@ -429,6 +428,8 @@ export interface CamposProduto {
   disponivel: boolean
   /** Falso deixa o produto fora de toda promoção. */
   aceitaPromocao: boolean
+  /** Falso recusa todo cupom, também os da plataforma. */
+  aceitaCupom: boolean
   tags: string[]
   caracteristicas: { nome: string, valor: string }[]
   variacoes: Variacao[]

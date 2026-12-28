@@ -23,7 +23,7 @@ export function secoesDaLoja(slug: string): GrupoSecoes[] {
       { nome: 'Banners', para: `${b}/banners`, permissao: 'loja.editar', recurso: 'banners' },
       { nome: 'Campanhas', para: `${b}/campanhas`, permissao: 'produtos.publicar' },
       { nome: 'Promoções', para: `${b}/promocoes`, permissao: 'descontos.gerenciar', pronta: true },
-      { nome: 'Cupons', para: `${b}/cupons`, recurso: 'cupons' },
+      { nome: 'Cupons', para: `${b}/cupons`, pronta: true },
       { nome: 'Publicação', para: `${b}/publicacao`, permissao: 'loja.editar', pronta: true },
       { nome: 'Estatísticas', para: `${b}/estatisticas`, permissao: 'relatorios.ver', recurso: 'estatisticas' },
     ] },
@@ -52,7 +52,7 @@ export const secoesDoAdmin: GrupoSecoes[] = [
     { nome: 'Licenças', para: '/admin/licencas', pronta: true },
     { nome: 'Funcionalidades', para: '/admin/funcionalidades' },
     { nome: 'Campanhas e destaques', para: '/admin/campanhas' },
-    { nome: 'Promoções e cupons', para: '/admin/descontos' },
+    { nome: 'Promoções e cupons', para: '/admin/descontos', pronta: true },
     { nome: 'Relatórios', para: '/admin/relatorios' },
   ] },
   { nome: 'Sistema', itens: [

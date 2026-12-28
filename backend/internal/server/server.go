@@ -13,6 +13,8 @@ import (
 	"konkilojaslocais/backend/internal/clientes"
 	"konkilojaslocais/backend/internal/configuracoes"
 	"konkilojaslocais/backend/internal/contas"
+	"konkilojaslocais/backend/internal/cupons"
+	"konkilojaslocais/backend/internal/descontos"
 	"konkilojaslocais/backend/internal/empresas"
 	"konkilojaslocais/backend/internal/imagens"
 	"konkilojaslocais/backend/internal/licencas"
@@ -49,6 +51,8 @@ type Servidor struct {
 	Produtos      *produtos.Produtos
 	Vitrine       *vitrine.Vitrine
 	Promocoes     *promocoes.Promocoes
+	Descontos     *descontos.Descontos
+	Cupons        *cupons.Cupons
 	Avisos        *avisos.Avisos
 	Clientes      *clientes.Clientes
 	Configuracoes *configuracoes.Configuracoes
@@ -71,6 +75,7 @@ func (s *Servidor) Rotas() http.Handler {
 	mux.HandleFunc("GET /vitrine/lojas/{loja}", publica(s.lojaNaVitrine))
 	mux.HandleFunc("GET /vitrine/lojas/{loja}/produtos", publica(s.produtosNaVitrine))
 	mux.HandleFunc("GET /vitrine/lojas/{loja}/produtos/{produto}", publica(s.produtoNaVitrine))
+	mux.HandleFunc("GET /vitrine/lojas/{loja}/produtos/{produto}/cupom", publica(s.cupomNaVitrine))
 
 	mux.HandleFunc("POST /cliente/entrada", s.comToken(s.entrarComoCliente))
 	mux.HandleFunc("GET /cliente", s.doCliente(s.verCliente))
@@ -164,12 +169,23 @@ func (s *Servidor) Rotas() http.Handler {
 		mux.HandleFunc(metodo+" /lojas/{loja}/promocoes"+resto, s.naLoja(contas.GerenciarDescontos, fn))
 	}
 	promocoes("GET", "", s.listarPromocoes)
-	promocoes("GET", "/categorias", s.categoriasParaPromocao)
-	promocoes("GET", "/produtos", s.produtosParaPromocao)
 	promocoes("POST", "", s.criarPromocao)
 	promocoes("PUT", "/{id}", s.mudarPromocao)
 	promocoes("PATCH", "/{id}", s.ligarPromocao)
 	promocoes("DELETE", "/{id}", s.excluirPromocao)
+	mux.HandleFunc("GET /lojas/{loja}/descontos/categorias", s.naLoja(contas.GerenciarDescontos, s.categoriasParaDesconto))
+	mux.HandleFunc("GET /lojas/{loja}/descontos/produtos", s.naLoja(contas.GerenciarDescontos, s.produtosParaDesconto))
+
+	mux.HandleFunc("GET /lojas/{loja}/cupons", s.naLoja("", s.listarCupons))
+	mux.HandleFunc("POST /lojas/{loja}/cupons/conferir", s.naLoja("", s.conferirCupom))
+	mux.HandleFunc("POST /lojas/{loja}/cupons/usos", s.naLoja("", s.usarCupom))
+	mux.HandleFunc("PUT /lojas/{loja}/cupons/{id}/resposta", s.naLoja(contas.GerenciarDescontos, s.responderCupom))
+	mux.HandleFunc("GET /admin/cupons", s.naPlataforma(s.cuponsDaPlataforma))
+	mux.HandleFunc("GET /admin/descontos", s.naPlataforma(s.descontosDasLojas))
+	s.cuponsNasRotas(mux, "POST", "", s.criarCupom)
+	s.cuponsNasRotas(mux, "PUT", "/{id}", s.mudarCupom)
+	s.cuponsNasRotas(mux, "PATCH", "/{id}", s.ligarCupom)
+	s.cuponsNasRotas(mux, "DELETE", "/{id}", s.excluirCupom)
 	return mux
 }
 

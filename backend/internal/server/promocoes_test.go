@@ -7,11 +7,13 @@ import (
 	"sync"
 	"testing"
 
+	"konkilojaslocais/backend/internal/descontos"
 	"konkilojaslocais/backend/internal/promocoes"
 )
 
 const (
 	rotaPromocoes = "/lojas/" + loja + "/promocoes"
+	rotaDescontos = "/lojas/" + loja + "/descontos"
 	vendedora     = "01900000-0000-7000-8000-00000000000a" // só cuida de promoções e cupons
 )
 
@@ -89,12 +91,17 @@ func TestQuemCuidaDasPromocoes(t *testing.T) {
 	corpo := c.promocao("percentual", 10, 0, 5)
 	id := c.criarPromocao(corpo)
 	for _, r := range [][3]string{
-		{"GET", "", ""}, {"GET", "/categorias", ""}, {"GET", "/produtos", ""}, {"POST", "", corpo},
+		{"GET", "", ""}, {"POST", "", corpo},
 		{"PUT", "/" + id, corpo}, {"PATCH", "/" + id, `{"ativa":false}`}, {"DELETE", "/" + id, ""},
 	} {
 		c.pedir("", r[0], rotaPromocoes+r[1], r[2], 401)
 		c.pedir(editor, r[0], rotaPromocoes+r[1], r[2], 403)
 		c.pedir(outroDon, r[0], rotaPromocoes+r[1], r[2], 404)
+	}
+	for _, x := range []string{"/categorias", "/produtos"} {
+		c.pedir("", "GET", rotaDescontos+x, "", 401)
+		c.pedir(editor, "GET", rotaDescontos+x, "", 403)
+		c.pedir(outroDon, "GET", rotaDescontos+x, "", 404)
 	}
 	// O dono de outra loja também não chega a ela pela rota da loja dele.
 	daOutra := "/lojas/" + outra + "/promocoes/" + id
@@ -332,24 +339,24 @@ func TestPrecoComDescontoNaVitrine(t *testing.T) {
 
 func TestEscolherParaAPromocao(t *testing.T) {
 	c := cenarioPromocoes(t)
-	var produtos []promocoes.Produto
-	c.listarComo(vendedora, rotaPromocoes+"/produtos", &produtos)
-	if len(produtos) != 1 || produtos[0].Nome != "Vestido Midi" || *produtos[0].PrecoCentavos != 20000 {
+	var produtos []descontos.Produto
+	c.listarComo(vendedora, rotaDescontos+"/produtos", &produtos)
+	if len(produtos) != 2 || produtos[1].Nome != "Vestido Midi" || *produtos[1].PrecoCentavos != 20000 || produtos[0].PrecoCentavos != nil {
 		t.Errorf("produtos = %+v", produtos)
 	}
-	c.listarComo(vendedora, rotaPromocoes+"/produtos?busca=nada", &produtos)
+	c.listarComo(vendedora, rotaDescontos+"/produtos?busca=nada", &produtos)
 	if len(produtos) != 0 {
 		t.Errorf("busca = %+v", produtos)
 	}
-	var categorias []promocoes.Categoria
-	c.listarComo(vendedora, rotaPromocoes+"/categorias", &categorias)
+	var categorias []descontos.Categoria
+	c.listarComo(vendedora, rotaDescontos+"/categorias", &categorias)
 	if len(categorias) != 1 || categorias[0].Nome != "Feminino" || categorias[0].Produtos != 2 || len(categorias[0].Subcategorias) != 2 {
 		t.Errorf("categorias = %+v", categorias)
 	}
 	// A que já foi escolhida continua na lista, mesmo sem produtos, para dar para tirar.
 	c.criarPromocao(c.promocao("percentual", 10, 0, 5, so("categorias", "subcategorias", vestidos)...))
 	c.executar(`DELETE FROM produtos WHERE loja_id = '` + loja + `' AND subcategoria_id = '` + vestidos + `'`)
-	c.listarComo(vendedora, rotaPromocoes+"/categorias", &categorias)
+	c.listarComo(vendedora, rotaDescontos+"/categorias", &categorias)
 	if len(categorias) != 1 || len(categorias[0].Subcategorias) != 2 || categorias[0].Produtos != 1 {
 		t.Errorf("depois de excluir = %+v", categorias)
 	}

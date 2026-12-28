@@ -10,6 +10,7 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"konkilojaslocais/backend/internal/contas"
+	"konkilojaslocais/backend/internal/cupons"
 	"konkilojaslocais/backend/internal/licencas"
 	"konkilojaslocais/backend/internal/produtos"
 )
@@ -20,19 +21,20 @@ type Aviso struct {
 	Texto   string `json:"texto"`
 	Caminho string `json:"caminho"` // no painel da loja
 
-	paraQuemPublica bool   // sem isto, é só para o dono
-	chave           string // do e-mail; vazia, fica só no painel
-	vencendo        []produtos.Vencendo
+	permissao string // de quem mais recebe; vazia, é só para o dono
+	chave     string // do e-mail; vazia, fica só no painel
+	vencendo  []produtos.Vencendo
 }
 
 type Avisos struct {
 	db       *pgxpool.Pool
 	licencas *licencas.Licencas
 	produtos *produtos.Produtos
+	cupons   *cupons.Cupons
 }
 
 func Novos(db *pgxpool.Pool) *Avisos {
-	return &Avisos{db, licencas.Novas(db), produtos.Novos(db)}
+	return &Avisos{db, licencas.Novas(db), produtos.Novos(db), cupons.Novos(db)}
 }
 
 // Ver devolve os avisos de agora que cabem à pessoa.
@@ -44,7 +46,7 @@ func (a *Avisos) Ver(ctx context.Context, l contas.Acesso) ([]Aviso, error) {
 func doPublico(todos []Aviso, l contas.Acesso) []Aviso {
 	r := []Aviso{}
 	for _, x := range todos {
-		if l.Dono || x.paraQuemPublica && l.Pode(contas.PublicarProdutos) {
+		if l.Dono || x.permissao != "" && l.Pode(x.permissao) {
 			r = append(r, x)
 		}
 	}
@@ -83,6 +85,15 @@ func (a *Avisos) daLoja(ctx context.Context, loja string) (r []Aviso, err error)
 	if limite := u.Atual.LimiteProdutos; u.Publicados*10 >= limite*9 {
 		r = append(r, Aviso{Tipo: "limite", Titulo: "Vitrine perto do limite", Caminho: "plano",
 			Texto: fmt.Sprintf("%d de %d produtos na vitrine. Para publicar mais, tire algum ou mude de plano.", u.Publicados, limite)})
+	}
+	if u.Atual.LimiteCupons > 0 {
+		novos, err := a.cupons.SemResposta(ctx, loja)
+		if err != nil {
+			return nil, err
+		}
+		for _, x := range novos {
+			r = append(r, doCupom(x))
+		}
 	}
 	return r, nil
 }
@@ -132,16 +143,27 @@ func daRevisao(v produtos.Revisao, dias int) *Aviso {
 	if dias <= 7 {
 		marco = "7"
 	}
-	return &Aviso{Tipo: "revisao", Titulo: "Escolha os produtos que ficam na vitrine", Caminho: "produtos/revisao", paraQuemPublica: true,
+	return &Aviso{Tipo: "revisao", Titulo: "Escolha os produtos que ficam na vitrine", Caminho: "produtos/revisao", permissao: contas.PublicarProdutos,
 		chave: "revisao:" + v.LicencaID + ":" + marco,
 		Texto: fmt.Sprintf("Em %s começa o plano %s, que aceita %s na vitrine. Hoje, %d chegariam até lá. Sem uma escolha, ficam os publicados mais recentemente.",
 			somar(v.Inicio, 0), v.Plano, contar(v.Limite, "produto", "produtos"), len(v.Produtos))}
 }
 
+// doCupom avisa de novo se as condições mudam: a loja precisa responder outra vez.
+func doCupom(c cupons.SemResposta) Aviso {
+	desconto := fmt.Sprintf("%d%%", c.Quanto)
+	if c.Tipo == "valor" {
+		desconto = cupons.Reais(c.Quanto)
+	}
+	return Aviso{Tipo: "cupom", Titulo: "Cupom da plataforma: " + c.Codigo, Caminho: "cupons", permissao: contas.GerenciarDescontos,
+		chave: fmt.Sprintf("cupom:%s:%d", c.ID, c.CondicoesEm.UnixMilli()),
+		Texto: fmt.Sprintf("%s de desconto, até %s. Diga se a sua loja aceita. Quem paga o desconto é a loja.", desconto, somar(c.Fim, 0))}
+}
+
 const nomesNoAviso = 5
 
 func dosProdutos(lista []produtos.Vencendo) Aviso {
-	x := Aviso{Tipo: "produtos", Caminho: "produtos", paraQuemPublica: true, vencendo: lista,
+	x := Aviso{Tipo: "produtos", Caminho: "produtos", permissao: contas.PublicarProdutos, vencendo: lista,
 		Titulo: contar(len(lista), "produto sai", "produtos saem") + " da vitrine em até 7 dias"}
 	nomes := []string{}
 	for _, p := range lista[:min(len(lista), nomesNoAviso)] {

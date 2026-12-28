@@ -1,84 +1,88 @@
 <script setup lang="ts">
 definePageMeta({ layout: 'painel' })
 useHead({ title: 'Promoções e cupons' })
-const { dados, descreverAlcance, temRecurso, loja: acharLoja } = useDados()
-const { registrar, notificar } = useAcoes()
 const { avisar } = useAviso()
+const api = useApi()
+const [{ data: cupons, error, refresh }, { data: dasLojas, error: semLojas, refresh: recarregar }] = await Promise.all([
+  useFetch<CupomDaPlataforma[]>('/api/admin/cupons'), useFetch<DescontosDasLojas>('/api/admin/descontos'),
+])
+const listas = computed(() => dasLojas.value && [
+  { titulo: 'Promoções das lojas', itens: dasLojas.value.promocoes, vazia: 'Nenhuma promoção.' },
+  { titulo: 'Cupons das lojas', itens: dasLojas.value.cupons, vazia: 'Nenhum cupom.' },
+])
 
-const editando = ref<CupomSite>()
 const aberta = ref(false)
-function abrir(c?: CupomSite) {
-  editando.value = c
+const atual = ref<CupomDaPlataforma>()
+function abrir(c?: CupomDaPlataforma) {
+  atual.value = c
   aberta.value = true
 }
-const codigoEmUso = (codigo: string) =>
-  [...dados.value.cupons, ...dados.value.lojas.flatMap(l => l.cupons)].some(c => c.id !== editando.value?.id && c.codigo === codigo)
-function salvar(novo: Cupom) {
-  const atual = editando.value
-  if (atual) Object.assign(atual, novo)
-  else {
-    dados.value.cupons.push({ ...novo, id: novoId('cs'), lojas: [], usosPorLoja: {} })
-    for (const l of dados.value.lojas.filter(l => l.situacao === 'ativa' && temRecurso(l, 'cupons')))
-      notificar(l.id, `Novo cupom da plataforma: ${novo.codigo}`, `${descreverDesconto(novo.desconto)}, até ${formatarData(novo.fim)}. Para aceitar na sua loja, abra Cupons.`)
-  }
-  registrar(atual ? 'Editou o cupom da plataforma' : 'Criou o cupom da plataforma', novo.codigo, { para: descreverDesconto(novo.desconto) })
+async function salvo() {
   aberta.value = false
-  avisar(atual ? 'Cupom salvo' : 'Cupom criado. As lojas com cupons no plano foram avisadas.')
+  avisar(atual.value ? 'Cupom salvo' : 'Cupom criado. As lojas com cupons no plano serão avisadas.')
+  await refresh()
 }
-function excluir(c: CupomSite) {
-  dados.value.cupons = dados.value.cupons.filter(x => x.id !== c.id)
-  registrar('Excluiu o cupom da plataforma', c.codigo)
-  avisar('Cupom excluído')
+const ocupado = ref(false)
+async function enviar(c: CupomDaPlataforma, method: 'PATCH' | 'DELETE', aviso: string, body?: object) {
+  ocupado.value = true
+  if (await api(`/admin/cupons/${c.id}`, { method, body }) !== undefined) avisar(aviso)
+  await refresh()
+  ocupado.value = false
 }
-const participantes = (c: CupomSite) => c.lojas.map(id => `${acharLoja(id)?.nome} (${contar(c.usosPorLoja[id] ?? 0, 'uso', 'usos')})`).join(', ')
-const promocoes = computed(() => dados.value.lojas.flatMap(l => l.promocoes.map(r => ({ r, loja: l }))))
-const cupons = computed(() => dados.value.lojas.flatMap(l => l.cupons.map(c => ({ c, loja: l }))))
+const excluindo = ref<CupomDaPlataforma>()
+const confirmar = computed({ get: () => !!excluindo.value, set: (v) => { if (!v) excluindo.value = undefined } })
+async function excluir() {
+  const c = excluindo.value!
+  excluindo.value = undefined
+  await enviar(c, 'DELETE', 'Cupom excluído')
+}
 </script>
 
 <template>
   <div>
     <h1 class="text-3xl">Promoções e cupons</h1>
     <section class="mt-8">
-      <div class="flex flex-wrap items-center justify-between gap-4"><h2 class="text-xl">Cupons da plataforma</h2><button class="botao" @click="abrir()">Criar cupom</button></div>
-      <p class="text-sm text-nevoa">Cada loja decide se aceita e paga o desconto que der. O limite de usos soma todas as lojas.</p>
-      <ul class="cartao mt-3 divide-y divide-linha">
-        <li v-for="c in dados.cupons" :key="c.id" class="flex flex-wrap items-center gap-x-5 gap-y-2 p-5">
-          <div class="min-w-52 flex-1">
-            <p class="font-medium">{{ c.codigo }}</p>
-            <p class="text-sm text-nevoa">{{ descreverDesconto(c.desconto) }} · {{ c.limiteUsos ? `${c.usos} de ${contar(c.limiteUsos, 'uso', 'usos')}` : contar(c.usos, 'uso', 'usos') }} · {{ condicoesCupom(c, descreverAlcance(c)) }}</p>
-            <p class="mt-1 text-sm">{{ c.lojas.length ? `Lojas que aceitam: ${participantes(c)}` : 'Nenhuma loja aceitou ainda.' }}</p>
+      <div class="flex flex-wrap items-center justify-between gap-4"><h2 class="text-xl">Cupons da plataforma</h2><button v-if="cupons" class="botao" @click="abrir()">Criar cupom</button></div>
+      <p class="mt-1 text-sm text-nevoa">Cada loja com cupons no plano decide se aceita, e paga o desconto que der. O limite de usos soma todas as lojas.</p>
+      <p v-if="error" role="alert" class="cartao mt-3 p-5">Não deu para carregar os cupons. <button class="min-h-11 text-anil underline underline-offset-4" @click="refresh()">Tentar de novo</button></p>
+      <ul v-else class="mt-3 space-y-4">
+        <li v-for="c in cupons" :key="c.id" class="cartao p-5">
+          <div class="flex items-start justify-between gap-4">
+            <div class="min-w-0">
+              <h3 class="text-xl break-words">{{ c.codigo }}</h3>
+              <p>{{ descreverDesconto(c) }}</p>
+              <p class="mt-1 text-sm break-words text-nevoa">{{ condicoesCupom(c) }}</p>
+            </div>
+            <Interruptor v-if="c.situacao !== 'encerrado'" :model-value="c.ativa" :disabled="ocupado" :rotulo="`Cupom ${c.codigo} ligado`" @update:model-value="enviar(c, 'PATCH', $event ? 'Cupom ligado' : 'Cupom pausado', { ativa: $event })" />
           </div>
-          <span class="text-sm">{{ situacaoCupom(c) }}</span>
-          <button class="min-h-11 text-sm text-anil underline underline-offset-4" :aria-label="`Editar ${c.codigo}`" @click="abrir(c)">Editar</button>
-          <button class="min-h-11 text-sm text-alerta underline underline-offset-4" :aria-label="`Excluir ${c.codigo}`" @click="excluir(c)">Excluir</button>
-          <Interruptor v-model="c.ativa" :rotulo="`Cupom ${c.codigo} ativo`" />
+          <p class="mt-3">{{ situacoesDosDescontos[c.situacao] }}{{ c.situacao === 'agendado' ? `, começa em ${formatarData(c.inicio)}` : '' }} · {{ c.limiteUsos ? `${formatarNumero(c.usos)} de ${contar(c.limiteUsos, 'uso', 'usos')}` : contar(c.usos, 'uso', 'usos') }}</p>
+          <p class="mt-1 text-sm break-words">{{ c.lojas.length ? `Lojas que aceitam: ${c.lojas.map(l => `${l.nome} (${contar(l.usos, 'uso', 'usos')})`).join(', ')}` : 'Nenhuma loja aceitou ainda.' }}</p>
+          <div class="mt-4 flex flex-wrap gap-3">
+            <button class="botao-leve" :disabled="ocupado" :aria-label="`Editar ${c.codigo}`" @click="abrir(c)">Editar</button>
+            <button class="botao-leve text-alerta" :disabled="ocupado" :aria-label="`Excluir ${c.codigo}`" @click="excluindo = c">Excluir</button>
+          </div>
         </li>
-        <li v-if="!dados.cupons.length" class="p-5 text-nevoa">Nenhum cupom da plataforma.</li>
+        <li v-if="!cupons?.length" class="cartao p-5 text-nevoa">Nenhum cupom da plataforma.</li>
       </ul>
     </section>
-    <section class="mt-8">
-      <h2 class="text-xl">Promoções das lojas</h2>
-      <p class="text-sm text-nevoa">Para liberar ou limitar, use os planos ou as exceções da loja.</p>
+    <p v-if="semLojas" role="alert" class="cartao mt-8 p-5">Não deu para carregar os descontos das lojas. <button class="min-h-11 text-anil underline underline-offset-4" @click="recarregar()">Tentar de novo</button></p>
+    <section v-for="l in listas" :key="l.titulo" class="mt-8">
+      <h2 class="text-xl">{{ l.titulo }}</h2>
+      <p class="mt-1 text-sm text-nevoa">Sem os encerrados. A quantidade é limitada pelo plano.<template v-if="l.itens.length === 200"> Mostrando os 200 que acabam antes.</template></p>
       <ul class="cartao mt-3 divide-y divide-linha">
-        <li v-for="{ r, loja } in promocoes" :key="r.id" class="flex flex-wrap items-center justify-between gap-x-5 gap-y-1 p-5">
-          <div><p class="font-medium">{{ r.nome }}</p><p class="text-sm text-nevoa">{{ loja.nome }} · {{ descreverDesconto(r.desconto) }} · {{ r.alcance === 'produtos' ? contar(r.produtos.length, 'produto', 'produtos') : descreverAlcance(r) }} · {{ formatarData(r.inicio) }} a {{ formatarData(r.fim) }}</p></div>
-          <span class="text-sm">{{ situacaoPeriodo(r) }}</span>
+        <li v-for="(d, i) in l.itens" :key="i" class="flex flex-wrap items-center justify-between gap-x-5 gap-y-1 p-5">
+          <div class="min-w-0"><p class="font-medium break-words">{{ d.nome }}</p><p class="text-sm break-words text-nevoa">{{ [d.loja, descreverDesconto(d), descreverAlcance(d), `${formatarData(d.inicio)} a ${formatarData(d.fim)}`].join(' · ') }}</p></div>
+          <span class="text-sm">{{ situacoesDosDescontos[d.situacao] }}</span>
         </li>
-        <li v-if="!promocoes.length" class="p-5 text-nevoa">Nenhuma promoção.</li>
+        <li v-if="!l.itens.length" class="p-5 text-nevoa">{{ l.vazia }}</li>
       </ul>
     </section>
-    <section class="mt-8">
-      <h2 class="text-xl">Cupons das lojas</h2>
-      <ul class="cartao mt-3 divide-y divide-linha">
-        <li v-for="{ c, loja } in cupons" :key="c.id" class="flex flex-wrap items-center justify-between gap-x-5 gap-y-1 p-5">
-          <div><p class="font-medium">{{ c.codigo }}</p><p class="text-sm text-nevoa">{{ loja.nome }} · {{ descreverDesconto(c.desconto) }} · {{ contar(c.usos, 'uso', 'usos') }} · {{ condicoesCupom(c, descreverAlcance(c)) }}</p></div>
-          <span class="text-sm">{{ situacaoCupom(c) }}</span>
-        </li>
-        <li v-if="!cupons.length" class="p-5 text-nevoa">Nenhum cupom.</li>
-      </ul>
-    </section>
-    <Janela v-model="aberta" :titulo="editando ? 'Editar cupom da plataforma' : 'Criar cupom da plataforma'">
-      <FormCupom :cupom="editando" :produtos="dados.produtos" da-plataforma :codigo-em-uso="codigoEmUso" @salvar="salvar" />
+    <Janela v-model="aberta" :titulo="atual ? 'Editar cupom da plataforma' : 'Criar cupom da plataforma'">
+      <FormCupom :cupom="atual" :lojas-que-aceitam="atual?.lojas.length" @salvo="salvo" />
+    </Janela>
+    <Janela v-model="confirmar" titulo="Excluir cupom">
+      <p class="mt-3">O cupom {{ excluindo?.codigo }} deixa de valer agora em todas as lojas, e a contagem de usos dele se perde. Para guardá-la, prefira pausar.</p>
+      <button class="botao mt-5" @click="excluir">Excluir</button>
     </Janela>
   </div>
 </template>

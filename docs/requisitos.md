@@ -191,28 +191,33 @@
 - **Regras:**
   - Como não há compra na plataforma, a loja confere o cupom e registra o uso no painel.
   - O cupom pode ter compra mínima, limite de usos, e valer na loja toda, em categorias ou em produtos específicos.
-  - Pode aparecer na página da loja ou funcionar só para quem tem o código.
+  - Pode aparecer na página da loja ou funcionar só para quem tem o código. Na página do produto, o campo do código só aparece se houver algum cupom valendo para ele.
+  - Desconto em reais exige uma compra mínima maior que ele.
+  - O mesmo código não se repete na loja, nem entre ela e a plataforma.
+  - Se a loja esconde os preços, o cupom mostra só o desconto.
   - A loja decide se o cupom soma com promoções.
   - No cadastro, a loja indica se o produto aceita cupons. Quando não aceita, recusa todos. É uma escolha separada da de promoções.
   - O cupom pode ter limite por pessoa. A loja pede o telefone ao registrar o uso, e os telefones são apagados assim que o cupom vence.
-  - A disponibilidade e a quantidade dependem do plano. Os vencidos não contam.
-  - A plataforma também cria cupons. Cada loja que tem cupons no plano decide se aceita, e os limites somam todas as lojas. O desconto é pago pela loja.
+  - A disponibilidade e a quantidade dependem do plano. Os vencidos não contam. Zero quer dizer que o plano não inclui cupons, nem os da plataforma. Se o plano deixa de incluí-los, eles ficam guardados, mas param de valer.
+  - Excluir um cupom apaga também os usos dele. Para guardar a contagem, a loja o pausa.
+  - A plataforma também cria cupons. Cada loja que tem cupons no plano decide se aceita, e os limites somam todas as lojas. O desconto é pago pela loja. Eles não valem para produtos específicos nem ocupam o limite do plano.
+  - A loja é avisada de um cupom novo da plataforma, no painel e por e-mail. Se as condições mudam, ela precisa aceitar de novo.
   - Criar promoções e cupons exige uma permissão própria. Conferir cupom e registrar uso está aberto a toda a equipe.
 
 ### Planos
 
 - **Quem usa:** plataforma
-- **O que faz:** cadastra os planos, com nome, preço, período de cobrança (mês, trimestre ou ano) e limites de produtos publicados, de usuários e de promoções.
+- **O que faz:** cadastra os planos, com nome, preço, período de cobrança (mês, trimestre ou ano) e limites de produtos publicados, de usuários, de promoções e de cupons.
 - **Regras:**
   - O limite de usuários não conta o dono.
   - Um plano não é excluído, só desativado: deixa de ser oferecido, mas continua valendo para quem já o tem.
-  - Mudar um limite vale na hora para as lojas que já têm o plano. Diminuir não apaga nada, só impede novos produtos, usuários e promoções.
+  - Mudar um limite vale na hora para as lojas que já têm o plano. Diminuir não apaga nada, só impede novos produtos, usuários, promoções e cupons.
   - Mudar o preço ou o período não afeta quem já contratou: a loja mantém o valor contratado até a renovação.
 
 ### Licenças
 
 - **Quem usa:** plataforma
-- **O que faz:** contrata, renova e ajusta o plano de cada loja. O plano define quantos produtos publicados e usuários ela pode ter; também quantas promoções e, mais adiante, campanhas e cupons.
+- **O que faz:** contrata, renova e ajusta o plano de cada loja. O plano define quantos produtos publicados e usuários ela pode ter; também quantas promoções e cupons e, mais adiante, campanhas.
 - **Regras:**
   - A primeira licença começa hoje ou em uma data de até um ano à frente. A duração é o período de cobrança do plano.
   - A renovação usa o preço atual do plano e começa no dia seguinte ao fim da licença, mesmo se feita na tolerância. Depois da tolerância, começa hoje.
@@ -256,4 +261,4 @@
 10. A plataforma analisa os produtos antes de publicar? _No protótipo, vem desligado._
 11. As lojas poderão ter categorias personalizadas? Hoje a regra diz que só a plataforma as define.
 12. Como a página inicial vai destacar as melhores lojas e os melhores produtos? _Será trabalhada de outra forma. Até lá, o protótipo mantém os destaques escolhidos pela plataforma._
-13. Quantas campanhas, promoções e cupons cada plano permite? _As promoções já têm um limite por plano, ajustável em `/admin/planos`. Faltam os números de verdade, e os limites de campanhas e cupons._
+13. Quantas campanhas, promoções e cupons cada plano permite? _Promoções e cupons já têm um limite por plano, ajustável em `/admin/planos`. Faltam os números de verdade, e o limite de campanhas._

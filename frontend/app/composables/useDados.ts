@@ -41,13 +41,6 @@ export function useDados() {
   }
   /** A escolha do produto vale mais que a da promoção. */
   const entraNaPromocao = (r: Promocao, p: Produto) => p.aceitaPromocao && p.precoCentavos !== null && valeNoProduto(r, p)
-  function descreverAlcance(r: RegraDesconto) {
-    if (r.alcance === 'loja') return 'Loja toda'
-    if (r.alcance === 'produtos') return 'Produtos selecionados'
-    return dados.value.categorias.flatMap(c => r.categorias.includes(c.id)
-      ? c.nome
-      : c.subcategorias.filter(s => r.subcategorias.includes(s.id)).map(s => `${c.nome}: ${s.nome}`)).join(', ')
-  }
   /** Promoção que vale agora para o produto. Havendo mais de uma, a de menor preço. */
   function promocaoDe(p: Produto): Promocao | undefined {
     const l = loja(p.lojaId)
@@ -59,23 +52,6 @@ export function useDados() {
   }
   /** Preço antes da promoção. Nulo quando não há promoção à vista. */
   const precoAntes = (p: Produto) => precoPublico(p) !== null && promocaoDe(p) ? p.precoCentavos : null
-  /** Os próprios e os da plataforma de que a loja participa. */
-  const cuponsDaLoja = (l: Loja): (Cupom | CupomSite)[] =>
-    temRecurso(l, 'cupons') ? [...l.cupons, ...dados.value.cupons.filter(c => c.lojas.includes(l.id))] : []
-  const cuponsPublicos = (l: Loja) =>
-    cuponsDaLoja(l).filter(c => c.publico && situacaoCupom(c) === 'Valendo')
-  const acharCupom = (l: Loja, codigo: string) =>
-    cuponsDaLoja(l).find(c => c.codigo === lerCodigo(codigo))
-  /** Por que o cupom não pode ser usado, ou vazio se pode. */
-  function problemaCupom(c: Cupom, p?: Produto) {
-    const situacao = situacaoCupom(c)
-    if (situacao === 'Agendado') return `Este cupom começa a valer em ${formatarData(c.inicio)}.`
-    if (situacao !== 'Valendo') return `Cupom ${situacao.toLowerCase()}.`
-    if (p && !p.aceitaCupom) return 'Este produto não aceita cupons.'
-    if (p && !valeNoProduto(c, p)) return 'Este cupom não vale para este produto.'
-    if (p && !c.comPromocao && promocaoDe(p)) return 'Este cupom não soma com a promoção deste produto.'
-    return ''
-  }
   const ehNovidade = (p: Produto) => p.criadoHaDias <= dados.value.configuracoes.diasNovidade
   const produtosDaCampanha = (c: Campanha) => produtosVisiveis.value.filter(p => c.produtos.includes(p.id))
   /** Sem produto na vitrine, a campanha não aparece. */
@@ -120,7 +96,7 @@ export function useDados() {
 
   return {
     dados, loja, produto, empresa, plano, categoriaDe, subcategoria, categoriasAtivas,
-    lojaVisivel, lojasVisiveis, produtosVisiveis, precoPublico, precoAntes, promocaoDe, valeNoProduto, entraNaPromocao, descreverAlcance, cuponsDaLoja, cuponsPublicos, acharCupom, problemaCupom, ehNovidade, produtosDaCampanha, campanhasDe, campanhasDaLoja, avaliacoesDe, nota,
+    lojaVisivel, lojasVisiveis, produtosVisiveis, precoPublico, precoAntes, promocaoDe, ehNovidade, produtosDaCampanha, campanhasDe, campanhasDaLoja, avaliacoesDe, nota,
     produtosDaLoja, limite, temRecurso, uso, emUso, semVaga,
   }
 }

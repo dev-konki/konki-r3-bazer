@@ -93,7 +93,7 @@ export interface RespostaDados {
 }
 
 export interface AvisoDaLoja {
-  tipo: 'licenca' | 'revisao' | 'produtos' | 'limite'
+  tipo: 'licenca' | 'revisao' | 'produtos' | 'limite' | 'cupom'
   titulo: string
   texto: string
   /** Parte do painel da loja onde se resolve. */

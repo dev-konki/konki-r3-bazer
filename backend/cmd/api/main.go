@@ -19,7 +19,9 @@ import (
 	"konkilojaslocais/backend/internal/configuracoes"
 	"konkilojaslocais/backend/internal/contas"
 	"konkilojaslocais/backend/internal/correio"
+	"konkilojaslocais/backend/internal/cupons"
 	"konkilojaslocais/backend/internal/database"
+	"konkilojaslocais/backend/internal/descontos"
 	"konkilojaslocais/backend/internal/empresas"
 	"konkilojaslocais/backend/internal/imagens"
 	"konkilojaslocais/backend/internal/licencas"
@@ -92,6 +94,8 @@ func run() error {
 		Produtos:      produtos.Novos(db),
 		Vitrine:       vitrine.Nova(db),
 		Promocoes:     promocoes.Novas(db),
+		Descontos:     descontos.Novos(db),
+		Cupons:        cupons.Novos(db),
 		Avisos:        avisos.Novos(db),
 		Configuracoes: configuracoes.Novas(db),
 		Registros:     registros.Novos(db),
@@ -110,6 +114,7 @@ func run() error {
 	go ajustarVitrines(ctx, api.Produtos)
 	go apagarVencidos(ctx, "registros de acesso antigos", api.Registros.ApagarAntigos)
 	go apagarVencidos(ctx, "itens antigos do histórico", func(ctx context.Context) (int64, error) { return auditoria.ApagarAntigos(ctx, db) })
+	go apagarVencidos(ctx, "telefones de cupons encerrados", func(ctx context.Context) (int64, error) { return cupons.ApagarTelefones(ctx, db) })
 	go enviarAvisos(ctx, api.Avisos, &correio.SMTP{
 		Endereco: email.Endereco, Usuario: email.Usuario, Senha: email.Senha, Remetente: email.Remetente,
 	}, email.Site)

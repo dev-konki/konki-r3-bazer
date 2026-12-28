@@ -11,6 +11,7 @@ const noAr = computed(() => props.loja.atual?.situacao === 'vigente' || props.lo
       <MedidorUso rotulo="Produtos publicados" :usado="loja.publicados" :limite="loja.atual.limiteProdutos" />
       <MedidorUso rotulo="Usuários da equipe" :usado="loja.usuarios" :limite="loja.atual.limiteUsuarios" />
       <MedidorUso v-if="loja.atual.limitePromocoes" rotulo="Promoções, sem contar as encerradas" :usado="loja.promocoes" :limite="loja.atual.limitePromocoes" />
+      <MedidorUso v-if="loja.atual.limiteCupons" rotulo="Cupons, sem contar os encerrados" :usado="loja.cupons" :limite="loja.atual.limiteCupons" />
     </div>
   </div>
 </template>

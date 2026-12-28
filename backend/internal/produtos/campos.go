@@ -31,6 +31,7 @@ type Campos struct {
 	Disponivel    bool   `json:"disponivel"`
 	// Falso deixa o produto fora de toda promoção.
 	AceitaPromocao  bool             `json:"aceitaPromocao"`
+	AceitaCupom     bool             `json:"aceitaCupom"` // falso recusa todos, também os da plataforma
 	Tags            []string         `json:"tags"`
 	Caracteristicas []Caracteristica `json:"caracteristicas"`
 	Variacoes       []Variacao       `json:"variacoes"`
