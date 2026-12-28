@@ -43,6 +43,7 @@ usuarios ──< empresas ──< lojas ──< licencas >── planos
 | `campanha_recusas` | Lojas que não participam de uma campanha do site | sem linha e sem produtos, a loja não respondeu |
 | `colecoes`, `colecao_produtos` | Grupos de produtos montados pela loja | sem período; o endereço não se repete na loja nem muda depois de criado |
 | `banners` | Avisos no topo da página da loja | sem período; imagem opcional |
+| `acessos_por_dia` | Visitas, contatos e compartilhamentos, somados | loja, produto (vazio na página da loja), dia, tipo e quantos; nada de quem visitou |
 | `configuracoes` | Regras ajustadas pela plataforma | uma linha só: a cidade atendida e os dias na vitrine |
 | `avisos_por_email` | O que cada pessoa já recebeu por e-mail | loja, pessoa e chave do aviso; impede repetir |
 | `clientes` | Quem usa o site como cliente | nome, e-mail, bloqueio e último acesso; separada de `usuarios` |

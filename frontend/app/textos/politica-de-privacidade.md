@@ -19,6 +19,7 @@ Para assuntos de privacidade: [E-MAIL DE PRIVACIDADE].
 ### De quem só visita
 
 - **Registros de acesso:** data, hora, endereço IP e porta da conexão. Não anotamos quais páginas você viu nem quem você é.
+- **Contagem de visitas:** quantas vezes cada página de loja e de produto foi aberta e quantas vezes os botões de contato e de compartilhar foram tocados, somadas por dia. São só totais, sem IP, conta ou aparelho. Não dá para saber, por eles, quem visitou nem o que cada pessoa viu. A loja vê os totais dela.
 
 As palavras buscadas são usadas para mostrar o resultado, e não as guardamos em um perfil seu.
 
@@ -87,7 +88,7 @@ Não vendemos dados pessoais.
 
 ## 6. Cookies e armazenamento no navegador
 
-Usamos só o necessário para o login funcionar. Por isso não pedimos autorização para cookies de publicidade ou de estatística: eles não existem aqui.
+Usamos só o necessário para o login e a navegação funcionarem. Por isso não pedimos autorização para cookies de publicidade ou de estatística: eles não existem aqui.
 
 | Nome | Para quê | Duração |
 |---|---|---|
@@ -96,6 +97,7 @@ Usamos só o necessário para o login funcionar. Por isso não pedimos autoriza�
 | `konki_saida` | Encerrar a sessão também na tela de login | 30 dias |
 | Cookies da tela de login | Lembrar as contas que entraram neste navegador | [DURAÇÃO] |
 | `konki_salvar` (armazenamento da aba) | Lembrar o favorito escolhido antes de entrar | usado por até 15 minutos; apagado ao voltar do login ou fechar a aba |
+| `vue-router:scroll` (armazenamento da aba) | Voltar à mesma altura da página ao usar o botão voltar | até fechar a aba |
 
 Os cookies de login são cifrados. Se você os apagar ou bloquear, precisará entrar de novo ou não conseguirá entrar. O resto do site continua funcionando.
 
@@ -108,6 +110,7 @@ Os cookies de login são cifrados. Se você os apagar ou bloquear, precisará en
 | Dados da conta excluída no histórico do login | Até 1 dia depois da exclusão |
 | Telefone de quem usou um cupom | Até 1 dia depois do fim do cupom |
 | Registros de acesso ao site | 6 meses, como exige o Marco Civil da Internet |
+| Contagem de visitas, sem dados pessoais | Enquanto a loja ou o produto existir na Konki |
 | Contas do dono e da equipe | Até a pessoa pedir a exclusão ou a empresa ser removida |
 | Dados da empresa e das lojas | Até o dono pedir a remoção ou, sem renovação da licença, por 12 meses. Depois podemos apagá-los, com aviso 30 dias antes |
 | Histórico de alterações | 2 anos, ou até a remoção da empresa |

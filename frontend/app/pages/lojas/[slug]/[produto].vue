@@ -17,6 +17,7 @@ useSeoMeta({
   ogTitle: produto?.nome, ogDescription: descricao, ogType: 'website', ogImage: produto?.foto ? origin + urlImagem(produto.foto, 900) : undefined,
 })
 
+onMounted(() => { if (produto) contarAcesso(loja.slug, 'visita', produto.slug) })
 const foto = ref(produto?.fotos[0])
 const escolha = ref<string[]>(produto?.variacoes.map(() => '') ?? [])
 const cupom = ref<CupomNoProduto | null>(null)
@@ -67,8 +68,8 @@ function escolher(i: number, opcao: string) {
           </div>
         </dl>
         <CupomDoProduto v-if="produto.aceitaCupom" v-model="cupom" :loja="loja.slug" :produto="produto.slug" class="mt-6" />
-        <LojaContatos :loja="loja" :produto="produto.nome" :escolha="escolha.filter(Boolean).join(', ')" :cupom="cupom?.codigo" class="mt-8" />
-        <div class="mt-2 flex items-center gap-3"><BotaoCompartilhar :titulo="produto.nome" :caminho="rota.path" /><BotaoFavorito tipo="produtos" :chave="`${loja.slug}/${produto.slug}`" :nome="produto.nome" /></div>
+        <LojaContatos :loja="loja" :produto="produto.nome" :escolha="escolha.filter(Boolean).join(', ')" :cupom="cupom?.codigo" class="mt-8" @contato="contarAcesso(loja.slug, $event, produto.slug)" />
+        <div class="mt-2 flex items-center gap-3"><BotaoCompartilhar :titulo="produto.nome" :caminho="rota.path" @compartilhado="contarAcesso(loja.slug, 'compartilhamento', produto.slug)" /><BotaoFavorito tipo="produtos" :chave="`${loja.slug}/${produto.slug}`" :nome="produto.nome" /></div>
         <section v-if="produto.caracteristicas.length || produto.referencia" class="mt-8">
           <h2 class="text-lg">Características</h2>
           <dl class="mt-2 divide-y divide-linha border-y border-linha">
@@ -92,7 +93,7 @@ function escolher(i: number, opcao: string) {
     <div v-else class="mt-6">
       <h1 class="text-3xl">Este produto saiu da vitrine</h1>
       <p class="mt-3 max-w-prose text-lg text-nevoa">A {{ loja.nome }} pode ainda ter a peça ou algo parecido. Pergunte ou veja o que está na vitrine.</p>
-      <LojaContatos :loja="loja" class="mt-6" />
+      <LojaContatos :loja="loja" class="mt-6" @contato="contarAcesso(loja.slug, $event)" />
       <NuxtLink :to="`/lojas/${loja.slug}`" class="botao-leve mt-4">Ver a loja</NuxtLink>
     </div>
     <section v-if="outros.length" class="mt-14">

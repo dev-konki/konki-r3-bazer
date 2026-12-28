@@ -82,6 +82,7 @@ A versão `v0.1.0` marca as etapas 1 a 6 prontas. Falta a publicação.
 - [ ] _(espera a VPS)_ Hospedagem, HTTPS, segredos e servidor de e-mail da produção
 - [ ] Rodar `task identidade:limpar` todo dia em produção
 - [ ] Proxy da produção: informar o IP e a porta reais e ligar `NUXT_ATRAS_DE_PROXY`. Conferir em `registros_de_acesso`
+- [ ] Proxy da produção: limitar os pedidos por IP. As contagens de visitas são abertas a qualquer um
 - [x] RustFS: chave de serviço para a API, com acesso só às imagens
 - [ ] RustFS: conferência dos avisos de segurança, logo antes de publicar
 - [x] Backup dos dois bancos, o nosso e o do Zitadel, e das imagens, com teste e restauração ([docs/backup.md](docs/backup.md))
@@ -94,8 +95,8 @@ A versão `v0.1.0` marca as etapas 1 a 6 prontas. Falta a publicação.
 - [x] Campanhas da loja, com limite por plano, e do site, com participação livre
 - [x] Coleções da loja, com limite por plano
 - [x] Banners da loja, com imagem e limite por plano, e marca de lançamento nos produtos
-- [ ] **Próxima atividade:** estatísticas da loja
-- [ ] Relatórios da plataforma
+- [x] Estatísticas da loja, só com somas por dia
+- [ ] **Próxima atividade:** relatórios da plataforma
 - [ ] Moderação: denúncias e análise de produtos
 - [ ] Configurações da plataforma, além da cidade e do prazo na vitrine
 - [ ] Tela de auditoria

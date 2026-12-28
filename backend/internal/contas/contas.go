@@ -19,12 +19,13 @@ const (
 	EditarProdutos     = "produtos.editar"
 	PublicarProdutos   = "produtos.publicar"
 	GerenciarDescontos = "descontos.gerenciar"
+	VerRelatorios      = "relatorios.ver"
 )
 
 // Permissoes possíveis. Também estão na restrição de loja_usuarios.
 var Permissoes = []string{
 	EditarProdutos, PublicarProdutos, EditarLoja,
-	GerenciarDescontos, GerenciarEquipe, "relatorios.ver",
+	GerenciarDescontos, GerenciarEquipe, VerRelatorios,
 }
 
 type Acesso struct {

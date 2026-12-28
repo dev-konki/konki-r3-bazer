@@ -39,7 +39,7 @@ Os painéis pedem login. As contas de teste estão em [contas-de-teste.md](conta
 | `/painel/[loja]/promocoes` | Promoções por período, na loja toda, por categoria ou em produtos escolhidos |
 | `/painel/[loja]/cupons` | Conferência e registro de uso; criação de cupons e adesão aos da plataforma, para quem tem permissão |
 | `/painel/[loja]/publicacao` | Se a loja aparece e o que o cliente vê dela |
-| `/painel/[loja]/estatisticas` | _(protótipo)_ Visitas, cliques e compartilhamentos |
+| `/painel/[loja]/estatisticas` | Visitas, contatos, compartilhamentos e usos de cupons, em 7 dias, 30 dias ou 3 meses, com os produtos mais vistos |
 | `/painel/[loja]/equipe` | Convites, perfis e permissões |
 | `/painel/[loja]/plano` | Uso, situação e histórico das licenças |
 | `/painel/[loja]/avisos` | O que pede atenção agora: licença, prazo dos produtos, troca de plano, limite, cupons da plataforma e campanhas do site |

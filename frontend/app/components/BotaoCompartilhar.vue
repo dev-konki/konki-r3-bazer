@@ -1,5 +1,6 @@
 <script setup lang="ts">
-const props = defineProps<{ titulo: string, caminho: string, metricas?: Metricas, rotulo?: string }>()
+const props = defineProps<{ titulo: string, caminho: string, rotulo?: string }>()
+const emit = defineEmits<{ compartilhado: [] }>()
 const { avisar } = useAviso()
 async function compartilhar() {
   const url = new URL(props.caminho, location.origin).href
@@ -9,7 +10,7 @@ async function compartilhar() {
       await navigator.clipboard.writeText(url)
       avisar('Link copiado')
     }
-    if (props.metricas) props.metricas.compartilhamentos++
+    emit('compartilhado')
   }
   catch (e) {
     // Fechar o menu de compartilhar do aparelho também cai aqui.

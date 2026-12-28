@@ -26,6 +26,7 @@ import (
 	"konkilojaslocais/backend/internal/database"
 	"konkilojaslocais/backend/internal/descontos"
 	"konkilojaslocais/backend/internal/empresas"
+	"konkilojaslocais/backend/internal/estatisticas"
 	"konkilojaslocais/backend/internal/imagens"
 	"konkilojaslocais/backend/internal/licencas"
 	"konkilojaslocais/backend/internal/planos"
@@ -92,6 +93,7 @@ func run() error {
 		Catalogo:      catalogo.Novo(db),
 		Planos:        planos.Novos(db),
 		Empresas:      empresas.Novas(db),
+		Estatisticas:  estatisticas.Novas(db),
 		Licencas:      licencas.Novas(db),
 		Imagens:       imagens.Novas(armazem),
 		Produtos:      produtos.Novos(db),

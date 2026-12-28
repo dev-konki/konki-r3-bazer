@@ -79,6 +79,8 @@ const (
 					FROM colecoes r WHERE r.loja_id = l.id),
 				'banners', (SELECT COALESCE(jsonb_agg(to_jsonb(b) - 'loja_id' || jsonb_build_object('imagem', CASE WHEN b.imagem IS NOT NULL THEN ` + caminhoDoBanner + ` END) ORDER BY b.id), '[]')
 					FROM banners b WHERE b.loja_id = l.id),
+				'acessosPorDia', (SELECT COALESCE(jsonb_agg(jsonb_build_object('dia', a.dia, 'tipo', a.tipo, 'produto', p.nome, 'quantos', a.quantos) ORDER BY a.dia, a.tipo, p.nome NULLS FIRST, p.id), '[]')
+					FROM acessos_por_dia a LEFT JOIN produtos p ON p.id = a.produto_id WHERE a.loja_id = l.id),
 				'historico', (SELECT COALESCE(jsonb_agg(` + historico + ` ORDER BY a.id), '[]') FROM auditoria a LEFT JOIN usuarios q ON q.id = a.usuario_id
 					WHERE a.loja_id = l.id)
 				) ORDER BY l.nome, l.id), '[]') FROM lojas l WHERE l.empresa_id = e.id)

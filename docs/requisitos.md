@@ -235,6 +235,20 @@
   - A loja é avisada de um cupom novo da plataforma, no painel e por e-mail. Se as condições mudam, ela precisa aceitar de novo.
   - Criar promoções e cupons exige uma permissão própria. Conferir cupom e registrar uso está aberto a toda a equipe.
 
+### Estatísticas da loja
+
+- **Quem usa:** loja
+- **O que faz:** mostra quantas vezes a página da loja e as dos produtos foram abertas, quantas vezes os contatos foram tocados, os compartilhamentos e os usos de cupons, com os 5 produtos à frente em cada um.
+- **Regras:**
+  - Guarda só somas por dia. Não registra cada visita, nem IP, conta, aparelho ou cookie.
+  - A mesma pessoa pode contar mais de uma vez. Voltar a uma página sem recarregar o site não conta de novo.
+  - Quem entrou como lojista ou administra a plataforma não conta, nem os robôs que se identificam.
+  - Só conta o que está na vitrine. As páginas de campanhas e coleções ainda não são contadas.
+  - O toque no WhatsApp não quer dizer que a conversa aconteceu.
+  - Mostra os últimos 7 dias, 30 dias ou 3 meses (13 semanas), com o dia de hoje. Compara com o período anterior só quando a contagem o cobre inteiro.
+  - Excluir um produto apaga os números dele.
+  - Vê quem tem a permissão de ver relatórios. Não depende do plano.
+
 ### Planos
 
 - **Quem usa:** plataforma

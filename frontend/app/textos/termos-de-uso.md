@@ -132,7 +132,7 @@ Podemos desativar a loja que descumprir estes termos ou a lei. Ela sai da vitrin
 
 ### 16. Funcionamento do site
 
-Trabalhamos para manter o site no ar, mas ele pode parar para manutenção ou por falhas. Não garantimos às lojas um número de visitas, contatos ou vendas.
+Trabalhamos para manter o site no ar, mas ele pode parar para manutenção ou por falhas. Não garantimos às lojas um número de visitas, contatos ou vendas. As estatísticas do painel são aproximadas: a mesma pessoa pode contar mais de uma vez, e algumas visitas podem não ser contadas.
 
 ### 17. Marca e sistema
 

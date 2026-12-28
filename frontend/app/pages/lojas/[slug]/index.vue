@@ -26,6 +26,7 @@ const escolhida = (s?: SecaoPublica) => s ? filtro.value.categoria === s.categor
 const capa = computed(() => loja.value.fotos[0])
 const onde = computed(() => [loja.value.endereco, loja.value.bairro].filter(Boolean).join(' · '))
 const resumo = computed(() => loja.value.descricao.slice(0, 160) || [loja.value.nome, loja.value.cidade].filter(Boolean).join(', em '))
+onMounted(() => contarAcesso(loja.value.slug, 'visita'))
 const { origin } = useRequestURL()
 useSeoMeta({
   title: () => loja.value.nome, description: resumo,
@@ -46,8 +47,8 @@ useSeoMeta({
           <p v-if="onde" class="mt-3">{{ onde }}</p>
         </div>
         <div>
-          <LojaContatos :loja="loja" />
-          <div class="mt-2 flex items-center gap-3"><BotaoCompartilhar :titulo="loja.nome" :caminho="rota.path" /><BotaoFavorito tipo="lojas" :chave="loja.slug" :nome="loja.nome" /></div>
+          <LojaContatos :loja="loja" @contato="contarAcesso(loja.slug, $event)" />
+          <div class="mt-2 flex items-center gap-3"><BotaoCompartilhar :titulo="loja.nome" :caminho="rota.path" @compartilhado="contarAcesso(loja.slug, 'compartilhamento')" /><BotaoFavorito tipo="lojas" :chave="loja.slug" :nome="loja.nome" /></div>
         </div>
       </div>
     </section>

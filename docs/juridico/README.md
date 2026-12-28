@@ -5,7 +5,7 @@ Propostas iniciais, feitas a partir do que o sistema faz em 28/12/2026. **Não s
 - [Termos de uso](../../frontend/app/textos/termos-de-uso.md), em `/termos`
 - [Política de privacidade](../../frontend/app/textos/politica-de-privacidade.md), em `/privacidade`
 
-Os textos descrevem a primeira versão, as promoções, os cupons e as campanhas. Estatísticas, moderação e pagamento online exigem atualizá-los antes de entrar no ar.
+Os textos descrevem a primeira versão, as promoções, os cupons, as campanhas, as coleções, os banners e as estatísticas da loja. Moderação e pagamento online exigem atualizá-los antes de entrar no ar.
 
 ## Como mudar um texto
 
@@ -67,4 +67,5 @@ Propostas que a empresa precisa confirmar:
 7. O que pode limitar a responsabilidade da Konki perante as lojas, e qual foro usar?
 8. Os prazos propostos acima estão corretos?
 9. Nos cupons com limite por pessoa, a loja anota o telefone de quem usa, e ele é apagado quando o cupom vence. O legítimo interesse basta, ou é preciso pedir autorização? A loja é a controladora desse dado, e a Konki, a operadora?
-10. O aceite por uma caixa de seleção basta para as lojas, ou é preciso um contrato assinado?
+10. As estatísticas guardam só totais por dia, sem nada de quem visitou. Está certo tratá-las como dados que não são pessoais, sem pedir autorização?
+11. O aceite por uma caixa de seleção basta para as lojas, ou é preciso um contrato assinado?

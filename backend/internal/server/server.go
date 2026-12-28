@@ -19,6 +19,7 @@ import (
 	"konkilojaslocais/backend/internal/cupons"
 	"konkilojaslocais/backend/internal/descontos"
 	"konkilojaslocais/backend/internal/empresas"
+	"konkilojaslocais/backend/internal/estatisticas"
 	"konkilojaslocais/backend/internal/imagens"
 	"konkilojaslocais/backend/internal/licencas"
 	"konkilojaslocais/backend/internal/planos"
@@ -49,6 +50,7 @@ type Servidor struct {
 	Catalogo      *catalogo.Catalogo
 	Planos        *planos.Planos
 	Empresas      *empresas.Empresas
+	Estatisticas  *estatisticas.Estatisticas
 	Licencas      *licencas.Licencas
 	Imagens       *imagens.Imagens
 	Produtos      *produtos.Produtos
@@ -84,6 +86,7 @@ func (s *Servidor) Rotas() http.Handler {
 	mux.HandleFunc("GET /vitrine/lojas/{loja}/produtos/{produto}/cupom", publica(s.cupomNaVitrine))
 	mux.HandleFunc("GET /vitrine/lojas/{loja}/campanhas/{campanha}", publica(s.campanhaNaVitrine))
 	mux.HandleFunc("GET /vitrine/lojas/{loja}/colecoes/{colecao}", publica(s.colecaoNaVitrine))
+	mux.HandleFunc("POST /vitrine/lojas/{loja}/acessos", s.contarAcesso)
 	mux.HandleFunc("GET /vitrine/campanhas/{campanha}", publica(s.campanhaNaVitrine))
 
 	mux.HandleFunc("POST /cliente/entrada", s.comToken(s.entrarComoCliente))
@@ -142,6 +145,7 @@ func (s *Servidor) Rotas() http.Handler {
 	mux.HandleFunc("GET /admin/lojas/{id}/licencas", s.naPlataforma(s.historicoLicencas))
 	mux.HandleFunc("POST /admin/lojas/{id}/licencas", s.naPlataforma(s.contratarLicenca))
 
+	mux.HandleFunc("GET /lojas/{loja}/estatisticas", s.naLoja(contas.VerRelatorios, s.verEstatisticas))
 	mux.HandleFunc("GET /lojas/{loja}/avisos", s.naLoja("", s.verAvisos))
 	mux.HandleFunc("GET /eu/lojas", s.comTermos(s.minhasLojas))
 	mux.HandleFunc("GET /lojas/{loja}/licencas", s.naLoja(contas.EditarLoja, s.licencasDaLoja))
