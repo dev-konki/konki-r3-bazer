@@ -69,13 +69,13 @@ func TestConferirCNPJ(t *testing.T) {
 		"11.222.333/0001-81": "11222333000181",
 		"12.abc.345/01de-35": "12ABC34501DE35", // exemplo da Receita para o formato com letras
 	} {
-		if c, ok := conferirCNPJ(texto); !ok || c != quer {
-			t.Errorf("conferirCNPJ(%q) = %q, %v", texto, c, ok)
+		if c, ok := ConferirCNPJ(texto); !ok || c != quer {
+			t.Errorf("ConferirCNPJ(%q) = %q, %v", texto, c, ok)
 		}
 	}
 	for _, texto := range []string{"11222333000182", "11222333000191", "00000000000000", "123", "12ABC34501DEAA", "12ÁBC34501DE35", "11222333000181 9"} {
-		if c, ok := conferirCNPJ(texto); ok {
-			t.Errorf("conferirCNPJ(%q) aceitou %q", texto, c)
+		if c, ok := ConferirCNPJ(texto); ok {
+			t.Errorf("ConferirCNPJ(%q) aceitou %q", texto, c)
 		}
 	}
 }

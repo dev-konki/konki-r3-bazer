@@ -31,10 +31,19 @@ type SMTP struct {
 	// Opcionais. Com eles, a conexão precisa ser cifrada.
 	Usuario, Senha string
 	Remetente      mail.Address
+	// Opcional. Vazio, a resposta vai para o remetente.
+	ResponderA func(context.Context) (string, error)
 }
 
 func (s *SMTP) Enviar(ctx context.Context, m Mensagem) error {
-	corpo, err := s.montar(m, time.Now())
+	var resposta string
+	if s.ResponderA != nil {
+		var err error
+		if resposta, err = s.ResponderA(ctx); err != nil {
+			return err
+		}
+	}
+	corpo, err := s.montar(m, resposta, time.Now())
 	if err != nil {
 		return err
 	}
@@ -88,12 +97,15 @@ func (s *SMTP) Enviar(ctx context.Context, m Mensagem) error {
 	return nil
 }
 
-func (s *SMTP) montar(m Mensagem, agora time.Time) ([]byte, error) {
+func (s *SMTP) montar(m Mensagem, resposta string, agora time.Time) ([]byte, error) {
 	if e, err := mail.ParseAddress(m.Email); err != nil || e.Address != m.Email {
 		return nil, fmt.Errorf("e-mail inválido")
 	}
 	_, dominio, _ := strings.Cut(s.Remetente.Address, "@")
 	var b bytes.Buffer
+	if resposta != "" {
+		b.WriteString("Reply-To: " + (&mail.Address{Address: resposta}).String() + "\r\n")
+	}
 	for _, c := range [][2]string{
 		{"From", s.Remetente.String()},
 		{"To", (&mail.Address{Name: m.Nome, Address: m.Email}).String()},

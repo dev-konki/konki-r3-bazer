@@ -130,6 +130,19 @@
   - Uma versão nova pede novo aceite. Os anteriores continuam guardados e somem com a conta.
   - Ver a vitrine, buscar e falar com as lojas não depende de aceite.
 
+### Configurações
+
+- **Quem usa:** administradores da plataforma
+- **O que faz:** muda, sem mexer no código, as regras que valem para todos e os dados de quem opera o site.
+- **Regras:**
+  - Cidade atendida, dias na vitrine (15 a 365) e dias de tolerância da licença (0 a 30).
+  - Os prazos valem para as próximas publicações e licenças. As que já existem não mudam.
+  - Razão social, CNPJ, endereço, telefone e e-mails de atendimento, denúncias e privacidade. Todos são opcionais e públicos: aparecem no rodapé e nos textos legais. Neles, o que faltar continua entre colchetes.
+  - Sem e-mail próprio, denúncias e privacidade usam o de atendimento.
+  - O e-mail de atendimento, ou o telefone sem ele, aparece no painel das lojas em "Falar com a plataforma". As respostas aos e-mails do sistema vão para esse endereço.
+  - Toda mudança fica no histórico de alterações.
+  - O nome, a cor e o logotipo não mudam por aqui: também estão na tela de login, nos e-mails e nos textos.
+
 ### Histórico de alterações
 
 - Guarda por 2 anos quem alterou o quê nos painéis. Depois disso, é apagado sozinho.
@@ -308,7 +321,7 @@
   - A plataforma pode mudar o fim e a tolerância da última licença. Para trocar de plano no meio do período, encerra a atual e contrata outra.
   - Uma licença contratada por engano pode ser desfeita no mesmo dia ou antes de começar.
   - Quem trabalha na loja vê o uso e a situação da licença. O preço e o histórico, só o dono e quem edita os dados da loja.
-  - Ao vencer, a loja tem 7 dias de tolerância, ajustáveis em cada licença, de 0 a 30.
+  - Ao vencer, a loja tem 7 dias de tolerância. A plataforma muda o padrão das próximas licenças em `/admin/configuracoes`, e o de cada licença, de 0 a 30.
   - Depois da tolerância, a página e os produtos ficam escondidos. Nada é apagado, e tudo volta com a renovação.
 
 ### Avisos da loja
@@ -329,7 +342,7 @@
 
 ## Perguntas em aberto
 
-1. Quantos dias de tolerância? _Implementado: 7, ajustável em cada licença._
+1. Quantos dias de tolerância? _Implementado: 7, com o padrão ajustável em `/admin/configuracoes` e em cada licença._
 2. O dono conta no limite de usuários? _Proposta: não._
 3. Quais permissões o dono pode dar? _Implementado: editar produtos, publicar produtos, editar os dados da loja, criar promoções e cupons, gerenciar a equipe e ver relatórios._
 4. O que acontece se a loja mudar para uma licença menor que a quantidade de produtos publicados? _Decidido: os produtos publicados são revisados, e a loja escolhe quais continuam publicados. Os demais ficam despublicados, sem perder nada. Se ela não escolher até o plano menor começar, ficam no ar os publicados mais recentemente, até o limite. A loja é avisada e pode trocar a seleção até lá; depois, tira um e publica outro. Só entram na conta os produtos cujo prazo chega ao começo do plano menor. Diminuir o limite de um plano em uso não tira produtos de ninguém._
@@ -341,7 +354,7 @@
 ### Levantadas pelo protótipo
 
 9. Existe aprovação de lojas se só a plataforma as cadastra? Ou haverá autocadastro?
-10. A plataforma analisa os produtos antes de publicar? _No protótipo, vem desligado._
+10. A plataforma analisa os produtos antes de publicar? _Decidido: não. O produto aparece na hora, e a moderação o confere depois._
 11. As lojas poderão ter categorias personalizadas? Hoje a regra diz que só a plataforma as define.
 12. Como a página inicial vai destacar as melhores lojas e os melhores produtos? _Será trabalhada de outra forma. Os destaques escolhidos à mão, que havia no protótipo, saíram. Até lá, a plataforma destaca com as campanhas do site._
 13. Quantas campanhas, promoções, cupons, coleções e banners cada plano permite? _Todos já têm um limite por plano, ajustável em `/admin/planos`. Faltam os números de verdade._

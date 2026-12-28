@@ -128,6 +128,7 @@ func run() error {
 	go apagarVencidos(ctx, "casos antigos da moderação", api.Moderacao.ApagarAntigos)
 	smtp := &correio.SMTP{
 		Endereco: email.Endereco, Usuario: email.Usuario, Senha: email.Senha, Remetente: email.Remetente,
+		ResponderA: api.Configuracoes.ResponderA,
 	}
 	go enviarDeHoraEmHora(ctx, "avisos", func() (int, error) { return api.Avisos.EnviarPorEmail(ctx, smtp, email.Site) })
 	go enviarDeHoraEmHora(ctx, "respostas a denúncias", func() (int, error) { return api.Moderacao.ResponderDenuncias(ctx, smtp) })

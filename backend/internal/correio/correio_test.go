@@ -87,6 +87,30 @@ func TestEnviar(t *testing.T) {
 	}
 }
 
+func TestParaOndeVaiAResposta(t *testing.T) {
+	falha := errors.New("banco fora do ar")
+	for _, x := range []struct {
+		para, quer string
+		err        error
+	}{{"", "", nil}, {"oi@konki.com", "<oi@konki.com>", nil}, {"", "", falha}} {
+		endereco, recebido := servidorFalso(t, "")
+		s := &SMTP{Endereco: endereco, Remetente: remetente, ResponderA: func(context.Context) (string, error) { return x.para, x.err }}
+		if err := s.Enviar(context.Background(), Mensagem{"Ana", "ana@x.com", "a", "b"}); !errors.Is(err, x.err) {
+			t.Fatalf("%+v: %v", x, err)
+		}
+		if x.err != nil {
+			continue
+		}
+		m, err := mail.ReadMessage(strings.NewReader(<-recebido))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if r := m.Header.Get("Reply-To"); r != x.quer {
+			t.Errorf("responder a = %q, esperado %q", r, x.quer)
+		}
+	}
+}
+
 func TestFalhasDoEnvio(t *testing.T) {
 	ctx := context.Background()
 	m := Mensagem{"Ana", "ana@x.com", "a", "b"}

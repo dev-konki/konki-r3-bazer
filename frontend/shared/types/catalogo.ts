@@ -410,22 +410,26 @@ export interface Sessao {
   quando: string
 }
 
-export interface Configuracoes {
-  nome: string
-  logo?: string
-  corPrincipal: string
-  emailRemetente: string
-  emailSuporte: string
+export interface RegrasDoSite {
+  diasPublicacao: number
   diasTolerancia: number
-  diasNovidade: number
-  aprovarProdutos: boolean
-  avaliacoes: boolean
-  contaCliente: boolean
-  avisoVencimento: boolean
-  avisoLimite: boolean
-  avisoReprovacao: boolean
-  avisoPlano: boolean
+  cidade: string
+  uf: string
 }
+
+/** Quem opera o site. Vazio enquanto a plataforma não informa. */
+export interface EmpresaDoSite {
+  razaoSocial: string
+  cnpj: string
+  endereco: string
+  telefone: string
+  emailAtendimento: string
+  emailDenuncias: string
+  emailPrivacidade: string
+}
+
+/** O que qualquer visitante vê da plataforma. */
+export type Plataforma = EmpresaDoSite & Omit<RegrasDoSite, 'diasPublicacao'>
 
 /** O que a loja preenche no cadastro de um produto. */
 export interface CamposProduto {

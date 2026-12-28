@@ -69,7 +69,7 @@ Os painéis pedem login. As contas de teste estão em [contas-de-teste.md](conta
 | `/admin/relatorios` | Números de hoje, lojas por plano, acessos no período e crescimento em 12 meses |
 | `/admin/categorias` | Categorias, subcategorias e tags sugeridas |
 | `/admin/auditoria` | _(protótipo)_ Alterações com valor anterior e novo, e sessões |
-| `/admin/configuracoes` | Cidade atendida e dias na vitrine. _(protótipo)_ Identidade, regras gerais e avisos |
+| `/admin/configuracoes` | Regras (cidade, dias na vitrine e tolerância das licenças) e dados e contatos da empresa que opera o site |
 
 ## Moderação
 

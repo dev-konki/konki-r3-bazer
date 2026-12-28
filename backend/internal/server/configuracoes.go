@@ -23,3 +23,24 @@ func (s *Servidor) mudarConfiguracoes(w http.ResponseWriter, r *http.Request, u 
 	}
 	return feito(w, s.Configuracoes.Mudar(r.Context(), u.ID, d))
 }
+
+func (s *Servidor) verEmpresaDoSite(w http.ResponseWriter, r *http.Request, _ contas.Usuario) error {
+	e, err := s.Configuracoes.Empresa(r.Context())
+	if err != nil {
+		return err
+	}
+	writeJSON(w, http.StatusOK, e)
+	return nil
+}
+
+func (s *Servidor) mudarEmpresaDoSite(w http.ResponseWriter, r *http.Request, u contas.Usuario) error {
+	var e configuracoes.Empresa
+	if err := ler(w, r, &e); err != nil {
+		return err
+	}
+	return feito(w, s.Configuracoes.MudarEmpresa(r.Context(), u.ID, e))
+}
+
+func (s *Servidor) plataformaNaVitrine(r *http.Request) (any, error) {
+	return s.Configuracoes.Publico(r.Context())
+}

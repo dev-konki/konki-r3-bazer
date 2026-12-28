@@ -18,7 +18,6 @@ export interface Dados {
   administradores: Administrador[]
   clientes: ContaCliente[]
   sessoes: Sessao[]
-  configuracoes: Configuracoes
 }
 
 type Resumo = [
@@ -241,9 +240,4 @@ export const dadosIniciais: Dados = {
     { id: 's2', usuario: 'Helena Prado', aparelho: 'Celular, Chrome', quando: 'há 1 hora' },
     { id: 's3', usuario: 'Bianca Lopes', aparelho: 'Computador, Chrome', quando: 'há 1 dia' },
   ],
-  configuracoes: {
-    nome: 'Konki', corPrincipal: '#2b3fd1', emailRemetente: 'avisos@konki.example', emailSuporte: 'suporte@konki.example',
-    diasTolerancia: 7, diasNovidade: 15, aprovarProdutos: false, avaliacoes: true, contaCliente: true,
-    avisoVencimento: true, avisoLimite: true, avisoReprovacao: true, avisoPlano: true,
-  },
 }

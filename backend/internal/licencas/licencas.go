@@ -234,8 +234,8 @@ func (s *Licencas) Contratar(ctx context.Context, ator, loja string, c Contrato)
 		}
 		var fim string
 		if err := tx.QueryRow(ctx, `
-			INSERT INTO licencas (loja_id, plano_id, preco_centavos, periodo_meses, inicio, fim)
-			VALUES ($1, $2, $3, $4, $5::date, ($5::date + make_interval(months => $4))::date - 1)
+			INSERT INTO licencas (loja_id, plano_id, preco_centavos, periodo_meses, inicio, fim, dias_tolerancia)
+			VALUES ($1, $2, $3, $4, $5::date, ($5::date + make_interval(months => $4))::date - 1, (SELECT dias_tolerancia FROM configuracoes))
 			RETURNING id, fim::text`, loja, c.PlanoID, preco, meses, c.Inicio).Scan(&id, &fim); err != nil {
 			return err
 		}

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 const rota = useRoute()
-const marca = useMarca()
+const plataforma = usePlataforma()
 /** As lojas fictícias, para as partes que ainda são protótipo. */
 const ficticios = __PROTOTIPO__ ? useDados() : null
 const { eu, acesso, secoesDe, pode } = useAcesso()
@@ -52,7 +52,7 @@ function trocar(e: Event) {
     <aside class="border-b border-linha bg-white md:border-r md:border-b-0">
       <div class="flex items-center justify-between gap-4 p-4 md:px-5 md:pt-5">
         <div>
-          <NuxtLink :to="`/${area}`" class="font-titulo text-2xl font-bold tracking-tight">{{ marca.nome }}</NuxtLink>
+          <NuxtLink :to="`/${area}`" class="font-titulo text-2xl font-bold tracking-tight">Konki</NuxtLink>
           <p class="text-sm text-nevoa">{{ nomesDasAreas[area] }}</p>
         </div>
         <button v-if="grupos.length" type="button" class="botao-leve md:hidden" :aria-expanded="menu" aria-controls="menu-painel" @click="menu = !menu">
@@ -85,6 +85,8 @@ function trocar(e: Event) {
           <NuxtLink v-if="area !== 'painel' && eu?.lojas.length" to="/painel" :class="atalho">Minhas lojas</NuxtLink>
           <NuxtLink v-if="area !== 'admin' && eu?.adminPlataforma" to="/admin" :class="atalho">Administração</NuxtLink>
           <NuxtLink v-if="area === 'painel' && modera" to="/moderacao" :class="atalho">Moderação</NuxtLink>
+          <a v-if="area === 'painel' && plataforma?.emailAtendimento" :href="`mailto:${plataforma.emailAtendimento}`" :class="atalho">Falar com a plataforma</a>
+          <a v-else-if="area === 'painel' && plataforma?.telefone" :href="linkTelefone(plataforma.telefone)" :class="atalho">Falar com a plataforma</a>
           <NuxtLink to="/" :class="atalho">Ver o site</NuxtLink>
           <form method="post" action="/auth/sair"><button :class="atalho">Sair</button></form>
         </div>

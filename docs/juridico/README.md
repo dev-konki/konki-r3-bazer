@@ -9,7 +9,7 @@ Os textos descrevem a primeira versão, as promoções, os cupons, as campanhas,
 
 ## Como mudar um texto
 
-1. Edite o arquivo em `frontend/app/textos/`. Ele é a única cópia.
+1. Edite o arquivo em `frontend/app/textos/`. Ele é a única cópia. Os nomes entre colchetes que o sistema preenche estão em `frontend/app/utils/plataforma.ts`.
 2. Se a mudança for importante, troque a data em `backend/internal/termos/termos.go` e em `frontend/app/utils/termos.ts`. Todos precisam aceitar de novo ao voltar. Um teste confere se as duas são iguais.
 3. Avise por e-mail quem tem conta. O sistema ainda não faz isso.
 
@@ -29,10 +29,10 @@ Pontos em que o sistema ainda não cumpre o que o texto diz ou a lei pede.
 
 ## 2. Dados e decisões da empresa
 
-Falta preencher, entre colchetes nos textos:
+Falta informar. O que está entre colchetes nos textos:
 
-- Razão social, CNPJ, endereço, telefone, site, cidade e foro
-- E-mails de atendimento, denúncias e privacidade (pode ser um só), e o encarregado de dados, se houver
+- Em `/admin/configuracoes`, que preenche os textos sozinho: razão social, CNPJ, endereço, telefone e e-mails de atendimento, denúncias e privacidade (pode ser um só). A cidade, o endereço do site e a tolerância das licenças já vêm do sistema
+- Nos próprios textos: o foro e o encarregado de dados, se houver
 - Hospedagem, e-mail e cópias de segurança: empresa e país de cada um. Se algum ficar fora do Brasil, explicar a transferência
 - Duração dos cookies da tela de login, conferida em produção
 

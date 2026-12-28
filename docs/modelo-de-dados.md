@@ -47,7 +47,7 @@ usuarios ──< empresas ──< lojas ──< licencas >── planos
 | `casos` | O que a moderação trata | de uma loja ou de um produto; só um aberto por alvo; situação, responsável, prazo e última decisão |
 | `denuncias` | O que as pessoas denunciaram | motivo, texto e, até a resposta, o e-mail |
 | `caso_eventos` | Histórico de cada caso | quem, o quê e o texto; `para_loja` marca o que a loja vê |
-| `configuracoes` | Regras ajustadas pela plataforma | uma linha só: a cidade atendida e os dias na vitrine |
+| `configuracoes` | Regras ajustadas pela plataforma | uma linha só: a cidade atendida, os dias na vitrine, a tolerância das próximas licenças e os dados e contatos da empresa |
 | `avisos_por_email` | O que cada pessoa já recebeu por e-mail | loja, pessoa e chave do aviso; impede repetir |
 | `clientes` | Quem usa o site como cliente | nome, e-mail, bloqueio e último acesso; separada de `usuarios` |
 | `identidades_clientes` | Conta do cliente no provedor de login | emissor e sujeito, como em `identidades` |

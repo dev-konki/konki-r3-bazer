@@ -32,7 +32,7 @@ export function useAcoes() {
     const para = plano(planoId)?.nome
     l.licenca.planoId = planoId
     registrar('Mudou o plano', l.nome, { lojaId: l.id, de, para })
-    if (dados.value.configuracoes.avisoPlano) notificar(l.id, 'Plano alterado', `O plano passou de ${de} para ${para}.`)
+    notificar(l.id, 'Plano alterado', `O plano passou de ${de} para ${para}.`)
     avisar(`${l.nome} agora está no plano ${para}`)
   }
   function renovar(l: Loja, dias = 30) {
@@ -43,7 +43,7 @@ export function useAcoes() {
   function moderar(p: Produto, moderacao: Moderacao) {
     registrar(moderacao === 'aprovado' ? 'Aprovou o produto' : 'Reprovou o produto', p.nome, { lojaId: p.lojaId, de: p.moderacao, para: moderacao })
     p.moderacao = moderacao
-    if (moderacao === 'reprovado' && dados.value.configuracoes.avisoReprovacao)
+    if (moderacao === 'reprovado')
       notificar(p.lojaId, 'Produto reprovado', `${p.nome} saiu da vitrine. Revise o cadastro e publique de novo.`)
     avisar(moderacao === 'aprovado' ? 'Produto aprovado' : 'Produto reprovado e fora da vitrine')
   }
@@ -55,7 +55,7 @@ export function useAcoes() {
       avisar('Limite de produtos publicados atingido. Despublique um ou mude de plano.')
       return false
     }
-    if (valor && (dados.value.configuracoes.aprovarProdutos || p.moderacao === 'reprovado')) p.moderacao = 'pendente'
+    if (valor && p.moderacao === 'reprovado') p.moderacao = 'pendente'
     p.publicado = valor
     registrar(valor ? 'Publicou o produto' : 'Tirou o produto da vitrine', p.nome, { lojaId: p.lojaId })
     avisar(!valor ? 'Produto fora da vitrine' : p.moderacao === 'pendente' ? 'Enviado para aprovação da plataforma' : 'Produto publicado')

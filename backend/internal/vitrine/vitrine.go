@@ -128,10 +128,10 @@ func (v *Vitrine) loja(ctx context.Context, slug string) (id string, l Loja, err
 	err = v.db.QueryRow(ctx, `
 		SELECT id, slug, nome, cor, COALESCE(logo, ''), descricao,
 			CASE WHEN 'whatsapp' = ANY (ocultos) THEN '' ELSE whatsapp END,
-			CASE WHEN 'telefone' = ANY (ocultos) THEN '' ELSE telefone END,
+			CASE WHEN 'telefone' = ANY (ocultos) THEN '' ELSE l.telefone END,
 			CASE WHEN 'instagram' = ANY (ocultos) THEN '' ELSE instagram END,
 			CASE WHEN 'site' = ANY (ocultos) THEN '' ELSE site END,
-			CASE WHEN 'endereco' = ANY (ocultos) THEN '' ELSE endereco END,
+			CASE WHEN 'endereco' = ANY (ocultos) THEN '' ELSE l.endereco END,
 			CASE WHEN 'endereco' = ANY (ocultos) THEN '' ELSE bairro END,
 			c.cidade, c.uf, ARRAY(SELECT arquivo FROM loja_imagens i WHERE i.loja_id = l.id ORDER BY i.ordem, i.id)
 		FROM lojas_visiveis l, configuracoes c WHERE slug = $1`, slug).

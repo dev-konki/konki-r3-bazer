@@ -86,7 +86,7 @@ Quem é da equipe também pode pedir a exclusão da própria conta.
 ### 10. Fim da licença
 
 - Avisamos o dono no painel e por e-mail antes do vencimento.
-- Depois do vencimento há uma tolerância de 7 dias, salvo se outro prazo, de 0 a 30 dias, for combinado para a loja.
+- Depois do vencimento há uma tolerância de [DIAS DE TOLERÂNCIA], salvo se outro prazo, de 0 a 30 dias, for combinado para a loja.
 - Passada a tolerância, a página e os produtos deixam de aparecer aos clientes. Nada é apagado nesse momento, e tudo volta com a renovação, observado o prazo de cada produto na vitrine.
 - Sem renovação, guardamos os dados da loja por 12 meses e depois podemos apagá-los, com aviso ao dono 30 dias antes. Até lá, a empresa pode pedir uma cópia ou a exclusão por [E-MAIL DE ATENDIMENTO], salvo o que a lei nos obrigue a guardar.
 

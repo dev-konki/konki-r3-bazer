@@ -78,7 +78,7 @@ A versão `v0.1.0` marca as etapas 1 a 6 prontas. Falta a publicação.
 - [x] Textos em `/termos` e `/privacidade`, com os links do rodapé e o aviso de proposta inicial
 - [ ] Revisão dos textos por um advogado, logo antes de publicar. Depois, tirar o aviso de proposta inicial
 - [ ] Cadastrar os planos de verdade em `/admin/planos` _(definir tipos, limites, inclusive de promoções, cupons, campanhas, coleções e banners, e preços)_
-- [ ] Informar a cidade atendida em `/admin/configuracoes`
+- [ ] Informar a cidade atendida e os dados e contatos da empresa em `/admin/configuracoes`
 - [ ] _(espera a VPS)_ Hospedagem, HTTPS, segredos e servidor de e-mail da produção
 - [ ] Rodar `task identidade:limpar` todo dia em produção
 - [ ] Proxy da produção: informar o IP e a porta reais e ligar `NUXT_ATRAS_DE_PROXY`. Conferir em `registros_de_acesso`
@@ -98,8 +98,8 @@ A versão `v0.1.0` marca as etapas 1 a 6 prontas. Falta a publicação.
 - [x] Estatísticas da loja, só com somas por dia
 - [x] Relatórios da plataforma: hoje, acessos e crescimento
 - [x] Moderação: papel de moderador, denúncias, fila de casos com prazo e responsável, conferência de produtos, resposta e contestação da loja
-- [ ] **Próxima atividade:** configurações da plataforma, além da cidade e do prazo na vitrine
-- [ ] Tela de auditoria
+- [x] Configurações da plataforma: tolerância das licenças, e dados e contatos da empresa no site, nos textos legais e nos e-mails
+- [ ] **Próxima atividade:** tela de auditoria
 - [ ] Faturas e cobrança das licenças, com gateway de pagamento substituível. O que será preciso está na [decisão 0003](docs/decisoes/0003-cobranca-independente-do-gateway.md)
 
 ## Mais adiante

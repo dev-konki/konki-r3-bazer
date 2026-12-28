@@ -101,11 +101,11 @@ func (d *Dados) conferir(atual Dados) error {
 			return regras.Recusa("Informe o WhatsApp com DDD.")
 		}
 	}
-	if d.Telefone != "" && (!formatoTelefone.MatchString(d.Telefone) || len(digitos.FindAllString(d.Telefone, -1)) < 8) {
+	if d.Telefone != "" && !TelefoneValido(d.Telefone) {
 		return regras.Recusa("Informe um telefone válido, com DDD.")
 	}
 	var ok bool
-	if d.CNPJ, ok = conferirCNPJ(d.CNPJ); !ok {
+	if d.CNPJ, ok = ConferirCNPJ(d.CNPJ); !ok {
 		return regras.Recusa("O CNPJ não é válido.")
 	}
 	if d.Instagram, ok = conferirInstagram(d.Instagram); !ok {
@@ -117,8 +117,13 @@ func (d *Dados) conferir(atual Dados) error {
 	return nil
 }
 
-// conferirCNPJ tira a pontuação e confere os dígitos. Letras valem o código ASCII menos 48, como os números.
-func conferirCNPJ(texto string) (string, bool) {
+// TelefoneValido aceita a pontuação usual e exige ao menos 8 números.
+func TelefoneValido(texto string) bool {
+	return formatoTelefone.MatchString(texto) && len(digitos.FindAllString(texto, -1)) >= 8
+}
+
+// ConferirCNPJ tira a pontuação e confere os dígitos. Letras valem o código ASCII menos 48, como os números.
+func ConferirCNPJ(texto string) (string, bool) {
 	c := strings.NewReplacer(".", "", "/", "", "-", "", " ", "").Replace(strings.ToUpper(texto))
 	if c == "" {
 		return "", true

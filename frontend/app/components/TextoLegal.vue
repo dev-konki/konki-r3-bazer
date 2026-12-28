@@ -1,6 +1,9 @@
 <script setup lang="ts">
-/** O HTML vem dos nossos arquivos em app/textos, nunca de quem usa o site. */
-const { titulo } = defineProps<{ titulo: string, html: string }>()
+/** O HTML vem dos nossos arquivos em app/textos. O que a plataforma preenche nele entra escapado, em preencherTexto. */
+const { titulo, html } = defineProps<{ titulo: string, html: string }>()
+const plataforma = usePlataforma()
+const site = useRequestURL().host
+const texto = computed(() => preencherTexto(html, plataforma.value, site))
 useHead({ title: () => titulo })
 </script>
 
@@ -9,7 +12,7 @@ useHead({ title: () => titulo })
     <h1 class="text-3xl">{{ titulo }}</h1>
     <p class="mt-2 text-nevoa">Versão de {{ VERSAO_DOS_TERMOS.split('-').reverse().join('/') }}</p>
     <p class="cartao mt-6 max-w-3xl p-5"><strong>Proposta inicial.</strong> Este texto ainda passará por revisão jurídica. O que está entre colchetes será preenchido antes da publicação do site.</p>
-    <div class="texto mt-6 max-w-3xl" v-html="html" />
+    <div class="texto mt-6 max-w-3xl" v-html="texto" />
   </article>
 </template>
 

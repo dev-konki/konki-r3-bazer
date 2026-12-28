@@ -78,6 +78,7 @@ func (s *Servidor) Rotas() http.Handler {
 	mux.HandleFunc("GET /health", health(s.DB))
 	mux.HandleFunc("POST /registros", s.gravarRegistros)
 
+	mux.HandleFunc("GET /vitrine/plataforma", publica(s.plataformaNaVitrine))
 	mux.HandleFunc("GET /vitrine/inicio", publica(s.inicioDaVitrine))
 	mux.HandleFunc("GET /vitrine/produtos", publica(s.buscarNaVitrine))
 	mux.HandleFunc("GET /vitrine/filtros", publica(s.filtrosDaVitrine))
@@ -160,6 +161,8 @@ func (s *Servidor) Rotas() http.Handler {
 	mux.HandleFunc("GET /imagens/{caminho...}", s.verImagem)
 
 	mux.HandleFunc("GET /admin/configuracoes", s.naPlataforma(s.verConfiguracoes))
+	mux.HandleFunc("GET /admin/configuracoes/empresa", s.naPlataforma(s.verEmpresaDoSite))
+	mux.HandleFunc("PUT /admin/configuracoes/empresa", s.naPlataforma(s.mudarEmpresaDoSite))
 	mux.HandleFunc("GET /admin/relatorios", s.naPlataforma(s.verRelatorios))
 	mux.HandleFunc("PUT /admin/configuracoes", s.naPlataforma(s.mudarConfiguracoes))
 	mux.HandleFunc("GET /admin/tags", s.naPlataforma(s.listarTags))

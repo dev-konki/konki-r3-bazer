@@ -2,32 +2,56 @@
 definePageMeta({ layout: 'painel' })
 useHead({ title: 'Configurações' })
 const { avisar } = useAviso()
-const Prototipo = __PROTOTIPO__ ? defineAsyncComponent(() => import('~/components/ConfiguracoesPrototipo.vue')) : undefined
 const api = useApi()
-const { data: gerais, error: semGerais, refresh } = await useFetch<{ diasPublicacao: number, cidade: string, uf: string }>('/api/admin/configuracoes')
+const [{ data: regras, error: semRegras, refresh: verRegras }, { data: empresa, error: semEmpresa, refresh: verEmpresa }] = await Promise.all([
+  useFetch<RegrasDoSite>('/api/admin/configuracoes'),
+  useFetch<EmpresaDoSite>('/api/admin/configuracoes/empresa'),
+])
+if (empresa.value) empresa.value.cnpj = formatarCnpj(empresa.value.cnpj)
 const ocupado = ref(false)
-async function salvarGerais() {
+async function salvar(caminho: string, body: RegrasDoSite | EmpresaDoSite, refresh: () => Promise<void>, aviso: string) {
   ocupado.value = true
-  if (await api('/admin/configuracoes', { method: 'PUT', body: gerais.value! }) !== undefined) {
-    await refresh()
-    avisar('Configurações salvas')
+  if (await api(caminho, { method: 'PUT', body }) !== undefined) {
+    await Promise.all([refresh(), refreshNuxtData('plataforma')])
+    if (empresa.value) empresa.value.cnpj = formatarCnpj(empresa.value.cnpj)
+    avisar(aviso)
   }
   ocupado.value = false
 }
+const tentar = () => Promise.all([verRegras(), verEmpresa()])
 </script>
 
 <template>
   <div>
     <h1 class="text-3xl">Configurações</h1>
-    <p v-if="semGerais" role="alert" class="cartao mt-6 p-8">Não deu para carregar. <button class="min-h-11 text-anil underline underline-offset-4" @click="refresh()">Tentar de novo</button></p>
-    <form v-else-if="gerais" class="cartao mt-6 grid gap-4 p-5 sm:grid-cols-[1fr_6rem]" @submit.prevent="salvarGerais">
-      <label class="font-medium">Cidade atendida <input v-model="gerais.cidade" required maxlength="100" class="campo mt-1"></label>
-      <label class="font-medium">UF <input v-model="gerais.uf" required maxlength="2" class="campo mt-1 uppercase"></label>
-      <p class="-mt-2 text-sm text-nevoa sm:col-span-2">Vale para todas as lojas. O "Ver no mapa" usa a cidade para achar o endereço.</p>
-      <label class="font-medium sm:col-span-2">Dias na vitrine <input v-model.number="gerais.diasPublicacao" type="number" min="15" max="365" required class="campo mt-1 block w-28!" aria-describedby="ajuda-dias"></label>
-      <p id="ajuda-dias" class="-mt-2 text-sm text-nevoa sm:col-span-2">No fim do prazo, o produto sai da vitrine, e a loja pode renovar. Uma mudança vale para as próximas publicações e renovações.</p>
-      <div><button class="botao" :disabled="ocupado">Salvar</button></div>
-    </form>
-    <component :is="Prototipo" v-if="Prototipo" />
+    <p v-if="semRegras || semEmpresa || !regras || !empresa" role="alert" class="cartao mt-6 p-8">Não deu para carregar. <button class="min-h-11 text-anil underline underline-offset-4" @click="tentar()">Tentar de novo</button></p>
+    <template v-else>
+      <form class="cartao mt-6 grid gap-4 p-5 sm:grid-cols-[1fr_6rem]" @submit.prevent="salvar('/admin/configuracoes', regras, verRegras, 'Regras salvas')">
+        <h2 class="text-xl sm:col-span-2">Regras</h2>
+        <label class="font-medium">Cidade atendida <input v-model="regras.cidade" required maxlength="100" class="campo mt-1"></label>
+        <label class="font-medium">UF <input v-model="regras.uf" required maxlength="2" class="campo mt-1 uppercase"></label>
+        <p class="-mt-2 text-sm text-nevoa sm:col-span-2">Vale para todas as lojas. O "Ver no mapa" usa a cidade para achar o endereço.</p>
+        <label class="font-medium sm:col-span-2">Dias na vitrine <input v-model.number="regras.diasPublicacao" type="number" min="15" max="365" required class="campo mt-1 block w-28!" aria-describedby="ajuda-dias"></label>
+        <p id="ajuda-dias" class="-mt-2 text-sm text-nevoa sm:col-span-2">No fim do prazo, o produto sai da vitrine, e a loja pode renovar. Uma mudança vale para as próximas publicações e renovações.</p>
+        <label class="font-medium sm:col-span-2">Dias de tolerância da licença <input v-model.number="regras.diasTolerancia" type="number" min="0" max="30" required class="campo mt-1 block w-28!" aria-describedby="ajuda-tolerancia"></label>
+        <p id="ajuda-tolerancia" class="-mt-2 text-sm text-nevoa sm:col-span-2">Por quanto tempo a loja fica no ar depois de a licença vencer. Uma mudança vale para as próximas licenças e aparece nos termos de uso. As atuais mudam em cada loja.</p>
+        <div><button class="botao" :disabled="ocupado">Salvar regras</button></div>
+      </form>
+
+      <form class="cartao mt-6 grid gap-4 p-5 sm:grid-cols-2" @submit.prevent="salvar('/admin/configuracoes/empresa', empresa, verEmpresa, 'Empresa e contatos salvos')">
+        <h2 class="text-xl sm:col-span-2">Empresa e contatos</h2>
+        <p class="-mt-2 text-sm text-nevoa sm:col-span-2">Aparecem no rodapé do site, nos termos de uso e na política de privacidade. O que faltar fica entre colchetes nos textos.</p>
+        <label class="font-medium sm:col-span-2">Razão social <input v-model="empresa.razaoSocial" maxlength="200" class="campo mt-1"></label>
+        <label class="font-medium">CNPJ <input v-model="empresa.cnpj" maxlength="20" class="campo mt-1"></label>
+        <label class="font-medium">Telefone <input v-model="empresa.telefone" type="tel" maxlength="20" class="campo mt-1"></label>
+        <label class="font-medium sm:col-span-2">Endereço completo <input v-model="empresa.endereco" maxlength="300" class="campo mt-1"></label>
+        <label class="font-medium sm:col-span-2">E-mail de atendimento <input v-model="empresa.emailAtendimento" type="email" maxlength="200" class="campo mt-1" aria-describedby="ajuda-atendimento"></label>
+        <p id="ajuda-atendimento" class="-mt-2 text-sm text-nevoa sm:col-span-2">Também aparece no painel das lojas e recebe as respostas aos avisos que o sistema envia.</p>
+        <label class="font-medium">E-mail para denúncias <input v-model="empresa.emailDenuncias" type="email" maxlength="200" class="campo mt-1" aria-describedby="ajuda-emails"></label>
+        <label class="font-medium">E-mail para privacidade <input v-model="empresa.emailPrivacidade" type="email" maxlength="200" class="campo mt-1" aria-describedby="ajuda-emails"></label>
+        <p id="ajuda-emails" class="-mt-2 text-sm text-nevoa sm:col-span-2">Deixe vazio para usar o de atendimento.</p>
+        <div><button class="botao" :disabled="ocupado">Salvar empresa e contatos</button></div>
+      </form>
+    </template>
   </div>
 </template>
