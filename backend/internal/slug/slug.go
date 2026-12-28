@@ -2,6 +2,8 @@
 package slug
 
 import (
+	"fmt"
+	"slices"
 	"strings"
 	"unicode"
 
@@ -20,4 +22,13 @@ func Criar(texto string) string {
 		}
 	}
 	return strings.Join(strings.Fields(b.String()), "-")
+}
+
+// Livre devolve a base ou, se já estiver em uso, "base-2", "base-3" e assim por diante.
+func Livre(base string, usados []string) string {
+	livre := base
+	for n := 2; slices.Contains(usados, livre); n++ {
+		livre = fmt.Sprintf("%s-%d", base, n)
+	}
+	return livre
 }

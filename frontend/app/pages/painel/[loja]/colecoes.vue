@@ -1,62 +1,85 @@
 <script setup lang="ts">
 definePageMeta({ layout: 'painel' })
 useHead({ title: 'Coleções' })
-const loja = useLojaDoPainel()
-const { produtosDaLoja, limite } = useDados()
-const { registrar } = useAcoes()
+const { acesso, pode } = useAcesso()
 const { avisar } = useAviso()
-const cheio = computed(() => loja.colecoes.length >= limite(loja, 'colecoes'))
-const vazia = () => ({ id: '', nome: '', descricao: '', produtos: [] as string[], publica: true })
-const form = ref<Colecao>(vazia())
+const api = useApi()
+const loja = acesso.value!
+const caminho = `/lojas/${loja.id}/colecoes`
+const { data, error, refresh } = await useFetch<ColecoesDaLoja>(`/api${caminho}`, { immediate: pode('produtos.editar') })
+
 const aberta = ref(false)
-function abrir(c?: Colecao) {
-  form.value = c ? { ...c, produtos: [...c.produtos] } : vazia()
+const atual = ref<ColecaoGerida>()
+function abrir(c?: ColecaoGerida) {
+  atual.value = c
   aberta.value = true
 }
-function salvar() {
-  const atual = loja.colecoes.find(c => c.id === form.value.id)
-  if (atual) Object.assign(atual, form.value)
-  else loja.colecoes.push({ ...form.value, id: `${criarSlug(form.value.nome) || 'colecao'}-${loja.colecoes.length + 1}` })
-  registrar(atual ? 'Editou a coleção' : 'Criou a coleção', form.value.nome, { lojaId: loja.id })
+async function salva() {
   aberta.value = false
   avisar('Coleção salva')
+  await refresh()
 }
-function excluir(c: Colecao) {
-  loja.colecoes = loja.colecoes.filter(x => x.id !== c.id)
-  registrar('Excluiu a coleção', c.nome, { lojaId: loja.id })
-  avisar('Coleção excluída. Os produtos continuam no catálogo.')
+const ocupado = ref(false)
+async function enviar(c: ColecaoGerida, method: 'PATCH' | 'DELETE', aviso: string, body?: object) {
+  ocupado.value = true
+  if (await api(`${caminho}/${c.id}`, { method, body }) !== undefined) avisar(aviso)
+  await refresh()
+  ocupado.value = false
 }
+const excluindo = ref<ColecaoGerida>()
+const confirmar = computed({ get: () => !!excluindo.value, set: (v) => { if (!v) excluindo.value = undefined } })
+async function excluir() {
+  const c = excluindo.value!
+  excluindo.value = undefined
+  await enviar(c, 'DELETE', 'Coleção excluída')
+}
+const naVitrine = (c: ColecaoGerida) => c.escolhidos.some(p => p.publicado)
 </script>
 
 <template>
   <div>
     <div class="flex flex-wrap items-center justify-between gap-4">
       <h1 class="text-3xl">Coleções</h1>
-      <button class="botao" :disabled="cheio" @click="abrir()">Criar coleção</button>
+      <button v-if="data?.limite" class="botao" :disabled="data.colecoes.length >= data.limite" @click="abrir()">Criar coleção</button>
     </div>
-    <p class="mt-1 text-nevoa">Grupos de produtos com link próprio, para uma estação ou promoção.</p>
-    <MedidorUso rotulo="Coleções" :usado="loja.colecoes.length" :limite="limite(loja, 'colecoes')" class="cartao mt-6 p-5" />
-    <ul class="mt-4 space-y-4">
-      <li v-for="c in loja.colecoes" :key="c.id" class="cartao p-5">
-        <div class="flex items-start justify-between gap-4">
-          <div><h2 class="text-xl">{{ c.nome }}</h2><p>{{ c.descricao }}</p><p class="mt-1 text-sm text-nevoa">{{ contar(c.produtos.length, 'produto', 'produtos') }}</p></div>
-          <Interruptor v-model="c.publica" :rotulo="`Mostrar ${c.nome} na página da loja`" />
-        </div>
-        <div class="mt-4 flex flex-wrap gap-3">
-          <button class="botao-leve" @click="abrir(c)">Editar</button>
-          <NuxtLink v-if="c.publica" :to="{ path: `/lojas/${loja.slug}`, query: { colecao: c.id } }" class="botao-leve">Ver na loja</NuxtLink>
-          <button class="botao-leve text-alerta" @click="excluir(c)">Excluir</button>
-        </div>
-      </li>
-    </ul>
-    <p v-if="!loja.colecoes.length" class="cartao mt-4 p-8 text-nevoa">Nenhuma coleção ainda.</p>
-    <Janela v-model="aberta" :titulo="form.id ? 'Editar coleção' : 'Criar coleção'">
-      <form class="mt-4 space-y-4" @submit.prevent="salvar">
-        <label class="block font-medium">Nome <input v-model="form.nome" required class="campo mt-1"></label>
-        <label class="block font-medium">Descrição <input v-model="form.descricao" class="campo mt-1"></label>
-        <EscolherProdutos v-model="form.produtos" :produtos="produtosDaLoja(loja.id)" />
-        <button class="botao">Salvar</button>
-      </form>
+    <p class="mt-1 text-nevoa">Grupos de produtos sem prazo, com link próprio. Aparecem na página da loja, e a mais nova pode aparecer no início do site.</p>
+    <p v-if="error" role="alert" class="cartao mt-6 p-8">Não deu para carregar as coleções. <button class="min-h-11 text-anil underline underline-offset-4" @click="refresh()">Tentar de novo</button></p>
+    <template v-else-if="data">
+      <MedidorUso v-if="data.limite" rotulo="Coleções no plano, contando as escondidas" :usado="data.colecoes.length" :limite="data.limite" class="cartao mt-6 p-5" />
+      <p v-else class="mt-6 rounded-md bg-etiqueta px-4 py-3">
+        {{ data.limite === null ? 'A loja está sem licença.' : 'O plano da loja não inclui coleções.' }}
+        <template v-if="data.colecoes.length"> As que existem ficam guardadas, mas não aparecem.</template> Para ter coleções, fale com a plataforma.
+      </p>
+      <ul class="mt-4 space-y-4">
+        <li v-for="c in data.colecoes" :key="c.id" class="cartao p-5">
+          <div class="flex items-start justify-between gap-4">
+            <div class="min-w-0">
+              <h2 class="text-xl break-words">{{ c.nome }}</h2>
+              <p class="break-words">{{ c.descricao }}</p>
+              <p class="mt-1 text-sm text-nevoa">{{ c.publica ? 'Aparece na loja' : 'Escondida' }} · {{ contar(c.escolhidos.length, 'produto', 'produtos') }}</p>
+            </div>
+            <Interruptor :model-value="c.publica" :disabled="ocupado" :rotulo="`Mostrar ${c.nome} na loja`" @update:model-value="enviar(c, 'PATCH', $event ? 'Coleção à mostra' : 'Coleção escondida', { publica: $event })" />
+          </div>
+          <ProdutosEscolhidos :produtos="c.escolhidos" class="mt-4" />
+          <p v-if="!naVitrine(c)" class="mt-3">Nenhum produto dela está na vitrine, então a coleção não aparece.</p>
+          <div class="mt-4 flex flex-wrap gap-3">
+            <button class="botao-leve" :disabled="ocupado" :aria-label="`Editar ${c.nome}`" @click="abrir(c)">Editar</button>
+            <template v-if="data.limite && c.publica">
+              <NuxtLink :to="`/lojas/${loja.slug}/colecoes/${c.slug}`" class="botao-leve" :aria-label="`Ver ${c.nome}`">Ver coleção</NuxtLink>
+              <BotaoCompartilhar :titulo="`${c.nome}, ${loja.nome}`" :caminho="`/lojas/${loja.slug}/colecoes/${c.slug}`" />
+            </template>
+            <button class="botao-leve text-alerta" :disabled="ocupado" :aria-label="`Excluir ${c.nome}`" @click="excluindo = c">Excluir</button>
+          </div>
+        </li>
+      </ul>
+      <p v-if="data.limite && !data.colecoes.length" class="cartao mt-4 p-8 text-nevoa">Nenhuma coleção ainda.</p>
+    </template>
+    <Janela v-model="aberta" :titulo="atual ? 'Editar coleção' : 'Criar coleção'">
+      <FormColecao :loja-id="loja.id" :colecao="atual" @salva="salva" />
+    </Janela>
+    <Janela v-model="confirmar" titulo="Excluir coleção">
+      <p class="mt-3">A coleção {{ excluindo?.nome }} some da página da loja, e o link dela para de funcionar. Os produtos continuam no catálogo.</p>
+      <button class="botao mt-5" @click="excluir">Excluir</button>
     </Janela>
   </div>
 </template>

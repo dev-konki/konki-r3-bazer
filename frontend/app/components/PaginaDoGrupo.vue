@@ -1,13 +1,13 @@
 <script setup lang="ts">
-/** A página de uma campanha do site ou, com o endereço da loja, dela. */
-const props = defineProps<{ campanha: string, loja?: string }>()
+/** A página de uma campanha ou coleção. Só as campanhas do site não têm loja. */
+const props = defineProps<{ tipo: 'campanhas' | 'colecoes', slug: string, loja?: string }>()
 const rota = useRoute()
 const pagina = computed(() => Math.max(1, Math.trunc(Number(rota.query.pagina)) || 1))
 const origem = props.loja ? `/api/vitrine/lojas/${encodeURIComponent(props.loja)}` : '/api/vitrine'
-const { data, error, refresh } = await useFetch<PaginaDaCampanha>(`${origem}/campanhas/${encodeURIComponent(props.campanha)}`, { query: { pagina } })
+const { data, error, refresh } = await useFetch<PaginaDoGrupo>(`${origem}/${props.tipo}/${encodeURIComponent(props.slug)}`, { query: { pagina } })
 if (!data.value) {
   const sumiu = error.value?.statusCode === 404
-  throw createError({ statusCode: sumiu ? 404 : 502, message: sumiu ? 'Esta campanha não existe ou já acabou' : 'Não deu para carregar a campanha', fatal: true })
+  throw createError({ statusCode: sumiu ? 404 : 502, message: sumiu ? 'Página não encontrada' : 'Não deu para carregar a página', fatal: true })
 }
 const c = computed(() => data.value!)
 const paginas = computed(() => Math.max(1, Math.ceil(c.value.total / c.value.porPagina)))
@@ -25,7 +25,7 @@ useSeoMeta({
     <NuxtLink v-if="loja" :to="`/lojas/${loja}`" class="mb-2 flex min-h-11 w-fit items-center break-words text-anil underline underline-offset-4">{{ c.loja }}</NuxtLink>
     <h1 class="text-4xl font-bold break-words">{{ c.titulo }}</h1>
     <p v-if="c.texto" class="mt-2 max-w-prose text-lg break-words">{{ c.texto }}</p>
-    <p class="mt-1 text-sm text-nevoa">Até {{ formatarData(c.fim) }}</p>
+    <p v-if="c.fim" class="mt-1 text-sm text-nevoa">Até {{ formatarData(c.fim) }}</p>
     <BotaoCompartilhar :titulo="titulo" :caminho="rota.path" class="mt-4" />
     <p v-if="error" role="alert" class="mt-8">Não deu para carregar os produtos. <button class="min-h-11 text-anil underline underline-offset-4" @click="refresh()">Tentar de novo</button></p>
     <div v-else-if="c.produtos.length" class="mt-8 grid grid-cols-2 gap-x-4 gap-y-8 lg:grid-cols-4">

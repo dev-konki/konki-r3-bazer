@@ -17,8 +17,9 @@ type Inicio struct {
 	Recentes []Cartao      `json:"recentes"`
 	Lojas    []LojaNaLista `json:"lojas"`
 	// Campanhas do site, nos dois espaços da página.
-	NoTopo []Faixa `json:"noTopo"`
-	NoMeio []Faixa `json:"noMeio"`
+	NoTopo   []Faixa   `json:"noTopo"`
+	NoMeio   []Faixa   `json:"noMeio"`
+	Colecoes []Colecao `json:"colecoes"`
 }
 
 // Inicio traz as lojas que publicaram ou renovaram mais recentemente. As que não têm produtos ficam só na lista de lojas.
@@ -30,6 +31,9 @@ func (v *Vitrine) Inicio(ctx context.Context) (i Inicio, err error) {
 		return i, err
 	}
 	if i.NoMeio, err = v.faixas(ctx, "", "inicio-meio"); err != nil {
+		return i, err
+	}
+	if i.Colecoes, err = v.colecoesRecentes(ctx); err != nil {
 		return i, err
 	}
 	linhas, err := v.db.Query(ctx, `

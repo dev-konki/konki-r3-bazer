@@ -76,7 +76,7 @@ Quem é da equipe também pode pedir a exclusão da própria conta.
 ### 9. Licença
 
 - Cada loja tem uma licença, contratada por um mês, três meses ou um ano, conforme o plano.
-- O plano define quantos produtos podem ficar publicados ao mesmo tempo e quantas pessoas cabem na equipe. O dono não conta nesse limite. O plano define também se a loja pode criar promoções, cupons e campanhas próprias, e quantos.
+- O plano define quantos produtos podem ficar publicados ao mesmo tempo e quantas pessoas cabem na equipe. O dono não conta nesse limite. O plano define também se a loja pode criar promoções, cupons, campanhas próprias e coleções, e quantos.
 - O valor contratado não muda até o fim da licença. **A renovação usa o preço do plano na data em que é feita.**
 - A licença não se renova sozinha. O pagamento é combinado diretamente com a Konki, fora do site, por Pix ou boleto e antes do início da licença. Enviamos a nota fiscal.
 - A loja pode cancelar quando quiser, sem multa. O valor já pago não é devolvido, e a licença vale até o fim. Se a Konki encerrar o serviço, devolvemos a parte não usada.

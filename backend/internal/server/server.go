@@ -12,6 +12,7 @@ import (
 	"konkilojaslocais/backend/internal/campanhas"
 	"konkilojaslocais/backend/internal/catalogo"
 	"konkilojaslocais/backend/internal/clientes"
+	"konkilojaslocais/backend/internal/colecoes"
 	"konkilojaslocais/backend/internal/configuracoes"
 	"konkilojaslocais/backend/internal/contas"
 	"konkilojaslocais/backend/internal/cupons"
@@ -55,6 +56,7 @@ type Servidor struct {
 	Descontos     *descontos.Descontos
 	Cupons        *cupons.Cupons
 	Campanhas     *campanhas.Campanhas
+	Colecoes      *colecoes.Colecoes
 	Avisos        *avisos.Avisos
 	Clientes      *clientes.Clientes
 	Configuracoes *configuracoes.Configuracoes
@@ -79,6 +81,7 @@ func (s *Servidor) Rotas() http.Handler {
 	mux.HandleFunc("GET /vitrine/lojas/{loja}/produtos/{produto}", publica(s.produtoNaVitrine))
 	mux.HandleFunc("GET /vitrine/lojas/{loja}/produtos/{produto}/cupom", publica(s.cupomNaVitrine))
 	mux.HandleFunc("GET /vitrine/lojas/{loja}/campanhas/{campanha}", publica(s.campanhaNaVitrine))
+	mux.HandleFunc("GET /vitrine/lojas/{loja}/colecoes/{colecao}", publica(s.colecaoNaVitrine))
 	mux.HandleFunc("GET /vitrine/campanhas/{campanha}", publica(s.campanhaNaVitrine))
 
 	mux.HandleFunc("POST /cliente/entrada", s.comToken(s.entrarComoCliente))
@@ -199,6 +202,16 @@ func (s *Servidor) Rotas() http.Handler {
 	s.nasDuas(mux, "PUT", "/campanhas/{id}", contas.PublicarProdutos, s.mudarCampanha)
 	s.nasDuas(mux, "PATCH", "/campanhas/{id}", contas.PublicarProdutos, s.ligarCampanha)
 	s.nasDuas(mux, "DELETE", "/campanhas/{id}", contas.PublicarProdutos, s.excluirCampanha)
+
+	colecoes := func(metodo, resto string, fn comLoja) {
+		mux.HandleFunc(metodo+" /lojas/{loja}/colecoes"+resto, s.naLoja(contas.EditarProdutos, fn))
+	}
+	colecoes("GET", "", s.listarColecoes)
+	colecoes("GET", "/produtos", s.produtosParaDesconto)
+	colecoes("POST", "", s.criarColecao)
+	colecoes("PUT", "/{id}", s.mudarColecao)
+	colecoes("PATCH", "/{id}", s.mostrarColecao)
+	colecoes("DELETE", "/{id}", s.excluirColecao)
 	return mux
 }
 

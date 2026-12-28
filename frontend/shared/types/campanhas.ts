@@ -43,10 +43,12 @@ export interface CampanhasNaPlataforma {
 
 /** O convite para a página de uma campanha, para o cliente. */
 export interface FaixaPublica { slug: string, titulo: string, texto: string, fotos: string[] }
-export interface PaginaDaCampanha extends ListaPublica {
+/** De uma campanha ou de uma coleção. */
+export interface PaginaDoGrupo extends ListaPublica {
   titulo: string
   texto: string
+  /** Vazio nas coleções. */
   fim: string
-  /** Nome da loja, ou vazio nas do site. */
+  /** Nome da loja, ou vazio nas campanhas do site. */
   loja: string
 }

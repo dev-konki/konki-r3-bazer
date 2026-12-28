@@ -14,7 +14,7 @@ export function secoesDaLoja(slug: string): GrupoSecoes[] {
   return [
     { nome: 'Catálogo', itens: [
       { nome: 'Produtos', para: `${b}/produtos`, permissao: 'produtos.editar', pronta: true },
-      { nome: 'Coleções', para: `${b}/colecoes`, permissao: 'produtos.editar', recurso: 'colecoes' },
+      { nome: 'Coleções', para: `${b}/colecoes`, permissao: 'produtos.editar', pronta: true },
       { nome: 'Imagens', para: `${b}/imagens`, permissao: 'produtos.editar' },
       { nome: 'Importar e exportar', para: `${b}/importar`, permissao: 'produtos.editar', recurso: 'importacao' },
     ] },

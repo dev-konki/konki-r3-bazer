@@ -73,6 +73,9 @@ const (
 					FROM campanhas r WHERE r.loja_id = l.id),
 				'participacaoEmCampanhasDoSite', (SELECT COALESCE(jsonb_agg(jsonb_build_object('titulo', r.titulo, 'inicio', r.inicio, 'fim', r.fim, 'produtos', ` + produtosNaCampanha + `) ORDER BY r.id), '[]')
 					FROM campanhas r WHERE r.loja_id IS NULL AND EXISTS (SELECT 1 FROM campanha_produtos x JOIN produtos p ON p.id = x.produto_id WHERE x.campanha_id = r.id AND p.loja_id = l.id)),
+				'colecoes', (SELECT COALESCE(jsonb_agg(to_jsonb(r) - 'loja_id' || jsonb_build_object('produtos',
+					(SELECT COALESCE(jsonb_agg(p.nome ORDER BY p.nome), '[]') FROM colecao_produtos x JOIN produtos p ON p.id = x.produto_id WHERE x.colecao_id = r.id)) ORDER BY r.id), '[]')
+					FROM colecoes r WHERE r.loja_id = l.id),
 				'historico', (SELECT COALESCE(jsonb_agg(` + historico + ` ORDER BY a.id), '[]') FROM auditoria a LEFT JOIN usuarios q ON q.id = a.usuario_id
 					WHERE a.loja_id = l.id)
 				) ORDER BY l.nome, l.id), '[]') FROM lojas l WHERE l.empresa_id = e.id)

@@ -8,13 +8,14 @@ Os painéis pedem login. As contas de teste estão em [contas-de-teste.md](conta
 
 | Endereço | Tela |
 |---|---|
-| `/` | Início: busca, categorias com produtos, novidades (no máximo duas por loja), lojas e campanhas do site. Destaques, coleções e mais vistos ficam para a segunda versão |
+| `/` | Início: busca, categorias com produtos, novidades (no máximo duas por loja), campanhas do site, coleções e lojas. Destaques e mais vistos ficam para a segunda versão |
 | `/buscar` | Busca por nome, marca, referência e tags, com filtros de categoria, preço, promoção, loja, bairro e tag, e ordem por data ou preço |
 | `/lojas` | Lojas por nome, segmento e bairro |
-| `/lojas/[loja]` | Página da loja: capa, fotos, contatos, campanhas, cupons públicos e produtos, com filtro por subcategoria. Banners, coleções e avaliações voltam na segunda versão |
+| `/lojas/[loja]` | Página da loja: capa, fotos, contatos, campanhas, cupons públicos, coleções e produtos, com filtro por subcategoria. Banners e avaliações voltam na segunda versão |
 | `/lojas/[loja]/[produto]` | Fotos, preço com a promoção, campo de cupom, variações, características, contatos e compartilhar. Se o produto saiu da vitrine, avisa e leva à loja |
 | `/campanhas/[campanha]` | Produtos de uma campanha do site |
 | `/lojas/[loja]/campanhas/[campanha]` | Produtos de uma campanha da loja |
+| `/lojas/[loja]/colecoes/[colecao]` | Produtos de uma coleção |
 | `/favoritos` | Produtos e lojas salvos, com o que saiu da vitrine à parte. Exige entrar como cliente |
 | `/entrar` | Escolha entre entrar como cliente ou como lojista. O login, o cadastro e a recuperação de senha ficam no Zitadel |
 | `/conta` | Dados do cliente, sair e excluir a conta |
@@ -28,7 +29,7 @@ Os painéis pedem login. As contas de teste estão em [contas-de-teste.md](conta
 | `/painel` | Lojas do dono, com uso e situação da licença |
 | `/painel/[loja]/produtos` | Produtos: publicar, destacar, ordenar, duplicar, excluir e alterar vários |
 | `/painel/[loja]/produtos/[id]` | Cadastro e edição, com fotos, tags, características e variações (`novo` para cadastrar) |
-| `/painel/[loja]/colecoes` | _(protótipo)_ Coleções |
+| `/painel/[loja]/colecoes` | Coleções da loja: criar, editar, esconder e excluir |
 | `/painel/[loja]/produtos/revisao` | Escolha dos produtos que ficam quando começa um plano menor |
 | `/painel/[loja]/imagens` | _(protótipo)_ Imagens e armazenamento |
 | `/painel/[loja]/importar` | _(protótipo)_ Importação com conferência de erros, e exportação em CSV |

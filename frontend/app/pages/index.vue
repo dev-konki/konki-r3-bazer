@@ -51,6 +51,13 @@ useSeoMeta({ description: descricao, ogDescription: descricao, ogType: 'website'
         <FaixaCampanha v-for="c in data.noMeio" :key="c.slug" :campanha="c" :para="`/campanhas/${c.slug}`" />
       </div>
 
+      <section v-if="data.colecoes.length" class="conteudo mt-14">
+        <h2 class="text-2xl">Coleções das lojas</h2>
+        <div class="mt-4 grid gap-4 md:grid-cols-2">
+          <CartaoColecao v-for="c in data.colecoes" :key="`${c.loja}/${c.slug}`" :colecao="c" mostrar-loja />
+        </div>
+      </section>
+
       <section class="conteudo mt-14">
         <div class="flex items-baseline justify-between gap-4">
           <h2 class="text-2xl">Lojas</h2>

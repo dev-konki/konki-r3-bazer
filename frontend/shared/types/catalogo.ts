@@ -111,6 +111,8 @@ export interface PlanoGerido {
   limiteCupons: number
   /** Só as próprias. Zero: o plano não as inclui. */
   limiteCampanhas: number
+  /** Contando as escondidas. Zero: o plano não as inclui. */
+  limiteColecoes: number
   precoCentavos: number
   periodoMeses: 1 | 3 | 12
   ativo: boolean
@@ -134,6 +136,8 @@ export interface LicencaGerida {
   limiteCupons: number
   /** Só as próprias. Zero: o plano não as inclui. */
   limiteCampanhas: number
+  /** Contando as escondidas. Zero: o plano não as inclui. */
+  limiteColecoes: number
   /** Até o fim. Negativo depois dele. */
   diasRestantes: number
   situacao: 'futura' | 'vigente' | 'tolerancia' | 'encerrada'
@@ -166,6 +170,8 @@ export interface UsoDaLoja {
   cupons: number
   /** Só as próprias, sem contar as encerradas. */
   campanhas: number
+  /** Contando as escondidas. */
+  colecoes: number
   atual: LicencaEmUso | null
   proxima: LicencaEmUso | null
 }

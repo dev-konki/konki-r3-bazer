@@ -231,14 +231,7 @@ func enderecoLivre(ctx context.Context, tx pgx.Tx, loja, id, titulo string) (str
 		return "", err
 	}
 	usados, err := pgx.CollectRows(linhas, pgx.RowTo[string])
-	if err != nil {
-		return "", err
-	}
-	livre := base
-	for n := 2; slices.Contains(usados, livre); n++ {
-		livre = fmt.Sprintf("%s-%d", base, n)
-	}
-	return livre, nil
+	return slug.Livre(base, usados), err
 }
 
 // gravarProdutos troca os produtos desta loja na campanha. Os das outras ficam como estão.

@@ -40,10 +40,11 @@ type Secao struct {
 }
 
 type PaginaDaLoja struct {
-	Loja      Loja    `json:"loja"`
-	Secoes    []Secao `json:"secoes"`
-	Cupons    []Cupom `json:"cupons"`
-	Campanhas []Faixa `json:"campanhas"`
+	Loja      Loja      `json:"loja"`
+	Secoes    []Secao   `json:"secoes"`
+	Cupons    []Cupom   `json:"cupons"`
+	Campanhas []Faixa   `json:"campanhas"`
+	Colecoes  []Colecao `json:"colecoes"`
 }
 
 type Cartao struct {
@@ -147,6 +148,9 @@ func (v *Vitrine) Loja(ctx context.Context, slug string) (p PaginaDaLoja, err er
 		return p, err
 	}
 	if p.Campanhas, err = v.faixas(ctx, id, ""); err != nil {
+		return p, err
+	}
+	if p.Colecoes, err = v.colecoesDaLoja(ctx, id); err != nil {
 		return p, err
 	}
 	p.Secoes, err = v.secoes(ctx, slug)

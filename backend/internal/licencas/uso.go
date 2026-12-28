@@ -24,6 +24,7 @@ type Uso struct {
 	Promocoes  int      `json:"promocoes"` // sem contar as encerradas
 	Cupons     int      `json:"cupons"`    // só os próprios, sem contar os encerrados
 	Campanhas  int      `json:"campanhas"` // só as próprias, sem contar as encerradas
+	Colecoes   int      `json:"colecoes"`  // contando as escondidas
 	Atual      *Licenca `json:"atual"`
 	Proxima    *Licenca `json:"proxima"`
 }
@@ -37,14 +38,15 @@ func (s *Licencas) Usos(ctx context.Context, lojas []string) ([]Uso, error) {
 			(SELECT count(*) FROM loja_usuarios lu WHERE lu.loja_id = l.id),
 			(SELECT count(*) FROM promocoes r WHERE r.loja_id = l.id AND r.fim >= `+database.Hoje+`),
 			(SELECT count(*) FROM cupons r WHERE r.loja_id = l.id AND r.fim >= `+database.Hoje+`),
-			(SELECT count(*) FROM campanhas r WHERE r.loja_id = l.id AND r.fim >= `+database.Hoje+`)
+			(SELECT count(*) FROM campanhas r WHERE r.loja_id = l.id AND r.fim >= `+database.Hoje+`),
+			(SELECT count(*) FROM colecoes r WHERE r.loja_id = l.id)
 		FROM lojas l WHERE l.id = ANY($1::text[]::uuid[])
 		ORDER BY lower(l.nome), l.id`, lojas)
 	if err != nil {
 		return nil, err
 	}
 	usos, err := pgx.CollectRows(linhas, func(l pgx.CollectableRow) (x Uso, err error) {
-		return x, l.Scan(&x.ID, &x.Slug, &x.Nome, &x.Cor, &x.Logo, &x.Ativa, &x.Exibir, &x.NaVitrine, &x.Publicados, &x.Usuarios, &x.Promocoes, &x.Cupons, &x.Campanhas)
+		return x, l.Scan(&x.ID, &x.Slug, &x.Nome, &x.Cor, &x.Logo, &x.Ativa, &x.Exibir, &x.NaVitrine, &x.Publicados, &x.Usuarios, &x.Promocoes, &x.Cupons, &x.Campanhas, &x.Colecoes)
 	})
 	if err != nil {
 		return nil, err

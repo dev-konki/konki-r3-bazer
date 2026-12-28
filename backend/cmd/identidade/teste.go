@@ -29,8 +29,8 @@ var pessoas = []struct {
 
 // As lojas têm o mesmo slug das fictícias do protótipo, que ainda preenchem as telas.
 const lojasDeTeste = `
-	INSERT INTO planos (nome, limite_produtos, limite_usuarios, limite_promocoes, limite_cupons, limite_campanhas, preco_centavos, periodo_meses) VALUES
-		('Arara', 5, 2, 1, 0, 1, 4990, 1), ('Vitrine', 50, 5, 5, 5, 5, 9990, 1), ('Galeria', 300, 15, 30, 30, 30, 24990, 1)
+	INSERT INTO planos (nome, limite_produtos, limite_usuarios, limite_promocoes, limite_cupons, limite_campanhas, limite_colecoes, preco_centavos, periodo_meses) VALUES
+		('Arara', 5, 2, 1, 0, 1, 2, 4990, 1), ('Vitrine', 50, 5, 5, 5, 5, 10, 9990, 1), ('Galeria', 300, 15, 30, 30, 30, 50, 24990, 1)
 	ON CONFLICT DO NOTHING;
 
 	WITH c (nome, slug, ordem, subcategorias) AS (VALUES

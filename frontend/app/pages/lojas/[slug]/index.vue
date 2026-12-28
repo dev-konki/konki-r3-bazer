@@ -13,6 +13,7 @@ if (error.value || !data.value) {
 }
 const loja = computed(() => data.value!.loja)
 const cupons = computed(() => data.value!.cupons)
+const colecoes = computed(() => data.value!.colecoes)
 const campanhas = computed(() => data.value!.campanhas)
 const secoes = computed(() => data.value!.secoes)
 const paginas = computed(() => Math.max(1, Math.ceil((lista.value?.total ?? 0) / (lista.value?.porPagina ?? 1))))
@@ -66,6 +67,10 @@ useSeoMeta({
             <p class="mt-1 text-sm break-words text-nevoa">{{ condicoesCupom(c) }}</p>
           </li>
         </ul>
+      </section>
+      <section v-if="colecoes.length" class="mb-10">
+        <h2 class="text-2xl">Coleções</h2>
+        <div class="mt-4 grid gap-4 md:grid-cols-2"><CartaoColecao v-for="c in colecoes" :key="c.slug" :colecao="c" /></div>
       </section>
       <h2 id="produtos" class="scroll-mt-4 text-2xl">Produtos</h2>
       <CampoBusca v-if="secoes.length" :loja="loja.slug" dica="Buscar nesta loja" class="mt-4 max-w-md" />

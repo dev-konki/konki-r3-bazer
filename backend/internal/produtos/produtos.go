@@ -4,7 +4,6 @@ package produtos
 import (
 	"context"
 	"encoding/json"
-	"fmt"
 	"slices"
 	"strings"
 
@@ -260,14 +259,7 @@ func enderecoLivre(ctx context.Context, tx pgx.Tx, loja, id, nome string) (strin
 		return "", err
 	}
 	usados, err := pgx.CollectRows(linhas, pgx.RowTo[string])
-	if err != nil {
-		return "", err
-	}
-	livre := base
-	for n := 2; slices.Contains(usados, livre); n++ {
-		livre = fmt.Sprintf("%s-%d", base, n)
-	}
-	return livre, nil
+	return slug.Livre(base, usados), err
 }
 
 // gravarTags cadastra as novas e troca as digitadas pela grafia em uso. Devolve as chaves, na ordem digitada.

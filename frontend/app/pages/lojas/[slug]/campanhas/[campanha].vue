@@ -3,5 +3,5 @@ const { params } = useRoute('lojas-slug-campanhas-campanha')
 </script>
 
 <template>
-  <PaginaCampanha :loja="String(params.slug)" :campanha="String(params.campanha)" />
+  <PaginaDoGrupo tipo="campanhas" :loja="String(params.slug)" :slug="String(params.campanha)" />
 </template>

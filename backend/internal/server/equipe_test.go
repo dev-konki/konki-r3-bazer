@@ -23,6 +23,7 @@ import (
 	"konkilojaslocais/backend/internal/campanhas"
 	"konkilojaslocais/backend/internal/catalogo"
 	"konkilojaslocais/backend/internal/clientes"
+	"konkilojaslocais/backend/internal/colecoes"
 	"konkilojaslocais/backend/internal/configuracoes"
 	"konkilojaslocais/backend/internal/contas"
 	"konkilojaslocais/backend/internal/cupons"
@@ -163,7 +164,7 @@ func novoCenario(t *testing.T) *cenario {
 	c := &correio{}
 	a := &armazem{arquivos: map[string][]byte{}}
 	p := novoProvedor()
-	s := &Servidor{DB: db, Clientes: clientes.Novos(db, p, orgClientes), Contas: contas.Novas(db), Catalogo: catalogo.Novo(db), Planos: planos.Novos(db), Empresas: empresas.Novas(db), Licencas: licencas.Novas(db), Imagens: imagens.Novas(a), Produtos: produtos.Novos(db), Vitrine: vitrine.Nova(db), Promocoes: promocoes.Novas(db), Descontos: descontos.Novos(db), Cupons: cupons.Novos(db), Campanhas: campanhas.Novas(db), Avisos: avisos.Novos(db), Configuracoes: configuracoes.Novas(db), Registros: registros.Novos(db), Tokens: tokenComOID{}, Convidador: c, Excluidor: p, ChaveDoSite: chaveDoSite}
+	s := &Servidor{DB: db, Clientes: clientes.Novos(db, p, orgClientes), Contas: contas.Novas(db), Catalogo: catalogo.Novo(db), Planos: planos.Novos(db), Empresas: empresas.Novas(db), Licencas: licencas.Novas(db), Imagens: imagens.Novas(a), Produtos: produtos.Novos(db), Vitrine: vitrine.Nova(db), Promocoes: promocoes.Novas(db), Descontos: descontos.Novos(db), Cupons: cupons.Novos(db), Campanhas: campanhas.Novas(db), Colecoes: colecoes.Novas(db), Avisos: avisos.Novos(db), Configuracoes: configuracoes.Novas(db), Registros: registros.Novos(db), Tokens: tokenComOID{}, Convidador: c, Excluidor: p, ChaveDoSite: chaveDoSite}
 	return &cenario{t, db, s.Rotas(), c, a, p, s}
 }
 

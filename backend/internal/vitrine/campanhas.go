@@ -19,11 +19,12 @@ type Faixa struct {
 	Fotos  []string `json:"fotos"` // dos primeiros produtos
 }
 
-type PaginaDaCampanha struct {
+// PaginaDoGrupo é a página de uma campanha ou de uma coleção.
+type PaginaDoGrupo struct {
 	Titulo string `json:"titulo"`
 	Texto  string `json:"texto"`
-	Fim    string `json:"fim"`
-	Loja   string `json:"loja"` // nome; vazio nas do site
+	Fim    string `json:"fim"`  // vazio nas coleções
+	Loja   string `json:"loja"` // nome; vazio nas campanhas do site
 	Lista
 }
 
@@ -42,7 +43,7 @@ func (v *Vitrine) faixas(ctx context.Context, loja, espaco string) ([]Faixa, err
 }
 
 // Campanha do site ou, com o slug de uma loja, dela. Só enquanto está no ar.
-func (v *Vitrine) Campanha(ctx context.Context, slugLoja, slug string, pagina int) (p PaginaDaCampanha, err error) {
+func (v *Vitrine) Campanha(ctx context.Context, slugLoja, slug string, pagina int) (p PaginaDoGrupo, err error) {
 	var loja string
 	if slugLoja != "" {
 		id, l, err := v.loja(ctx, slugLoja)
@@ -56,6 +57,6 @@ func (v *Vitrine) Campanha(ctx context.Context, slugLoja, slug string, pagina in
 		Scan(&id, &p.Titulo, &p.Texto, &p.Fim); err != nil {
 		return p, database.Traduzir(err, "", "")
 	}
-	p.Lista, err = v.Buscar(ctx, Filtro{Campanha: id, Pagina: pagina})
+	p.Lista, err = v.Buscar(ctx, Filtro{Grupo: id, Pagina: pagina})
 	return p, err
 }

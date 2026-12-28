@@ -174,6 +174,19 @@
   - Tem de 1 a 200 produtos. Os que estão fora da vitrine podem ser escolhidos, mas só aparecem quando publicados.
   - O endereço da página acompanha o título até o começo da campanha. Depois não muda, para não quebrar links.
 
+### Coleções
+
+- **Quem usa:** loja
+- **O que faz:** reúne produtos da loja em grupos com nome, descrição e página própria, como "Verão leve".
+- **Regras:**
+  - Não têm período. Ficam até a loja as esconder ou excluir. Para algo com data, existem as campanhas.
+  - Têm de 1 a 200 produtos, e um produto pode estar em várias. Na página, seguem a mesma ordem da loja: os publicados mais recentemente primeiro.
+  - Aparecem na página da loja, das mais novas às mais antigas. O início do site mostra até 4, só a mais nova de cada loja.
+  - Sem nenhum produto na vitrine, não são anunciadas. Escondidas, nem o link abre.
+  - O endereço da página não muda, mesmo que o nome mude, para não quebrar links.
+  - Cada plano tem um limite, e as escondidas contam. Zero quer dizer que o plano não as inclui: as que existem ficam guardadas, mas não aparecem.
+  - Cria e muda quem tem a permissão de cadastrar e editar produtos.
+
 ### Promoções
 
 - **Quem usa:** loja
@@ -213,17 +226,17 @@
 ### Planos
 
 - **Quem usa:** plataforma
-- **O que faz:** cadastra os planos, com nome, preço, período de cobrança (mês, trimestre ou ano) e limites de produtos publicados, de usuários, de promoções, de cupons e de campanhas próprias.
+- **O que faz:** cadastra os planos, com nome, preço, período de cobrança (mês, trimestre ou ano) e limites de produtos publicados, de usuários, de promoções, de cupons, de campanhas próprias e de coleções.
 - **Regras:**
   - O limite de usuários não conta o dono.
   - Um plano não é excluído, só desativado: deixa de ser oferecido, mas continua valendo para quem já o tem.
-  - Mudar um limite vale na hora para as lojas que já têm o plano. Diminuir não apaga nada, só impede novos produtos, usuários, promoções, cupons e campanhas.
+  - Mudar um limite vale na hora para as lojas que já têm o plano. Diminuir não apaga nada, só impede novos produtos, usuários, promoções, cupons, campanhas e coleções.
   - Mudar o preço ou o período não afeta quem já contratou: a loja mantém o valor contratado até a renovação.
 
 ### Licenças
 
 - **Quem usa:** plataforma
-- **O que faz:** contrata, renova e ajusta o plano de cada loja. O plano define quantos produtos publicados e usuários ela pode ter; também quantas promoções, cupons e campanhas próprias.
+- **O que faz:** contrata, renova e ajusta o plano de cada loja. O plano define quantos produtos publicados e usuários ela pode ter; também quantas promoções, cupons, campanhas próprias e coleções.
 - **Regras:**
   - A primeira licença começa hoje ou em uma data de até um ano à frente. A duração é o período de cobrança do plano.
   - A renovação usa o preço atual do plano e começa no dia seguinte ao fim da licença, mesmo se feita na tolerância. Depois da tolerância, começa hoje.
@@ -267,4 +280,4 @@
 10. A plataforma analisa os produtos antes de publicar? _No protótipo, vem desligado._
 11. As lojas poderão ter categorias personalizadas? Hoje a regra diz que só a plataforma as define.
 12. Como a página inicial vai destacar as melhores lojas e os melhores produtos? _Será trabalhada de outra forma. Os destaques escolhidos à mão, que havia no protótipo, saíram. Até lá, a plataforma destaca com as campanhas do site._
-13. Quantas campanhas, promoções e cupons cada plano permite? _Os três já têm um limite por plano, ajustável em `/admin/planos`. Faltam os números de verdade._
+13. Quantas campanhas, promoções, cupons e coleções cada plano permite? _Todos já têm um limite por plano, ajustável em `/admin/planos`. Faltam os números de verdade._

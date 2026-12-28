@@ -17,3 +17,14 @@ func TestCriar(t *testing.T) {
 		}
 	}
 }
+
+func TestLivre(t *testing.T) {
+	for _, x := range []struct {
+		usados []string
+		quer   string
+	}{{nil, "verao"}, {[]string{"verao-2"}, "verao"}, {[]string{"verao"}, "verao-2"}, {[]string{"verao-2", "verao", "verao-4"}, "verao-3"}} {
+		if livre := Livre("verao", x.usados); livre != x.quer {
+			t.Errorf("com %v = %q, esperado %q", x.usados, livre, x.quer)
+		}
+	}
+}
