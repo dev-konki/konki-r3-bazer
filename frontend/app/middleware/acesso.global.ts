@@ -20,6 +20,7 @@ export default defineNuxtRouteMiddleware(async (to) => {
         : { statusCode: 503, message: 'O sistema está fora do ar.', fatal: true }))
     }
   }
+  if (!eu.value.aceitouTermos) return navigateTo(enderecoAceite('lojista', to.fullPath))
   if (admin) {
     if (eu.value.adminPlataforma) return
     return abortNavigation(createError({ statusCode: 403, message: 'Só quem administra a plataforma abre esta página.', fatal: true }))

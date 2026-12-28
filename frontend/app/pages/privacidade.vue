@@ -1,11 +1,5 @@
 <script setup lang="ts">
-useHead({ title: 'Política de privacidade' })
-const { dados } = useDados()
+import texto from '~/textos/politica-de-privacidade.md'
 </script>
 
-<template>
-  <div class="conteudo pt-8">
-    <h1 class="text-3xl">Política de privacidade</h1>
-    <p class="mt-4 max-w-prose whitespace-pre-line">{{ dados.configuracoes.privacidade }}</p>
-  </div>
-</template>
+<template><TextoLegal titulo="Política de privacidade" :html="texto" /></template>

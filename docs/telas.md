@@ -17,7 +17,8 @@ Os painéis pedem login. As contas de teste estão em [contas-de-teste.md](conta
 | `/favoritos` | Produtos e lojas salvos, com o que saiu da vitrine à parte. Exige entrar como cliente |
 | `/entrar` | Escolha entre entrar como cliente ou como lojista. O login, o cadastro e a recuperação de senha ficam no Zitadel |
 | `/conta` | Dados do cliente, sair e excluir a conta |
-| `/termos`, `/privacidade` | _(protótipo)_ Textos legais. Os rascunhos estão em [juridico/](juridico/README.md) |
+| `/aceite` | Aceite dos termos de uso: do cliente, depois de entrar; do lojista, antes de abrir o painel |
+| `/termos`, `/privacidade` | Textos legais, ainda como proposta inicial. Ver [juridico/](juridico/README.md) |
 
 ## Loja
 
@@ -65,7 +66,7 @@ Os painéis pedem login. As contas de teste estão em [contas-de-teste.md](conta
 | `/admin/relatorios` | _(protótipo)_ Crescimento, acessos e uso |
 | `/admin/categorias` | Categorias, subcategorias e tags sugeridas |
 | `/admin/auditoria` | _(protótipo)_ Alterações com valor anterior e novo, e sessões |
-| `/admin/configuracoes` | Cidade atendida e dias na vitrine. _(protótipo)_ Identidade, regras gerais, avisos e textos legais |
+| `/admin/configuracoes` | Cidade atendida e dias na vitrine. _(protótipo)_ Identidade, regras gerais e avisos |
 
 ## Como o acesso é decidido no protótipo
 

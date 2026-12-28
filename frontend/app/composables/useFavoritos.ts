@@ -31,7 +31,8 @@ export function useFavoritos() {
     return irParaLogin(rota.value.fullPath, 'cliente')
   }
   async function carregar() {
-    if (!conta.value) return
+    // Na tela de aceite, a API ainda recusaria o item escolhido antes do login.
+    if (!conta.value || rota.value.path === '/aceite') return
     // Sem os corações o site continua igual.
     const r = await $fetch<ChavesFavoritas>('/api/cliente/favoritos/chaves').catch(() => undefined)
     if (!r) return

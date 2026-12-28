@@ -14,6 +14,7 @@ import (
 	"konkilojaslocais/backend/internal/contas"
 	"konkilojaslocais/backend/internal/database"
 	"konkilojaslocais/backend/internal/regras"
+	"konkilojaslocais/backend/internal/termos"
 )
 
 var ErrBloqueado = errors.New("cliente bloqueado")
@@ -22,6 +23,8 @@ type Cliente struct {
 	ID    string `json:"-"`
 	Nome  string `json:"nome"`
 	Email string `json:"email"`
+	// Da versão atual.
+	AceitouTermos bool `json:"aceitouTermos"`
 
 	bloqueado bool
 }
@@ -51,7 +54,8 @@ func Novos(db *pgxpool.Pool, p Provedor, organizacao string) *Clientes {
 }
 
 const porIdentidade = `
-	SELECT c.id, c.nome, c.email, c.bloqueado FROM clientes c
+	SELECT c.id, c.nome, c.email, c.bloqueado,
+		EXISTS (SELECT 1 FROM aceites_dos_termos WHERE cliente_id = c.id AND versao = $3::date) FROM clientes c
 	JOIN identidades_clientes i ON i.cliente_id = c.id WHERE i.emissor = $1 AND i.sujeito = $2`
 
 type leitor interface {
@@ -59,7 +63,7 @@ type leitor interface {
 }
 
 func buscar(ctx context.Context, db leitor, i contas.Identidade) (c Cliente, err error) {
-	err = db.QueryRow(ctx, porIdentidade, i.Emissor, i.Sujeito).Scan(&c.ID, &c.Nome, &c.Email, &c.bloqueado)
+	err = db.QueryRow(ctx, porIdentidade, i.Emissor, i.Sujeito, termos.Versao).Scan(&c.ID, &c.Nome, &c.Email, &c.bloqueado, &c.AceitouTermos)
 	if err != nil {
 		return c, database.Traduzir(err, "", "")
 	}
@@ -108,6 +112,15 @@ func (s *Clientes) Entrar(ctx context.Context, i contas.Identidade, token string
 		return err
 	})
 	return c, err
+}
+
+// AceitarTermos guarda o aceite da versão que a pessoa leu. Aceitar de novo mantém a primeira data.
+func (s *Clientes) AceitarTermos(ctx context.Context, id, versao string) error {
+	if err := termos.Conferir(versao); err != nil {
+		return err
+	}
+	_, err := s.db.Exec(ctx, `INSERT INTO aceites_dos_termos (cliente_id, versao) VALUES ($1, $2::date) ON CONFLICT DO NOTHING`, id, versao)
+	return err
 }
 
 // ExcluirConta é pedida pelo próprio cliente.

@@ -1,36 +1,59 @@
 # Textos legais
 
-Rascunhos feitos a partir do que o sistema faz em 27/12/2026. **Não são parecer jurídico** e só podem ser publicados depois da revisão de um advogado.
+Propostas iniciais, feitas a partir do que o sistema faz em 28/12/2026. **Não são parecer jurídico.** Já aparecem no site, com o aviso de proposta inicial, e só valem para o público depois da revisão de um advogado.
 
-- [Termos de uso](termos-de-uso.md)
-- [Política de privacidade](politica-de-privacidade.md)
+- [Termos de uso](../../frontend/app/textos/termos-de-uso.md), em `/termos`
+- [Política de privacidade](../../frontend/app/textos/politica-de-privacidade.md), em `/privacidade`
 
 Os textos descrevem só a primeira versão. Cupons (que guardam telefones), estatísticas, moderação e pagamento online exigem atualizá-los antes de entrar no ar.
+
+## Como mudar um texto
+
+1. Edite o arquivo em `frontend/app/textos/`. Ele é a única cópia.
+2. Se a mudança for importante, troque a data em `backend/internal/termos/termos.go` e em `frontend/app/utils/termos.ts`. Todos precisam aceitar de novo ao voltar. Um teste confere se as duas são iguais.
+3. Avise por e-mail quem tem conta. O sistema ainda não faz isso.
+
+Ao fim da revisão, tire o aviso de proposta inicial de `frontend/app/components/TextoLegal.vue`.
 
 ## 1. Pendências no sistema
 
 Pontos em que o sistema ainda não cumpre o que o texto diz ou a lei pede.
 
 1. **A limpeza das contas excluídas precisa rodar todo dia em produção.** O Zitadel mantém no histórico o nome, o e-mail, a senha cifrada e o IP de quem excluiu a conta. `task identidade:limpar` apaga isso, mas ainda não é executado sozinho. As cópias de segurança guardam os dados até serem substituídas.
-2. **Os registros de acesso dependem da hospedagem.** O sistema já guarda data, hora, IP e porta por 6 meses, como manda o Marco Civil da Internet (art. 15). Em produção, o proxy precisa informar o IP real, ou todos os registros sairão com o endereço dele. Não há tela para consultá-los. Se uma autoridade pedir que sejam guardados por mais tempo, é preciso copiá-los antes do fim do prazo.
-3. **Excluir uma empresa apaga também as licenças e o histórico.** É preciso definir quais dados de cobrança guardar, por quanto tempo e onde, porque eles precisam ser copiados antes. "Baixar cópia dos dados", em `/admin/lojas/[id]`, inclui as licenças.
-4. **Nada tem prazo para ser apagado.** O histórico de alterações, inclusive com contatos de lojas, e os registros de login do Zitadel ficam para sempre.
-5. **Ninguém aceita os termos.** O cadastro do cliente e o convite do lojista não mostram os textos nem registram a versão aceita. Verificar se a tela do Zitadel permite os links no cadastro.
+2. **Os registros de acesso dependem da hospedagem.** O sistema já guarda data, hora, IP e porta por 6 meses, como manda o Marco Civil da Internet (art. 15). Em produção, o proxy precisa informar o IP real, ou todos os registros sairão com o endereço dele. Não há tela para consultá-los. Se uma autoridade pedir que sejam guardados por mais tempo, é preciso copiá-los antes do fim do prazo. Conferir também se a hospedagem guarda outros registros.
+3. **Excluir uma empresa apaga também as licenças e o histórico.** A proposta é guardar os dados fiscais por 5 anos fora do site. Eles precisam ser copiados antes: "Baixar cópia dos dados", em `/admin/lojas/[id]`, inclui as licenças.
+4. **Dois prazos dependem de alguém.** O histórico de alterações é apagado sozinho depois de 2 anos. Já a remoção de lojas sem licença há 12 meses, com aviso 30 dias antes, é feita à mão. Os registros de login do Zitadel de quem continua com conta não têm prazo.
+5. **A conta de cliente nasce antes do aceite.** O cadastro é feito na tela do Zitadel, e o aceite vem logo depois, no site. Quem não aceita não salva favoritos, mas a conta existe até ser excluída.
 6. **A plataforma não tira um produto do ar.** Diante de uma denúncia, só pode desativar a loja inteira ou pedir a ela que o retire. As imagens continuam acessíveis para quem tem o endereço delas.
 7. **O cliente não vê a razão social nem o CNPJ da loja.** O CNPJ é opcional e só aparece no painel.
 
 ## 2. Dados e decisões da empresa
 
-- Razão social, CNPJ, endereço, telefone e site
-- E-mails de atendimento, denúncias e privacidade (pode ser um só)
-- Encarregado de dados ou canal de comunicação
-- Idade mínima para ter conta
-- Como a loja aceita os termos: sugerimos um contrato assinado antes do cadastro
-- Pagamento, cancelamento e devolução da licença
-- Prazos de guarda, de resposta a denúncias e de aviso de mudanças
-- Quem pode pedir a troca do dono ou a exclusão da empresa, e como comprova
-- Uso do conteúdo das lojas na divulgação da Konki
-- Hospedagem, e-mail e cópias de segurança: empresa e país de cada um
+Falta preencher, entre colchetes nos textos:
+
+- Razão social, CNPJ, endereço, telefone, site, cidade e foro
+- E-mails de atendimento, denúncias e privacidade (pode ser um só), e o encarregado de dados, se houver
+- Hospedagem, e-mail e cópias de segurança: empresa e país de cada um. Se algum ficar fora do Brasil, explicar a transferência
+- Duração dos cookies da tela de login, conferida em produção
+
+Propostas que a empresa precisa confirmar:
+
+| Assunto | Proposta |
+|---|---|
+| Idade mínima | 18 anos, declarada no aceite |
+| Aceite das lojas | No primeiro acesso ao painel. O dono aceita em nome da empresa |
+| Pagamento | Pix ou boleto, antes do início, com nota fiscal |
+| Cancelamento e remoção | Sem multa e sem devolução. Se a Konki encerrar o serviço, devolve a parte não usada |
+| Troca do dono e remoção | A pedido do dono, pelo e-mail da conta, ou de um representante legal, com documento |
+| Divulgação | A Konki pode usar o conteúdo das lojas, salvo se a loja pedir que não |
+| Histórico de alterações | 2 anos |
+| Loja sem licença | 12 meses, e aviso 30 dias antes de apagar |
+| Dados fiscais | 5 anos, fora do site |
+| Cópias de segurança | Substituídas em até 30 dias |
+| Resposta a denúncias | 5 dias úteis |
+| Aviso antes de desativar uma loja | 5 dias, salvo urgência |
+| Pedidos sobre dados pessoais | 15 dias |
+| Aviso de mudança nos termos | 15 dias |
 
 ## 3. Perguntas para o advogado
 
@@ -41,4 +64,5 @@ Pontos em que o sistema ainda não cumpre o que o texto diz ou a lei pede.
 5. O que a decisão do STF sobre o art. 19 do Marco Civil (Temas 533 e 987, com teses ajustadas em junho de 2026) exige da Konki: canal de denúncias, prazos e regras de moderação?
 6. A Konki precisa mostrar a razão social e o CNPJ de cada loja, mesmo sem vender pelo site?
 7. O que pode limitar a responsabilidade da Konki perante as lojas, e qual foro usar?
-8. Quais prazos de guarda usar para contas, histórico e dados de cobrança?
+8. Os prazos propostos acima estão corretos?
+9. O aceite por uma caixa de seleção basta para as lojas, ou é preciso um contrato assinado?

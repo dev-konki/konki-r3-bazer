@@ -8,6 +8,7 @@ import (
 	"konkilojaslocais/backend/internal/clientes"
 	"konkilojaslocais/backend/internal/contas"
 	"konkilojaslocais/backend/internal/regras"
+	"konkilojaslocais/backend/internal/termos"
 )
 
 type comCliente func(w http.ResponseWriter, r *http.Request, i contas.Identidade, c clientes.Cliente) error
@@ -22,6 +23,16 @@ func (s *Servidor) doCliente(fn comCliente) http.HandlerFunc {
 		}
 		if err != nil {
 			return err
+		}
+		return fn(w, r, i, c)
+	})
+}
+
+// doClienteComTermos exige também o aceite da versão atual. Ver os próprios dados e excluir a conta não dependem dele.
+func (s *Servidor) doClienteComTermos(fn comCliente) http.HandlerFunc {
+	return s.doCliente(func(w http.ResponseWriter, r *http.Request, i contas.Identidade, c clientes.Cliente) error {
+		if !c.AceitouTermos {
+			return termos.ErrNaoAceitos
 		}
 		return fn(w, r, i, c)
 	})

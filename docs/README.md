@@ -10,5 +10,5 @@ Definições da aplicação. Os documentos são preenchidos conforme decidimos c
 | [modelo-de-dados.md](modelo-de-dados.md) | Entidades e relacionamentos |
 | [arquitetura.md](arquitetura.md) | Como o sistema é organizado |
 | [contas-de-teste.md](contas-de-teste.md) | Contas e senhas do ambiente de desenvolvimento |
-| [juridico/](juridico/) | Rascunhos dos termos de uso e da política de privacidade, com as pendências |
+| [juridico/](juridico/) | Termos de uso e política de privacidade: pendências, propostas e como mudar os textos |
 | [decisoes/](decisoes/) | Decisões técnicas e seus motivos |

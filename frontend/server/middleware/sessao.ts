@@ -8,9 +8,10 @@ export default defineEventHandler(async (event) => {
   // Sem o cookie, ler a sessão criaria uma vazia para cada visitante.
   else if (!/^\/(api|auth|imagens|_)/.test(event.path) && getCookie(event, 'konki_sessao')) {
     const { cliente } = (await sessaoDe(event)).data
-    if (!cliente) return
+    // A tela de aceite também serve aos lojistas e chama a API durante a montagem.
+    if (!cliente && !/^\/aceite(\?|$)/.test(event.path)) return
     // Com o Zitadel fora do ar, o site continua aberto.
     const vale = await tokenDeAcesso(event).then(Boolean, () => true)
-    if (vale) event.context.cliente = cliente
+    if (vale && cliente) event.context.cliente = cliente
   }
 })

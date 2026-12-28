@@ -68,17 +68,18 @@ A versão `v0.1.0` marca as etapas 1 a 6 prontas. Falta a publicação.
 
 - [x] Esconder as telas que ainda são protótipo. Em desenvolvimento, `PROTOTIPO=true` no `.env` volta a mostrá-las
 - [x] Rascunho dos termos de uso e da política de privacidade, em [docs/juridico](docs/juridico/README.md)
-- [ ] **Próxima atividade:** resolver as outras pendências que os rascunhos revelaram, em [docs/juridico](docs/juridico/README.md): prazos de guarda e aceite dos termos
+- [x] Aceite dos termos de uso, por clientes e lojistas, com a versão guardada
+- [x] Prazos de guarda propostos, com o histórico de alterações apagado depois de 2 anos
 - [x] Apagar do histórico do Zitadel os dados de quem excluiu a conta (`task identidade:limpar`)
 - [x] Registros de acesso, guardados por 6 meses
 - [x] Saída de lojistas: transferir a empresa, removê-la com todos os dados, ou excluir a conta de alguém da equipe
 - [x] Cópia dos dados da empresa antes da remoção
-- [ ] Preencher os dados e as decisões da empresa nos textos _(depende da empresa)_
-- [ ] Revisão dos textos por um advogado
-- [ ] Publicar os textos em `/termos` e `/privacidade`, com os links do rodapé. Ficam escondidos até a revisão
+- [ ] Preencher os dados da empresa nos textos e confirmar as propostas _(depende da empresa)_
+- [x] Textos em `/termos` e `/privacidade`, com os links do rodapé e o aviso de proposta inicial
+- [ ] Revisão dos textos por um advogado, logo antes de publicar. Depois, tirar o aviso de proposta inicial
 - [ ] Cadastrar os planos de verdade em `/admin/planos` _(definir tipos, limites e preços)_
 - [ ] Informar a cidade atendida em `/admin/configuracoes`
-- [ ] Hospedagem, HTTPS, segredos e servidor de e-mail da produção
+- [ ] **Próxima atividade:** hospedagem, HTTPS, segredos e servidor de e-mail da produção
 - [ ] Rodar `task identidade:limpar` todo dia em produção
 - [ ] Proxy da produção: informar o IP e a porta reais e ligar `NUXT_ATRAS_DE_PROXY`. Conferir em `registros_de_acesso`
 - [x] RustFS: chave de serviço para a API, com acesso só às imagens

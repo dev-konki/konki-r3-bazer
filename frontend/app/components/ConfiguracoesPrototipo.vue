@@ -41,11 +41,6 @@ const endereco = (a: File) => URL.createObjectURL(a)
       <label class="font-medium">Suporte <input v-model="form.emailSuporte" type="email" required class="campo mt-1"></label>
       <div v-for="[k, nome] in avisos" :key="k" class="flex min-h-11 items-center justify-between gap-4 sm:col-span-2">{{ nome }}<Interruptor v-model="form[k]" :rotulo="`Avisar: ${nome}`" /></div>
     </section>
-    <section class="cartao mt-6 space-y-4 p-5">
-      <h2 class="text-xl">Textos legais</h2>
-      <label class="block font-medium">Termos de uso <textarea v-model="form.termos" rows="5" class="campo mt-1" /></label>
-      <label class="block font-medium">Política de privacidade <textarea v-model="form.privacidade" rows="5" class="campo mt-1" /></label>
-    </section>
     <button class="botao mt-6">Salvar</button>
   </form>
 </template>

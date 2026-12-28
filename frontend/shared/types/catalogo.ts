@@ -401,8 +401,6 @@ export interface Configuracoes {
   corPrincipal: string
   emailRemetente: string
   emailSuporte: string
-  termos: string
-  privacidade: string
   diasTolerancia: number
   diasNovidade: number
   aprovarProdutos: boolean

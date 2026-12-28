@@ -14,8 +14,10 @@ const (
 
 func cenarioFavoritos(t *testing.T) *cenario {
 	c := cenarioBusca(t)
-	c.pedir(carla, "POST", "/cliente/entrada", "", 200)
-	c.pedir(bento, "POST", "/cliente/entrada", "", 200)
+	for _, quem := range []string{carla, bento} {
+		c.pedir(quem, "POST", "/cliente/entrada", "", 200)
+		c.pedir(quem, "PUT", "/cliente/termos", aceite, 204)
+	}
 	return c
 }
 

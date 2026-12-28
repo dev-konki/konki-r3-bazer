@@ -1,9 +1,3 @@
-# Política de privacidade
-
-> **Rascunho, ainda sem revisão de advogado. Não publicar.** O que está entre colchetes precisa ser preenchido ou decidido. As pendências que mudam este texto estão em [README.md](README.md).
-
-Última atualização: [DATA]
-
 Esta política explica quais dados pessoais a Konki usa, para quê, por quanto tempo e como você exerce os seus direitos.
 
 **Em resumo:**
@@ -18,13 +12,13 @@ Esta política explica quais dados pessoais a Konki usa, para quê, por quanto t
 
 **[RAZÃO SOCIAL]**, CNPJ [CNPJ], com sede em [ENDEREÇO COMPLETO], é a controladora dos dados tratados na Konki.
 
-Para assuntos de privacidade: [E-MAIL DE PRIVACIDADE]. [Encarregado: NOME, ou canal de comunicação, se a empresa for dispensada de indicar um]
+Para assuntos de privacidade: [E-MAIL DE PRIVACIDADE].
 
 ## 2. Quais dados usamos
 
 ### De quem só visita
 
-- **Registros de acesso:** data, hora, endereço IP e porta da conexão. Não anotamos quais páginas você viu nem quem você é. [CONFIRMAR se a hospedagem guarda outros registros]
+- **Registros de acesso:** data, hora, endereço IP e porta da conexão. Não anotamos quais páginas você viu nem quem você é.
 
 As palavras buscadas são usadas para mostrar o resultado, e não as guardamos em um perfil seu.
 
@@ -34,12 +28,14 @@ As palavras buscadas são usadas para mostrar o resultado, e não as guardamos e
 - **Senha:** guardada de forma cifrada, sem que possamos lê-la. Se você usar uma chave de acesso (passkey), guardamos só a parte pública dela.
 - **Acesso:** datas do cadastro e do último acesso; registros de cada login, com data, hora e informações do navegador e da conexão, como o endereço IP; e se a conta está bloqueada.
 - **Favoritos:** produtos e lojas que você salvou, e quando.
+- **Aceite dos termos de uso:** qual versão você aceitou, e quando.
 
 ### Do dono e da equipe das lojas
 
 - **Cadastro:** nome, e-mail e senha, protegida da mesma forma. O nome e o e-mail são informados por quem fez o convite: a Konki, o dono ou quem gerencia a equipe.
 - **Trabalho na loja:** empresa, loja, cargo, permissões, bloqueio e data do primeiro acesso.
 - **Acesso:** os mesmos registros de login dos clientes.
+- **Aceite dos termos de uso:** qual versão a pessoa aceitou, e quando.
 - **Histórico:** o que cada pessoa alterou no painel e quando, com os valores de antes e de depois.
 - **Avisos:** quais avisos já foram enviados por e-mail.
 
@@ -57,12 +53,11 @@ Ao receber fotos, geramos uma cópia nova e não guardamos a original. Isso desc
 | Enviar e-mails da conta: confirmação, convite e recuperação de senha | Nome e e-mail | Execução de contrato (V) |
 | Oferecer o painel às lojas e definir o que cada pessoa pode fazer | Cadastro e trabalho na loja | Execução de contrato (V) e legítimo interesse (IX) |
 | Avisar as lojas de prazos da licença e dos produtos | Nome, e-mail e avisos enviados | Execução de contrato (V) e legítimo interesse (IX) |
+| Comprovar o aceite dos termos de uso | Versão aceita e data | Execução de contrato (V) e exercício de direitos (VI) |
 | Saber quem alterou o quê, resolver erros e disputas | Histórico | Legítimo interesse (IX) e exercício de direitos (VI) |
 | Proteger o site e bloquear abusos | Acesso e dados técnicos | Legítimo interesse (IX) |
 | Guardar os registros de acesso exigidos pelo Marco Civil da Internet | IP, porta, data e hora | Obrigação legal (II) |
 | Cobrar as licenças e cumprir obrigações fiscais | Dados da empresa e do dono | Execução de contrato (V) e obrigação legal (II) |
-
-[ADVOGADO: confirmar as bases]
 
 Não enviamos propaganda por e-mail e não tomamos decisões sobre você só por meios automáticos.
 
@@ -83,8 +78,6 @@ Os links para o WhatsApp, o Instagram, o Google Maps e o site da loja levam a se
 
 Não vendemos dados pessoais.
 
-[SE ALGUM FORNECEDOR FICAR FORA DO BRASIL: informar o país, a finalidade e o mecanismo de transferência internacional usado]
-
 ## 6. Cookies e armazenamento no navegador
 
 Usamos só o necessário para o login funcionar. Por isso não pedimos autorização para cookies de publicidade ou de estatística: eles não existem aqui.
@@ -94,7 +87,7 @@ Usamos só o necessário para o login funcionar. Por isso não pedimos autoriza�
 | `konki_login` | Concluir o login com segurança | 15 minutos |
 | `konki_sessao` | Manter você conectado | até 30 dias sem uso |
 | `konki_saida` | Encerrar a sessão também na tela de login | 30 dias |
-| Cookies da tela de login | Lembrar as contas que entraram neste navegador | [CONFIRMAR nomes e duração em produção] |
+| Cookies da tela de login | Lembrar as contas que entraram neste navegador | [DURAÇÃO] |
 | `konki_salvar` (armazenamento da aba) | Lembrar o favorito escolhido antes de entrar | usado por até 15 minutos; apagado ao voltar do login ou fechar a aba |
 
 Os cookies de login são cifrados. Se você os apagar ou bloquear, precisará entrar de novo ou não conseguirá entrar. O resto do site continua funcionando.
@@ -103,14 +96,15 @@ Os cookies de login são cifrados. Se você os apagar ou bloquear, precisará en
 
 | Dados | Prazo |
 |---|---|
-| Conta de cliente e favoritos | Até você excluir a conta. [DECIDIR: apagar contas sem uso depois de um prazo] |
-| Dados da conta excluída no histórico do login | Até 1 dia depois da exclusão. [CONFIRMAR em produção. Ver pendência 1 em README.md] |
+| Conta de cliente e favoritos | Até você excluir a conta |
+| Aceite dos termos de uso | Enquanto a conta existir |
+| Dados da conta excluída no histórico do login | Até 1 dia depois da exclusão |
 | Registros de acesso ao site | 6 meses, como exige o Marco Civil da Internet |
-| Contas do dono e da equipe | Até a pessoa pedir a exclusão ou a empresa ser removida. Sem vínculo com nenhuma loja, por mais [PRAZO] |
-| Dados da empresa e das lojas | Até o dono pedir a remoção ou, sem renovação da licença, por mais [PRAZO] |
-| Histórico de alterações | [PRAZO], ou até a remoção da empresa |
-| Dados fiscais e de cobrança | [PRAZO LEGAL] |
-| Cópias de segurança | Substituídas a cada [PRAZO] |
+| Contas do dono e da equipe | Até a pessoa pedir a exclusão ou a empresa ser removida |
+| Dados da empresa e das lojas | Até o dono pedir a remoção ou, sem renovação da licença, por 12 meses. Depois podemos apagá-los, com aviso 30 dias antes |
+| Histórico de alterações | 2 anos, ou até a remoção da empresa |
+| Dados fiscais e de cobrança | 5 anos, fora do site |
+| Cópias de segurança | Substituídas em até 30 dias |
 
 Quando um cliente exclui a conta, o histórico guarda só que a exclusão aconteceu, com um código interno, sem nome nem e-mail.
 
@@ -128,17 +122,17 @@ Pela LGPD, você pode pedir:
 - a eliminação do que for tratado com o seu consentimento, e a revogação dele, se um dia o pedirmos;
 - a oposição a um uso que descumpra a lei.
 
-**Como pedir:** veja os seus dados e exclua a conta de cliente em "Minha conta". Para o resto, ou se a conta estiver bloqueada, escreva para [E-MAIL DE PRIVACIDADE]. Quem trabalha em uma loja também usa esse e-mail. Podemos pedir uma confirmação de que a conta é sua. Responderemos em até [PRAZO, no máximo 15 dias para o acesso completo, salvo prazo maior previsto para empresas de pequeno porte].
+**Como pedir:** veja os seus dados e exclua a conta de cliente em "Minha conta". Para o resto, ou se a conta estiver bloqueada, escreva para [E-MAIL DE PRIVACIDADE]. Quem trabalha em uma loja também usa esse e-mail. Podemos pedir uma confirmação de que a conta é sua. Responderemos em até 15 dias.
 
 Você também pode reclamar à Agência Nacional de Proteção de Dados (ANPD), em [gov.br/anpd](https://www.gov.br/anpd), e aos órgãos de defesa do consumidor.
 
 ## 9. Crianças e adolescentes
 
-A conta de cliente é para maiores de 18 anos. [DECIDIR, junto com os termos de uso] Se soubermos que uma conta é de alguém mais novo, nós a excluiremos. Responsáveis podem nos avisar por [E-MAIL DE PRIVACIDADE].
+A conta de cliente é para maiores de 18 anos, como a pessoa declara ao aceitar os termos de uso. Se soubermos que uma conta é de alguém mais novo, nós a excluiremos. Responsáveis podem nos avisar por [E-MAIL DE PRIVACIDADE].
 
 ## 10. Segurança
 
-As senhas são guardadas de forma cifrada, os dados da sessão não ficam ao alcance do código que roda no navegador e cada pessoa só acessa o que a função dela permite. A conexão com o site é protegida (HTTPS). [CONFIRMAR em produção]
+As senhas são guardadas de forma cifrada, os dados da sessão não ficam ao alcance do código que roda no navegador e cada pessoa só acessa o que a função dela permite. A conexão com o site é protegida (HTTPS).
 
 Nenhum sistema é totalmente seguro. Se um incidente puder causar risco ou dano relevante a você, avisaremos você e a ANPD, como manda a lei.
 

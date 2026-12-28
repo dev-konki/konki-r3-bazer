@@ -5,6 +5,7 @@ import (
 	"strings"
 	"testing"
 
+	"konkilojaslocais/backend/internal/auditoria"
 	"konkilojaslocais/backend/internal/registros"
 )
 
@@ -66,5 +67,17 @@ func TestApagarRegistrosAntigos(t *testing.T) {
 	}
 	if n := c.contar(`SELECT count(*) FROM registros_de_acesso WHERE ip = '203.0.113.1'`); n != 0 {
 		t.Error("ficou o antigo")
+	}
+}
+
+func TestApagarHistoricoAntigo(t *testing.T) {
+	c := novoCenario(t)
+	c.executar(`INSERT INTO auditoria (acao, criado_em) VALUES
+		('antiga', now() - interval '2 years 1 hour'), ('no.prazo', now() - interval '2 years' + interval '1 hour'), ('nova', now())`)
+	if n, err := auditoria.ApagarAntigos(t.Context(), c.db); err != nil || n != 1 {
+		t.Errorf("apagou %d, %v; esperado 1", n, err)
+	}
+	if n := c.contar(`SELECT count(*) FROM auditoria WHERE acao = 'antiga'`); n != 0 {
+		t.Error("ficou a antiga")
 	}
 }

@@ -252,8 +252,6 @@ export const dadosIniciais: Dados = {
   ],
   configuracoes: {
     nome: 'Konki', corPrincipal: '#2b3fd1', emailRemetente: 'avisos@konki.example', emailSuporte: 'suporte@konki.example',
-    termos: 'Texto de exemplo. A plataforma mostra os produtos; a compra é combinada direto com a loja, que responde pelos preços e pela disponibilidade.',
-    privacidade: 'Texto de exemplo. Aqui explicaremos quais dados guardamos, por quanto tempo e como pedir a exclusão.',
     diasTolerancia: 7, diasNovidade: 15, aprovarProdutos: false, avaliacoes: true, contaCliente: true,
     avisoVencimento: true, avisoLimite: true, avisoReprovacao: true, avisoPlano: true,
   },

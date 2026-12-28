@@ -119,6 +119,21 @@
   - O que sai da vitrine continua salvo, à parte, só com o nome. Se voltar, reaparece. Se a loja excluir, some.
   - As lojas não veem quem favoritou.
 
+### Termos de uso
+
+- **Quem usa:** cliente, dono e equipe
+- **O que faz:** pede o aceite dos termos e guarda qual versão cada pessoa aceitou, e quando.
+- **Regras:**
+  - O cliente aceita logo depois de entrar e declara ter 18 anos ou mais. Sem aceitar, não salva favoritos, mas vê os que tem, tira itens e pode excluir a conta.
+  - Dono e equipe aceitam antes de abrir o painel. O dono aceita também em nome da empresa. A API recusa as rotas de loja de quem não aceitou.
+  - Quem administra a plataforma não precisa aceitar.
+  - Uma versão nova pede novo aceite. Os anteriores continuam guardados e somem com a conta.
+  - Ver a vitrine, buscar e falar com as lojas não depende de aceite.
+
+### Histórico de alterações
+
+- Guarda por 2 anos quem alterou o quê nos painéis. Depois disso, é apagado sozinho.
+
 ### Registros de acesso
 
 - **Quem usa:** ninguém pelo sistema; a plataforma os consulta no banco, se uma ordem judicial pedir

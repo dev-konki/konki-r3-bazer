@@ -72,18 +72,20 @@ func (s *Servidor) Rotas() http.Handler {
 
 	mux.HandleFunc("POST /cliente/entrada", s.comToken(s.entrarComoCliente))
 	mux.HandleFunc("GET /cliente", s.doCliente(s.verCliente))
+	mux.HandleFunc("PUT /cliente/termos", s.doCliente(s.aceitarComoCliente))
 	mux.HandleFunc("DELETE /cliente", s.doCliente(s.excluirContaDeCliente))
 	mux.HandleFunc("GET /cliente/favoritos", s.doCliente(s.favoritos))
 	mux.HandleFunc("GET /cliente/favoritos/chaves", s.doCliente(s.chavesFavoritas))
-	mux.HandleFunc("PUT /cliente/favoritos/produtos/{loja}/{produto}", s.doCliente(s.salvarProduto))
+	mux.HandleFunc("PUT /cliente/favoritos/produtos/{loja}/{produto}", s.doClienteComTermos(s.salvarProduto))
 	mux.HandleFunc("DELETE /cliente/favoritos/produtos/{loja}/{produto}", s.doCliente(s.esquecerProduto))
-	mux.HandleFunc("PUT /cliente/favoritos/lojas/{loja}", s.doCliente(s.salvarLoja))
+	mux.HandleFunc("PUT /cliente/favoritos/lojas/{loja}", s.doClienteComTermos(s.salvarLoja))
 	mux.HandleFunc("DELETE /cliente/favoritos/lojas/{loja}", s.doCliente(s.esquecerLoja))
 	mux.HandleFunc("DELETE /admin/clientes/{id}", s.naPlataforma(s.excluirCliente))
 	mux.HandleFunc("GET /admin/clientes", s.naPlataforma(s.listarClientes))
 	mux.HandleFunc("PATCH /admin/clientes/{id}", s.naPlataforma(s.bloquearCliente))
 
 	mux.HandleFunc("GET /eu", s.autenticado(s.eu))
+	mux.HandleFunc("PUT /eu/termos", s.autenticado(s.aceitarComoLojista))
 	equipe := func(metodo, resto string, fn comLoja) {
 		mux.HandleFunc(metodo+" /lojas/{loja}/equipe"+resto, s.naLoja(contas.GerenciarEquipe, fn))
 	}
@@ -125,7 +127,7 @@ func (s *Servidor) Rotas() http.Handler {
 	mux.HandleFunc("POST /admin/lojas/{id}/licencas", s.naPlataforma(s.contratarLicenca))
 
 	mux.HandleFunc("GET /lojas/{loja}/avisos", s.naLoja("", s.verAvisos))
-	mux.HandleFunc("GET /eu/lojas", s.autenticado(s.minhasLojas))
+	mux.HandleFunc("GET /eu/lojas", s.comTermos(s.minhasLojas))
 	mux.HandleFunc("GET /lojas/{loja}/licencas", s.naLoja(contas.EditarLoja, s.licencasDaLoja))
 	mux.HandleFunc("GET /lojas/{loja}/dados", s.naLoja(contas.EditarLoja, s.verDados))
 	mux.HandleFunc("PUT /lojas/{loja}/dados", s.naLoja(contas.EditarLoja, s.mudarDados))

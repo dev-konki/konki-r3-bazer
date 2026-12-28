@@ -1,9 +1,3 @@
-# Termos de uso
-
-> **Rascunho, ainda sem revisão de advogado. Não publicar.** O que está entre colchetes precisa ser preenchido ou decidido.
-
-Última atualização: [DATA]
-
 Estes termos valem para quem usa o site da Konki, em [ENDEREÇO DO SITE]. As partes 1 e 3 valem para todos; a parte 2, só para as lojas.
 
 A Konki é operada por **[RAZÃO SOCIAL]**, CNPJ [CNPJ], com sede em [ENDEREÇO COMPLETO] ("Konki" ou "nós"). Fale conosco por [E-MAIL DE ATENDIMENTO] ou [TELEFONE].
@@ -19,7 +13,7 @@ A Konki é uma vitrine de lojas de roupas de [CIDADE/UF]. Cada loja publica os p
 ### 2. Quem responde pelo quê
 
 - **A loja** responde pelo que publica (fotos, descrições, preços e disponibilidade) e pela venda: pagamento, entrega, troca, garantia, direito de arrependimento e nota fiscal.
-- **A Konki** responde pelo funcionamento do site e pelos seus dados, como explica a [Política de privacidade](politica-de-privacidade.md).
+- **A Konki** responde pelo funcionamento do site e pelos seus dados, como explica a [Política de privacidade](/privacidade).
 
 Preços e disponibilidade podem mudar. Confirme com a loja antes de comprar. Produto sem preço aparece como "Consulte".
 
@@ -28,7 +22,7 @@ Nada nestes termos reduz os direitos que o Código de Defesa do Consumidor garan
 ### 3. Conta de cliente
 
 - Ver, buscar e falar com as lojas não exige conta. Ela serve para salvar produtos e lojas favoritos.
-- A conta é para maiores de 18 anos. [DECIDIR: permitir adolescentes, com ou sem autorização do responsável]
+- A conta é para maiores de 18 anos. Você declara isso ao aceitar estes termos, antes de salvar o primeiro favorito.
 - Informe um nome e um e-mail seus. O e-mail precisa ser confirmado.
 - Guarde a sua senha e avise-nos se achar que outra pessoa entrou na sua conta.
 - Você pode salvar até 200 produtos e 200 lojas. O que sai da vitrine continua na sua lista só com o nome, até você remover ou a loja excluir o produto.
@@ -52,11 +46,11 @@ O contato com a loja abre o WhatsApp, e as páginas podem levar ao Instagram, ao
 
 ### 7. Denúncias
 
-Encontrou um produto falsificado, uma foto usada sem autorização, um anúncio enganoso ou outro conteúdo ilegal? Escreva para [E-MAIL DE DENÚNCIAS] com o endereço da página e o motivo. Analisaremos o pedido em até [PRAZO] e responderemos a você. Se for o caso, tiraremos a loja do ar ou pediremos a ela que retire o conteúdo.
+Encontrou um produto falsificado, uma foto usada sem autorização, um anúncio enganoso ou outro conteúdo ilegal? Escreva para [E-MAIL DE DENÚNCIAS] com o endereço da página e o motivo. Analisaremos o pedido em até 5 dias úteis e responderemos a você. Se for o caso, tiraremos a loja do ar ou pediremos a ela que retire o conteúdo.
 
 ## Parte 2. Para as lojas
 
-Esta parte vale para a empresa que contrata a Konki, para o dono e para a equipe dele. [DECIDIR: como a empresa aceita estes termos, por exemplo com um contrato assinado antes do cadastro]
+Esta parte vale para a empresa que contrata a Konki, para o dono e para a equipe dele. Cada pessoa aceita estes termos antes de usar o painel, e o dono aceita também em nome da empresa.
 
 ### 8. Cadastro e acesso
 
@@ -64,7 +58,7 @@ Esta parte vale para a empresa que contrata a Konki, para o dono e para a equipe
 - O dono define a equipe de cada loja e o que cada pessoa pode fazer, e responde pelo uso que ela faz do painel.
 - A conta é pessoal. Não compartilhe a senha.
 - O dono deve ter autorização da pessoa, ou outro motivo previsto em lei, para informar o nome e o e-mail dela no convite, e deve retirar o acesso de quem sai da equipe.
-- A troca do dono da empresa é feita pela Konki, a pedido de [QUEM PODE PEDIR E COMO COMPROVA]. O dono anterior perde o acesso na hora.
+- A troca do dono da empresa é feita pela Konki, a pedido do dono, pelo e-mail da conta dele. Se ele não puder pedir, vale o pedido de um representante legal da empresa, com o documento que comprove isso. O dono anterior perde o acesso na hora.
 
 #### Saída da plataforma
 
@@ -73,7 +67,7 @@ O dono que quiser sair pode escolher, por [E-MAIL DE ATENDIMENTO]:
 - **transferir a empresa** para outra pessoa, que passa a ser a dona. As lojas continuam, e a conta do antigo dono é excluída se ele pedir;
 - **remover a empresa.** Apagamos a empresa, todas as lojas, os produtos, as fotos, as licenças, o histórico e as contas do dono e da equipe, menos as de quem participa de outra empresa ou loja. Não dá para desfazer. Guardamos só o que a lei exigir, como os dados fiscais.
 
-Antes de remover, a empresa pode pedir uma cópia dos dados. Se houver licença em vigor, ela termina com a remoção: [DECIDIR: devolução proporcional ou não].
+Antes de remover, a empresa pode pedir uma cópia dos dados. Se houver licença em vigor, ela termina com a remoção, sem devolução do valor já pago.
 
 Quem é da equipe também pode pedir a exclusão da própria conta.
 
@@ -82,15 +76,15 @@ Quem é da equipe também pode pedir a exclusão da própria conta.
 - Cada loja tem uma licença, contratada por um mês, três meses ou um ano, conforme o plano.
 - O plano define quantos produtos podem ficar publicados ao mesmo tempo e quantas pessoas cabem na equipe. O dono não conta nesse limite.
 - O valor contratado não muda até o fim da licença. **A renovação usa o preço do plano na data em que é feita.**
-- A licença não se renova sozinha. O pagamento é combinado diretamente com a Konki, fora do site: [FORMAS DE PAGAMENTO, VENCIMENTO E NOTA FISCAL].
-- Cancelamento antes do fim: [DECIDIR: aviso prévio e devolução proporcional ou não].
+- A licença não se renova sozinha. O pagamento é combinado diretamente com a Konki, fora do site, por Pix ou boleto e antes do início da licença. Enviamos a nota fiscal.
+- A loja pode cancelar quando quiser, sem multa. O valor já pago não é devolvido, e a licença vale até o fim. Se a Konki encerrar o serviço, devolvemos a parte não usada.
 
 ### 10. Fim da licença
 
 - Avisamos o dono no painel e por e-mail antes do vencimento.
 - Depois do vencimento há uma tolerância de 7 dias, salvo se outro prazo, de 0 a 30 dias, for combinado para a loja.
 - Passada a tolerância, a página e os produtos deixam de aparecer aos clientes. Nada é apagado nesse momento, e tudo volta com a renovação, observado o prazo de cada produto na vitrine.
-- Sem renovação, guardamos os dados da loja por [PRAZO] e depois os apagamos. Antes disso, a empresa pode pedir uma cópia ou a exclusão por [E-MAIL DE ATENDIMENTO], salvo o que a lei nos obrigue a guardar.
+- Sem renovação, guardamos os dados da loja por 12 meses e depois podemos apagá-los, com aviso ao dono 30 dias antes. Até lá, a empresa pode pedir uma cópia ou a exclusão por [E-MAIL DE ATENDIMENTO], salvo o que a lei nos obrigue a guardar.
 
 ### 11. Mudança para um plano menor
 
@@ -115,11 +109,11 @@ A loja se compromete a:
 
 ### 14. Conteúdo da loja
 
-O conteúdo continua sendo da loja. Ela nos autoriza, sem custo e enquanto o conteúdo estiver na Konki, a guardá-lo, ajustar o tamanho e o formato das imagens e mostrá-lo no site. [DECIDIR: autorizar também o uso em divulgação da Konki, como redes sociais e anúncios]
+O conteúdo continua sendo da loja. Ela nos autoriza, sem custo e enquanto o conteúdo estiver na Konki, a guardá-lo, ajustar o tamanho e o formato das imagens e mostrá-lo no site. Também podemos usá-lo para divulgar a Konki, como em redes sociais. Se a loja não quiser esse uso, basta avisar por [E-MAIL DE ATENDIMENTO].
 
 ### 15. Desativação da loja
 
-Podemos desativar a loja que descumprir estes termos ou a lei. Ela sai da vitrine, o dono continua com acesso ao painel e nada é apagado nesse momento. Avisaremos o dono, com o motivo, [PRAZO] antes, ou logo depois quando houver ilegalidade, risco a outras pessoas ou ordem de autoridade. A loja pode contestar por [E-MAIL DE ATENDIMENTO].
+Podemos desativar a loja que descumprir estes termos ou a lei. Ela sai da vitrine, o dono continua com acesso ao painel e nada é apagado nesse momento. Avisaremos o dono, com o motivo, 5 dias antes, ou logo depois quando houver ilegalidade, risco a outras pessoas ou ordem de autoridade. A loja pode contestar por [E-MAIL DE ATENDIMENTO].
 
 ## Parte 3. Regras gerais
 
@@ -127,16 +121,14 @@ Podemos desativar a loja que descumprir estes termos ou a lei. Ela sai da vitrin
 
 Trabalhamos para manter o site no ar, mas ele pode parar para manutenção ou por falhas. Não garantimos às lojas um número de visitas, contatos ou vendas.
 
-[ADVOGADO: avaliar limite de responsabilidade no contrato com as lojas. Para o consumidor, uma cláusula assim tende a ser nula]
-
 ### 17. Marca e sistema
 
 A marca Konki, o visual e o sistema são nossos ou licenciados para nós. Usar o site não transfere esses direitos.
 
 ### 18. Mudanças nestes termos
 
-Podemos atualizar estes termos. Mudanças importantes serão avisadas com [PRAZO] de antecedência, por e-mail a quem tem conta e no site. Para as lojas, uma mudança que aumente custos ou reduza direitos só vale a partir da renovação seguinte.
+Podemos atualizar estes termos. Mudanças importantes serão avisadas com 15 dias de antecedência, por e-mail a quem tem conta e no site, e pediremos um novo aceite. Para as lojas, uma mudança que aumente custos ou reduza direitos só vale a partir da renovação seguinte.
 
 ### 19. Lei e foro
 
-Valem as leis do Brasil. O consumidor pode entrar com ação na cidade onde mora. Para as lojas, o foro é o de [COMARCA/UF]. [ADVOGADO: confirmar o foro das lojas]
+Valem as leis do Brasil. O consumidor pode entrar com ação na cidade onde mora. Para as lojas, o foro é o de [COMARCA/UF].

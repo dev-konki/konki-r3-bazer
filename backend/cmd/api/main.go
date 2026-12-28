@@ -10,6 +10,7 @@ import (
 	"syscall"
 	"time"
 
+	"konkilojaslocais/backend/internal/auditoria"
 	"konkilojaslocais/backend/internal/autenticacao"
 	"konkilojaslocais/backend/internal/avisos"
 	"konkilojaslocais/backend/internal/catalogo"
@@ -105,7 +106,8 @@ func run() error {
 	}
 
 	go ajustarVitrines(ctx, api.Produtos)
-	go apagarRegistros(ctx, api.Registros)
+	go apagarVencidos(ctx, "registros de acesso antigos", api.Registros.ApagarAntigos)
+	go apagarVencidos(ctx, "itens antigos do histórico", func(ctx context.Context) (int64, error) { return auditoria.ApagarAntigos(ctx, db) })
 	go enviarAvisos(ctx, api.Avisos, &correio.SMTP{
 		Endereco: email.Endereco, Usuario: email.Usuario, Senha: email.Senha, Remetente: email.Remetente,
 	}, email.Site)
@@ -146,13 +148,13 @@ func ajustarVitrines(ctx context.Context, p *produtos.Produtos) {
 	}
 }
 
-// apagarRegistros tira os registros de acesso que passaram dos 6 meses. Ao abrir a API e a cada hora.
-func apagarRegistros(ctx context.Context, r *registros.Registros) {
+// apagarVencidos tira o que passou do prazo de guarda. Ao abrir a API e a cada hora.
+func apagarVencidos(ctx context.Context, oque string, apagar func(context.Context) (int64, error)) {
 	for {
-		if n, err := r.ApagarAntigos(ctx); err != nil && ctx.Err() == nil {
-			slog.Error("apagar registros de acesso antigos", "error", err)
+		if n, err := apagar(ctx); err != nil && ctx.Err() == nil {
+			slog.Error("apagar "+oque, "error", err)
 		} else if n > 0 {
-			slog.Info("registros de acesso antigos apagados", "registros", n)
+			slog.Info(oque+" apagados", "quantos", n)
 		}
 		select {
 		case <-ctx.Done():

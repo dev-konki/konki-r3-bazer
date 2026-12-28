@@ -1,6 +1,5 @@
 <script setup lang="ts">
 const marca = useMarca()
-const prototipo = __PROTOTIPO__
 const conta = useConta()
 const { quantos } = useFavoritos()
 const estilo = 'flex min-h-11 items-center px-2 whitespace-nowrap hover:underline'
@@ -29,8 +28,8 @@ const estilo = 'flex min-h-11 items-center px-2 whitespace-nowrap hover:underlin
         <p>A {{ marca.nome }} mostra os produtos. A compra é combinada direto com a loja.</p>
         <nav aria-label="Rodapé" class="-mx-2 flex flex-wrap">
           <NuxtLink to="/painel" :class="estilo">Sou lojista</NuxtLink>
-          <NuxtLink v-if="prototipo" to="/termos" :class="estilo">Termos de uso</NuxtLink>
-          <NuxtLink v-if="prototipo" to="/privacidade" :class="estilo">Privacidade</NuxtLink>
+          <NuxtLink to="/termos" :class="estilo">Termos de uso</NuxtLink>
+          <NuxtLink to="/privacidade" :class="estilo">Privacidade</NuxtLink>
         </nav>
       </div>
     </footer>

@@ -10,6 +10,7 @@ import (
 	"konkilojaslocais/backend/internal/clientes"
 	"konkilojaslocais/backend/internal/contas"
 	"konkilojaslocais/backend/internal/regras"
+	"konkilojaslocais/backend/internal/termos"
 )
 
 type (
@@ -62,10 +63,20 @@ func (s *Servidor) naPlataforma(fn comUsuario) http.HandlerFunc {
 	})
 }
 
-// naLoja exige também a permissão na loja da rota. Vazia, basta fazer parte da loja.
+// comTermos exige também o aceite da versão atual dos termos de uso.
+func (s *Servidor) comTermos(fn comUsuario) http.HandlerFunc {
+	return s.autenticado(func(w http.ResponseWriter, r *http.Request, u contas.Usuario) error {
+		if !u.AceitouTermos {
+			return termos.ErrNaoAceitos
+		}
+		return fn(w, r, u)
+	})
+}
+
+// naLoja exige também o aceite dos termos e a permissão na loja da rota. Vazia, basta fazer parte da loja.
 // Toda rota de loja deve passar por aqui: é o que separa os dados de uma loja dos de outra.
 func (s *Servidor) naLoja(permissao string, fn comLoja) http.HandlerFunc {
-	return s.autenticado(func(w http.ResponseWriter, r *http.Request, u contas.Usuario) error {
+	return s.comTermos(func(w http.ResponseWriter, r *http.Request, u contas.Usuario) error {
 		l, err := u.Loja(r.PathValue("loja"))
 		if err != nil {
 			return err
@@ -86,6 +97,9 @@ func tratar(w http.ResponseWriter, r *http.Request, err error) {
 		responderErro(w, http.StatusNotFound, "Não encontrado.")
 	case errors.Is(err, clientes.ErrBloqueado):
 		responderErro(w, http.StatusForbidden, "Esta conta está bloqueada. Fale com a plataforma.")
+	case errors.Is(err, termos.ErrNaoAceitos):
+		// O site reconhece "termos" e leva a pessoa à tela de aceite.
+		writeJSON(w, http.StatusForbidden, map[string]any{"erro": "Aceite os termos de uso para continuar.", "termos": true})
 	case errors.Is(err, regras.ErrSemPermissao):
 		responderErro(w, http.StatusForbidden, "Você não tem permissão para isso.")
 	default:

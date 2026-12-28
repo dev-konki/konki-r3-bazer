@@ -25,5 +25,6 @@ const erro = computed(() => rota.query.erro ? erros[String(rota.query.erro)] ?? 
         <a :href="enderecoLogin('lojista')" class="botao mt-auto">Entrar como lojista</a>
       </section>
     </div>
+    <p class="mt-6 max-w-3xl text-sm text-nevoa">Veja os <NuxtLink to="/termos" class="text-anil underline underline-offset-4">termos de uso</NuxtLink> e a <NuxtLink to="/privacidade" class="text-anil underline underline-offset-4">política de privacidade</NuxtLink>.</p>
   </div>
 </template>

@@ -1,11 +1,5 @@
 <script setup lang="ts">
-useHead({ title: 'Termos de uso' })
-const { dados } = useDados()
+import texto from '~/textos/termos-de-uso.md'
 </script>
 
-<template>
-  <div class="conteudo pt-8">
-    <h1 class="text-3xl">Termos de uso</h1>
-    <p class="mt-4 max-w-prose whitespace-pre-line">{{ dados.configuracoes.termos }}</p>
-  </div>
-</template>
+<template><TextoLegal titulo="Termos de uso" :html="texto" /></template>

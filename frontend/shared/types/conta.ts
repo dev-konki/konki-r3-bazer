@@ -13,6 +13,8 @@ export interface Eu {
   nome: string
   email: string
   adminPlataforma: boolean
+  /** Da versão atual. */
+  aceitouTermos: boolean
   lojas: AcessoLoja[]
 }
 

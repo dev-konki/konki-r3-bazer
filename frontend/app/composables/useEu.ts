@@ -6,6 +6,11 @@ export function enderecoLogin(como: TipoConta, para?: string) {
   return `/auth/entrar?como=${como}${para ? `&para=${encodeURIComponent(para)}` : ''}`
 }
 
+/** Tela que pede o aceite dos termos e depois leva a `para`. */
+export function enderecoAceite(como: TipoConta, para: string) {
+  return `/aceite?como=${como}&para=${encodeURIComponent(para)}`
+}
+
 export function irParaLogin(para: string, como: TipoConta = 'lojista') {
   return navigateTo(enderecoLogin(como, para), { external: true })
 }
@@ -19,8 +24,9 @@ export function useApi(como: TipoConta = 'lojista') {
       return (await $fetch<T>(`/api${caminho}`, opcoes) ?? null) as T
     }
     catch (e) {
-      const { statusCode, data } = e as { statusCode?: number, data?: { erro?: string, data?: { erro?: string } } }
+      const { statusCode, data } = e as { statusCode?: number, data?: { erro?: string, termos?: boolean, data?: { erro?: string } } }
       if (statusCode === 401) await irParaLogin(rota.value.fullPath, como)
+      else if (data?.termos) await navigateTo(enderecoAceite(como, rota.value.fullPath))
       else avisar(data?.erro ?? data?.data?.erro ?? 'Algo deu errado. Tente de novo.')
       return undefined
     }

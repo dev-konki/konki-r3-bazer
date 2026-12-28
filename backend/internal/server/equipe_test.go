@@ -31,6 +31,7 @@ import (
 	"konkilojaslocais/backend/internal/produtos"
 	"konkilojaslocais/backend/internal/registros"
 	"konkilojaslocais/backend/internal/regras"
+	"konkilojaslocais/backend/internal/termos"
 	"konkilojaslocais/backend/internal/vitrine"
 	"konkilojaslocais/backend/migrations"
 )
@@ -141,6 +142,7 @@ func novoCenario(t *testing.T) *cenario {
 			('`+dona+`', 'Dona', 'dona@x.com', now()), ('`+outroDon+`', 'Outro', 'outro@x.com', now()),
 			('`+gerente+`', 'Gerente', 'gerente@x.com', now()), ('`+editor+`', 'Editor', 'editor@x.com', now());
 		INSERT INTO identidades (emissor, sujeito, usuario_id) SELECT 'https://provedor', 'sub-' || id, id FROM usuarios;
+		INSERT INTO aceites_dos_termos (usuario_id, versao) SELECT id, '`+termos.Versao+`' FROM usuarios;
 		INSERT INTO empresas (id, nome, owner_id) VALUES
 			('01900000-0000-7000-8000-0000000000e1', 'A', '`+dona+`'), ('01900000-0000-7000-8000-0000000000e2', 'B', '`+outroDon+`');
 		INSERT INTO lojas (id, empresa_id, nome, slug, whatsapp) VALUES

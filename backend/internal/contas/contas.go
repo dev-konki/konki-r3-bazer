@@ -10,6 +10,7 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"konkilojaslocais/backend/internal/regras"
+	"konkilojaslocais/backend/internal/termos"
 )
 
 const (
@@ -39,11 +40,13 @@ func (a Acesso) Pode(permissao string) bool {
 }
 
 type Usuario struct {
-	ID              string   `json:"id"`
-	Nome            string   `json:"nome"`
-	Email           string   `json:"email"`
-	AdminPlataforma bool     `json:"adminPlataforma"`
-	Lojas           []Acesso `json:"lojas"`
+	ID              string `json:"id"`
+	Nome            string `json:"nome"`
+	Email           string `json:"email"`
+	AdminPlataforma bool   `json:"adminPlataforma"`
+	// Da versão atual. Quem administra a plataforma não precisa aceitar.
+	AceitouTermos bool     `json:"aceitouTermos"`
+	Lojas         []Acesso `json:"lojas"`
 }
 
 // Loja devolve o acesso da pessoa à loja. Sem acesso, é como se a loja não existisse.
@@ -71,10 +74,11 @@ func Novas(db *pgxpool.Pool) *Contas { return &Contas{db} }
 func (c *Contas) Usuario(ctx context.Context, i Identidade) (Usuario, error) {
 	var u Usuario
 	err := c.db.QueryRow(ctx, `
-		SELECT u.id, u.nome, u.email, u.admin_plataforma
+		SELECT u.id, u.nome, u.email, u.admin_plataforma,
+			u.admin_plataforma OR EXISTS (SELECT 1 FROM aceites_dos_termos WHERE usuario_id = u.id AND versao = $3::date)
 		FROM identidades i JOIN usuarios u ON u.id = i.usuario_id
-		WHERE i.emissor = $1 AND i.sujeito = $2 AND u.ativo`, i.Emissor, i.Sujeito).
-		Scan(&u.ID, &u.Nome, &u.Email, &u.AdminPlataforma)
+		WHERE i.emissor = $1 AND i.sujeito = $2 AND u.ativo`, i.Emissor, i.Sujeito, termos.Versao).
+		Scan(&u.ID, &u.Nome, &u.Email, &u.AdminPlataforma, &u.AceitouTermos)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return u, regras.ErrNaoEncontrado
 	}
@@ -101,6 +105,15 @@ func (c *Contas) Vincular(ctx context.Context, usuario string, i Identidade) err
 	_, err := c.db.Exec(ctx, `
 		INSERT INTO identidades (emissor, sujeito, usuario_id) VALUES ($1, $2, $3)
 		ON CONFLICT (usuario_id, emissor) DO UPDATE SET sujeito = excluded.sujeito`, i.Emissor, i.Sujeito, usuario)
+	return err
+}
+
+// AceitarTermos guarda o aceite da versão que a pessoa leu. Aceitar de novo mantém a primeira data.
+func (c *Contas) AceitarTermos(ctx context.Context, id, versao string) error {
+	if err := termos.Conferir(versao); err != nil {
+		return err
+	}
+	_, err := c.db.Exec(ctx, `INSERT INTO aceites_dos_termos (usuario_id, versao) VALUES ($1, $2::date) ON CONFLICT DO NOTHING`, id, versao)
 	return err
 }
 

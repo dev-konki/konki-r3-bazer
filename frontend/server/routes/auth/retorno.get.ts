@@ -27,8 +27,9 @@ export default defineEventHandler(async (event) => {
         console.error('entrada do cliente recusada:', entrada.status, erro)
         return sendRedirect(event, `/entrar?erro=${entrada.status !== 403 ? 1 : erro?.includes('bloqueada') ? 'bloqueada' : 'outra'}`)
       }
-      const { nome, email } = await entrada.json() as { nome: string, email: string }
+      const { nome, email, aceitouTermos } = await entrada.json() as { nome: string, email: string, aceitouTermos: boolean }
       await sessao.update({ ...guardar(tokens), cliente: { nome, email } })
+      if (!aceitouTermos) return sendRedirect(event, `/aceite?como=cliente&para=${encodeURIComponent(caminhoInterno(para, '/conta'))}`)
     }
     else await sessao.update(guardar(tokens))
   }

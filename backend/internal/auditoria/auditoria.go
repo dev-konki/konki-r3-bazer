@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 
 	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgxpool"
 )
 
 // Registro de uma alteração. Loja e Alvo podem ficar vazios.
@@ -32,4 +33,10 @@ func Registrar(ctx context.Context, tx pgx.Tx, r Registro) error {
 		VALUES (NULLIF($1, '')::uuid, NULLIF($2, '')::uuid, $3, NULLIF($4, '')::uuid, $5)`,
 		r.Usuario, r.Loja, r.Acao, r.Alvo, string(texto))
 	return err
+}
+
+// ApagarAntigos tira o que passou de 2 anos, o prazo prometido na política de privacidade, e diz quantos eram.
+func ApagarAntigos(ctx context.Context, db *pgxpool.Pool) (int64, error) {
+	x, err := db.Exec(ctx, `DELETE FROM auditoria WHERE criado_em < now() - interval '2 years'`)
+	return x.RowsAffected(), err
 }
