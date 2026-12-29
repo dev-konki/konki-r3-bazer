@@ -4,7 +4,7 @@
 
 Os painéis pedem login. As contas de teste estão em [contas-de-teste.md](contas-de-teste.md); cada uma vê só o que pode. Com o protótipo ligado, as partes propostas do painel da loja só aparecem nas quatro lojas de teste, que também existem nos dados fictícios.
 
-O topo do site tem a busca, Campanhas e Promoções em destaque, e as categorias com produtos na vitrine; no computador, cada uma abre as suas subcategorias. No celular, o site tem uma barra de atalhos embaixo, os filtros da busca abrem em uma janela, e a página do produto troca a barra pelo preço com o botão do WhatsApp. Nos painéis, a barra de atalhos traz o que mais se usa em cada área, com o cadastro de produto no meio, e o resto abre no menu lateral. Nos formulários longos, o botão de salvar fica sempre à vista. Nas listas, as ações menos usadas ficam no botão de três pontos.
+O topo do site é uma faixa só, com o logotipo, o menu, a busca e os ícones da conta e dos favoritos. O menu tem Campanhas, as categorias com produtos na vitrine, Lojas e, no fim e em vermelho, Promoções. No computador, cada categoria abre um painel da largura da página, com as suas subcategorias, as promoções dela e fotos. No celular e no tablet, o botão de menu abre as categorias em sanfona, e o site tem uma barra de atalhos embaixo, os filtros da busca abrem em uma janela, e a página do produto troca a barra pelo preço com o botão do WhatsApp. Nos painéis, a barra de atalhos traz o que mais se usa em cada área, com o cadastro de produto no meio, e o resto abre no menu lateral. Nos formulários longos, o botão de salvar fica sempre à vista. Nas listas, as ações menos usadas ficam no botão de três pontos.
 
 ## Cliente
 

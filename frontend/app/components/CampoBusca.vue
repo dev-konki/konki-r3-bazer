@@ -15,9 +15,9 @@ const buscar = () => navigateTo({ path: '/buscar', query: { ...mantidos.value, q
 
 <template>
   <!-- O action e os nomes fazem a busca funcionar antes de o JavaScript carregar. -->
-  <form role="search" action="/buscar" class="join w-full" @submit.prevent="buscar">
+  <form role="search" action="/buscar" class="flex w-full items-center rounded-full bg-base-200 pr-4 focus-within:outline-2 focus-within:outline-secondary" @submit.prevent="buscar">
     <input v-for="(valor, nome) in mantidos" :key="nome" type="hidden" :name="String(nome)" :value="valor">
-    <input v-model="termo" name="q" type="search" class="input join-item w-full" :placeholder="dica ?? 'Vestido, jeans, algodão'" :aria-label="dica ?? 'Buscar produtos'">
-    <button class="btn btn-primary join-item" aria-label="Buscar"><Icone nome="busca" /><span class="max-sm:hidden">Buscar</span></button>
+    <button class="btn btn-ghost btn-circle shrink-0" aria-label="Buscar"><Icone nome="busca" /></button>
+    <input v-model="termo" name="q" type="search" class="min-h-11 w-full min-w-0 bg-transparent text-base outline-none placeholder:text-base-content/70" :placeholder="dica ?? 'Vestido, jeans, algodão'" :aria-label="dica ?? 'Buscar produtos'">
   </form>
 </template>
