@@ -8,8 +8,6 @@ import (
 	"konkilojaslocais/backend/internal/database"
 )
 
-const colecoesNoInicio = 4
-
 // Colecao é o cartão que leva à página de uma coleção.
 type Colecao struct {
 	Slug      string   `json:"slug"`
@@ -31,19 +29,7 @@ const colunasDaColecao = `r.id, r.loja_id, r.slug, r.nome, r.descricao, array_re
 
 // colecoesDaLoja traz as mais novas primeiro.
 func (v *Vitrine) colecoesDaLoja(ctx context.Context, loja string) ([]Colecao, error) {
-	return v.colecoes(ctx, `SELECT slug, nome, descricao, fotos, total, loja, nome_loja FROM (SELECT `+colunasDaColecao+` AND r.loja_id = $1) x ORDER BY id DESC`, loja)
-}
-
-// colecoesRecentes traz só a mais nova de cada loja, para uma só não ocupar tudo.
-func (v *Vitrine) colecoesRecentes(ctx context.Context) ([]Colecao, error) {
-	return v.colecoes(ctx, `
-		SELECT slug, nome, descricao, fotos, total, loja, nome_loja FROM (
-			SELECT DISTINCT ON (loja_id) * FROM (SELECT `+colunasDaColecao+`) x ORDER BY loja_id, id DESC) y
-		ORDER BY id DESC LIMIT $1`, colecoesNoInicio)
-}
-
-func (v *Vitrine) colecoes(ctx context.Context, sql string, args ...any) ([]Colecao, error) {
-	linhas, err := v.db.Query(ctx, sql, args...)
+	linhas, err := v.db.Query(ctx, `SELECT slug, nome, descricao, fotos, total, loja, nome_loja FROM (SELECT `+colunasDaColecao+` AND r.loja_id = $1) x ORDER BY id DESC`, loja)
 	if err != nil {
 		return nil, err
 	}

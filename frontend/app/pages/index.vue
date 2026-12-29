@@ -1,7 +1,7 @@
 <script setup lang="ts">
 const { data, error, refresh } = await useFetch<PaginaInicial>('/api/vitrine/inicio')
-/** Sem campanha no topo, as peças novas ilustram a abertura. */
-const fotos = computed(() => data.value?.recentes.map(p => p.foto).filter(Boolean).slice(0, 3) ?? [])
+/** Sem campanha no topo, peças das subcategorias ilustram a abertura. */
+const fotos = computed(() => data.value?.secoes.map(s => s.foto).filter(Boolean).slice(0, 3) ?? [])
 const descricao = 'Encontre roupas das lojas da sua cidade e combine a compra direto com elas.'
 useSeoMeta({ description: descricao, ogDescription: descricao, ogType: 'website' })
 </script>
@@ -28,7 +28,7 @@ useSeoMeta({ description: descricao, ogDescription: descricao, ogType: 'website'
     </section>
 
     <Alerta v-if="error" tipo="erro" role="alert" class="conteudo mt-12">Não deu para carregar a vitrine. <button class="link link-primary min-h-11" @click="refresh()">Tentar de novo</button></Alerta>
-    <p v-else-if="!data?.recentes.length" class="conteudo mt-12 text-lg text-base-content/70">As lojas ainda não publicaram produtos. <NuxtLink to="/lojas" class="link link-primary">Ver as lojas</NuxtLink></p>
+    <p v-else-if="!data?.secoes.length" class="conteudo mt-12 text-lg text-base-content/70">As lojas ainda não publicaram produtos. <NuxtLink to="/lojas" class="link link-primary">Ver as lojas</NuxtLink></p>
     <template v-else>
       <section class="conteudo mt-8">
         <h2 class="sr-only">Compre por categoria</h2>
@@ -44,41 +44,19 @@ useSeoMeta({ description: descricao, ogDescription: descricao, ogType: 'website'
         </ul>
       </section>
 
-      <section class="conteudo mt-12">
-        <div class="flex items-baseline justify-between gap-4">
-          <h2 class="text-2xl">Novidades</h2>
-          <NuxtLink to="/buscar" class="link flex min-h-11 items-center">Ver todas</NuxtLink>
-        </div>
-        <div class="mt-3 max-md:trilho md:grid md:grid-cols-4 md:gap-x-4 md:gap-y-8">
-          <CartaoVitrine v-for="p in data.recentes" :key="`${p.loja}/${p.slug}`" :produto="p" mostrar-loja class="max-md:w-[42vw] max-md:shrink-0 max-md:snap-start" />
-        </div>
-      </section>
-
       <div v-if="data.noMeio.length" class="conteudo mt-14 space-y-4">
         <FaixaCampanha v-for="c in data.noMeio" :key="c.slug" :campanha="c" :para="`/campanhas/${c.slug}`" />
       </div>
 
-      <section v-if="data.colecoes.length" class="conteudo mt-14">
-        <h2 class="text-2xl">Coleções das lojas</h2>
-        <div class="mt-4 grid gap-4 md:grid-cols-2">
-          <CartaoColecao v-for="c in data.colecoes" :key="`${c.loja}/${c.slug}`" :colecao="c" mostrar-loja />
-        </div>
-      </section>
-
       <section class="conteudo mt-14">
-        <div class="flex items-baseline justify-between gap-4">
-          <h2 class="text-2xl">Compre por loja</h2>
-          <NuxtLink to="/lojas" class="link flex min-h-11 items-center">Ver todas</NuxtLink>
-        </div>
-        <ul class="mt-4 max-md:trilho md:grid md:grid-cols-3 md:gap-4 lg:grid-cols-6">
-          <li v-for="l in data.lojas" :key="l.slug" class="max-md:w-36 max-md:shrink-0 max-md:snap-start">
-            <NuxtLink :to="`/lojas/${l.slug}`" class="cartao flex h-full flex-col items-center p-4 text-center hover:border-base-content">
-              <LojaMarca :loja="{ nome: l.nome, cor: l.cor, logo: l.logo ? urlImagem(l.logo, 400) : undefined }" class="size-20! text-3xl!" />
-              <span class="mt-3 block max-w-full font-medium break-words">{{ l.nome }}</span>
-              <span class="block text-sm text-base-content/70">{{ contar(l.produtos, 'produto', 'produtos') }}</span>
-            </NuxtLink>
-          </li>
-        </ul>
+        <NuxtLink to="/lojas" class="grid overflow-hidden rounded-box bg-base-200 sm:grid-cols-2">
+          <IlustracaoLojas class="aspect-2/1 w-full sm:order-last sm:h-full" />
+          <div class="flex flex-col items-start justify-center p-5 sm:p-10">
+            <h2 class="text-2xl sm:text-3xl">Conheça as lojas da cidade</h2>
+            <p class="mt-2 text-base-content/70">Veja quem vende perto de você e fale direto com a loja.</p>
+            <span class="btn btn-primary mt-5 max-sm:w-full">Ver todas as lojas</span>
+          </div>
+        </NuxtLink>
       </section>
     </template>
   </div>

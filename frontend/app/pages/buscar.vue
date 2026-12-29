@@ -27,7 +27,8 @@ const filtrosAbertos = ref(false)
 const ordens = { '': 'Mais recentes', 'menor-preco': 'Menor preço', 'maior-preco': 'Maior preço' }
 const lojaEscolhida = computed(() => opcoes.value?.lojas.find(l => l.valor === f.value.loja)?.nome)
 const secao = computed(() => opcoes.value?.secoes.find(s => s.categoria === f.value.categoria && (!f.value.sub || s.sub === f.value.sub)))
-const titulo = computed(() => f.value.q ? `Resultados para "${f.value.q}"` : lojaEscolhida.value ? `Produtos de ${lojaEscolhida.value}` : secao.value ? f.value.sub ? secao.value.nome : secao.value.nomeCategoria : 'Produtos')
+const titulo = computed(() => f.value.q ? `Resultados para "${f.value.q}"` : lojaEscolhida.value ? `Produtos de ${lojaEscolhida.value}` : secao.value ? f.value.sub ? secao.value.nome : secao.value.nomeCategoria : f.value.promocao === '1' ? 'Promoções' : 'Produtos')
+const soPromocao = computed(() => quantos.value === 1 && f.value.promocao === '1' && !f.value.q)
 useHead({ title: titulo })
 </script>
 
@@ -61,8 +62,9 @@ useHead({ title: titulo })
             <CartaoVitrine v-for="p in lista.produtos" :key="`${p.loja}/${p.slug}`" :produto="p" mostrar-loja />
           </div>
           <div v-else class="cartao mt-4 p-8">
-            <h2 class="text-xl">Nenhuma peça com essa busca</h2>
-            <p class="mt-1 text-base-content/70">Tente uma palavra mais geral ou tire algum filtro.</p>
+            <h2 class="text-xl">{{ soPromocao ? 'Nenhuma peça em promoção agora' : 'Nenhuma peça com essa busca' }}</h2>
+            <p v-if="soPromocao" class="mt-1 text-base-content/70">As lojas criam promoções a qualquer momento. <NuxtLink to="/buscar" class="link">Ver todos os produtos</NuxtLink></p>
+            <p v-else class="mt-1 text-base-content/70">Tente uma palavra mais geral ou tire algum filtro.</p>
           </div>
           <nav v-if="paginas > 1" aria-label="Páginas" class="mt-10 flex flex-wrap items-center gap-4">
             <NuxtLink v-if="pagina > 1" :to="naPagina(pagina - 1)" rel="prev" class="btn">Anterior</NuxtLink>

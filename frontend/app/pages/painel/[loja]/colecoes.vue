@@ -42,7 +42,7 @@ const naVitrine = (c: ColecaoGerida) => c.escolhidos.some(p => p.publicado)
       <h1 class="text-2xl sm:text-3xl">Coleções</h1>
       <button v-if="data?.limite" class="btn btn-primary" :disabled="data.colecoes.length >= data.limite" @click="abrir()">Criar coleção</button>
     </div>
-    <p class="mt-1 text-base-content/70">Grupos de produtos sem prazo, com link próprio. Aparecem na página da loja, e a mais nova pode aparecer no início do site.</p>
+    <p class="mt-1 text-base-content/70">Grupos de produtos sem prazo, com link próprio. Aparecem na página da loja.</p>
     <Alerta tipo="erro" v-if="error" role="alert" class="mt-6">Não deu para carregar as coleções. <button class="min-h-11 link link-primary" @click="refresh()">Tentar de novo</button></Alerta>
     <template v-else-if="data">
       <MedidorUso v-if="data.limite" rotulo="Coleções no plano, contando as escondidas" :usado="data.colecoes.length" :limite="data.limite" class="cartao mt-6 p-4 sm:p-5" />

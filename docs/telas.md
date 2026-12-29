@@ -4,13 +4,13 @@
 
 Os painéis pedem login. As contas de teste estão em [contas-de-teste.md](contas-de-teste.md); cada uma vê só o que pode. Com o protótipo ligado, as partes propostas do painel da loja só aparecem nas quatro lojas de teste, que também existem nos dados fictícios.
 
-O topo do site tem a busca e as categorias com produtos na vitrine; no computador, cada uma abre as suas subcategorias. No celular, o site tem uma barra de atalhos embaixo, os filtros da busca abrem em uma janela, e a página do produto troca a barra pelo preço com o botão do WhatsApp. Nos painéis, a barra de atalhos traz o que mais se usa em cada área, com o cadastro de produto no meio, e o resto abre no menu lateral. Nos formulários longos, o botão de salvar fica sempre à vista. Nas listas, as ações menos usadas ficam no botão de três pontos.
+O topo do site tem a busca, Campanhas e Promoções em destaque, e as categorias com produtos na vitrine; no computador, cada uma abre as suas subcategorias. No celular, o site tem uma barra de atalhos embaixo, os filtros da busca abrem em uma janela, e a página do produto troca a barra pelo preço com o botão do WhatsApp. Nos painéis, a barra de atalhos traz o que mais se usa em cada área, com o cadastro de produto no meio, e o resto abre no menu lateral. Nos formulários longos, o botão de salvar fica sempre à vista. Nas listas, as ações menos usadas ficam no botão de três pontos.
 
 ## Cliente
 
 | Endereço | Tela |
 |---|---|
-| `/` | Início: campanhas do site, atalhos das subcategorias com a foto de um produto, novidades (no máximo duas por loja), coleções e lojas. Destaques e mais vistos ficam para a segunda versão |
+| `/` | Início: campanhas do site, atalhos das subcategorias com a foto de um produto e uma chamada para `/lojas`. Produtos, lojas e coleções não são listados aqui. Destaques e mais vistos ficam para a segunda versão |
 | `/buscar` | Busca por nome, marca, referência e tags, com filtros de categoria, preço, promoção, loja, bairro e tag, e ordem por data ou preço |
 | `/lojas` | Lojas por nome, segmento e bairro |
 | `/lojas/[loja]` | Página da loja: capa, fotos, contatos, banners, campanhas, cupons públicos, coleções e produtos, com filtro por subcategoria. As avaliações voltam na segunda versão |

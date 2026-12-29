@@ -30,8 +30,13 @@ const busca = computed(() => rota.path === '/buscar' && typeof rota.query.q === 
 /** No celular, as categorias aparecem só onde a pessoa está escolhendo aonde ir. */
 const comCategorias = computed(() => ['/', '/buscar', '/lojas', '/campanhas'].includes(rota.path))
 const ehAtual = (para: string) => rota.path === para || para !== '/' && rota.path.startsWith(`${para}/`)
+/** Vêm antes das categorias e em cor cheia: é o que muda de uma visita para a outra. */
+const destaques = computed(() => [
+  { nome: 'Campanhas', para: '/campanhas', icone: 'campanha', cor: 'bg-neutral text-neutral-content', atual: ehAtual('/campanhas') },
+  { nome: 'Promoções', para: '/buscar?promocao=1', icone: 'porcento', cor: 'bg-error text-error-content', atual: rota.path === '/buscar' && rota.query.promocao === '1' },
+] as const)
 const rodape = [
-  { nome: 'Navegue', itens: [['Produtos', '/buscar'], ['Lojas', '/lojas'], ['Campanhas', '/campanhas']] },
+  { nome: 'Navegue', itens: [['Produtos', '/buscar'], ['Lojas', '/lojas'], ['Campanhas', '/campanhas'], ['Promoções', '/buscar?promocao=1']] },
   { nome: 'Institucional', itens: [['Sou lojista', '/painel'], ['Termos de uso', '/termos'], ['Privacidade', '/privacidade']] },
 ] as const
 </script>
@@ -56,22 +61,23 @@ const rodape = [
         </nav>
       </div>
       <nav aria-label="Principal" class="conteudo max-md:hidden">
-        <ul class="-mx-3 flex flex-wrap">
+        <ul class="flex flex-wrap items-center">
+          <li v-for="d in destaques" :key="d.nome" class="mr-2 py-1"><NuxtLink :to="d.para" class="flex min-h-9 items-center gap-1.5 rounded-full px-3 text-sm font-semibold underline-offset-4 hover:underline" :class="[d.cor, d.atual && 'underline']" :aria-current="d.atual ? 'page' : undefined"><Icone :nome="d.icone" class="size-4" /> {{ d.nome }}</NuxtLink></li>
           <li v-for="c in categorias" :key="c.slug" class="dropdown dropdown-hover">
             <NuxtLink :to="{ path: '/buscar', query: { categoria: c.slug } }" class="flex min-h-11 items-center border-b-2 px-3 font-medium hover:border-base-content" :class="naCategoria(c.slug) ? 'border-base-content' : 'border-transparent'" :aria-current="naCategoria(c.slug) ? 'page' : undefined">{{ c.nome }}</NuxtLink>
             <ul class="dropdown-content menu w-56 rounded-b-box border border-base-300 bg-base-100 text-base shadow-lg">
               <li v-for="s in c.subs" :key="s.sub"><NuxtLink :to="{ path: '/buscar', query: { categoria: c.slug, sub: s.sub } }">{{ s.nome }}</NuxtLink></li>
             </ul>
           </li>
-          <li v-for="[nome, para] in [['Lojas', '/lojas'], ['Campanhas', '/campanhas']] as const" :key="para">
-            <NuxtLink :to="para" class="flex min-h-11 items-center border-b-2 px-3 font-medium hover:border-base-content" :class="ehAtual(para) ? 'border-base-content' : 'border-transparent'" :aria-current="ehAtual(para) ? 'page' : undefined">{{ nome }}</NuxtLink>
+          <li>
+            <NuxtLink to="/lojas" class="flex min-h-11 items-center border-b-2 px-3 font-medium hover:border-base-content" :class="ehAtual('/lojas') ? 'border-base-content' : 'border-transparent'" :aria-current="ehAtual('/lojas') ? 'page' : undefined">Lojas</NuxtLink>
           </li>
         </ul>
       </nav>
     </header>
     <nav v-if="comCategorias" aria-label="Categorias" class="border-b border-base-300 md:hidden">
-      <ul class="flex overflow-x-auto px-2 [scrollbar-width:none]">
-        <li class="shrink-0"><NuxtLink to="/campanhas" class="flex min-h-11 items-center border-b-2 px-3 text-sm font-semibold" :class="ehAtual('/campanhas') ? 'border-base-content' : 'border-transparent'" :aria-current="ehAtual('/campanhas') ? 'page' : undefined">Campanhas</NuxtLink></li>
+      <ul class="flex items-center overflow-x-auto px-2 [scrollbar-width:none]">
+        <li v-for="d in destaques" :key="d.nome" class="mr-2 shrink-0 py-1 first:ml-2"><NuxtLink :to="d.para" class="flex min-h-11 items-center gap-1.5 rounded-full px-3 text-sm font-semibold underline-offset-4 hover:underline" :class="[d.cor, d.atual && 'underline']" :aria-current="d.atual ? 'page' : undefined"><Icone :nome="d.icone" class="size-4" /> {{ d.nome }}</NuxtLink></li>
         <li v-for="c in categorias" :key="c.slug" class="shrink-0">
           <NuxtLink :to="{ path: '/buscar', query: { categoria: c.slug } }" class="flex min-h-11 items-center border-b-2 px-3 text-sm font-medium" :class="naCategoria(c.slug) ? 'border-base-content' : 'border-transparent'" :aria-current="naCategoria(c.slug) ? 'page' : undefined">{{ c.nome }}</NuxtLink>
         </li>

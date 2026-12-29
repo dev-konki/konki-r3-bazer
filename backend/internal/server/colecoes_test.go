@@ -117,8 +117,8 @@ func TestColecaoNaVitrine(t *testing.T) {
 		if quer {
 			nomes, status = "Verão", 200
 		}
-		if x, y := c.nomesDasColecoes(naPaginaDaLoja), c.nomesDasColecoes("/vitrine/inicio"); x != nomes || y != nomes {
-			t.Errorf("%s: na loja = %q, no início = %q", quando, x, y)
+		if x := c.nomesDasColecoes(naPaginaDaLoja); x != nomes {
+			t.Errorf("%s: na loja = %q", quando, x)
 		}
 		c.pedir("", "GET", pagina, "", status)
 	}
@@ -142,16 +142,13 @@ func TestColecaoNaVitrine(t *testing.T) {
 	c.executar(`UPDATE planos SET limite_colecoes = 0`)
 	mostra("fora do plano", false)
 	c.executar(`UPDATE planos SET limite_colecoes = 2; UPDATE lojas SET exibir = false WHERE id = '` + loja + `'`)
-	if n := c.nomesDasColecoes("/vitrine/inicio"); n != "" {
-		t.Errorf("de loja escondida = %s", n)
-	}
 	c.pedir("", "GET", pagina, "", 404)
 	c.executar(`UPDATE lojas SET exibir = true`)
 
 	// O nome muda, o link continua. Sem produto na vitrine, só o link abre.
 	c.pedir(editor, "PUT", rota, colecao("Inverno", vestido), 204)
 	c.executar(`UPDATE produtos SET publicado_ate = NULL WHERE slug = 'vestido-midi'`)
-	if n := c.nomesDasColecoes(naPaginaDaLoja) + c.nomesDasColecoes("/vitrine/inicio"); n != "" {
+	if n := c.nomesDasColecoes(naPaginaDaLoja); n != "" {
 		t.Errorf("sem produtos = %s", n)
 	}
 	if p := c.pedir("", "GET", pagina, "", 200); p["titulo"] != "Inverno" || p["total"] != 0.0 {
@@ -159,14 +156,11 @@ func TestColecaoNaVitrine(t *testing.T) {
 	}
 }
 
-func TestColecoesNoInicio(t *testing.T) {
+func TestOrdemDasColecoes(t *testing.T) {
 	c := cenarioColecoes(t)
 	c.criarColecao(editor, rotaColecoes, colecao("Antiga", c.produtoID("saia")))
 	c.criarColecao(outroDon, rotaColecoesOutra, colecao("Camisas", c.produtoID("camisa")))
 	c.criarColecao(editor, rotaColecoes, colecao("Nova", c.produtoID("saia")))
-	if n := c.nomesDasColecoes("/vitrine/inicio"); n != "Nova,Camisas" { // uma por loja
-		t.Errorf("no início = %s", n)
-	}
 	if n := c.nomesDasColecoes(naPaginaDaLoja); n != "Nova,Antiga" {
 		t.Errorf("na loja = %s", n)
 	}

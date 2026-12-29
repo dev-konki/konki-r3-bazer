@@ -316,7 +316,7 @@ func TestPrecoComDescontoNaVitrine(t *testing.T) {
 		}
 	}
 	const quer = "Vestido Midi 8000 20000 true"
-	conferir("início", c.pedir("", "GET", "/vitrine/inicio", "", 200)["recentes"].([]any)[0], quer)
+	conferir("busca", c.pedir("", "GET", "/vitrine/produtos", "", 200)["produtos"].([]any)[0], quer)
 	conferir("página", c.pedir("", "GET", "/vitrine/lojas/atelie-aurora/produtos/vestido-midi", "", 200)["produto"], quer)
 	conferir("loja", c.pedir("", "GET", "/vitrine/lojas/atelie-aurora/produtos", "", 200)["produtos"].([]any)[0], quer)
 	c.pedir(carla, "POST", "/cliente/entrada", "", 200)

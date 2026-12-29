@@ -48,7 +48,7 @@ export interface CartaoPublico {
 export interface Opcao { valor: string, nome: string }
 /** Só o que tem algum produto na vitrine. */
 export interface FiltrosPublicos { secoes: SecaoPublica[], lojas: Opcao[], bairros: Opcao[], tags: Opcao[], campanhas: FaixaPublica[] }
-export interface PaginaInicial { secoes: SecaoPublica[], recentes: CartaoPublico[], lojas: LojaNaLista[], noTopo: FaixaPublica[], noMeio: FaixaPublica[], colecoes: ColecaoPublica[] }
+export interface PaginaInicial { secoes: SecaoPublica[], noTopo: FaixaPublica[], noMeio: FaixaPublica[] }
 export interface LojaNaLista {
   slug: string
   nome: string

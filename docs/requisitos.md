@@ -201,7 +201,7 @@
 - **Regras:**
   - Não têm período. Ficam até a loja as esconder ou excluir. Para algo com data, existem as campanhas.
   - Têm de 1 a 200 produtos, e um produto pode estar em várias. Na página, seguem a mesma ordem da loja: os publicados mais recentemente primeiro.
-  - Aparecem na página da loja, das mais novas às mais antigas. O início do site mostra até 4, só a mais nova de cada loja.
+  - Aparecem na página da loja, das mais novas às mais antigas. Não aparecem no início do site.
   - Sem nenhum produto na vitrine, não são anunciadas. Escondidas, nem o link abre.
   - O endereço da página não muda, mesmo que o nome mude, para não quebrar links.
   - Cada plano tem um limite, e as escondidas contam. Zero quer dizer que o plano não as inclui: as que existem ficam guardadas, mas não aparecem.
