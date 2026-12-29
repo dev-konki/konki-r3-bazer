@@ -59,62 +59,62 @@ const naVitrine = (c: CampanhaGerida) => c.escolhidos.some(p => p.publicado)
 <template>
   <div>
     <h1 class="text-3xl">Campanhas</h1>
-    <p v-if="error" role="alert" class="cartao mt-6 p-8">Não deu para carregar as campanhas. <button class="min-h-11 text-anil underline underline-offset-4" @click="refresh()">Tentar de novo</button></p>
+    <Alerta tipo="erro" v-if="error" role="alert" class="mt-6">Não deu para carregar as campanhas. <button class="min-h-11 link link-primary" @click="refresh()">Tentar de novo</button></Alerta>
     <template v-else-if="data">
       <section class="mt-6">
         <div class="flex flex-wrap items-center justify-between gap-4">
           <h2 class="text-2xl">Da sua loja</h2>
-          <button v-if="data.limite" class="botao" :disabled="data.emUso >= data.limite" @click="abrir()">Criar campanha</button>
+          <button v-if="data.limite" class="btn btn-primary" :disabled="data.emUso >= data.limite" @click="abrir()">Criar campanha</button>
         </div>
-        <p class="mt-1 text-nevoa">Aparecem na página da loja e têm link próprio para divulgar.</p>
+        <p class="mt-1 text-base-content/70">Aparecem na página da loja e têm link próprio para divulgar.</p>
         <MedidorUso v-if="data.limite" rotulo="Campanhas no plano, sem contar as encerradas" :usado="data.emUso" :limite="data.limite" class="cartao mt-4 p-5" />
-        <p v-else class="mt-4 rounded-md bg-etiqueta px-4 py-3">
+        <Alerta v-else class="mt-4">
           {{ data.limite === null ? 'A loja está sem licença.' : 'O plano da loja não inclui campanhas próprias. As do site, abaixo, são livres.' }}
           <template v-if="data.campanhas.length"> As que existem ficam guardadas, mas não aparecem.</template>
-        </p>
+        </Alerta>
         <ul class="mt-4 space-y-4">
           <li v-for="c in data.campanhas" :key="c.id" class="cartao p-5">
             <div class="flex items-start justify-between gap-4">
               <div class="min-w-0">
                 <h3 class="text-xl break-words">{{ c.titulo }}</h3>
                 <p class="break-words">{{ c.texto }}</p>
-                <p class="mt-1 text-sm text-nevoa">{{ situacoesDosDescontos[c.situacao] }} · {{ formatarData(c.inicio) }} a {{ formatarData(c.fim) }}</p>
+                <p class="mt-1 text-sm text-base-content/70">{{ situacoesDosDescontos[c.situacao] }} · {{ formatarData(c.inicio) }} a {{ formatarData(c.fim) }}</p>
               </div>
               <Interruptor v-if="c.situacao !== 'encerrada'" :model-value="c.ativa" :disabled="ocupado" :rotulo="`Campanha ${c.titulo} ligada`" @update:model-value="enviar(c.id, 'PATCH', $event ? 'Campanha ligada' : 'Campanha pausada', { ativa: $event })" />
             </div>
             <ProdutosEscolhidos :produtos="c.escolhidos" class="mt-4" />
             <p v-if="!naVitrine(c)" class="mt-3">Nenhum destes produtos está na vitrine, então a campanha não aparece.</p>
             <div class="mt-4 flex flex-wrap gap-3">
-              <button class="botao-leve" :disabled="ocupado" :aria-label="`Editar ${c.titulo}`" @click="abrir(c)">Editar</button>
+              <button class="btn" :disabled="ocupado" :aria-label="`Editar ${c.titulo}`" @click="abrir(c)">Editar</button>
               <template v-if="data.limite && c.situacao === 'noAr'">
-                <NuxtLink :to="`/lojas/${loja.slug}/campanhas/${c.slug}`" class="botao-leve" :aria-label="`Ver ${c.titulo}`">Ver campanha</NuxtLink>
+                <NuxtLink :to="`/lojas/${loja.slug}/campanhas/${c.slug}`" class="btn" :aria-label="`Ver ${c.titulo}`">Ver campanha</NuxtLink>
                 <BotaoCompartilhar :titulo="`${c.titulo}, ${loja.nome}`" :caminho="`/lojas/${loja.slug}/campanhas/${c.slug}`" />
               </template>
-              <button class="botao-leve text-alerta" :disabled="ocupado" :aria-label="`Excluir ${c.titulo}`" @click="excluindo = c">Excluir</button>
+              <button class="btn text-error" :disabled="ocupado" :aria-label="`Excluir ${c.titulo}`" @click="excluindo = c">Excluir</button>
             </div>
           </li>
         </ul>
-        <p v-if="data.limite && !data.campanhas.length" class="cartao mt-4 p-5 text-nevoa">Nenhuma campanha própria ainda.</p>
+        <p v-if="data.limite && !data.campanhas.length" class="cartao mt-4 p-5 text-base-content/70">Nenhuma campanha própria ainda.</p>
       </section>
 
       <section class="mt-10">
         <h2 class="text-2xl">Do site</h2>
-        <p class="mt-1 text-nevoa">Lançadas pela plataforma, com produtos de várias lojas. Participe das que quiser, sem ocupar o limite do plano.</p>
+        <p class="mt-1 text-base-content/70">Lançadas pela plataforma, com produtos de várias lojas. Participe das que quiser, sem ocupar o limite do plano.</p>
         <ul class="mt-4 space-y-4">
           <li v-for="c in data.doSite" :key="c.id" class="cartao p-5">
             <h3 class="text-xl break-words">{{ c.titulo }}</h3>
             <p class="break-words">{{ c.texto }}</p>
-            <p class="mt-1 text-sm text-nevoa">{{ situacoesDosDescontos[c.situacao] }} · {{ formatarData(c.inicio) }} a {{ formatarData(c.fim) }} · {{ nomesEspacos[c.espaco] }} · até {{ contar(c.maximoPorLoja, 'produto', 'produtos') }} por loja</p>
+            <p class="mt-1 text-sm text-base-content/70">{{ situacoesDosDescontos[c.situacao] }} · {{ formatarData(c.inicio) }} a {{ formatarData(c.fim) }} · {{ nomesEspacos[c.espaco] }} · até {{ contar(c.maximoPorLoja, 'produto', 'produtos') }} por loja</p>
             <ProdutosEscolhidos v-if="c.participa" :produtos="c.escolhidos" class="mt-4" />
             <p v-else class="mt-4">{{ c.participa === null ? 'Sua loja ainda não respondeu.' : 'Sua loja não participa.' }}</p>
             <div class="mt-4 flex flex-wrap gap-3">
-              <button :class="c.participa ? 'botao-leve' : 'botao'" :disabled="ocupado" :aria-label="`${c.participa ? 'Mudar' : 'Indicar'} produtos em ${c.titulo}`" @click="indicar(c)">{{ c.participa ? 'Mudar produtos' : 'Indicar produtos' }}</button>
-              <NuxtLink v-if="c.situacao === 'noAr'" :to="`/campanhas/${c.slug}`" class="botao-leve" :aria-label="`Ver ${c.titulo}`">Ver campanha</NuxtLink>
-              <button v-if="c.participa !== false" class="botao-leve" :class="c.participa && 'text-alerta'" :disabled="ocupado" :aria-label="`${c.participa ? 'Sair de' : 'Não participar de'} ${c.titulo}`" @click="naoParticipar(c)">{{ c.participa ? 'Sair da campanha' : 'Não participar' }}</button>
+              <button :class="c.participa ? 'btn' : 'btn btn-primary'" :disabled="ocupado" :aria-label="`${c.participa ? 'Mudar' : 'Indicar'} produtos em ${c.titulo}`" @click="indicar(c)">{{ c.participa ? 'Mudar produtos' : 'Indicar produtos' }}</button>
+              <NuxtLink v-if="c.situacao === 'noAr'" :to="`/campanhas/${c.slug}`" class="btn" :aria-label="`Ver ${c.titulo}`">Ver campanha</NuxtLink>
+              <button v-if="c.participa !== false" class="btn" :class="c.participa && 'text-error'" :disabled="ocupado" :aria-label="`${c.participa ? 'Sair de' : 'Não participar de'} ${c.titulo}`" @click="naoParticipar(c)">{{ c.participa ? 'Sair da campanha' : 'Não participar' }}</button>
             </div>
           </li>
         </ul>
-        <p v-if="!data.doSite.length" class="cartao mt-4 p-5 text-nevoa">Nenhuma campanha aberta. Quando houver uma, a loja recebe um aviso.</p>
+        <p v-if="!data.doSite.length" class="cartao mt-4 p-5 text-base-content/70">Nenhuma campanha aberta. Quando houver uma, a loja recebe um aviso.</p>
       </section>
     </template>
 
@@ -124,13 +124,13 @@ const naVitrine = (c: CampanhaGerida) => c.escolhidos.some(p => p.publicado)
     <Janela v-model="indicando" :titulo="doSite?.titulo ?? ''">
       <form v-if="doSite" class="mt-4 space-y-4" @submit.prevent="salvarIndicados">
         <EscolhaDeProdutos v-model="escolhidos" :origem="`${caminho}/produtos`" :maximo="doSite.maximoPorLoja" />
-        <p v-if="passou" class="text-alerta">O máximo mudou. Deixe até {{ contar(doSite.maximoPorLoja, 'produto', 'produtos') }}.</p>
-        <button class="botao" :disabled="ocupado || passou || !escolhidos.length">Salvar</button>
+        <p v-if="passou" class="text-error">O máximo mudou. Deixe até {{ contar(doSite.maximoPorLoja, 'produto', 'produtos') }}.</p>
+        <button class="btn btn-primary" :disabled="ocupado || passou || !escolhidos.length">Salvar</button>
       </form>
     </Janela>
     <Janela v-model="confirmar" titulo="Excluir campanha">
       <p class="mt-3">A campanha {{ excluindo?.titulo }} some da página da loja, e o link dela para de funcionar. Os produtos continuam no catálogo.</p>
-      <button class="botao mt-5" @click="excluir">Excluir</button>
+      <button class="btn btn-primary mt-5" @click="excluir">Excluir</button>
     </Janela>
   </div>
 </template>

@@ -42,6 +42,11 @@ func (v *Vitrine) faixas(ctx context.Context, loja, espaco string) ([]Faixa, err
 	return pgx.CollectRows(linhas, pgx.RowToStructByPos[Faixa])
 }
 
+// CampanhasDoSite traz as que estão no ar, em qualquer espaço. As das lojas só aparecem na página de cada uma.
+func (v *Vitrine) CampanhasDoSite(ctx context.Context) ([]Faixa, error) {
+	return v.faixas(ctx, "", "")
+}
+
 // Campanha do site ou, com o slug de uma loja, dela. Só enquanto está no ar.
 func (v *Vitrine) Campanha(ctx context.Context, slugLoja, slug string, pagina int) (p PaginaDoGrupo, err error) {
 	var loja string

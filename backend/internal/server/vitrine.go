@@ -49,6 +49,11 @@ func (s *Servidor) filtrosDaVitrine(r *http.Request) (any, error) {
 	return s.Vitrine.Opcoes(r.Context())
 }
 
+func (s *Servidor) campanhasNaVitrine(r *http.Request) (any, error) {
+	lista, err := s.Vitrine.CampanhasDoSite(r.Context())
+	return map[string]any{"campanhas": lista}, err
+}
+
 func (s *Servidor) lojasNaVitrine(r *http.Request) (any, error) {
 	return s.Vitrine.Lojas(r.Context())
 }

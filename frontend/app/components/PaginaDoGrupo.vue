@@ -22,20 +22,20 @@ useSeoMeta({
 
 <template>
   <div class="conteudo pt-8">
-    <NuxtLink v-if="loja" :to="`/lojas/${loja}`" class="mb-2 flex min-h-11 w-fit items-center break-words text-anil underline underline-offset-4">{{ c.loja }}</NuxtLink>
+    <NuxtLink v-if="loja" :to="`/lojas/${loja}`" class="mb-2 flex min-h-11 w-fit items-center break-words link link-primary">{{ c.loja }}</NuxtLink>
     <h1 class="text-4xl font-bold break-words">{{ c.titulo }}</h1>
     <p v-if="c.texto" class="mt-2 max-w-prose text-lg break-words">{{ c.texto }}</p>
-    <p v-if="c.fim" class="mt-1 text-sm text-nevoa">Até {{ formatarData(c.fim) }}</p>
+    <p v-if="c.fim" class="mt-1 text-sm text-base-content/70">Até {{ formatarData(c.fim) }}</p>
     <BotaoCompartilhar :titulo="titulo" :caminho="rota.path" class="mt-4" />
-    <p v-if="error" role="alert" class="mt-8">Não deu para carregar os produtos. <button class="min-h-11 text-anil underline underline-offset-4" @click="refresh()">Tentar de novo</button></p>
+    <Alerta tipo="erro" v-if="error" role="alert" class="mt-8">Não deu para carregar os produtos. <button class="min-h-11 link link-primary" @click="refresh()">Tentar de novo</button></Alerta>
     <div v-else-if="c.produtos.length" class="mt-8 grid grid-cols-2 gap-x-4 gap-y-8 lg:grid-cols-4">
       <CartaoVitrine v-for="p in c.produtos" :key="`${p.loja}/${p.slug}`" :produto="p" :mostrar-loja="!loja" />
     </div>
-    <p v-else class="cartao mt-8 p-8 text-nevoa">Não há peças aqui no momento.</p>
+    <p v-else class="cartao mt-8 p-8 text-base-content/70">Não há peças aqui no momento.</p>
     <nav v-if="paginas > 1" aria-label="Páginas" class="mt-10 flex flex-wrap items-center gap-4">
-      <NuxtLink v-if="pagina > 1" :to="naPagina(pagina - 1)" rel="prev" class="botao-leve">Anterior</NuxtLink>
+      <NuxtLink v-if="pagina > 1" :to="naPagina(pagina - 1)" rel="prev" class="btn">Anterior</NuxtLink>
       <span>Página {{ pagina }} de {{ paginas }}</span>
-      <NuxtLink v-if="pagina < paginas" :to="naPagina(pagina + 1)" rel="next" class="botao-leve">Próxima</NuxtLink>
+      <NuxtLink v-if="pagina < paginas" :to="naPagina(pagina + 1)" rel="next" class="btn">Próxima</NuxtLink>
     </nav>
   </div>
 </template>

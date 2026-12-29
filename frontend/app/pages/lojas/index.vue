@@ -15,16 +15,16 @@ const lojas = computed(() => (data.value ?? []).filter(l =>
 <template>
   <div class="conteudo pt-8">
     <h1 class="text-3xl">Lojas</h1>
-    <p v-if="error" role="alert" class="mt-4">Não deu para carregar as lojas. <button class="min-h-11 text-anil underline underline-offset-4" @click="refresh()">Tentar de novo</button></p>
+    <Alerta tipo="erro" v-if="error" role="alert" class="mt-4">Não deu para carregar as lojas. <button class="min-h-11 link link-primary" @click="refresh()">Tentar de novo</button></Alerta>
     <p v-else-if="!data?.length" class="cartao mt-4 p-8">Ainda não há lojas na vitrine.</p>
     <template v-else>
       <div class="mt-4 grid gap-3 sm:grid-cols-3">
-        <label class="text-sm font-medium">Nome <input v-model="f.q" type="search" class="campo mt-1"></label>
+        <label class="text-sm font-medium">Nome <input v-model="f.q" type="search" class="input w-full mt-1"></label>
         <label v-if="segmentos.length" class="text-sm font-medium">Segmento
-          <select v-model="f.segmento" class="campo mt-1"><option value="">Todos</option><option v-for="s in segmentos" :key="s">{{ s }}</option></select>
+          <select v-model="f.segmento" class="select w-full mt-1"><option value="">Todos</option><option v-for="s in segmentos" :key="s">{{ s }}</option></select>
         </label>
         <label v-if="bairros.length" class="text-sm font-medium">Bairro
-          <select v-model="f.bairro" class="campo mt-1"><option value="">Todos</option><option v-for="b in bairros" :key="b">{{ b }}</option></select>
+          <select v-model="f.bairro" class="select w-full mt-1"><option value="">Todos</option><option v-for="b in bairros" :key="b">{{ b }}</option></select>
         </label>
       </div>
       <p class="mt-4" aria-live="polite">{{ contar(lojas.length, 'loja', 'lojas') }}</p>

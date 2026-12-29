@@ -20,6 +20,7 @@
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.5",
+    "daisyui": "^5.8.3",
     "marked": "^18.4.4",
     "tailwindcss": "^4.3.5",
     "typescript": "^6.0.3",

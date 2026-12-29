@@ -30,8 +30,21 @@ function contador(i: Secao) {
   return 0
 }
 
-const atalho = 'flex min-h-11 items-center underline underline-offset-4 md:min-h-9'
+const atalho = 'flex min-h-11 items-center link lg:min-h-9'
 const menu = ref(false)
+/** Na tela larga o menu está sempre à vista: aberto ali, deixaria a página inerte. */
+function fecharNaLarga(e: MediaQueryListEvent) { if (e.matches) menu.value = false }
+const fecharNoEsc = (e: KeyboardEvent) => { if (e.key === 'Escape') menu.value = false }
+let larga: MediaQueryList | undefined
+onMounted(() => {
+  larga = matchMedia('(min-width: 64rem)')
+  larga.addEventListener('change', fecharNaLarga)
+  addEventListener('keydown', fecharNoEsc)
+})
+onBeforeUnmount(() => {
+  larga?.removeEventListener('change', fecharNaLarga)
+  removeEventListener('keydown', fecharNoEsc)
+})
 watch(() => rota.path, () => {
   menu.value = false
   // A pessoa pode ter acabado de resolver algum.
@@ -48,40 +61,65 @@ function trocar(e: Event) {
 </script>
 
 <template>
-  <div class="md:grid md:min-h-dvh md:grid-cols-[15rem_1fr]">
-    <aside class="border-b border-linha bg-white md:border-r md:border-b-0">
-      <div class="flex items-center justify-between gap-4 p-4 md:px-5 md:pt-5">
-        <div>
-          <NuxtLink :to="`/${area}`" class="font-titulo text-2xl font-bold tracking-tight">Konki</NuxtLink>
-          <p class="text-sm text-nevoa">{{ nomesDasAreas[area] }}</p>
+  <div class="drawer min-h-dvh bg-base-200 lg:drawer-open">
+    <input id="menu-aberto" v-model="menu" type="checkbox" class="drawer-toggle" tabindex="-1" aria-hidden="true">
+    <div class="drawer-content" :inert="menu">
+      <header class="navbar sticky top-0 z-20 min-h-14 gap-2 border-b border-base-300 bg-base-100 px-2 py-1 lg:hidden">
+        <button type="button" class="btn btn-ghost btn-circle" aria-label="Abrir o menu" :aria-expanded="menu" aria-controls="menu-painel" @click="menu = true"><Icone nome="menu" class="size-6" /></button>
+        <div class="min-w-0 flex-1">
+          <p class="truncate font-titulo leading-tight font-semibold">{{ acesso?.nome ?? 'Konki' }}</p>
+          <p class="truncate text-xs text-base-content/70">{{ nomesDasAreas[area] }}</p>
         </div>
-        <button v-if="grupos.length" type="button" class="botao-leve md:hidden" :aria-expanded="menu" aria-controls="menu-painel" @click="menu = !menu">
-          {{ menu ? 'Fechar' : atual?.nome ?? 'Menu' }}
-        </button>
-      </div>
-      <div id="menu-painel" class="px-4 pb-5 md:block md:px-3" :class="!menu && 'hidden'">
-        <div v-if="acesso" class="space-y-3 md:px-2">
-          <label class="block text-sm font-medium">Loja
-            <select class="campo mt-1" :value="acesso.slug" @change="trocar">
-              <option v-for="l in eu?.lojas" :key="l.id" :value="l.slug">{{ l.nome }}</option>
-            </select>
-          </label>
-        </div>
-        <nav aria-label="Painel">
-          <div v-for="g in visiveis" :key="g.nome" class="mt-4">
-            <p class="px-3 text-sm text-nevoa">{{ g.nome }}</p>
-            <NuxtLink
-              v-for="i in g.itens" :key="i.para" :to="i.para" :aria-current="ehAtual(i.para) ? 'page' : undefined"
-              class="flex min-h-11 items-center justify-between gap-2 rounded-md px-3 md:min-h-9"
-              :class="ehAtual(i.para) ? 'bg-parede font-semibold text-anil' : 'hover:bg-parede'"
-            >{{ i.nome }}
-              <span v-if="contador(i)" class="rounded-full bg-etiqueta px-2 text-sm font-semibold text-tinta tabular-nums">{{ contador(i) }}</span>
-            </NuxtLink>
+        <NuxtLink v-if="acesso && avisos.length" :to="`/painel/${acesso.slug}/avisos`" class="btn btn-ghost">Avisos <span class="badge badge-accent badge-sm">{{ avisos.length }}</span></NuxtLink>
+      </header>
+      <main class="px-4 py-6 sm:px-8 lg:py-8">
+        <div class="mx-auto max-w-4xl">
+          <Alerta v-if="loja && loja.situacao !== 'ativa'" class="mb-6">Loja {{ nomesSituacaoLoja[loja.situacao].toLowerCase() }}. A página não aparece para os clientes.</Alerta>
+          <div v-if="semPermissao" class="cartao p-8">
+            <h1 class="text-2xl">Sem acesso a {{ atual?.nome }}</h1>
+            <p class="mt-2 text-base-content/70">Você não tem a permissão "{{ nomesPermissoes[atual!.permissao!] }}". O dono pode liberar em Equipe.</p>
           </div>
+          <div v-else-if="semRecurso && loja" class="cartao p-8">
+            <h1 class="text-2xl">{{ atual?.nome }} não está no plano {{ ficticios?.plano(loja.licenca.planoId)?.nome }}</h1>
+            <p class="mt-2 text-base-content/70">Compare os planos e peça a mudança. Nada do que você já cadastrou se perde.</p>
+            <NuxtLink v-if="pode('loja.editar')" :to="`/painel/${loja.id}/plano`" class="btn btn-primary mt-5">Ver planos</NuxtLink>
+          </div>
+          <!-- A página bloqueada continua montada, só que oculta: sem ela, o Nuxt não conclui a próxima navegação. -->
+          <div v-show="!semPermissao && !semRecurso"><slot /></div>
+        </div>
+      </main>
+    </div>
+    <div class="drawer-side z-40">
+      <label for="menu-aberto" aria-hidden="true" class="drawer-overlay" />
+      <aside id="menu-painel" class="min-h-full w-72 max-w-[85vw] border-r border-base-300 bg-base-100 pb-6 lg:w-60">
+        <div class="flex items-start justify-between gap-4 p-4 lg:px-5 lg:pt-5">
+          <div>
+            <NuxtLink :to="`/${area}`" class="font-titulo text-2xl font-bold tracking-tight">Konki</NuxtLink>
+            <p class="text-sm text-base-content/70">{{ nomesDasAreas[area] }}</p>
+          </div>
+          <button type="button" class="btn btn-ghost btn-circle -mr-2 lg:hidden" aria-label="Fechar o menu" @click="menu = false"><Icone nome="fechar" /></button>
+        </div>
+        <label v-if="acesso" class="block px-4 text-sm font-medium lg:px-5">Loja
+          <select class="select mt-1 w-full" :value="acesso.slug" @change="trocar">
+            <option v-for="l in eu?.lojas" :key="l.id" :value="l.slug">{{ l.nome }}</option>
+          </select>
+        </label>
+        <nav aria-label="Painel">
+          <ul class="menu w-full text-base">
+            <li v-for="g in visiveis" :key="g.nome" class="mt-2">
+              <p class="menu-title font-medium">{{ g.nome }}</p>
+              <NuxtLink
+                v-for="i in g.itens" :key="i.para" :to="i.para" :aria-current="ehAtual(i.para) ? 'page' : undefined"
+                class="flex min-h-11 items-center justify-between lg:min-h-9" :class="ehAtual(i.para) && 'bg-base-200 font-semibold text-primary'"
+              >{{ i.nome }}
+                <span v-if="contador(i)" class="badge badge-accent badge-sm font-semibold tabular-nums">{{ contador(i) }}</span>
+              </NuxtLink>
+            </li>
+          </ul>
         </nav>
-        <div class="mt-6 border-t border-linha px-3 pt-4">
+        <div class="mt-4 border-t border-base-300 px-5 pt-4">
           <p class="font-medium">{{ eu?.nome }}</p>
-          <p class="truncate text-sm text-nevoa">{{ eu?.email }}</p>
+          <p class="truncate text-sm text-base-content/70">{{ eu?.email }}</p>
           <NuxtLink v-if="area !== 'painel' && eu?.lojas.length" to="/painel" :class="atalho">Minhas lojas</NuxtLink>
           <NuxtLink v-if="area !== 'admin' && eu?.adminPlataforma" to="/admin" :class="atalho">Administração</NuxtLink>
           <NuxtLink v-if="area === 'painel' && modera" to="/moderacao" :class="atalho">Moderação</NuxtLink>
@@ -90,23 +128,7 @@ function trocar(e: Event) {
           <NuxtLink to="/" :class="atalho">Ver o site</NuxtLink>
           <form method="post" action="/auth/sair"><button :class="atalho">Sair</button></form>
         </div>
-      </div>
-    </aside>
-    <main class="min-w-0 px-4 py-8 sm:px-8">
-      <div class="mx-auto max-w-4xl">
-        <p v-if="loja && loja.situacao !== 'ativa'" class="mb-6 rounded-md bg-etiqueta px-4 py-3">Loja {{ nomesSituacaoLoja[loja.situacao].toLowerCase() }}. A página não aparece para os clientes.</p>
-        <div v-if="semPermissao" class="cartao p-8">
-          <h1 class="text-2xl">Sem acesso a {{ atual?.nome }}</h1>
-          <p class="mt-2 text-nevoa">Você não tem a permissão "{{ nomesPermissoes[atual!.permissao!] }}". O dono pode liberar em Equipe.</p>
-        </div>
-        <div v-else-if="semRecurso && loja" class="cartao p-8">
-          <h1 class="text-2xl">{{ atual?.nome }} não está no plano {{ ficticios?.plano(loja.licenca.planoId)?.nome }}</h1>
-          <p class="mt-2 text-nevoa">Compare os planos e peça a mudança. Nada do que você já cadastrou se perde.</p>
-          <NuxtLink v-if="pode('loja.editar')" :to="`/painel/${loja.id}/plano`" class="botao mt-5">Ver planos</NuxtLink>
-        </div>
-        <!-- A página bloqueada continua montada, só que oculta: sem ela, o Nuxt não conclui a próxima navegação. -->
-        <div v-show="!semPermissao && !semRecurso"><slot /></div>
-      </div>
-    </main>
+      </aside>
+    </div>
   </div>
 </template>

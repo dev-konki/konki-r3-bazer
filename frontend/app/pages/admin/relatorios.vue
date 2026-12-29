@@ -23,11 +23,11 @@ const meses = (qual: 'lojas' | 'produtos' | 'clientes') => data.value!.meses.map
     <template v-if="data">
       <h2 class="mt-6 text-xl">Hoje</h2>
       <Numeros class="mt-3 sm:grid-cols-3!" :itens="hoje" />
-      <p class="mt-2 text-sm text-nevoa">A receita soma o preço contratado das licenças em vigor, dividido por mês. O que já foi recebido está em <NuxtLink to="/admin/faturas" class="text-anil underline underline-offset-4">Faturas</NuxtLink>.</p>
+      <p class="mt-2 text-sm text-base-content/70">A receita soma o preço contratado das licenças em vigor, dividido por mês. O que já foi recebido está em <NuxtLink to="/admin/faturas" class="link link-primary">Faturas</NuxtLink>.</p>
       <ListaBarras titulo="Lojas por plano" :itens="contados(data.planos)" class="mt-6" />
     </template>
     <h2 class="mt-10 text-xl">Acessos</h2>
-    <p class="mt-1 text-nevoa">De todas as lojas. A mesma pessoa pode contar mais de uma vez. Lojistas e administradores não contam.</p>
+    <p class="mt-1 text-base-content/70">De todas as lojas. A mesma pessoa pode contar mais de uma vez. Lojistas e administradores não contam.</p>
     <AcessosNoPeriodo
       v-model:dias="dias" todas :dados="data" :erro="!!error" :carregando="status === 'pending'"
       vazio="Ainda não há visitas contadas. A contagem começa quando alguém abrir a página de uma loja ou de um produto." @tentar="refresh()"
@@ -41,7 +41,7 @@ const meses = (qual: 'lojas' | 'produtos' | 'clientes') => data.value!.meses.map
     </AcessosNoPeriodo>
     <template v-if="data">
       <h2 class="mt-10 text-xl">Crescimento em 12 meses</h2>
-      <p class="mt-1 text-nevoa">Total no fim de cada mês. O que já foi excluído não aparece, nem nos meses em que existia.</p>
+      <p class="mt-1 text-base-content/70">Total no fim de cada mês. O que já foi excluído não aparece, nem nos meses em que existia.</p>
       <div class="mt-4 grid gap-6 md:grid-cols-2">
         <GraficoColunas titulo="Lojas cadastradas" medida="Lojas" :pontos="meses('lojas')" />
         <GraficoColunas titulo="Produtos cadastrados" medida="Produtos" :pontos="meses('produtos')" />

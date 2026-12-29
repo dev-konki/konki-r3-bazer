@@ -51,7 +51,7 @@ const adicionar = () => enviar(async () => {
 <template>
   <div>
     <h1 class="text-3xl">Equipe</h1>
-    <p v-if="error" role="alert" class="cartao mt-6 p-8">Não deu para carregar a equipe. <button class="min-h-11 text-anil underline underline-offset-4" @click="refresh()">Tentar de novo</button></p>
+    <Alerta tipo="erro" v-if="error" role="alert" class="mt-6">Não deu para carregar a equipe. <button class="min-h-11 link link-primary" @click="refresh()">Tentar de novo</button></Alerta>
     <template v-if="equipe">
       <div class="cartao mt-6 p-5">
         <MedidorUso rotulo="Usuários da equipe" :usado="equipe.membros.length" :limite="equipe.limite" />
@@ -59,22 +59,22 @@ const adicionar = () => enviar(async () => {
       <ul class="mt-4 space-y-4">
         <li class="cartao p-5">
           <h2 class="text-lg">{{ equipe.dono }}</h2>
-          <p class="text-sm text-nevoa">Dono, com acesso total a todas as lojas da empresa. Não conta no limite.</p>
+          <p class="text-sm text-base-content/70">Dono, com acesso total a todas as lojas da empresa. Não conta no limite.</p>
         </li>
         <li v-for="m in equipe.membros" :key="m.id" class="cartao p-5">
           <div class="flex flex-wrap items-start justify-between gap-3">
             <div>
               <h2 class="text-lg">{{ m.nome }}</h2>
-              <p class="text-sm text-nevoa">{{ m.cargo }} · {{ m.email }}<template v-if="m.convitePendente"> · convite pendente</template><strong v-if="m.bloqueado" class="text-alerta"> · bloqueado</strong></p>
+              <p class="text-sm text-base-content/70">{{ m.cargo }} · {{ m.email }}<template v-if="m.convitePendente"> · convite pendente</template><strong v-if="m.bloqueado" class="text-error"> · bloqueado</strong></p>
             </div>
             <div v-if="mexe(m)" class="flex flex-wrap gap-2">
-              <button v-if="m.convitePendente" class="botao-leve" :disabled="ocupado" :aria-label="`Reenviar convite para ${m.nome}`" @click="reenviar(m)">Reenviar convite</button>
-              <button class="botao-leve" :disabled="ocupado" :aria-label="`${m.bloqueado ? 'Desbloquear' : 'Bloquear'} ${m.nome}`" @click="mudar(m, { bloqueado: !m.bloqueado })">{{ m.bloqueado ? 'Desbloquear' : 'Bloquear' }}</button>
-              <button class="botao-leve text-alerta" :disabled="ocupado" :aria-label="`Remover ${m.nome}`" @click="remover(m)">Remover</button>
+              <button v-if="m.convitePendente" class="btn" :disabled="ocupado" :aria-label="`Reenviar convite para ${m.nome}`" @click="reenviar(m)">Reenviar convite</button>
+              <button class="btn" :disabled="ocupado" :aria-label="`${m.bloqueado ? 'Desbloquear' : 'Bloquear'} ${m.nome}`" @click="mudar(m, { bloqueado: !m.bloqueado })">{{ m.bloqueado ? 'Desbloquear' : 'Bloquear' }}</button>
+              <button class="btn text-error" :disabled="ocupado" :aria-label="`Remover ${m.nome}`" @click="remover(m)">Remover</button>
             </div>
           </div>
           <label class="mt-4 block max-w-xs text-sm font-medium">Perfil
-            <select class="campo mt-1" :disabled="ocupado || !mexe(m)" :value="perfis.includes(m.cargo) ? m.cargo : ''" @change="mudarPerfil(m, ($event.target as HTMLSelectElement).value)">
+            <select class="select w-full mt-1" :disabled="ocupado || !mexe(m)" :value="perfis.includes(m.cargo) ? m.cargo : ''" @change="mudarPerfil(m, ($event.target as HTMLSelectElement).value)">
               <option value="" disabled>{{ perfis.includes(m.cargo) ? 'Escolha' : `${m.cargo}, personalizado` }}</option>
               <option v-for="c in perfis" :key="c">{{ c }}</option>
             </select>
@@ -93,11 +93,11 @@ const adicionar = () => enviar(async () => {
         <p v-else-if="cheio" class="mt-2">A equipe chegou ao limite do plano. Remova alguém ou mude de plano.</p>
         <template v-else>
           <div class="mt-3 grid gap-4 sm:grid-cols-3">
-            <label class="font-medium">Nome <input v-model="form.nome" required class="campo mt-1"></label>
-            <label class="font-medium">E-mail <input v-model="form.email" type="email" required class="campo mt-1"></label>
-            <label class="font-medium">Perfil <select v-model="form.cargo" class="campo mt-1"><option v-for="c in perfis" :key="c">{{ c }}</option></select></label>
+            <label class="font-medium">Nome <input v-model="form.nome" required class="input w-full mt-1"></label>
+            <label class="font-medium">E-mail <input v-model="form.email" type="email" required class="input w-full mt-1"></label>
+            <label class="font-medium">Perfil <select v-model="form.cargo" class="select w-full mt-1"><option v-for="c in perfis" :key="c">{{ c }}</option></select></label>
           </div>
-          <button class="botao mt-4" :disabled="ocupado">Convidar</button>
+          <button class="btn btn-primary mt-4" :disabled="ocupado">Convidar</button>
         </template>
       </form>
     </template>

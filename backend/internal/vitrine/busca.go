@@ -134,7 +134,8 @@ func (v *Vitrine) Opcoes(ctx context.Context) (o Opcoes, err error) {
 // secoes de uma loja, ou de todas.
 func (v *Vitrine) secoes(ctx context.Context, loja string) ([]Secao, error) {
 	linhas, err := v.db.Query(ctx, `
-		SELECT c.slug, c.nome, s.slug, s.nome, count(*) `+origem+` AND ($1 = '' OR l.slug = $1)
+		SELECT c.slug, c.nome, s.slug, s.nome, count(*),
+			COALESCE((array_agg(`+primeiraFoto+recentes+`) FILTER (WHERE `+primeiraFoto+` <> ''))[1], '') `+origem+` AND ($1 = '' OR l.slug = $1)
 		GROUP BY c.id, s.id ORDER BY c.ordem, c.id, s.ordem, s.id`, loja)
 	if err != nil {
 		return nil, err

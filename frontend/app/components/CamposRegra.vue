@@ -46,33 +46,33 @@ defineExpose({ ler })
 <template>
   <div class="grid grid-cols-2 gap-4">
     <label class="font-medium">Desconto
-      <select v-model="form.tipo" class="campo mt-1"><option value="percentual">Por cento</option><option value="valor">Em reais</option></select>
+      <select v-model="form.tipo" class="select w-full mt-1"><option value="percentual">Por cento</option><option value="valor">Em reais</option></select>
     </label>
     <label class="font-medium">{{ form.tipo === 'valor' ? 'Quantos reais' : 'Quantos por cento' }}
-      <input id="quanto" v-model="quanto" required inputmode="decimal" maxlength="15" class="campo mt-1" :aria-invalid="!!erro" aria-describedby="erro-quanto">
+      <input id="quanto" v-model="quanto" required inputmode="decimal" maxlength="15" class="input w-full mt-1" :aria-invalid="!!erro" aria-describedby="erro-quanto">
     </label>
-    <p v-if="erro" id="erro-quanto" role="alert" class="col-span-2 text-sm text-alerta">{{ erro }}</p>
-    <label class="font-medium">Início <input v-model="form.inicio" type="date" required class="campo mt-1"></label>
-    <label class="font-medium">Último dia <input v-model="form.fim" type="date" required :min="form.inicio > hoje ? form.inicio : hoje" class="campo mt-1"></label>
+    <p v-if="erro" id="erro-quanto" role="alert" class="col-span-2 text-sm text-error">{{ erro }}</p>
+    <label class="font-medium">Início <input v-model="form.inicio" type="date" required class="input w-full mt-1"></label>
+    <label class="font-medium">Último dia <input v-model="form.fim" type="date" required :min="form.inicio > hoje ? form.inicio : hoje" class="input w-full mt-1"></label>
     <label class="col-span-2 font-medium">Vale para
-      <select v-model="form.alcance" class="campo mt-1"><option value="loja">{{ lojaId ? 'Loja toda' : 'Todos os produtos' }}</option><option value="categorias">Categorias</option><option v-if="lojaId" value="produtos">Produtos específicos</option></select>
+      <select v-model="form.alcance" class="select w-full mt-1"><option value="loja">{{ lojaId ? 'Loja toda' : 'Todos os produtos' }}</option><option value="categorias">Categorias</option><option v-if="lojaId" value="produtos">Produtos específicos</option></select>
     </label>
     <fieldset v-if="form.alcance === 'categorias'" class="col-span-2 min-w-0">
       <legend class="font-medium">Categorias</legend>
-      <p class="text-sm text-nevoa">Produtos que entrarem depois na categoria também valem.</p>
-      <p v-if="semCategorias" role="alert">Não deu para carregar as categorias. <button type="button" class="min-h-11 text-anil underline underline-offset-4" @click="refresh()">Tentar de novo</button></p>
-      <div v-else-if="categorias" class="mt-2 max-h-60 overflow-y-auto rounded-md border border-linha py-1">
+      <p class="text-sm text-base-content/70">Produtos que entrarem depois na categoria também valem.</p>
+      <Alerta tipo="erro" v-if="semCategorias" role="alert">Não deu para carregar as categorias. <button type="button" class="min-h-11 link link-primary" @click="refresh()">Tentar de novo</button></Alerta>
+      <div v-else-if="categorias" class="mt-2 max-h-60 overflow-y-auto rounded-box border border-base-300 py-1">
         <div v-for="c in categorias" :key="c.id">
-          <label class="flex min-h-11 items-center gap-3 px-3 font-medium hover:bg-parede">
-            <input v-model="form.categorias" type="checkbox" :value="c.id" class="size-4 accent-anil" @change="semSubcategorias(c)"> {{ c.nome }}, tudo <span class="text-sm font-normal text-nevoa">{{ quantos(c.produtos) }}</span>
+          <label class="flex min-h-11 items-center gap-3 px-3 font-medium hover:bg-base-200">
+            <input v-model="form.categorias" type="checkbox" :value="c.id" class="checkbox checkbox-primary checkbox-sm" @change="semSubcategorias(c)"> {{ c.nome }}, tudo <span class="text-sm font-normal text-base-content/70">{{ quantos(c.produtos) }}</span>
           </label>
           <template v-if="!form.categorias.includes(c.id)">
-            <label v-for="s in c.subcategorias" :key="s.id" class="flex min-h-11 items-center gap-3 pr-3 pl-10 hover:bg-parede">
-              <input v-model="form.subcategorias" type="checkbox" :value="s.id" class="size-4 accent-anil"> {{ s.nome }} <span class="text-sm text-nevoa">{{ quantos(s.produtos) }}</span>
+            <label v-for="s in c.subcategorias" :key="s.id" class="flex min-h-11 items-center gap-3 pr-3 pl-10 hover:bg-base-200">
+              <input v-model="form.subcategorias" type="checkbox" :value="s.id" class="checkbox checkbox-primary checkbox-sm"> {{ s.nome }} <span class="text-sm text-base-content/70">{{ quantos(s.produtos) }}</span>
             </label>
           </template>
         </div>
-        <p v-if="!categorias.length" class="p-3 text-nevoa">{{ lojaId ? 'A loja ainda não tem produtos em nenhuma categoria.' : 'Nenhuma categoria cadastrada.' }}</p>
+        <p v-if="!categorias.length" class="p-3 text-base-content/70">{{ lojaId ? 'A loja ainda não tem produtos em nenhuma categoria.' : 'Nenhuma categoria cadastrada.' }}</p>
       </div>
     </fieldset>
     <EscolhaDeProdutos v-if="lojaId && form.alcance === 'produtos'" v-model="escolhidos" :origem="`/lojas/${lojaId}/descontos/produtos`" :impedimento="impedimento" class="col-span-2" />

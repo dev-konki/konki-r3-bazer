@@ -7,9 +7,9 @@ const texto = computed(() => {
   if (situacao.value === 'tolerancia') return `Vencida, sai da vitrine em ${contar(l.diasTolerancia + l.diasRestantes + 1, 'dia', 'dias')}`
   return situacao.value === 'suspensa' ? 'Licença suspensa' : 'Vencida, fora da vitrine'
 })
-const estilo = { vigente: 'bg-parede text-tinta', tolerancia: 'bg-etiqueta text-tinta', vencida: 'bg-alerta text-white', suspensa: 'bg-alerta text-white' }
+const estilo = { vigente: '', tolerancia: 'badge-warning', vencida: 'badge-error', suspensa: 'badge-error' }
 </script>
 
 <template>
-  <span class="inline-block rounded px-2 py-1 text-sm font-medium" :class="estilo[situacao]">{{ texto }}</span>
+  <span class="badge h-auto py-1 text-sm font-medium" :class="estilo[situacao]">{{ texto }}</span>
 </template>

@@ -20,13 +20,13 @@ const achadas = computed(() => (lojas.value ?? []).filter(l =>
   <div>
     <div class="flex flex-wrap items-center justify-between gap-4">
       <h1 class="text-3xl">Lojas</h1>
-      <NuxtLink to="/admin/lojas/nova" class="botao">Cadastrar loja</NuxtLink>
+      <NuxtLink to="/admin/lojas/nova" class="btn btn-primary">Cadastrar loja</NuxtLink>
     </div>
-    <p v-if="error" role="alert" class="cartao mt-6 p-8">Não deu para carregar as lojas. <button class="min-h-11 text-anil underline underline-offset-4" @click="refresh()">Tentar de novo</button></p>
+    <Alerta tipo="erro" v-if="error" role="alert" class="mt-6">Não deu para carregar as lojas. <button class="min-h-11 link link-primary" @click="refresh()">Tentar de novo</button></Alerta>
     <template v-else>
       <div class="mt-6 grid gap-3 sm:grid-cols-[1fr_16rem]">
-        <input v-model="busca" type="search" class="campo" placeholder="Loja, empresa ou dono" aria-label="Buscar lojas">
-        <select v-model="situacao" class="campo" aria-label="Situação">
+        <input v-model="busca" type="search" class="input w-full" placeholder="Loja, empresa ou dono" aria-label="Buscar lojas">
+        <select v-model="situacao" class="select w-full" aria-label="Situação">
           <option value="">Todas as situações</option>
           <option value="vitrine">Na vitrine</option>
           <option value="licenca">Sem licença vigente</option>
@@ -35,19 +35,19 @@ const achadas = computed(() => (lojas.value ?? []).filter(l =>
           <option value="convite">Dono ainda não entrou</option>
         </select>
       </div>
-      <ul v-if="achadas.length" class="cartao mt-4 divide-y divide-linha">
+      <ul v-if="achadas.length" class="cartao mt-4 divide-y divide-base-300">
         <li v-for="l in achadas" :key="l.id" class="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 p-5">
           <div class="min-w-48 flex-1">
-            <NuxtLink :to="`/admin/lojas/${l.id}`" class="font-medium underline underline-offset-4">{{ l.nome }}</NuxtLink>
-            <p class="text-sm text-nevoa">{{ l.empresa.nome }}</p>
+            <NuxtLink :to="`/admin/lojas/${l.id}`" class="font-medium link">{{ l.nome }}</NuxtLink>
+            <p class="text-sm text-base-content/70">{{ l.empresa.nome }}</p>
           </div>
           <div class="text-sm">
-            <p :class="!l.naVitrine && 'font-medium text-alerta'">{{ situacaoLoja(l) }}</p>
-            <p class="text-nevoa">{{ l.empresa.dono.nome }}{{ l.empresa.dono.convitePendente ? ', ainda não entrou' : '' }}</p>
+            <p :class="!l.naVitrine && 'font-medium text-error'">{{ situacaoLoja(l) }}</p>
+            <p class="text-base-content/70">{{ l.empresa.dono.nome }}{{ l.empresa.dono.convitePendente ? ', ainda não entrou' : '' }}</p>
           </div>
         </li>
       </ul>
-      <p v-else class="cartao mt-4 p-8 text-nevoa">{{ lojas?.length ? 'Nenhuma loja com esses filtros.' : 'Nenhuma loja cadastrada ainda.' }}</p>
+      <p v-else class="cartao mt-4 p-8 text-base-content/70">{{ lojas?.length ? 'Nenhuma loja com esses filtros.' : 'Nenhuma loja cadastrada ainda.' }}</p>
     </template>
   </div>
 </template>

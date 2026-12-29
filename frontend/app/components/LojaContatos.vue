@@ -1,5 +1,5 @@
 <script setup lang="ts">
-const props = defineProps<{ loja: LojaPublica, produto?: string, escolha?: string, cupom?: string }>()
+const props = defineProps<{ loja: LojaPublica, produto?: string, escolha?: string, cupom?: string, /** No celular, prende o botão na borda de baixo. */ fixo?: boolean }>()
 defineEmits<{ contato: [tipo: 'whatsapp' | 'contato'] }>()
 const pagina = useRequestURL()
 const rota = useRoute()
@@ -12,17 +12,15 @@ const whatsapp = computed(() => {
 const mapa = computed(() => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([props.loja.endereco, props.loja.bairro, props.loja.cidade, props.loja.uf].filter(Boolean).join(', '))}`)
 /** Só abre endereços http(s): o site é digitado pela loja. */
 const site = computed(() => /^https?:\/\//i.test(props.loja.site) ? props.loja.site : '')
-const estilo = 'flex min-h-11 items-center underline underline-offset-4'
+const estilo = 'flex min-h-11 items-center link'
 </script>
 
 <template>
   <div>
-    <a v-if="loja.whatsapp" :href="whatsapp" target="_blank" rel="noopener" class="botao w-full bg-zap hover:bg-zap-escuro sm:w-auto" @click="$emit('contato', 'whatsapp')">
-      <svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">
-        <path d="M4 20l1.3-4A8 8 0 1 1 8.5 19z" />
-      </svg>
-      Chamar no WhatsApp
-    </a>
+    <div v-if="loja.whatsapp" class="flex items-center gap-3" :class="fixo && 'max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:z-30 max-md:border-t max-md:border-base-300 max-md:bg-base-100 max-md:p-3'">
+      <div v-if="fixo" class="shrink-0 md:hidden"><slot /></div>
+      <a :href="whatsapp" target="_blank" rel="noopener" class="btn btn-success min-w-0 max-sm:flex-1" @click="$emit('contato', 'whatsapp')"><Icone nome="whatsapp" /> Chamar no WhatsApp</a>
+    </div>
     <ul class="mt-2 flex flex-wrap gap-x-5">
       <li v-if="loja.telefone"><a :href="`tel:${loja.telefone.replace(/[^\d+]/g, '')}`" :class="estilo" @click="$emit('contato', 'contato')">{{ loja.telefone }}</a></li>
       <li v-if="loja.instagram"><a :href="`https://instagram.com/${encodeURIComponent(loja.instagram)}`" target="_blank" rel="noopener" :class="estilo" @click="$emit('contato', 'contato')">Instagram</a></li>

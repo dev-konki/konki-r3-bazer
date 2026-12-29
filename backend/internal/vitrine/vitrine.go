@@ -37,6 +37,7 @@ type Secao struct {
 	Sub           string `json:"sub"` // slug
 	Nome          string `json:"nome"`
 	Produtos      int    `json:"produtos"`
+	Foto          string `json:"foto"` // do produto mais recente que tem uma, ou vazio
 }
 
 type PaginaDaLoja struct {

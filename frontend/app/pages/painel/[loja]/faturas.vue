@@ -54,7 +54,7 @@ const outras = computed(() => data.value?.faturas.filter(f => f !== emAberto.val
 <template>
   <div>
     <h1 class="text-3xl">Faturas</h1>
-    <p v-if="error" role="alert" class="cartao mt-6 p-8">Não deu para carregar as faturas. <button class="min-h-11 text-anil underline underline-offset-4" @click="refresh()">Tentar de novo</button></p>
+    <Alerta tipo="erro" v-if="error" role="alert" class="mt-6">Não deu para carregar as faturas. <button class="min-h-11 link link-primary" @click="refresh()">Tentar de novo</button></Alerta>
     <template v-else-if="data">
       <section v-if="emAberto" class="cartao mt-6 p-5">
         <div class="flex flex-wrap items-start justify-between gap-3">
@@ -66,26 +66,26 @@ const outras = computed(() => data.value?.faturas.filter(f => f !== emAberto.val
         </div>
         <p class="mt-2">Plano {{ emAberto.plano }}, por 1 {{ nomesPeriodos[emAberto.periodoMeses] }}. Vencimento em {{ formatarData(emAberto.vencimento) }}.</p>
         <template v-if="data.online">
-          <button class="botao mt-5" :disabled="abrindo" @click="pagar">{{ abrindo ? 'Abrindo…' : 'Pagar online' }}</button>
-          <p class="mt-2 text-sm text-nevoa">Abre a página do {{ nomeDoGateway(data.online.gateway) }}, a empresa que recebe os pagamentos, onde você escolhe como pagar. A licença sai assim que o pagamento é confirmado. No boleto, pode levar até 3 dias úteis.</p>
-          <p v-if="data.online.testes" class="mt-3 rounded-md bg-etiqueta px-4 py-3 text-sm">Ambiente de testes: nenhum pagamento é de verdade.</p>
-          <p v-if="esperando" role="status" class="mt-3 rounded-md bg-etiqueta px-4 py-3 text-sm">Esperando a confirmação do pagamento. Você pode fechar esta página: a licença sai do mesmo jeito.</p>
+          <button class="btn btn-primary mt-5" :disabled="abrindo" @click="pagar">{{ abrindo ? 'Abrindo…' : 'Pagar online' }}</button>
+          <p class="mt-2 text-sm text-base-content/70">Abre a página do {{ nomeDoGateway(data.online.gateway) }}, a empresa que recebe os pagamentos, onde você escolhe como pagar. A licença sai assim que o pagamento é confirmado. No boleto, pode levar até 3 dias úteis.</p>
+          <Alerta v-if="data.online.testes" class="mt-3 text-sm">Ambiente de testes: nenhum pagamento é de verdade.</Alerta>
+          <Alerta v-if="esperando" role="status" class="mt-3 text-sm">Esperando a confirmação do pagamento. Você pode fechar esta página: a licença sai do mesmo jeito.</Alerta>
         </template>
         <template v-if="data.comoPagar || !data.online">
           <h3 class="mt-5 text-lg">{{ data.online ? 'Outra forma de pagar' : 'Como pagar' }}</h3>
           <p class="mt-1 break-words whitespace-pre-line">{{ data.comoPagar || 'Fale com a plataforma para combinar o pagamento.' }}</p>
-          <p class="mt-2 text-sm text-nevoa">Neste caso, a plataforma confere o pagamento e renova a licença.</p>
+          <p class="mt-2 text-sm text-base-content/70">Neste caso, a plataforma confere o pagamento e renova a licença.</p>
         </template>
-        <p class="mt-4 text-sm text-nevoa">Pague sempre a partir desta página: não enviamos dados de pagamento por e-mail nem por mensagem.</p>
+        <p class="mt-4 text-sm text-base-content/70">Pague sempre a partir desta página: não enviamos dados de pagamento por e-mail nem por mensagem.</p>
       </section>
       <p v-else class="cartao mt-6 p-5">Nada a pagar agora. A fatura da renovação aparece aqui antes do fim da licença, e o dono recebe um aviso.</p>
       <section v-if="outras.length" class="cartao mt-6 p-5">
         <h2 class="text-xl">Anteriores</h2>
-        <ul class="mt-2 divide-y divide-linha">
+        <ul class="mt-2 divide-y divide-base-300">
           <li v-for="f in outras" :key="f.id" class="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 py-3">
             <div>
               <p class="font-medium">Nº {{ f.numero }}, {{ formatarPreco(f.valorCentavos) }}</p>
-              <p class="text-sm text-nevoa">Plano {{ f.plano }}<template v-if="f.licencaInicio && f.licencaFim">, de {{ formatarData(f.licencaInicio) }} a {{ formatarData(f.licencaFim) }}</template></p>
+              <p class="text-sm text-base-content/70">Plano {{ f.plano }}<template v-if="f.licencaInicio && f.licencaFim">, de {{ formatarData(f.licencaInicio) }} a {{ formatarData(f.licencaFim) }}</template></p>
             </div>
             <SeloFatura :fatura="f" />
           </li>

@@ -27,21 +27,21 @@ async function salvar() {
 
 <template>
   <form class="mt-4 grid gap-4" @submit.prevent="salvar">
-    <label class="font-medium">Código <input v-model="form.codigo" required maxlength="30" autocomplete="off" autocapitalize="characters" class="campo mt-1 uppercase" aria-describedby="ajuda-codigo">
-      <span id="ajuda-codigo" class="mt-1 block text-sm font-normal text-nevoa">De 3 a 20 letras e números. Acentos e espaços são retirados.</span></label>
+    <label class="font-medium">Código <input v-model="form.codigo" required maxlength="30" autocomplete="off" autocapitalize="characters" class="input w-full mt-1 uppercase" aria-describedby="ajuda-codigo">
+      <span id="ajuda-codigo" class="mt-1 block text-sm font-normal text-base-content/70">De 3 a 20 letras e números. Acentos e espaços são retirados.</span></label>
     <CamposRegra ref="regra" para="cupom" :loja-id="lojaId" :inicial="c" :dias="30" />
-    <label class="font-medium">Compra mínima em reais <input v-model="minimo" inputmode="decimal" maxlength="15" placeholder="Sem mínimo" class="campo mt-1" aria-describedby="ajuda-minimo">
-      <span id="ajuda-minimo" class="mt-1 block text-sm font-normal text-nevoa">Obrigatória quando o desconto é em reais.</span></label>
+    <label class="font-medium">Compra mínima em reais <input v-model="minimo" inputmode="decimal" maxlength="15" placeholder="Sem mínimo" class="input w-full mt-1" aria-describedby="ajuda-minimo">
+      <span id="ajuda-minimo" class="mt-1 block text-sm font-normal text-base-content/70">Obrigatória quando o desconto é em reais.</span></label>
     <div class="grid grid-cols-2 gap-4">
-      <label class="font-medium">Limite de usos <input v-model.number="limiteUsos" type="number" min="1" placeholder="Sem limite" class="campo mt-1"></label>
-      <label class="font-medium">Usos por pessoa <input v-model.number="porPessoa" type="number" min="1" max="1000" placeholder="Sem limite" class="campo mt-1"></label>
+      <label class="font-medium">Limite de usos <input v-model.number="limiteUsos" type="number" min="1" placeholder="Sem limite" class="input w-full mt-1"></label>
+      <label class="font-medium">Usos por pessoa <input v-model.number="porPessoa" type="number" min="1" max="1000" placeholder="Sem limite" class="input w-full mt-1"></label>
     </div>
-    <p v-if="porPessoa" class="text-sm text-nevoa">Para conferir, a loja pede o telefone da pessoa ao registrar o uso. Os telefones são apagados quando o cupom vence.</p>
+    <p v-if="porPessoa" class="text-sm text-base-content/70">Para conferir, a loja pede o telefone da pessoa ao registrar o uso. Os telefones são apagados quando o cupom vence.</p>
     <div>
-      <label class="flex min-h-11 items-center gap-3"><input v-model="form.publico" type="checkbox" class="size-4 shrink-0 accent-anil"> {{ lojaId ? 'Mostrar na página da loja' : 'Mostrar na página das lojas que aceitarem' }}</label>
-      <label class="flex min-h-11 items-center gap-3"><input v-model="form.comPromocao" type="checkbox" class="size-4 shrink-0 accent-anil"> Vale também para produtos em promoção</label>
+      <label class="flex min-h-11 items-center gap-3"><input v-model="form.publico" type="checkbox" class="checkbox checkbox-primary checkbox-sm"> {{ lojaId ? 'Mostrar na página da loja' : 'Mostrar na página das lojas que aceitarem' }}</label>
+      <label class="flex min-h-11 items-center gap-3"><input v-model="form.comPromocao" type="checkbox" class="checkbox checkbox-primary checkbox-sm"> Vale também para produtos em promoção</label>
     </div>
-    <p v-if="lojasQueAceitam" class="rounded-md bg-etiqueta px-4 py-3 text-sm">{{ contar(lojasQueAceitam, 'loja aceita', 'lojas aceitam') }} este cupom. Se você mudar algo além do código e de onde ele aparece, elas precisarão aceitar de novo.</p>
-    <button class="botao justify-self-start" :disabled="ocupado">Salvar</button>
+    <Alerta v-if="lojasQueAceitam" class="text-sm">{{ contar(lojasQueAceitam, 'loja aceita', 'lojas aceitam') }} este cupom. Se você mudar algo além do código e de onde ele aparece, elas precisarão aceitar de novo.</Alerta>
+    <button class="btn btn-primary justify-self-start" :disabled="ocupado">Salvar</button>
   </form>
 </template>

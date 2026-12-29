@@ -7,7 +7,8 @@ const { aviso } = useAviso()
   <NuxtLayout>
     <NuxtPage />
   </NuxtLayout>
-  <div role="status" class="pointer-events-none fixed inset-x-4 bottom-6 z-50 flex justify-center">
-    <p v-if="aviso" class="rounded-md bg-tinta px-4 py-3 text-white shadow-lg">{{ aviso }}</p>
+  <!-- No celular, acima da barra de baixo. -->
+  <div role="status" class="toast toast-center pointer-events-none bottom-20 z-50 w-full max-w-md items-center md:bottom-4">
+    <p v-if="aviso" class="rounded-box bg-neutral px-4 py-3 whitespace-normal text-neutral-content shadow-lg">{{ aviso }}</p>
   </div>
 </template>

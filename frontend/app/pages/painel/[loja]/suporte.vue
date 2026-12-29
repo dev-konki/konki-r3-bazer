@@ -21,13 +21,13 @@ function abrir() {
   <div>
     <h1 class="text-3xl">Suporte</h1>
     <form class="cartao mt-6 grid gap-4 p-5 sm:grid-cols-[12rem_1fr]" @submit.prevent="abrir">
-      <label class="font-medium">Tipo <select v-model="form.tipo" class="campo mt-1"><option>Dúvida</option><option>Problema técnico</option></select></label>
-      <label class="font-medium">Assunto <input v-model="form.assunto" required class="campo mt-1"></label>
-      <label class="font-medium sm:col-span-2">O que aconteceu? <textarea v-model="form.texto" required rows="3" class="campo mt-1" /></label>
-      <button class="botao justify-self-start">Enviar pedido</button>
+      <label class="font-medium">Tipo <select v-model="form.tipo" class="select w-full mt-1"><option>Dúvida</option><option>Problema técnico</option></select></label>
+      <label class="font-medium">Assunto <input v-model="form.assunto" required class="input w-full mt-1"></label>
+      <label class="font-medium sm:col-span-2">O que aconteceu? <textarea v-model="form.texto" required rows="3" class="textarea w-full mt-1" /></label>
+      <button class="btn btn-primary justify-self-start">Enviar pedido</button>
     </form>
     <h2 class="mt-8 text-xl">Atendimentos</h2>
     <div class="mt-3 space-y-4"><ConversaChamado v-for="c in chamados" :key="c.id" :chamado="c" :autor="eu" @respondido="avisar('Resposta enviada')" /></div>
-    <p v-if="!chamados.length" class="mt-3 text-nevoa">Nenhum pedido ainda.</p>
+    <p v-if="!chamados.length" class="mt-3 text-base-content/70">Nenhum pedido ainda.</p>
   </div>
 </template>

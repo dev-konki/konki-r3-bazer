@@ -1,6 +1,7 @@
 package server
 
 import (
+	"fmt"
 	"slices"
 	"testing"
 )
@@ -20,6 +21,26 @@ func TestPaginaInicial(t *testing.T) {
 		}
 	}
 	ver([]string{"Vestido Midi", "Saia", "Camisa"}, []string{"Ateliê Aurora", "Trilho"}, []string{"Vestidos", "Saias", "Camisas"})
+
+	// O atalho de cada subcategoria leva a foto do produto mais recente que tem uma.
+	fotoDasSaias := func(quer string) {
+		t.Helper()
+		if f := c.pedir("", "GET", "/vitrine/inicio", "", 200)["secoes"].([]any)[1].(map[string]any)["foto"]; f != quer {
+			t.Errorf("foto das saias = %v, esperado %q", f, quer)
+		}
+	}
+	fotoDasSaias("")
+	fotografar := func(produto, arquivo string, ordem int) {
+		c.executar(fmt.Sprintf(`INSERT INTO produto_imagens (produto_id, arquivo, ordem) SELECT id, '%s', %d FROM produtos WHERE slug = '%s'`, arquivo, ordem, produto))
+	}
+	fotografar("terceiro", "antiga", 1)
+	fotoDasSaias("antiga")
+	fotografar("saia", "segunda", 2)
+	fotografar("saia", "principal", 1)
+	fotoDasSaias("principal")
+	c.executar(`UPDATE produtos SET publicado_ate = NULL WHERE slug = 'saia'`)
+	fotoDasSaias("antiga") // o que saiu da vitrine não aparece
+	c.executar(`UPDATE produtos SET publicado_ate = ` + hojeSQL + ` + 5 WHERE slug = 'saia'`)
 
 	// Quem renova volta ao começo.
 	c.executar(`UPDATE produtos SET publicado_em = now() WHERE slug = 'camisa'`)

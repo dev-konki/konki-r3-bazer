@@ -177,7 +177,7 @@
   - A plataforma define título, texto, espaço, período e o máximo de produtos por loja. Não escolhe os produtos.
   - A participação é opcional, e cada loja indica apenas os próprios produtos.
   - A indicação vale na hora, sem aprovação da plataforma.
-  - Aparece no topo ou no meio da página inicial, ou na busca, e tem página e link próprios. Sem nenhum produto na vitrine, não é anunciada.
+  - Aparece no topo ou no meio da página inicial, ou na busca, e tem página e link próprios. O menu do site leva à lista de todas as que estão no ar. Sem nenhum produto na vitrine, não é anunciada.
   - A loja é avisada de uma campanha nova, no painel e por e-mail, e pode dizer que não participa. Pode mudar de ideia enquanto a campanha durar.
   - Diminuir o máximo por loja não tira produtos já indicados. Vale na próxima mudança de cada loja.
   - Indica quem tem a permissão de publicar produtos, seja o dono ou não.

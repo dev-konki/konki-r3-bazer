@@ -24,18 +24,18 @@ function tirar() {
 </script>
 
 <template>
-  <div v-if="aplicado" class="rounded-md border border-linha bg-white p-4" role="status">
+  <div v-if="aplicado" class="rounded-box border border-base-300 bg-base-100 p-4" role="status">
     <p class="font-medium break-words">Cupom {{ aplicado.codigo }}: {{ descreverDesconto(aplicado) }}</p>
     <p v-if="aplicado.precoCentavos !== null" class="mt-1 text-lg font-semibold tabular-nums">{{ formatarPreco(aplicado.precoCentavos) }} com o cupom</p>
-    <p class="mt-1 text-sm text-nevoa">{{ condicoesCupom(aplicado) }}. O código segue na mensagem para a loja, que confirma o desconto.</p>
-    <button type="button" class="min-h-11 text-anil underline underline-offset-4" @click="tirar">Tirar o cupom</button>
+    <p class="mt-1 text-sm text-base-content/70">{{ condicoesCupom(aplicado) }}. O código segue na mensagem para a loja, que confirma o desconto.</p>
+    <button type="button" class="min-h-11 link link-primary" @click="tirar">Tirar o cupom</button>
   </div>
   <form v-else @submit.prevent="aplicar">
     <label for="cupom" class="text-sm font-medium">Tem um cupom de desconto?</label>
     <div class="mt-1 flex max-w-sm gap-2">
-      <input id="cupom" v-model="codigo" required maxlength="30" autocomplete="off" autocapitalize="characters" class="campo min-w-0 uppercase" aria-describedby="erro-cupom" :aria-invalid="!!erro">
-      <button class="botao-leve shrink-0" :disabled="ocupado">Aplicar</button>
+      <input id="cupom" v-model="codigo" required maxlength="30" autocomplete="off" autocapitalize="characters" class="input w-full min-w-0 uppercase" aria-describedby="erro-cupom" :aria-invalid="!!erro">
+      <button class="btn shrink-0" :disabled="ocupado">Aplicar</button>
     </div>
-    <p id="erro-cupom" role="alert" class="mt-1 text-sm text-alerta">{{ erro }}</p>
+    <p id="erro-cupom" role="alert" class="mt-1 text-sm text-error">{{ erro }}</p>
   </form>
 </template>

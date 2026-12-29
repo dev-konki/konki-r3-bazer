@@ -34,29 +34,29 @@ async function pegar(c: CasoNaLista) {
 
 <template>
   <div class="mt-6 grid gap-3 sm:grid-cols-2" :class="lista === 'encerrados' && 'lg:grid-cols-[1fr_1fr_1fr]'">
-    <input v-model="digitado" type="search" maxlength="100" class="campo" placeholder="Número, produto ou loja" aria-label="Buscar casos">
-    <select v-model="motivo" class="campo" aria-label="Motivo">
+    <input v-model="digitado" type="search" maxlength="100" class="input w-full" placeholder="Número, produto ou loja" aria-label="Buscar casos">
+    <select v-model="motivo" class="select w-full" aria-label="Motivo">
       <option value="">Todos os motivos</option>
       <option v-for="(rotulo, m) in motivosModeracao" :key="m" :value="m">{{ rotulo }}</option>
     </select>
-    <select v-if="lista === 'encerrados'" v-model="decisao" class="campo" aria-label="Decisão">
+    <select v-if="lista === 'encerrados'" v-model="decisao" class="select w-full" aria-label="Decisão">
       <option value="">Todas as decisões</option>
       <option v-for="(rotulo, d) in decisoesModeracao" :key="d" :value="d">{{ rotulo }}</option>
     </select>
   </div>
-  <p v-if="error" role="alert" class="cartao mt-4 p-8">Não deu para carregar os casos. <button class="min-h-11 text-anil underline underline-offset-4" @click="refresh()">Tentar de novo</button></p>
+  <Alerta tipo="erro" v-if="error" role="alert" class="mt-4">Não deu para carregar os casos. <button class="min-h-11 link link-primary" @click="refresh()">Tentar de novo</button></Alerta>
   <template v-else-if="data?.casos.length">
-    <p class="mt-4 text-sm text-nevoa" aria-live="polite">{{ contar(data.total, 'caso', 'casos') }}</p>
+    <p class="mt-4 text-sm text-base-content/70" aria-live="polite">{{ contar(data.total, 'caso', 'casos') }}</p>
     <ul class="mt-2 space-y-3">
       <CartaoCaso v-for="c in data.casos" :key="c.id" :caso="c">
-        <button v-if="assumir" class="botao" :disabled="ocupado" :aria-label="`Assumir o caso nº ${c.numero}`" @click="pegar(c)">Assumir</button>
+        <button v-if="assumir" class="btn btn-primary" :disabled="ocupado" :aria-label="`Assumir o caso nº ${c.numero}`" @click="pegar(c)">Assumir</button>
       </CartaoCaso>
     </ul>
     <nav v-if="paginas > 1" aria-label="Páginas" class="mt-4 flex flex-wrap items-center gap-4">
-      <button class="botao-leve" :disabled="pagina <= 1" @click="pagina--">Anterior</button>
+      <button class="btn" :disabled="pagina <= 1" @click="pagina--">Anterior</button>
       <span>Página {{ pagina }} de {{ paginas }}</span>
-      <button class="botao-leve" :disabled="pagina >= paginas" @click="pagina++">Próxima</button>
+      <button class="btn" :disabled="pagina >= paginas" @click="pagina++">Próxima</button>
     </nav>
   </template>
-  <p v-else class="cartao mt-4 p-8 text-nevoa">{{ filtrando ? 'Nenhum caso encontrado.' : vazio }}</p>
+  <p v-else class="cartao mt-4 p-8 text-base-content/70">{{ filtrando ? 'Nenhum caso encontrado.' : vazio }}</p>
 </template>

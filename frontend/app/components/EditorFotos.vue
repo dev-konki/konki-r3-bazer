@@ -64,21 +64,21 @@ async function tirar() {
 
 <template>
   <section class="cartao p-5" :aria-busy="ocupado">
-    <h2 class="text-lg">Fotos <span class="font-sans text-base font-normal text-nevoa">{{ fotos.length }} de {{ maximo }}</span></h2>
-    <p class="text-sm text-nevoa">{{ ajuda }} As mudanças nas fotos são salvas na hora.</p>
+    <h2 class="text-lg">Fotos <span class="font-sans text-base font-normal text-base-content/70">{{ fotos.length }} de {{ maximo }}</span></h2>
+    <p class="text-sm text-base-content/70">{{ ajuda }} As mudanças nas fotos são salvas na hora.</p>
     <ul v-if="fotos.length" class="mt-3 grid grid-cols-2 gap-x-3 gap-y-4 sm:grid-cols-[repeat(auto-fill,9rem)] sm:gap-x-4">
       <li v-for="(f, i) in fotos" :key="f.id" class="min-w-0">
-        <img :src="urlImagem(f.arquivo, 400)" :alt="`Foto ${i + 1}${f.opcao ? `, ${f.opcao}` : ''}`" class="w-full rounded bg-linha object-cover" :class="deitadas ? 'aspect-4/3' : 'aspect-4/5'">
+        <img :src="urlImagem(f.arquivo, 400)" :alt="`Foto ${i + 1}${f.opcao ? `, ${f.opcao}` : ''}`" class="w-full rounded bg-base-300 object-cover" :class="deitadas ? 'aspect-4/3' : 'aspect-4/5'">
         <p v-if="i === 0" class="mt-1 text-sm font-medium first-letter:uppercase">{{ primeira }}</p>
-        <button v-else type="button" class="mt-1 text-sm text-anil underline underline-offset-4 disabled:opacity-40" :disabled="ocupado" :aria-label="`Tornar a foto ${i + 1} ${primeira}`" @click="mover(i, 0)">Tornar {{ primeira }}</button>
-        <select v-if="opcoes?.length" :value="f.opcao" class="campo mt-2 px-2 text-sm" :disabled="ocupado" :aria-label="`Variação da foto ${i + 1}`" @change="mudarOpcao(i, $event)">
+        <button v-else type="button" class="mt-1 text-sm link link-primary disabled:opacity-40" :disabled="ocupado" :aria-label="`Tornar a foto ${i + 1} ${primeira}`" @click="mover(i, 0)">Tornar {{ primeira }}</button>
+        <select v-if="opcoes?.length" :value="f.opcao" class="select w-full mt-2 px-2 text-sm" :disabled="ocupado" :aria-label="`Variação da foto ${i + 1}`" @change="mudarOpcao(i, $event)">
           <option value="">Todas</option>
           <option v-for="o in opcoes" :key="o" :value="o">{{ o }}</option>
         </select>
-        <div class="flex items-center text-sm text-anil *:min-h-11">
+        <div class="flex items-center text-sm text-primary *:min-h-11">
           <button type="button" class="w-9 disabled:opacity-40" :disabled="ocupado || i === 0" :aria-label="`Mover a foto ${i + 1} para antes`" @click="mover(i, i - 1)">←</button>
           <button type="button" class="w-9 disabled:opacity-40" :disabled="ocupado || i === fotos.length - 1" :aria-label="`Mover a foto ${i + 1} para depois`" @click="mover(i, i + 1)">→</button>
-          <button type="button" class="ml-auto text-alerta underline underline-offset-4" :disabled="ocupado" :aria-label="`Remover a foto ${i + 1}`" @click="tirando = f">Remover</button>
+          <button type="button" class="ml-auto link link-error" :disabled="ocupado" :aria-label="`Remover a foto ${i + 1}`" @click="tirando = f">Remover</button>
         </div>
       </li>
     </ul>
@@ -86,8 +86,8 @@ async function tirar() {
     <Janela v-model="confirmar" titulo="Remover esta foto?">
       <p class="mt-3">Ela é apagada de vez.</p>
       <div class="mt-5 flex gap-3">
-        <button type="button" class="botao bg-alerta hover:bg-alerta" :disabled="ocupado" @click="tirar">Remover</button>
-        <button type="button" class="botao-leve" @click="confirmar = false">Cancelar</button>
+        <button type="button" class="btn btn-error" :disabled="ocupado" @click="tirar">Remover</button>
+        <button type="button" class="btn" @click="confirmar = false">Cancelar</button>
       </div>
     </Janela>
   </section>

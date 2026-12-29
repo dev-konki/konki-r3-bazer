@@ -20,10 +20,10 @@ async function salvar() {
 
 <template>
   <form class="mt-4 grid gap-4" @submit.prevent="salvar">
-    <label class="font-medium">Nome <input v-model="form.nome" required maxlength="60" class="campo mt-1" :aria-describedby="c && 'ajuda-nome'">
-      <span v-if="c" id="ajuda-nome" class="mt-1 block text-sm font-normal text-nevoa">O endereço da página continua o mesmo.</span></label>
-    <label class="font-medium">Descrição <input v-model="form.descricao" maxlength="120" class="campo mt-1"></label>
+    <label class="font-medium">Nome <input v-model="form.nome" required maxlength="60" class="input w-full mt-1" :aria-describedby="c && 'ajuda-nome'">
+      <span v-if="c" id="ajuda-nome" class="mt-1 block text-sm font-normal text-base-content/70">O endereço da página continua o mesmo.</span></label>
+    <label class="font-medium">Descrição <input v-model="form.descricao" maxlength="120" class="input w-full mt-1"></label>
     <EscolhaDeProdutos v-model="escolhidos" :origem="`${caminho}/produtos`" />
-    <button class="botao justify-self-start" :disabled="ocupado">Salvar</button>
+    <button class="btn btn-primary justify-self-start" :disabled="ocupado">Salvar</button>
   </form>
 </template>

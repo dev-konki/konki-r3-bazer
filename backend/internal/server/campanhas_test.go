@@ -193,6 +193,35 @@ func TestCampanhaDaLojaNaVitrine(t *testing.T) {
 	}
 }
 
+func TestMenuDeCampanhas(t *testing.T) {
+	c := cenarioCampanhas(t)
+	c.executar(`UPDATE licencas SET fim = fim + 200, periodo_meses = 12`)
+	saia := c.produtoID("saia")
+	quer := func(quando, titulos string) {
+		t.Helper()
+		if x := c.faixas("/vitrine/campanhas", "campanhas"); x != titulos {
+			t.Errorf("%s: %q, esperado %q", quando, x, titulos)
+		}
+	}
+	quer("sem campanhas", "")
+	c.criarCampanha(vendedora, rotaCampanhas, c.campanha("Da loja", 0, 5, saia))
+	quer("só da loja", "")
+
+	for _, espaco := range []string{"inicio-topo", "inicio-meio", "busca"} {
+		id := c.criarCampanha(admin, rotaCampanhasAdmin, c.campanhaDoSite(espaco, espaco, 1, 0, 5))
+		quer(espaco+" sem produtos", "")
+		c.pedir(vendedora, "PUT", rotaCampanhas+"/"+id+"/produtos", indicar(saia), 204)
+		quer("no ar", espaco)
+		c.pedir(admin, "PATCH", rotaCampanhasAdmin+"/"+id, `{"ativa":false}`, 204)
+		quer("pausada", "")
+		c.pedir(admin, "PATCH", rotaCampanhasAdmin+"/"+id, `{"ativa":true}`, 204)
+		c.executar(`UPDATE campanhas SET inicio = inicio + 1 WHERE id = '` + id + `'`)
+		quer("antes do começo", "")
+		c.executar(`UPDATE campanhas SET inicio = inicio - 9, fim = fim - 6 WHERE id = '` + id + `'`)
+		quer("depois do fim", "")
+	}
+}
+
 func TestEnderecoDaCampanha(t *testing.T) {
 	c := cenarioCampanhas(t)
 	c.executar(`UPDATE planos SET limite_campanhas = 9`)

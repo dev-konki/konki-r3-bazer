@@ -32,29 +32,29 @@ async function enviar() {
     <template v-if="enviada">
       <h1 class="text-3xl">Denúncia recebida</h1>
       <p class="mt-3 text-lg">Obrigado por avisar. A nossa equipe vai analisar em até 5 dias úteis.<template v-if="form.email"> O resultado vai para {{ form.email }}.</template></p>
-      <NuxtLink :to="volta" class="botao-leve mt-6">Voltar à página</NuxtLink>
+      <NuxtLink :to="volta" class="btn mt-6">Voltar à página</NuxtLink>
     </template>
     <form v-else @submit.prevent="enviar">
       <h1 class="text-3xl">Denunciar</h1>
       <p class="mt-2 break-words">Sobre <strong>{{ nome }}</strong>.</p>
-      <p class="mt-1 text-nevoa">Quem analisa é a nossa equipe. A loja não fica sabendo quem denunciou.</p>
+      <p class="mt-1 text-base-content/70">Quem analisa é a nossa equipe. A loja não fica sabendo quem denunciou.</p>
       <fieldset class="cartao mt-6 p-5">
         <legend class="sr-only">Motivo</legend>
         <p class="font-medium" aria-hidden="true">Qual é o problema?</p>
         <label v-for="(rotulo, m) in motivosModeracao" :key="m" class="mt-1 flex min-h-11 items-center gap-3">
-          <input v-model="form.motivo" type="radio" name="motivo" :value="m" required class="size-4 shrink-0 accent-anil"> {{ rotulo }}
+          <input v-model="form.motivo" type="radio" name="motivo" :value="m" required class="radio radio-primary radio-sm"> {{ rotulo }}
         </label>
       </fieldset>
       <label class="mt-5 block font-medium">Conte o que você viu {{ form.motivo === 'outro' ? '' : '(opcional)' }}
-        <textarea v-model="form.texto" maxlength="1000" rows="4" :required="form.motivo === 'outro'" class="campo mt-1" />
+        <textarea v-model="form.texto" maxlength="1000" rows="4" :required="form.motivo === 'outro'" class="textarea w-full mt-1" />
       </label>
       <label class="mt-5 block font-medium">Seu e-mail (opcional)
-        <input v-model="form.email" type="email" maxlength="200" autocomplete="email" class="campo mt-1" aria-describedby="uso-do-email">
+        <input v-model="form.email" type="email" maxlength="200" autocomplete="email" class="input w-full mt-1" aria-describedby="uso-do-email">
       </label>
-      <p id="uso-do-email" class="mt-1 text-sm text-nevoa">Só para contar o resultado. Ele é apagado depois da resposta, e nem quem analisa o vê.</p>
+      <p id="uso-do-email" class="mt-1 text-sm text-base-content/70">Só para contar o resultado. Ele é apagado depois da resposta, e nem quem analisa o vê.</p>
       <div class="mt-6 flex flex-wrap gap-3">
-        <button class="botao" :disabled="ocupado">Enviar denúncia</button>
-        <NuxtLink :to="volta" class="botao-leve">Cancelar</NuxtLink>
+        <button class="btn btn-primary" :disabled="ocupado">Enviar denúncia</button>
+        <NuxtLink :to="volta" class="btn">Cancelar</NuxtLink>
       </div>
     </form>
   </div>

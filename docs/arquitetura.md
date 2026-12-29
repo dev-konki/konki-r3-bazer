@@ -9,7 +9,8 @@ Navegador → Nuxt (:3000) → API Go (:8080) → PostgreSQL (:5432)
 ```
 
 - **Frontend:** o navegador chama as rotas do Nuxt (`frontend/server/api/`), e elas chamam a API.
-- **Estilo:** Tailwind CSS. Cores e fontes ficam em `frontend/app/assets/css/main.css`.
+- **Estilo:** daisyUI sobre Tailwind CSS. O tema `konki`, com cores, cantos e tamanhos, fica em `frontend/app/assets/css/main.css`. Nas telas, use as classes do daisyUI (`btn`, `input`, `badge`) e os nomes de cor do tema (`primary`, `base-200`, `error`), nunca um valor fixo. O `cartao` é nosso. O visual é preto sobre branco, no formato das vitrines de grandes redes de moda.
+- **Celular primeiro:** cada tela é feita para 360px e depois ampliada com `sm:`, `md:` e `lg:`. Botões e campos têm 44px de altura, e os campos, letra de 16px, para o iPhone não ampliar a página.
 - **Backend:** API HTTP com `net/http`, em `backend/`. Acesso ao banco com `pgx` e migrações com `goose`.
 - **Login:** Zitadel, com as permissões no nosso banco. Ver [decisoes/0002-login-com-zitadel.md](decisoes/0002-login-com-zitadel.md). Toda rota de loja na API passa por `naLoja`, que confere o acesso; as da administração, por `naPlataforma`; as da moderação, por `naModeracao`.
 - **E-mails:** o Zitadel envia os de login e convite; a API, os avisos das lojas e as respostas a denúncias, por SMTP (`SMTP_ENDERECO`, `SMTP_USUARIO`, `SMTP_SENHA`, `EMAIL_REMETENTE` e `APP_URL`). No desenvolvimento, tudo chega ao Mailpit e nada sai da máquina.

@@ -9,14 +9,14 @@ onMounted(() => { if (aberta.value) mostrar() })
 </script>
 
 <template>
-  <dialog
-    ref="janela" :aria-label="titulo" class="m-auto w-[min(32rem,calc(100%-2rem))] rounded-lg bg-white p-6 text-tinta backdrop:bg-tinta/50"
-    @close="aberta = false" @click.self="aberta = false"
-  >
-    <div class="flex items-start justify-between gap-4">
-      <h2 class="text-xl">{{ titulo }}</h2>
-      <button type="button" class="-mt-2 -mr-2 grid size-11 shrink-0 place-items-center text-2xl" aria-label="Fechar" @click="aberta = false">×</button>
+  <!-- No celular ela sobe da borda de baixo, perto do dedo. -->
+  <dialog ref="janela" :aria-label="titulo" class="modal modal-bottom sm:modal-middle" @close="aberta = false" @click.self="aberta = false">
+    <div class="modal-box">
+      <div class="flex items-start justify-between gap-4">
+        <h2 class="min-w-0 text-xl break-words">{{ titulo }}</h2>
+        <button type="button" class="btn btn-ghost btn-circle -mt-2 -mr-2" aria-label="Fechar" @click="aberta = false"><Icone nome="fechar" /></button>
+      </div>
+      <slot v-if="aberta" />
     </div>
-    <slot v-if="aberta" />
   </dialog>
 </template>

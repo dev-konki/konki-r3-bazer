@@ -37,12 +37,12 @@ useSeoMeta({
 
 <template>
   <div>
-    <section class="border-b border-linha" :style="{ backgroundColor: `color-mix(in oklab, ${loja.cor} 18%, white)` }">
+    <section class="border-b border-base-300" :style="{ backgroundColor: `color-mix(in oklab, ${loja.cor} 18%, white)` }">
       <img v-if="capa" :src="urlImagem(capa, 1600)" :srcset="`${urlImagem(capa, 900)} 900w, ${urlImagem(capa, 1600)} 1600w`" sizes="100vw" alt="" class="h-48 w-full object-cover sm:h-72">
-      <div class="conteudo grid gap-6 py-10 md:grid-cols-[1fr_auto] md:items-end">
+      <div class="conteudo grid gap-6 py-6 sm:py-10 md:grid-cols-[1fr_auto] md:items-end">
         <div class="min-w-0">
           <LojaMarca :loja="{ nome: loja.nome, cor: loja.cor, logo: loja.logo ? urlImagem(loja.logo, 400) : undefined }" class="mb-4" />
-          <h1 class="text-4xl font-bold break-words sm:text-5xl">{{ loja.nome }}</h1>
+          <h1 class="text-3xl font-bold break-words sm:text-5xl">{{ loja.nome }}</h1>
           <p v-if="loja.descricao" class="mt-3 max-w-xl text-lg break-words whitespace-pre-line">{{ loja.descricao }}</p>
           <p v-if="onde" class="mt-3">{{ onde }}</p>
         </div>
@@ -56,20 +56,20 @@ useSeoMeta({
       <div v-if="banners.length" class="mb-8 grid items-start gap-4" :class="banners.length > 1 && 'md:grid-cols-2'">
         <BannerLoja v-for="(b, i) in banners" :key="i" :banner="b" />
       </div>
-      <ul v-if="loja.fotos.length > 1" class="mb-8 flex gap-3 overflow-x-auto" tabindex="0" aria-label="Fotos da loja">
-        <li v-for="(f, i) in loja.fotos.slice(1)" :key="f" class="shrink-0"><img :src="urlImagem(f, 900)" :alt="`${loja.nome}, foto ${i + 2}`" loading="lazy" class="h-48 rounded-lg object-cover"></li>
+      <ul v-if="loja.fotos.length > 1" class="trilho mb-8" tabindex="0" aria-label="Fotos da loja">
+        <li v-for="(f, i) in loja.fotos.slice(1)" :key="f" class="shrink-0 snap-start"><img :src="urlImagem(f, 900)" :alt="`${loja.nome}, foto ${i + 2}`" loading="lazy" class="h-48 rounded-box object-cover"></li>
       </ul>
       <div v-if="campanhas.length" class="mb-10 space-y-4">
         <FaixaCampanha v-for="c in campanhas" :key="c.slug" :campanha="c" :para="`${rota.path.replace(/\/$/, '')}/campanhas/${c.slug}`" />
       </div>
       <section v-if="cupons.length" class="mb-10">
         <h2 class="text-2xl">Cupons</h2>
-        <p class="mt-1 text-nevoa">Digite o código na página do produto ou apresente-o à loja.</p>
+        <p class="mt-1 text-base-content/70">Digite o código na página do produto ou apresente-o à loja.</p>
         <ul class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <li v-for="c in cupons" :key="c.codigo" class="cartao p-5">
             <p class="text-xl font-semibold break-words">{{ c.codigo }}</p>
             <p>{{ descreverDesconto(c) }}</p>
-            <p class="mt-1 text-sm break-words text-nevoa">{{ condicoesCupom(c) }}</p>
+            <p class="mt-1 text-sm break-words text-base-content/70">{{ condicoesCupom(c) }}</p>
           </li>
         </ul>
       </section>
@@ -77,28 +77,28 @@ useSeoMeta({
         <h2 class="text-2xl">Coleções</h2>
         <div class="mt-4 grid gap-4 md:grid-cols-2"><CartaoColecao v-for="c in colecoes" :key="c.slug" :colecao="c" /></div>
       </section>
-      <h2 id="produtos" class="scroll-mt-4 text-2xl">Produtos</h2>
+      <h2 id="produtos" class="scroll-mt-20 md:scroll-mt-32 text-2xl">Produtos</h2>
       <CampoBusca v-if="secoes.length" :loja="loja.slug" dica="Buscar nesta loja" class="mt-4 max-w-md" />
-      <nav v-if="secoes.length > 1" class="mt-4 flex flex-wrap gap-2" aria-label="Filtrar por subcategoria">
+      <nav v-if="secoes.length > 1" class="mt-4 max-sm:trilho sm:flex sm:flex-wrap sm:gap-2" aria-label="Filtrar por subcategoria">
         <NuxtLink
           v-for="s in [undefined, ...secoes]" :key="s ? `${s.categoria}/${s.sub}` : ''"
           :to="{ query: s && { categoria: s.categoria, sub: s.sub }, hash: '#produtos' }" :aria-current="escolhida(s) || undefined"
-          class="flex min-h-11 items-center rounded-md border px-4" :class="escolhida(s) ? 'border-tinta bg-tinta text-white' : 'border-linha bg-white hover:border-tinta'"
+          class="btn shrink-0 snap-start" :class="escolhida(s) && 'btn-neutral'"
         >{{ s ? nomeDa(s) : 'Tudo' }}</NuxtLink>
       </nav>
-      <p v-if="semLista" role="alert" class="mt-6">Não deu para carregar os produtos. <button class="min-h-11 text-anil underline underline-offset-4" @click="refresh()">Tentar de novo</button></p>
+      <Alerta tipo="erro" v-if="semLista" role="alert" class="mt-6">Não deu para carregar os produtos. <button class="min-h-11 link link-primary" @click="refresh()">Tentar de novo</button></Alerta>
       <template v-else-if="lista?.produtos.length">
         <div class="mt-6 grid grid-cols-2 gap-x-4 gap-y-8 lg:grid-cols-4">
           <CartaoVitrine v-for="p in lista.produtos" :key="p.slug" :produto="p" />
         </div>
         <nav v-if="paginas > 1" aria-label="Páginas" class="mt-10 flex flex-wrap items-center gap-4">
-          <NuxtLink v-if="filtro.pagina > 1" :to="naPagina(filtro.pagina - 1)" rel="prev" class="botao-leve">Anterior</NuxtLink>
+          <NuxtLink v-if="filtro.pagina > 1" :to="naPagina(filtro.pagina - 1)" rel="prev" class="btn">Anterior</NuxtLink>
           <span>Página {{ filtro.pagina }} de {{ paginas }}</span>
-          <NuxtLink v-if="filtro.pagina < paginas" :to="naPagina(filtro.pagina + 1)" rel="next" class="botao-leve">Próxima</NuxtLink>
+          <NuxtLink v-if="filtro.pagina < paginas" :to="naPagina(filtro.pagina + 1)" rel="next" class="btn">Próxima</NuxtLink>
         </nav>
       </template>
-      <p v-else class="mt-6 text-nevoa">{{ secoes.length ? 'Nenhum produto aqui.' : 'Esta loja ainda não publicou produtos.' }} <NuxtLink v-if="secoes.length" :to="rota.path" class="text-anil underline underline-offset-4">Ver todos</NuxtLink></p>
-      <NuxtLink :to="{ path: '/denunciar', query: { loja: loja.slug } }" rel="nofollow" class="mt-10 flex min-h-11 w-fit items-center text-sm text-nevoa underline underline-offset-4">Denunciar esta loja</NuxtLink>
+      <p v-else class="mt-6 text-base-content/70">{{ secoes.length ? 'Nenhum produto aqui.' : 'Esta loja ainda não publicou produtos.' }} <NuxtLink v-if="secoes.length" :to="rota.path" class="link link-primary">Ver todos</NuxtLink></p>
+      <NuxtLink :to="{ path: '/denunciar', query: { loja: loja.slug } }" rel="nofollow" class="mt-10 flex min-h-11 w-fit items-center text-sm text-base-content/70 link">Denunciar esta loja</NuxtLink>
     </div>
   </div>
 </template>

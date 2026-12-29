@@ -22,10 +22,10 @@ const novas = computed(() => dados.value.notificacoes.filter(n => n.destino === 
     />
     <section v-if="novas.length" class="mt-8">
       <h2 class="text-xl">Avisos</h2>
-      <ul class="cartao mt-3 divide-y divide-linha">
+      <ul class="cartao mt-3 divide-y divide-base-300">
         <li v-for="n in novas" :key="n.id" class="flex items-center justify-between gap-4 px-5 py-3">
-          <div><p class="font-medium">{{ n.titulo }}</p><p class="text-sm text-nevoa">{{ n.texto }} {{ n.quando }}</p></div>
-          <button class="min-h-11 shrink-0 text-sm text-anil underline underline-offset-4" @click="n.lida = true">Marcar como lido</button>
+          <div><p class="font-medium">{{ n.titulo }}</p><p class="text-sm text-base-content/70">{{ n.texto }} {{ n.quando }}</p></div>
+          <button class="min-h-11 shrink-0 text-sm link link-primary" @click="n.lida = true">Marcar como lido</button>
         </li>
       </ul>
     </section>

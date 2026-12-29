@@ -22,6 +22,8 @@ export interface SecaoPublica {
   sub: string
   nome: string
   produtos: number
+  /** Do produto mais recente que tem uma, ou vazio. */
+  foto: string
 }
 export interface PaginaDaLoja { loja: LojaPublica, secoes: SecaoPublica[], cupons: CupomPublico[], banners: BannerPublico[], campanhas: FaixaPublica[], colecoes: ColecaoPublica[] }
 export interface CupomPublico extends Pick<CamposCupom, 'codigo' | 'tipo' | 'quanto' | 'alcance' | 'minimoCentavos' | 'limitePorPessoa' | 'comPromocao' | 'fim'> { onde: string[] }

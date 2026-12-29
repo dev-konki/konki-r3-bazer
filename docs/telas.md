@@ -4,15 +4,18 @@
 
 Os painéis pedem login. As contas de teste estão em [contas-de-teste.md](contas-de-teste.md); cada uma vê só o que pode. Com o protótipo ligado, as partes propostas do painel da loja só aparecem nas quatro lojas de teste, que também existem nos dados fictícios.
 
+O topo do site tem a busca e as categorias com produtos na vitrine; no computador, cada uma abre as suas subcategorias. No celular, o site tem uma barra de atalhos embaixo, os filtros da busca abrem em uma janela, e a página do produto troca a barra pelo preço com o botão do WhatsApp. Nos painéis, o menu abre pela lateral.
+
 ## Cliente
 
 | Endereço | Tela |
 |---|---|
-| `/` | Início: busca, categorias com produtos, novidades (no máximo duas por loja), campanhas do site, coleções e lojas. Destaques e mais vistos ficam para a segunda versão |
+| `/` | Início: campanhas do site, atalhos das subcategorias com a foto de um produto, novidades (no máximo duas por loja), coleções e lojas. Destaques e mais vistos ficam para a segunda versão |
 | `/buscar` | Busca por nome, marca, referência e tags, com filtros de categoria, preço, promoção, loja, bairro e tag, e ordem por data ou preço |
 | `/lojas` | Lojas por nome, segmento e bairro |
 | `/lojas/[loja]` | Página da loja: capa, fotos, contatos, banners, campanhas, cupons públicos, coleções e produtos, com filtro por subcategoria. As avaliações voltam na segunda versão |
 | `/lojas/[loja]/[produto]` | Fotos, preço com a promoção, campo de cupom, variações, características, contatos e compartilhar. Se o produto saiu da vitrine, avisa e leva à loja |
+| `/campanhas` | Campanhas do site que estão no ar, pelo menu. As das lojas ficam na página de cada uma |
 | `/campanhas/[campanha]` | Produtos de uma campanha do site |
 | `/lojas/[loja]/campanhas/[campanha]` | Produtos de uma campanha da loja |
 | `/lojas/[loja]/colecoes/[colecao]` | Produtos de uma coleção |

@@ -26,31 +26,31 @@ async function responder(c: CasoDaLoja) {
 <template>
   <div>
     <h1 class="text-3xl">Moderação</h1>
-    <p class="mt-2 text-nevoa">O que a equipe da plataforma pediu ou decidiu sobre a sua loja.</p>
-    <p v-if="error" role="alert" class="cartao mt-6 p-8">Não deu para carregar. <button class="min-h-11 text-anil underline underline-offset-4" @click="refresh()">Tentar de novo</button></p>
+    <p class="mt-2 text-base-content/70">O que a equipe da plataforma pediu ou decidiu sobre a sua loja.</p>
+    <Alerta tipo="erro" v-if="error" role="alert" class="mt-6">Não deu para carregar. <button class="min-h-11 link link-primary" @click="refresh()">Tentar de novo</button></Alerta>
     <ul v-else-if="casos?.length" class="mt-6 space-y-4">
-      <li v-for="c in casos" :key="c.id" class="cartao p-5" :class="c.pode === 'responder' && 'border-l-4 border-l-alerta'">
-        <p class="text-sm text-nevoa">Caso nº {{ c.numero }}</p>
+      <li v-for="c in casos" :key="c.id" class="cartao p-5" :class="c.pode === 'responder' && 'border-l-4 border-l-error'">
+        <p class="text-sm text-base-content/70">Caso nº {{ c.numero }}</p>
         <h2 class="text-lg break-words">{{ c.produto || 'Página da loja' }}</h2>
         <p>{{ motivosModeracao[c.motivo] }} · <strong>{{ situacao(c) }}</strong></p>
-        <NuxtLink v-if="c.produtoId" :to="`/painel/${loja.slug}/produtos/${c.produtoId}`" class="flex min-h-11 w-fit items-center text-anil underline underline-offset-4">Abrir o produto</NuxtLink>
-        <p v-else-if="c.alvo === 'produto'" class="mt-1 text-sm text-nevoa">Este produto foi excluído.</p>
-        <ol class="mt-2 divide-y divide-linha border-t border-linha">
+        <NuxtLink v-if="c.produtoId" :to="`/painel/${loja.slug}/produtos/${c.produtoId}`" class="flex min-h-11 w-fit items-center link link-primary">Abrir o produto</NuxtLink>
+        <p v-else-if="c.alvo === 'produto'" class="mt-1 text-sm text-base-content/70">Este produto foi excluído.</p>
+        <ol class="mt-2 divide-y divide-base-300 border-t border-base-300">
           <li v-for="(f, i) in c.conversas" :key="i" class="py-3">
             <p class="font-medium">{{ falasDaLoja[f.tipo] }}</p>
             <p v-if="f.texto" class="mt-1 break-words whitespace-pre-line">{{ f.texto }}</p>
-            <p class="text-sm text-nevoa">{{ formatarMomento(f.quando) }}</p>
+            <p class="text-sm text-base-content/70">{{ formatarMomento(f.quando) }}</p>
           </li>
         </ol>
-        <form v-if="c.pode" class="border-t border-linha pt-4" @submit.prevent="responder(c)">
+        <form v-if="c.pode" class="border-t border-base-300 pt-4" @submit.prevent="responder(c)">
           <label class="block font-medium">{{ c.pode === 'responder' ? 'O que foi corrigido, ou por que você discorda' : 'Não concorda? Explique o motivo' }}
-            <textarea v-model="textos[c.id]" required maxlength="1000" rows="3" class="campo mt-1" />
+            <textarea v-model="textos[c.id]" required maxlength="1000" rows="3" class="textarea w-full mt-1" />
           </label>
-          <p v-if="c.pode === 'contestar'" class="mt-1 text-sm text-nevoa">A decisão pode ser contestada uma vez.</p>
-          <button class="botao mt-3" :disabled="ocupado">{{ c.pode === 'responder' ? 'Responder' : 'Contestar' }}</button>
+          <p v-if="c.pode === 'contestar'" class="mt-1 text-sm text-base-content/70">A decisão pode ser contestada uma vez.</p>
+          <button class="btn btn-primary mt-3" :disabled="ocupado">{{ c.pode === 'responder' ? 'Responder' : 'Contestar' }}</button>
         </form>
       </li>
     </ul>
-    <p v-else class="cartao mt-6 p-8 text-nevoa">Nada por aqui. Se a moderação pedir algo, a loja recebe um aviso.</p>
+    <p v-else class="cartao mt-6 p-8 text-base-content/70">Nada por aqui. Se a moderação pedir algo, a loja recebe um aviso.</p>
   </div>
 </template>

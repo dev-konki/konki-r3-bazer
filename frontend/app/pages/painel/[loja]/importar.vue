@@ -85,31 +85,31 @@ function modelo() {
       <h2 class="text-xl">Importar produtos</h2>
       <p class="mt-1">Uma referência que já existe atualiza o produto. As outras viram rascunhos. No Excel, use "Salvar como CSV UTF-8".</p>
       <div class="mt-4 flex flex-wrap gap-3">
-        <label class="botao focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-anil">Escolher arquivo CSV<input type="file" accept=".csv,text/csv" class="sr-only" @change="ler"></label>
-        <button class="botao-leve" @click="modelo">Baixar modelo</button>
+        <label class="btn btn-primary focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-primary">Escolher arquivo CSV<input type="file" accept=".csv,text/csv" class="sr-only" @change="ler"></label>
+        <button class="btn" @click="modelo">Baixar modelo</button>
       </div>
-      <p class="mt-2 text-sm text-nevoa">Até {{ contar(limite(loja, 'importacao'), 'linha', 'linhas') }} por vez.</p>
-      <p v-if="falha" role="alert" class="mt-3 text-alerta">{{ falha }}</p>
+      <p class="mt-2 text-sm text-base-content/70">Até {{ contar(limite(loja, 'importacao'), 'linha', 'linhas') }} por vez.</p>
+      <p v-if="falha" role="alert" class="mt-3 text-error">{{ falha }}</p>
       <template v-if="linhas.length">
         <p class="mt-5 font-medium" role="status">{{ contar(boas.length, 'linha pronta', 'linhas prontas') }}, {{ linhas.length - boas.length }} com erro</p>
-        <ul class="mt-2 max-h-96 divide-y divide-linha overflow-y-auto border-y border-linha">
+        <ul class="mt-2 max-h-96 divide-y divide-base-300 overflow-y-auto border-y border-base-300">
           <li v-for="l in linhas" :key="l.numero" class="py-2">
-            <span class="text-nevoa">Linha {{ l.numero }}:</span> {{ l.valores.nome || 'sem nome' }}
-            <span v-if="l.erros.length" class="block text-sm text-alerta">{{ l.erros.join('; ') }}</span>
-            <span v-else class="block text-sm text-nevoa">{{ l.existente ? 'Atualiza o produto existente' : 'Produto novo' }}</span>
+            <span class="text-base-content/70">Linha {{ l.numero }}:</span> {{ l.valores.nome || 'sem nome' }}
+            <span v-if="l.erros.length" class="block text-sm text-error">{{ l.erros.join('; ') }}</span>
+            <span v-else class="block text-sm text-base-content/70">{{ l.existente ? 'Atualiza o produto existente' : 'Produto novo' }}</span>
           </li>
         </ul>
-        <button class="botao mt-4" :disabled="!boas.length" @click="importar">Importar {{ contar(boas.length, 'linha', 'linhas') }}</button>
+        <button class="btn btn-primary mt-4" :disabled="!boas.length" @click="importar">Importar {{ contar(boas.length, 'linha', 'linhas') }}</button>
       </template>
       <details class="mt-4">
-        <summary class="flex min-h-11 items-center text-anil underline underline-offset-4">Códigos de subcategoria</summary>
+        <summary class="flex min-h-11 items-center link link-primary">Códigos de subcategoria</summary>
         <ul class="text-sm sm:columns-2"><template v-for="c in dados.categorias" :key="c.id"><li v-for="s in c.subcategorias" :key="s.id" class="py-1"><code>{{ s.id }}</code>: {{ c.nome }}, {{ s.nome }}</li></template></ul>
       </details>
     </section>
     <section class="cartao mt-6 p-5">
       <h2 class="text-xl">Exportar catálogo</h2>
       <p class="mt-1">Baixa todos os produtos. Edite o arquivo e importe de volta para atualizar em massa.</p>
-      <button class="botao-leve mt-4" @click="exportar">Baixar CSV</button>
+      <button class="btn mt-4" @click="exportar">Baixar CSV</button>
     </section>
   </div>
 </template>

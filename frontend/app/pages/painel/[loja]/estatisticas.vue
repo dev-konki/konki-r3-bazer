@@ -10,7 +10,7 @@ const { data, error, status, refresh } = await useFetch<EstatisticasDaLoja>(`/ap
 <template>
   <div>
     <h1 class="text-3xl">Estatísticas</h1>
-    <p class="mt-1 text-nevoa">Quantas vezes as páginas foram abertas e os contatos, tocados. A mesma pessoa pode contar mais de uma vez. Quem entrou como lojista não conta.</p>
+    <p class="mt-1 text-base-content/70">Quantas vezes as páginas foram abertas e os contatos, tocados. A mesma pessoa pode contar mais de uma vez. Quem entrou como lojista não conta.</p>
     <AcessosNoPeriodo
       v-model:dias="dias" :dados="data" :erro="!!error" :carregando="status === 'pending'"
       vazio="Ainda não há visitas contadas. A contagem começa quando alguém abrir a página da loja ou de um produto." @tentar="refresh()"

@@ -20,9 +20,9 @@ async function salvar() {
 
 <template>
   <form class="mt-4 grid gap-4" @submit.prevent="salvar">
-    <label class="font-medium">Nome <input v-model="nome" required maxlength="60" class="campo mt-1" aria-describedby="ajuda-nome">
-      <span id="ajuda-nome" class="mt-1 block text-sm font-normal text-nevoa">Só a equipe da loja vê.</span></label>
+    <label class="font-medium">Nome <input v-model="nome" required maxlength="60" class="input w-full mt-1" aria-describedby="ajuda-nome">
+      <span id="ajuda-nome" class="mt-1 block text-sm font-normal text-base-content/70">Só a equipe da loja vê.</span></label>
     <CamposRegra ref="regra" para="promocao" :loja-id="lojaId" :inicial="p" :dias="15" />
-    <button class="botao justify-self-start" :disabled="ocupado">Salvar</button>
+    <button class="btn btn-primary justify-self-start" :disabled="ocupado">Salvar</button>
   </form>
 </template>

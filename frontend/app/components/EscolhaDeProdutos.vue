@@ -33,19 +33,19 @@ const linhas = computed(() => produtos.value?.map((p) => {
 
 <template>
   <fieldset class="min-w-0">
-    <legend class="font-medium">Produtos <span class="font-normal text-nevoa">({{ escolhidos.length }}{{ maximo ? ` de ${maximo}` : '' }})</span></legend>
+    <legend class="font-medium">Produtos <span class="font-normal text-base-content/70">({{ escolhidos.length }}{{ maximo ? ` de ${maximo}` : '' }})</span></legend>
     <ul v-if="escolhidos.length" aria-label="Escolhidos" class="mt-1 flex max-h-32 flex-wrap gap-2 overflow-y-auto">
-      <li v-for="e in escolhidos" :key="e.id" class="max-w-full"><button type="button" class="min-h-11 max-w-full rounded border border-linha px-3 text-sm break-words hover:border-tinta" :aria-label="`Tirar ${e.nome}`" @click="alternar(e)">{{ e.nome }} ×</button></li>
+      <li v-for="e in escolhidos" :key="e.id" class="max-w-full"><button type="button" class="btn max-w-full font-normal text-sm break-words" :aria-label="`Tirar ${e.nome}`" @click="alternar(e)">{{ e.nome }} ×</button></li>
     </ul>
-    <input v-model="digitado" type="search" class="campo mt-2" placeholder="Buscar produto" aria-label="Buscar produto para incluir" @keydown.enter.prevent>
-    <p v-if="error" role="alert">Não deu para buscar. <button type="button" class="min-h-11 text-anil underline underline-offset-4" @click="refresh()">Tentar de novo</button></p>
-    <div v-else-if="linhas" class="mt-2 max-h-60 overflow-y-auto rounded-md border border-linha">
-      <label v-for="p in linhas" :key="p.id" class="flex min-h-11 items-center gap-3 px-3 py-1 hover:bg-parede" :class="p.travado && 'text-nevoa'">
-        <input type="checkbox" :checked="p.marcado" :disabled="p.travado" class="size-4 shrink-0 accent-anil" @change="alternar(p)">
-        <span class="min-w-0 break-words">{{ p.nome }} <span class="text-sm text-nevoa">{{ p.detalhes }}</span></span>
+    <input v-model="digitado" type="search" class="input w-full mt-2" placeholder="Buscar produto" aria-label="Buscar produto para incluir" @keydown.enter.prevent>
+    <Alerta tipo="erro" v-if="error" role="alert">Não deu para buscar. <button type="button" class="min-h-11 link link-primary" @click="refresh()">Tentar de novo</button></Alerta>
+    <div v-else-if="linhas" class="mt-2 max-h-60 overflow-y-auto rounded-box border border-base-300">
+      <label v-for="p in linhas" :key="p.id" class="flex min-h-11 items-center gap-3 px-3 py-1 hover:bg-base-200" :class="p.travado && 'text-base-content/70'">
+        <input type="checkbox" :checked="p.marcado" :disabled="p.travado" class="checkbox checkbox-primary checkbox-sm" @change="alternar(p)">
+        <span class="min-w-0 break-words">{{ p.nome }} <span class="text-sm text-base-content/70">{{ p.detalhes }}</span></span>
       </label>
-      <p v-if="!linhas.length" class="p-3 text-nevoa">Nenhum produto encontrado.</p>
-      <p v-else-if="linhas.length === 30" class="p-3 text-sm text-nevoa">Mostrando 30. Busque pelo nome para achar outros.</p>
+      <p v-if="!linhas.length" class="p-3 text-base-content/70">Nenhum produto encontrado.</p>
+      <p v-else-if="linhas.length === 30" class="p-3 text-sm text-base-content/70">Mostrando 30. Busque pelo nome para achar outros.</p>
     </div>
   </fieldset>
 </template>

@@ -20,5 +20,5 @@ async function compartilhar() {
 </script>
 
 <template>
-  <button type="button" class="botao-leve" @click="compartilhar">{{ rotulo ?? 'Compartilhar' }}</button>
+  <button type="button" class="btn" @click="compartilhar">{{ rotulo ?? 'Compartilhar' }}</button>
 </template>

@@ -50,15 +50,15 @@ function salvar() {
 
 <template>
   <div>
-    <div class="flex flex-wrap items-center justify-between gap-4"><h1 class="text-3xl">Usuários</h1><button v-if="aba !== 'clientes'" class="botao" @click="abrir()">Criar usuário</button></div>
+    <div class="flex flex-wrap items-center justify-between gap-4"><h1 class="text-3xl">Usuários</h1><button v-if="aba !== 'clientes'" class="btn btn-primary" @click="abrir()">Criar usuário</button></div>
     <div class="mt-6 flex flex-wrap gap-2" role="group" aria-label="Tipo de usuário">
-      <button v-for="(nome, a) in abas" :key="a" :aria-pressed="aba === a" class="min-h-11 rounded-md border px-4" :class="aba === a ? 'border-tinta bg-tinta text-white' : 'border-linha bg-white hover:border-tinta'" @click="aba = a">{{ nome }}</button>
+      <button v-for="(nome, a) in abas" :key="a" :aria-pressed="aba === a" class="btn" :class="aba === a && 'btn-neutral'" @click="aba = a">{{ nome }}</button>
     </div>
     <div class="mt-4 grid gap-3 sm:grid-cols-[1fr_14rem]">
-      <input v-model="busca" type="search" class="campo" placeholder="Nome ou e-mail" aria-label="Buscar usuários">
-      <select v-if="aba === 'equipes'" v-model="lojaId" class="campo" aria-label="Loja"><option value="">Todas as lojas</option><option v-for="l in dados.lojas" :key="l.id" :value="l.id">{{ l.nome }}</option></select>
+      <input v-model="busca" type="search" class="input w-full" placeholder="Nome ou e-mail" aria-label="Buscar usuários">
+      <select v-if="aba === 'equipes'" v-model="lojaId" class="select w-full" aria-label="Loja"><option value="">Todas as lojas</option><option v-for="l in dados.lojas" :key="l.id" :value="l.id">{{ l.nome }}</option></select>
     </div>
-    <ul class="cartao mt-4 divide-y divide-linha">
+    <ul class="cartao mt-4 divide-y divide-base-300">
       <template v-if="aba === 'equipes'">
         <LinhaUsuario v-for="e in donos" :key="e.id" :nome="e.dono" :detalhe="`Dono, ${e.nome} · ${e.email}`" @redefinir="redefinir(e.dono)" />
         <LinhaUsuario v-for="{ m, l } in membros" :key="m.id" :nome="m.nome" :detalhe="`${m.cargo}, ${l.nome} · ${m.email}`" :bloqueado="m.bloqueado" editavel @editar="abrir(m, l.id)" @bloquear="bloquear(m, l.id)" @redefinir="redefinir(m.nome, l.id)" />
@@ -72,11 +72,11 @@ function salvar() {
     </ul>
     <Janela v-model="aberta" :titulo="form.alvo ? 'Editar usuário' : 'Criar usuário'">
       <form class="mt-4 space-y-4" @submit.prevent="salvar">
-        <label class="block font-medium">Nome <input v-model="form.nome" required class="campo mt-1"></label>
-        <label class="block font-medium">E-mail <input v-model="form.email" type="email" required class="campo mt-1"></label>
-        <label v-if="aba === 'equipes' && !form.alvo" class="block font-medium">Loja <select v-model="form.lojaId" class="campo mt-1"><option v-for="l in dados.lojas" :key="l.id" :value="l.id">{{ l.nome }}, {{ empresa(l.empresaId)?.nome }}</option></select></label>
-        <label class="block font-medium">Perfil <select v-model="form.perfil" class="campo mt-1"><option v-if="!perfis.includes(form.perfil)">{{ form.perfil }}</option><option v-for="p in perfis" :key="p">{{ p }}</option></select></label>
-        <button class="botao">Salvar</button>
+        <label class="block font-medium">Nome <input v-model="form.nome" required class="input w-full mt-1"></label>
+        <label class="block font-medium">E-mail <input v-model="form.email" type="email" required class="input w-full mt-1"></label>
+        <label v-if="aba === 'equipes' && !form.alvo" class="block font-medium">Loja <select v-model="form.lojaId" class="select w-full mt-1"><option v-for="l in dados.lojas" :key="l.id" :value="l.id">{{ l.nome }}, {{ empresa(l.empresaId)?.nome }}</option></select></label>
+        <label class="block font-medium">Perfil <select v-model="form.perfil" class="select w-full mt-1"><option v-if="!perfis.includes(form.perfil)">{{ form.perfil }}</option><option v-for="p in perfis" :key="p">{{ p }}</option></select></label>
+        <button class="btn btn-primary">Salvar</button>
       </form>
     </Janela>
   </div>

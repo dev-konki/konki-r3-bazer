@@ -98,6 +98,7 @@ func (s *Servidor) Rotas() http.Handler {
 	mux.HandleFunc("GET /vitrine/lojas/{loja}/colecoes/{colecao}", publica(s.colecaoNaVitrine))
 	mux.HandleFunc("POST /vitrine/lojas/{loja}/acessos", s.contarAcesso)
 	mux.HandleFunc("POST /vitrine/denuncias", s.denunciar)
+	mux.HandleFunc("GET /vitrine/campanhas", publica(s.campanhasNaVitrine))
 	mux.HandleFunc("GET /vitrine/campanhas/{campanha}", publica(s.campanhaNaVitrine))
 
 	mux.HandleFunc("POST /cliente/entrada", s.comToken(s.entrarComoCliente))

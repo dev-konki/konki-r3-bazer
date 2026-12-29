@@ -87,81 +87,81 @@ async function salvar(publicar: boolean) {
 
 <template>
   <form @submit.prevent="salvar(($event as SubmitEvent).submitter?.getAttribute('value') === 'publicar')">
-    <NuxtLink :to="`/painel/${loja.slug}/produtos`" class="text-anil underline underline-offset-4">Voltar aos produtos</NuxtLink>
+    <NuxtLink :to="`/painel/${loja.slug}/produtos`" class="link link-primary">Voltar aos produtos</NuxtLink>
     <h1 class="mt-3 text-3xl break-words">{{ o?.nome ?? 'Cadastrar produto' }}</h1>
-    <p v-if="o" class="mt-1 text-nevoa">{{ situacaoNaVitrine(o) }}.<template v-if="o.publicado"> O que você salvar aparece na hora.</template></p>
-    <p v-if="o?.retirado" class="mt-3 rounded-md bg-etiqueta px-4 py-3">A moderação tirou este produto da vitrine. <NuxtLink :to="`/painel/${loja.slug}/moderacao`" class="underline underline-offset-4">Ver o motivo</NuxtLink></p>
+    <p v-if="o" class="mt-1 text-base-content/70">{{ situacaoNaVitrine(o) }}.<template v-if="o.publicado"> O que você salvar aparece na hora.</template></p>
+    <Alerta v-if="o?.retirado" class="mt-3">A moderação tirou este produto da vitrine. <NuxtLink :to="`/painel/${loja.slug}/moderacao`" class="link">Ver o motivo</NuxtLink></Alerta>
 
     <div class="mt-6 space-y-6">
       <EditorFotos v-if="o" :caminho="`${caminho}/${id}`" :iniciais="o.fotos" :maximo="8" primeira="principal" ajuda="A primeira é a principal e aparece na vitrine." :opcoes="[...new Set(o.variacoes.flatMap(v => v.valores))]" />
-      <p v-else class="cartao p-5 text-nevoa">As fotos entram depois de salvar o rascunho.</p>
+      <p v-else class="cartao p-5 text-base-content/70">As fotos entram depois de salvar o rascunho.</p>
       <section class="cartao grid gap-4 p-5 sm:grid-cols-2">
-        <label class="font-medium sm:col-span-2">Nome <input v-model="form.nome" required maxlength="120" class="campo mt-1"></label>
-        <label class="font-medium">Marca (opcional) <input v-model="form.marca" maxlength="60" class="campo mt-1"></label>
-        <label class="font-medium">Código de referência (opcional) <input v-model="form.referencia" maxlength="60" class="campo mt-1"></label>
-        <p v-if="semCategorias" role="alert" class="sm:col-span-2">Não deu para carregar as categorias. <button type="button" class="min-h-11 text-anil underline underline-offset-4" @click="refresh()">Tentar de novo</button></p>
+        <label class="font-medium sm:col-span-2">Nome <input v-model="form.nome" required maxlength="120" class="input w-full mt-1"></label>
+        <label class="font-medium">Marca (opcional) <input v-model="form.marca" maxlength="60" class="input w-full mt-1"></label>
+        <label class="font-medium">Código de referência (opcional) <input v-model="form.referencia" maxlength="60" class="input w-full mt-1"></label>
+        <Alerta tipo="erro" v-if="semCategorias" role="alert" class="sm:col-span-2">Não deu para carregar as categorias. <button type="button" class="min-h-11 link link-primary" @click="refresh()">Tentar de novo</button></Alerta>
         <template v-else>
           <label class="font-medium">Categoria
-            <select v-model="form.categoriaId" required class="campo mt-1" @change="form.subcategoriaId = ''">
+            <select v-model="form.categoriaId" required class="select w-full mt-1" @change="form.subcategoriaId = ''">
               <option value="" disabled>Escolha</option>
               <option v-for="c in opcoes" :key="c.id" :value="c.id">{{ c.nome }}</option>
             </select>
           </label>
           <label class="font-medium">Subcategoria
-            <select v-model="form.subcategoriaId" required :disabled="!subcategorias.length" class="campo mt-1 disabled:opacity-60">
+            <select v-model="form.subcategoriaId" required :disabled="!subcategorias.length" class="select w-full mt-1 disabled:opacity-60">
               <option value="" disabled>Escolha</option>
               <option v-for="s in subcategorias" :key="s.id" :value="s.id">{{ s.nome }}</option>
             </select>
           </label>
         </template>
         <label class="font-medium">Preço em reais (opcional)
-          <input id="preco" v-model="form.preco" inputmode="decimal" maxlength="15" class="campo mt-1" placeholder="89,90" aria-describedby="ajuda-preco" :aria-invalid="!!erroPreco">
-          <span id="ajuda-preco" class="mt-1 block text-sm font-normal" :class="erroPreco ? 'text-alerta' : 'text-nevoa'">{{ erroPreco || 'Deixe vazio para mostrar "Consulte"' }}</span>
+          <input id="preco" v-model="form.preco" inputmode="decimal" maxlength="15" class="input w-full mt-1" placeholder="89,90" aria-describedby="ajuda-preco" :aria-invalid="!!erroPreco">
+          <span id="ajuda-preco" class="mt-1 block text-sm font-normal" :class="erroPreco ? 'text-error' : 'text-base-content/70'">{{ erroPreco || 'Deixe vazio para mostrar "Consulte"' }}</span>
         </label>
         <div class="self-start sm:pt-7">
-          <label class="flex min-h-11 items-center gap-3"><input v-model="form.disponivel" type="checkbox" class="size-4 accent-anil"> Disponível na loja</label>
-          <label class="flex min-h-11 items-center gap-3"><input v-model="form.aceitaPromocao" type="checkbox" class="size-4 accent-anil"> Aceita promoções</label>
-          <label class="flex min-h-11 items-center gap-3"><input v-model="form.aceitaCupom" type="checkbox" class="size-4 accent-anil"> Aceita cupons</label>
-          <label class="flex min-h-11 items-center gap-3"><input v-model="form.lancamento" type="checkbox" class="size-4 accent-anil"> Mostrar como lançamento</label>
+          <label class="flex min-h-11 items-center gap-3"><input v-model="form.disponivel" type="checkbox" class="checkbox checkbox-primary checkbox-sm"> Disponível na loja</label>
+          <label class="flex min-h-11 items-center gap-3"><input v-model="form.aceitaPromocao" type="checkbox" class="checkbox checkbox-primary checkbox-sm"> Aceita promoções</label>
+          <label class="flex min-h-11 items-center gap-3"><input v-model="form.aceitaCupom" type="checkbox" class="checkbox checkbox-primary checkbox-sm"> Aceita cupons</label>
+          <label class="flex min-h-11 items-center gap-3"><input v-model="form.lancamento" type="checkbox" class="checkbox checkbox-primary checkbox-sm"> Mostrar como lançamento</label>
         </div>
-        <label class="font-medium sm:col-span-2">Descrição (opcional) <textarea v-model="form.descricao" rows="4" maxlength="5000" class="campo mt-1" /></label>
+        <label class="font-medium sm:col-span-2">Descrição (opcional) <textarea v-model="form.descricao" rows="4" maxlength="5000" class="textarea w-full mt-1" /></label>
         <div class="sm:col-span-2">
           <label class="font-medium">Tags (opcional)
-            <input ref="campoTags" v-model="form.tags" class="campo mt-1" placeholder="verão, linho" autocomplete="off" aria-describedby="ajuda-tags">
+            <input ref="campoTags" v-model="form.tags" class="input w-full mt-1" placeholder="verão, linho" autocomplete="off" aria-describedby="ajuda-tags">
           </label>
-          <p id="ajuda-tags" class="mt-1 text-sm text-nevoa">Separe por vírgula, até 10. "verao" e "Verão" contam como a mesma tag.</p>
+          <p id="ajuda-tags" class="mt-1 text-sm text-base-content/70">Separe por vírgula, até 10. "verao" e "Verão" contam como a mesma tag.</p>
           <ul v-if="sugestoes.length" aria-label="Tags sugeridas" class="mt-2 flex flex-wrap gap-2">
-            <li v-for="t in sugestoes" :key="t"><button type="button" class="min-h-11 rounded border border-linha px-3 text-sm hover:border-tinta" @click="usarTag(t)">{{ t }}</button></li>
+            <li v-for="t in sugestoes" :key="t"><button type="button" class="btn font-normal text-sm" @click="usarTag(t)">{{ t }}</button></li>
           </ul>
         </div>
       </section>
 
       <section class="cartao p-5">
         <h2 class="text-lg">Características</h2>
-        <p class="mt-1 text-sm text-nevoa">Opcional.</p>
+        <p class="mt-1 text-sm text-base-content/70">Opcional.</p>
         <div v-for="(c, i) in form.caracteristicas" :key="i" class="mt-3 grid items-end gap-3 sm:grid-cols-[12rem_1fr_auto]">
-          <label class="text-sm font-medium">Nome <input v-model="c.nome" maxlength="40" class="campo mt-1" placeholder="Tecido"></label>
-          <label class="text-sm font-medium">Valor <input v-model="c.valor" maxlength="200" class="campo mt-1" placeholder="100% algodão"></label>
-          <button type="button" class="botao-leve" :aria-label="`Remover a característica ${c.nome || i + 1}`" @click="form.caracteristicas.splice(i, 1)">Remover</button>
+          <label class="text-sm font-medium">Nome <input v-model="c.nome" maxlength="40" class="input w-full mt-1" placeholder="Tecido"></label>
+          <label class="text-sm font-medium">Valor <input v-model="c.valor" maxlength="200" class="input w-full mt-1" placeholder="100% algodão"></label>
+          <button type="button" class="btn" :aria-label="`Remover a característica ${c.nome || i + 1}`" @click="form.caracteristicas.splice(i, 1)">Remover</button>
         </div>
-        <button v-if="form.caracteristicas.length < 20" type="button" class="botao-leve mt-4" @click="form.caracteristicas.push({ nome: '', valor: '' })">Adicionar característica</button>
+        <button v-if="form.caracteristicas.length < 20" type="button" class="btn mt-4" @click="form.caracteristicas.push({ nome: '', valor: '' })">Adicionar característica</button>
       </section>
 
       <section class="cartao p-5">
         <h2 class="text-lg">Variações</h2>
-        <p class="mt-1 text-sm text-nevoa">Opcional. O produto conta uma vez só no plano. Se preferir mostrar cada cor separada, cadastre outro produto.</p>
+        <p class="mt-1 text-sm text-base-content/70">Opcional. O produto conta uma vez só no plano. Se preferir mostrar cada cor separada, cadastre outro produto.</p>
         <div v-for="(v, i) in form.variacoes" :key="i" class="mt-4 grid items-end gap-3 sm:grid-cols-[10rem_1fr_auto]">
-          <label class="text-sm font-medium">Tipo <input v-model="v.nome" maxlength="40" class="campo mt-1" placeholder="Cor"></label>
-          <label class="text-sm font-medium">Opções, separadas por vírgula <input v-model="v.valores" class="campo mt-1" placeholder="Azul, Preta"></label>
-          <button type="button" class="botao-leve" :aria-label="`Remover a variação ${v.nome || i + 1}`" @click="form.variacoes.splice(i, 1)">Remover</button>
+          <label class="text-sm font-medium">Tipo <input v-model="v.nome" maxlength="40" class="input w-full mt-1" placeholder="Cor"></label>
+          <label class="text-sm font-medium">Opções, separadas por vírgula <input v-model="v.valores" class="input w-full mt-1" placeholder="Azul, Preta"></label>
+          <button type="button" class="btn" :aria-label="`Remover a variação ${v.nome || i + 1}`" @click="form.variacoes.splice(i, 1)">Remover</button>
         </div>
-        <button v-if="form.variacoes.length < 5" type="button" class="botao-leve mt-4" @click="form.variacoes.push({ nome: '', valores: '' })">Adicionar variação</button>
+        <button v-if="form.variacoes.length < 5" type="button" class="btn mt-4" @click="form.variacoes.push({ nome: '', valores: '' })">Adicionar variação</button>
       </section>
     </div>
 
     <div class="mt-6 flex flex-wrap gap-3">
-      <button :class="podePublicar ? 'botao-leve' : 'botao'" :disabled="ocupado">{{ o?.publicado ? 'Salvar' : 'Salvar rascunho' }}</button>
-      <button v-if="podePublicar" value="publicar" class="botao" :disabled="ocupado">{{ o?.podeRenovar ? 'Salvar e renovar' : 'Salvar e publicar' }}</button>
+      <button :class="podePublicar ? 'btn' : 'btn btn-primary'" :disabled="ocupado">{{ o?.publicado ? 'Salvar' : 'Salvar rascunho' }}</button>
+      <button v-if="podePublicar" value="publicar" class="btn btn-primary" :disabled="ocupado">{{ o?.podeRenovar ? 'Salvar e renovar' : 'Salvar e publicar' }}</button>
     </div>
   </form>
 </template>

@@ -6,7 +6,7 @@ const noAr = computed(() => props.loja.atual?.situacao === 'vigente' || props.lo
 
 <template>
   <div>
-    <p v-if="alertaDaLoja(loja)" class="mb-5 rounded-md bg-etiqueta px-4 py-3">{{ alertaDaLoja(loja) }}</p>
+    <Alerta v-if="alertaDaLoja(loja)" class="mb-5">{{ alertaDaLoja(loja) }}</Alerta>
     <div v-if="loja.atual && noAr" class="grid gap-5 sm:grid-cols-2">
       <MedidorUso rotulo="Produtos publicados" :usado="loja.publicados" :limite="loja.atual.limiteProdutos" />
       <MedidorUso rotulo="Usuários da equipe" :usado="loja.usuarios" :limite="loja.atual.limiteUsuarios" />

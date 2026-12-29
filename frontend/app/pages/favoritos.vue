@@ -19,15 +19,15 @@ const lojasFora = computed(() => data.value?.lojas.filter(l => !l.naVitrine) ?? 
     <h1 class="text-3xl">Favoritos</h1>
     <div v-if="!conta" class="cartao mt-6 p-8">
       <h2 class="text-xl">Entre para guardar os seus favoritos</h2>
-      <p class="mt-1 text-nevoa">Eles ficam na sua conta e aparecem em qualquer aparelho.</p>
-      <a :href="enderecoLogin('cliente', '/favoritos')" class="botao mt-5">Entrar como cliente</a>
+      <p class="mt-1 text-base-content/70">Eles ficam na sua conta e aparecem em qualquer aparelho.</p>
+      <a :href="enderecoLogin('cliente', '/favoritos')" class="btn btn-primary mt-5">Entrar como cliente</a>
     </div>
-    <p v-else-if="recusa" role="alert" class="cartao mt-6 p-8">{{ recusa }} <NuxtLink to="/conta" class="text-anil underline underline-offset-4">Ir para a minha conta</NuxtLink></p>
-    <p v-else-if="error" role="alert" class="cartao mt-6 p-8">Não deu para carregar os favoritos. <button class="min-h-11 text-anil underline underline-offset-4" @click="refresh()">Tentar de novo</button></p>
+    <p v-else-if="recusa" role="alert" class="cartao mt-6 p-8">{{ recusa }} <NuxtLink to="/conta" class="link link-primary">Ir para a minha conta</NuxtLink></p>
+    <Alerta tipo="erro" v-else-if="error" role="alert" class="mt-6">Não deu para carregar os favoritos. <button class="min-h-11 link link-primary" @click="refresh()">Tentar de novo</button></Alerta>
     <div v-else-if="vazia" class="cartao mt-6 p-8">
       <h2 class="text-xl">Nada salvo ainda</h2>
-      <p class="mt-1 text-nevoa">Toque no coração de um produto ou de uma loja para guardar aqui.</p>
-      <NuxtLink to="/buscar" class="botao mt-5">Ver produtos</NuxtLink>
+      <p class="mt-1 text-base-content/70">Toque no coração de um produto ou de uma loja para guardar aqui.</p>
+      <NuxtLink to="/buscar" class="btn btn-primary mt-5">Ver produtos</NuxtLink>
     </div>
     <template v-else>
       <section v-if="dentro.length" class="mt-6">
@@ -42,18 +42,18 @@ const lojasFora = computed(() => data.value?.lojas.filter(l => !l.naVitrine) ?? 
       </section>
       <section v-if="fora.length || lojasFora.length" class="mt-12">
         <h2 class="text-2xl">Fora da vitrine</h2>
-        <p class="mt-1 text-nevoa">Podem voltar. Se a loja estiver aberta, pergunte a ela.</p>
-        <ul class="cartao mt-4 divide-y divide-linha">
+        <p class="mt-1 text-base-content/70">Podem voltar. Se a loja estiver aberta, pergunte a ela.</p>
+        <ul class="cartao mt-4 divide-y divide-base-300">
           <li v-for="p in fora" :key="`${p.loja}/${p.slug}`" class="flex items-center justify-between gap-4 px-5 py-3">
             <div class="min-w-0">
               <p class="font-medium break-words">{{ p.nome }}</p>
-              <NuxtLink v-if="p.lojaNaVitrine" :to="`/lojas/${p.loja}`" class="flex min-h-11 w-fit items-center text-anil underline underline-offset-4">Ver {{ p.nomeLoja }}</NuxtLink>
-              <p v-else class="text-sm text-nevoa">{{ p.nomeLoja }}</p>
+              <NuxtLink v-if="p.lojaNaVitrine" :to="`/lojas/${p.loja}`" class="flex min-h-11 w-fit items-center link link-primary">Ver {{ p.nomeLoja }}</NuxtLink>
+              <p v-else class="text-sm text-base-content/70">{{ p.nomeLoja }}</p>
             </div>
             <BotaoFavorito tipo="produtos" :chave="`${p.loja}/${p.slug}`" :nome="p.nome" />
           </li>
           <li v-for="l in lojasFora" :key="l.slug" class="flex items-center justify-between gap-4 px-5 py-3">
-            <div class="min-w-0"><p class="font-medium break-words">{{ l.nome }}</p><p class="text-sm text-nevoa">Loja</p></div>
+            <div class="min-w-0"><p class="font-medium break-words">{{ l.nome }}</p><p class="text-sm text-base-content/70">Loja</p></div>
             <BotaoFavorito tipo="lojas" :chave="l.slug" :nome="l.nome" />
           </li>
         </ul>
