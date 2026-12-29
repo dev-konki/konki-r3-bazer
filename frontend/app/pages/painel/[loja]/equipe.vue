@@ -50,18 +50,18 @@ const adicionar = () => enviar(async () => {
 
 <template>
   <div>
-    <h1 class="text-3xl">Equipe</h1>
+    <h1 class="text-2xl sm:text-3xl">Equipe</h1>
     <Alerta tipo="erro" v-if="error" role="alert" class="mt-6">Não deu para carregar a equipe. <button class="min-h-11 link link-primary" @click="refresh()">Tentar de novo</button></Alerta>
     <template v-if="equipe">
-      <div class="cartao mt-6 p-5">
+      <div class="cartao mt-6 p-4 sm:p-5">
         <MedidorUso rotulo="Usuários da equipe" :usado="equipe.membros.length" :limite="equipe.limite" />
       </div>
       <ul class="mt-4 space-y-4">
-        <li class="cartao p-5">
+        <li class="cartao p-4 sm:p-5">
           <h2 class="text-lg">{{ equipe.dono }}</h2>
           <p class="text-sm text-base-content/70">Dono, com acesso total a todas as lojas da empresa. Não conta no limite.</p>
         </li>
-        <li v-for="m in equipe.membros" :key="m.id" class="cartao p-5">
+        <li v-for="m in equipe.membros" :key="m.id" class="cartao p-4 sm:p-5">
           <div class="flex flex-wrap items-start justify-between gap-3">
             <div>
               <h2 class="text-lg">{{ m.nome }}</h2>
@@ -87,7 +87,7 @@ const adicionar = () => enviar(async () => {
           </div>
         </li>
       </ul>
-      <form class="cartao mt-6 p-5" @submit.prevent="adicionar">
+      <form class="cartao mt-6 p-4 sm:p-5" @submit.prevent="adicionar">
         <h2 class="text-lg">Convidar pessoa</h2>
         <p v-if="!equipe?.licenciada" class="mt-2">A loja está sem licença. Para convidar, fale com a plataforma.</p>
         <p v-else-if="cheio" class="mt-2">A equipe chegou ao limite do plano. Remova alguém ou mude de plano.</p>

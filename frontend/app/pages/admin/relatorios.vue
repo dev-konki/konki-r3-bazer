@@ -19,7 +19,7 @@ const meses = (qual: 'lojas' | 'produtos' | 'clientes') => data.value!.meses.map
 
 <template>
   <div>
-    <h1 class="text-3xl">Relatórios</h1>
+    <h1 class="text-2xl sm:text-3xl">Relatórios</h1>
     <template v-if="data">
       <h2 class="mt-6 text-xl">Hoje</h2>
       <Numeros class="mt-3 sm:grid-cols-3!" :itens="hoje" />

@@ -33,7 +33,7 @@ function remover() {
 
 <template>
   <div>
-    <h1 class="text-3xl">Produtos</h1>
+    <h1 class="text-2xl sm:text-3xl">Produtos</h1>
     <div class="mt-6 grid gap-3 sm:grid-cols-[1fr_12rem_12rem]">
       <input v-model="busca" type="search" class="input w-full" placeholder="Nome, marca ou referência" aria-label="Buscar produtos">
       <select v-model="lojaId" class="select w-full" aria-label="Loja"><option value="">Todas as lojas</option><option v-for="l in dados.lojas" :key="l.id" :value="l.id">{{ l.nome }}</option></select>

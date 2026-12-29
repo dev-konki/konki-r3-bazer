@@ -58,7 +58,7 @@ async function criarTag() {
 
 <template>
   <div>
-    <h1 class="text-3xl">Categorias e tags</h1>
+    <h1 class="text-2xl sm:text-3xl">Categorias e tags</h1>
     <p class="mt-1 text-base-content/70">As lojas escolhem uma subcategoria para cada produto. Uma categoria desligada some da vitrine, com os produtos dela.</p>
     <Alerta tipo="erro" v-if="error" role="alert" class="mt-6">Não deu para carregar as categorias. <button class="min-h-11 link link-primary" @click="refresh()">Tentar de novo</button></Alerta>
     <form v-else class="mt-6 flex gap-2" @submit.prevent="criarCategoria">
@@ -66,7 +66,7 @@ async function criarTag() {
       <button class="btn btn-primary" :disabled="ocupado">Criar</button>
     </form>
     <p v-if="categorias && !categorias.length" class="cartao mt-4 p-5 text-base-content/70">Nenhuma categoria ainda. As lojas precisam delas para cadastrar produtos.</p>
-    <section v-for="(c, i) in categorias" :key="`${c.id}-${versao}`" class="cartao mt-4 p-5">
+    <section v-for="(c, i) in categorias" :key="`${c.id}-${versao}`" class="cartao mt-4 p-4 sm:p-5">
       <div class="flex items-center gap-4">
         <input class="input w-full font-titulo text-xl! font-semibold!" :value="c.nome" maxlength="60" :disabled="ocupado" :aria-label="`Nome da categoria ${c.nome}`" @change="enviar(rotaDe(c), 'PATCH', { nome: valor($event) })">
         <Interruptor :model-value="c.ativa" :disabled="ocupado" :rotulo="`Categoria ${c.nome} ativa`" @update:model-value="enviar(rotaDe(c), 'PATCH', { ativa: $event })" />
@@ -89,7 +89,7 @@ async function criarTag() {
         <button class="btn" :disabled="ocupado">Adicionar</button>
       </form>
     </section>
-    <section class="cartao mt-8 p-5">
+    <section class="cartao mt-8 p-4 sm:p-5">
       <h2 class="text-xl">Tags sugeridas</h2>
       <p class="text-sm text-base-content/70">Aparecem no cadastro de produtos. A loja ainda pode digitar outras. Para corrigir um acento, digite a tag de novo do jeito certo: os produtos que a usam mudam junto.</p>
       <Alerta tipo="erro" v-if="semTags" role="alert" class="mt-3">Não deu para carregar as tags. <button class="min-h-11 link link-primary" @click="refreshTags()">Tentar de novo</button></Alerta>

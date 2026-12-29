@@ -31,11 +31,11 @@ const mudar = (c: CampoPublico, valor: boolean) => {
 
 <template>
   <div>
-    <h1 class="text-3xl">Publicação</h1>
+    <h1 class="text-2xl sm:text-3xl">Publicação</h1>
     <p class="mt-1 text-base-content/70">Escolha o que os clientes veem na página da loja.</p>
     <Alerta tipo="erro" v-if="error" role="alert" class="mt-6">Não deu para carregar. <button class="min-h-11 link link-primary" @click="refresh()">Tentar de novo</button></Alerta>
     <template v-else-if="data">
-      <div class="cartao mt-6 flex items-center justify-between gap-4 p-5">
+      <div class="cartao mt-6 flex items-center justify-between gap-4 p-4 sm:p-5">
         <div><h2 class="text-lg">Loja visível</h2><p class="text-sm text-base-content/70">Desligada, a página e os produtos saem do ar. Nada é apagado.</p></div>
         <Interruptor :model-value="data.exibicao.exibir" :disabled="ocupado" rotulo="Loja visível para os clientes" @update:model-value="gravar({ exibir: $event }, $event ? 'Loja visível' : 'Loja escondida. Nada foi apagado.')" />
       </div>

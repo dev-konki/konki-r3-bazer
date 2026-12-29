@@ -80,8 +80,8 @@ function modelo() {
 
 <template>
   <div>
-    <h1 class="text-3xl">Importar e exportar</h1>
-    <section class="cartao mt-6 p-5">
+    <h1 class="text-2xl sm:text-3xl">Importar e exportar</h1>
+    <section class="cartao mt-6 p-4 sm:p-5">
       <h2 class="text-xl">Importar produtos</h2>
       <p class="mt-1">Uma referência que já existe atualiza o produto. As outras viram rascunhos. No Excel, use "Salvar como CSV UTF-8".</p>
       <div class="mt-4 flex flex-wrap gap-3">
@@ -106,7 +106,7 @@ function modelo() {
         <ul class="text-sm sm:columns-2"><template v-for="c in dados.categorias" :key="c.id"><li v-for="s in c.subcategorias" :key="s.id" class="py-1"><code>{{ s.id }}</code>: {{ c.nome }}, {{ s.nome }}</li></template></ul>
       </details>
     </section>
-    <section class="cartao mt-6 p-5">
+    <section class="cartao mt-6 p-4 sm:p-5">
       <h2 class="text-xl">Exportar catálogo</h2>
       <p class="mt-1">Baixa todos os produtos. Edite o arquivo e importe de volta para atualizar em massa.</p>
       <button class="btn mt-4" @click="exportar">Baixar CSV</button>

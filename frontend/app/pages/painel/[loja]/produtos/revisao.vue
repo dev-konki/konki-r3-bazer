@@ -25,9 +25,9 @@ async function salvar() {
 <template>
   <div>
     <NuxtLink :to="`/painel/${loja.slug}/produtos`" class="link link-primary">Voltar aos produtos</NuxtLink>
-    <h1 class="mt-3 text-3xl">Escolher os produtos que ficam</h1>
+    <h1 class="mt-3 text-2xl sm:text-3xl">Escolher os produtos que ficam</h1>
     <Alerta tipo="erro" v-if="error" role="alert" class="mt-6">Não deu para carregar. <button class="min-h-11 link link-primary" @click="refresh()">Tentar de novo</button></Alerta>
-    <p v-else-if="!data?.necessaria" class="cartao mt-6 p-8 text-base-content/70">Não há nada para escolher: os produtos na vitrine cabem no plano.</p>
+    <p v-else-if="!data?.necessaria" class="cartao mt-6 p-5 sm:p-8 text-base-content/70">Não há nada para escolher: os produtos na vitrine cabem no plano.</p>
     <form v-else @submit.prevent="salvar">
       <p class="mt-2 max-w-prose">Em {{ formatarData(data.inicio) }} começa o plano {{ data.plano }}, com {{ contar(data.limite, 'produto', 'produtos') }} na vitrine. Os outros voltam a ser rascunho, sem perder nada.</p>
       <p class="mt-2 max-w-prose text-base-content/70">{{ data.escolheu ? 'Você já escolheu, e pode trocar até lá.' : 'Já marcamos os publicados mais recentemente. São eles que ficam se você não escolher.' }}</p>

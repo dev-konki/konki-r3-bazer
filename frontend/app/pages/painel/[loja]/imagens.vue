@@ -14,12 +14,12 @@ function remover(p: Produto, id: string) {
 
 <template>
   <div>
-    <h1 class="text-3xl">Imagens</h1>
-    <div class="cartao mt-6 p-5">
+    <h1 class="text-2xl sm:text-3xl">Imagens</h1>
+    <div class="cartao mt-6 p-4 sm:p-5">
       <MedidorUso rotulo="Armazenamento em MB" :usado="uso(loja).armazenamento" :limite="uso(loja).limiteArmazenamento" />
       <p class="mt-3 text-sm text-base-content/70">Até {{ limite(loja, 'imagens') }} imagens por produto. JPG, PNG ou WebP, com {{ tamanhoMaximoMb }} MB no máximo. As miniaturas serão geradas pelo sistema.</p>
     </div>
-    <section v-for="p in produtos" :key="p.id" class="cartao mt-4 p-5">
+    <section v-for="p in produtos" :key="p.id" class="cartao mt-4 p-4 sm:p-5">
       <div class="flex flex-wrap items-baseline justify-between gap-2">
         <h2 class="text-lg">{{ p.nome }}</h2>
         <span class="text-sm text-base-content/70">{{ contar(p.fotos.length, 'imagem', 'imagens') }}, {{ formatarNumero(kb(p)) }} KB</span>

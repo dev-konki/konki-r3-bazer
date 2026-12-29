@@ -3,9 +3,10 @@ definePageMeta({ layout: 'painel' })
 useHead({ title: 'Faturas' })
 const { avisar } = useAviso()
 const api = useApi()
-const lojaDaRota = String(useRoute().query.loja ?? '')
+const { query } = useRoute()
+const lojaDaRota = String(query.loja ?? '')
 /** De uma loja só, interessa também o que ela já pagou. */
-const filtro = reactive({ situacao: lojaDaRota ? '' : 'abertas', loja: lojaDaRota, pagina: 1 })
+const filtro = reactive({ situacao: query.situacao === 'atrasadas' ? 'atrasadas' : lojaDaRota ? '' : 'abertas', loja: lojaDaRota, pagina: 1 })
 watch(() => [filtro.situacao, filtro.loja], () => { filtro.pagina = 1 }, { flush: 'sync' })
 const [{ data, error, refresh }, { data: lojas }, { data: planos }, { data: pendencias, refresh: verPendencias }] = await Promise.all([
   useFetch<PaginaFaturas>('/api/admin/faturas', { query: filtro }),
@@ -62,10 +63,10 @@ async function emitir() {
 
 <template>
   <div>
-    <div class="flex flex-wrap items-center justify-between gap-4"><h1 class="text-3xl">Faturas</h1><button v-if="data && planos && lojas" class="btn btn-primary" @click="abrirEmissao">Emitir fatura</button></div>
+    <div class="flex flex-wrap items-center justify-between gap-4"><h1 class="text-2xl sm:text-3xl">Faturas</h1><button v-if="data && planos && lojas" class="btn btn-primary" @click="abrirEmissao">Emitir fatura</button></div>
     <p class="mt-1 text-base-content/70">A da renovação sai sozinha antes do fim da licença. Com o pagamento, online ou registrado aqui, a licença é criada. O prazo e as instruções de pagamento estão em <NuxtLink to="/admin/configuracoes" class="link link-primary">Configurações</NuxtLink>.</p>
-    <Numeros v-if="data" class="mt-6 grid-cols-1! sm:grid-cols-3!" :itens="numeros" />
-    <section v-if="pendencias?.length" class="cartao mt-6 border-error p-5" aria-labelledby="pendencias">
+    <Numeros v-if="data" linhas class="mt-6 sm:grid-cols-3!" :itens="numeros" />
+    <section v-if="pendencias?.length" class="cartao mt-6 border-error p-4 sm:p-5" aria-labelledby="pendencias">
       <h2 id="pendencias" class="text-xl">Pagamentos online para decidir</h2>
       <ul class="mt-2 divide-y divide-base-300">
         <li v-for="p in pendencias" :key="p.id" class="py-4">
@@ -76,21 +77,15 @@ async function emitir() {
         </li>
       </ul>
     </section>
-    <div class="mt-6 grid gap-3 sm:grid-cols-2">
-      <select v-model="filtro.situacao" class="select w-full" aria-label="Situação">
-        <option value="abertas">Abertas, com as atrasadas</option>
-        <option value="atrasadas">Só as atrasadas</option>
-        <option value="pagas">Pagas</option>
-        <option value="canceladas">Canceladas</option>
-        <option value="">Todas</option>
-      </select>
+    <Abas v-model="filtro.situacao" rotulo="Situação" :opcoes="{ abertas: 'Abertas', atrasadas: 'Atrasadas', pagas: 'Pagas', canceladas: 'Canceladas', '': 'Todas' }" class="mt-6" />
+    <div class="mt-3">
       <select v-model="filtro.loja" class="select w-full" aria-label="Loja">
         <option value="">Todas as lojas</option>
         <option v-for="l in lojas" :key="l.id" :value="l.id">{{ l.nome }}</option>
       </select>
     </div>
     <Alerta tipo="erro" v-if="error" role="alert" class="mt-4">Não deu para carregar as faturas. <button class="min-h-11 link link-primary" @click="refresh()">Tentar de novo</button></Alerta>
-    <p v-else-if="!data?.itens.length" class="cartao mt-4 p-8 text-base-content/70">Nenhuma fatura aqui.</p>
+    <p v-else-if="!data?.itens.length" class="cartao mt-4 p-5 sm:p-8 text-base-content/70">Nenhuma fatura aqui.</p>
     <template v-else>
       <ul class="cartao mt-4 divide-y divide-base-300">
         <li v-for="f in data.itens" :key="f.id" class="p-5">
@@ -106,8 +101,10 @@ async function emitir() {
           </div>
           <div v-if="f.situacao === 'aberta' || f.situacao === 'atrasada'" class="mt-3 flex flex-wrap gap-3">
             <button class="btn btn-primary" :disabled="ocupado" :aria-label="`Registrar o pagamento da fatura nº ${f.numero}`" @click="abrir('pagar', f)">Registrar pagamento</button>
-            <button class="btn" :disabled="ocupado" :aria-label="`Mudar o vencimento da fatura nº ${f.numero}`" @click="abrir('vencimento', f)">Mudar vencimento</button>
-            <button class="min-h-11 px-2 link link-error" :disabled="ocupado" :aria-label="`Cancelar a fatura nº ${f.numero}`" @click="abrir('cancelar', f)">Cancelar fatura</button>
+            <MenuAcoes :rotulo="`Mais ações da fatura nº ${f.numero}`">
+              <li><button :disabled="ocupado" @click="abrir('vencimento', f)">Mudar vencimento</button></li>
+              <li><button class="text-error" :disabled="ocupado" @click="abrir('cancelar', f)">Cancelar fatura</button></li>
+            </MenuAcoes>
           </div>
           <button v-else-if="f.podeDesfazer" class="btn mt-3" :disabled="ocupado" :aria-label="`Desfazer o pagamento da fatura nº ${f.numero}`" @click="abrir('desfazer', f)">Desfazer pagamento</button>
         </li>

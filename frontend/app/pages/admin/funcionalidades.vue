@@ -27,10 +27,10 @@ function criar() {
 
 <template>
   <div>
-    <h1 class="text-3xl">Funcionalidades</h1>
+    <h1 class="text-2xl sm:text-3xl">Funcionalidades</h1>
     <p class="mt-1 text-base-content/70">Para liberar ou bloquear em uma loja só, abra a loja e use as exceções.</p>
     <ul class="mt-6 space-y-4">
-      <li v-for="r in dados.recursos" :key="r.id" class="cartao p-5">
+      <li v-for="r in dados.recursos" :key="r.id" class="cartao p-4 sm:p-5">
         <div class="flex flex-wrap items-start justify-between gap-4">
           <div class="min-w-52 flex-1"><h2 class="text-lg">{{ r.nome }}</h2><p class="text-sm text-base-content/70">{{ r.descricao }}</p></div>
           <select class="select w-full w-44!" :value="r.estado" :aria-label="`Situação de ${r.nome}`" @change="mudarEstado(r, $event)"><option v-for="(n, e) in estados" :key="e" :value="e">{{ n }}</option></select>
@@ -42,7 +42,7 @@ function criar() {
         <p class="mt-1 text-sm text-base-content/70">Lojas com acesso: {{ comAcesso(r.id).map(l => l.nome).join(', ') || 'nenhuma' }}</p>
       </li>
     </ul>
-    <form class="cartao mt-6 space-y-4 p-5" @submit.prevent="criar">
+    <form class="cartao mt-6 space-y-4 p-4 sm:p-5" @submit.prevent="criar">
       <h2 class="text-xl">Nova funcionalidade experimental</h2>
       <label class="block font-medium">Nome <input v-model="form.nome" required class="input w-full mt-1"></label>
       <label class="block font-medium">Descrição <input v-model="form.descricao" required class="input w-full mt-1"></label>

@@ -4,7 +4,7 @@
 
 Os painéis pedem login. As contas de teste estão em [contas-de-teste.md](contas-de-teste.md); cada uma vê só o que pode. Com o protótipo ligado, as partes propostas do painel da loja só aparecem nas quatro lojas de teste, que também existem nos dados fictícios.
 
-O topo do site tem a busca e as categorias com produtos na vitrine; no computador, cada uma abre as suas subcategorias. No celular, o site tem uma barra de atalhos embaixo, os filtros da busca abrem em uma janela, e a página do produto troca a barra pelo preço com o botão do WhatsApp. Nos painéis, o menu abre pela lateral.
+O topo do site tem a busca e as categorias com produtos na vitrine; no computador, cada uma abre as suas subcategorias. No celular, o site tem uma barra de atalhos embaixo, os filtros da busca abrem em uma janela, e a página do produto troca a barra pelo preço com o botão do WhatsApp. Nos painéis, a barra de atalhos traz o que mais se usa em cada área, com o cadastro de produto no meio, e o resto abre no menu lateral. Nos formulários longos, o botão de salvar fica sempre à vista. Nas listas, as ações menos usadas ficam no botão de três pontos.
 
 ## Cliente
 
@@ -30,7 +30,8 @@ O topo do site tem a busca e as categorias com produtos na vitrine; no computado
 
 | Endereço | Tela |
 |---|---|
-| `/painel` | Lojas do dono, com uso e situação da licença |
+| `/painel` | Lojas do dono, com uso e situação da licença. Com uma loja só, abre direto o início dela |
+| `/painel/[loja]` | Início: avisos, atalhos, números de 7 dias e uso do plano |
 | `/painel/[loja]/produtos` | Produtos: publicar, destacar, ordenar, duplicar, excluir e alterar vários |
 | `/painel/[loja]/produtos/[id]` | Cadastro e edição, com fotos, tags, características e variações (`novo` para cadastrar) |
 | `/painel/[loja]/colecoes` | Coleções da loja: criar, editar, esconder e excluir |
@@ -55,7 +56,7 @@ O topo do site tem a busca e as categorias com produtos na vitrine; no computado
 
 | Endereço | Tela |
 |---|---|
-| `/admin` | Leva a `/admin/lojas` |
+| `/admin` | Início: o que espera decisão, atalhos e números de hoje |
 | `/admin/resumo` | _(protótipo)_ Resumo |
 | `/admin/lojas` | Lojas, com busca e situação |
 | `/admin/lojas/nova` | Cadastro de loja, em empresa nova ou existente |

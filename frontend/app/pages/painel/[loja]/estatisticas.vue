@@ -9,7 +9,7 @@ const { data, error, status, refresh } = await useFetch<EstatisticasDaLoja>(`/ap
 
 <template>
   <div>
-    <h1 class="text-3xl">Estatísticas</h1>
+    <h1 class="text-2xl sm:text-3xl">Estatísticas</h1>
     <p class="mt-1 text-base-content/70">Quantas vezes as páginas foram abertas e os contatos, tocados. A mesma pessoa pode contar mais de uma vez. Quem entrou como lojista não conta.</p>
     <AcessosNoPeriodo
       v-model:dias="dias" :dados="data" :erro="!!error" :carregando="status === 'pending'"

@@ -21,7 +21,7 @@ function comunicar() {
 
 <template>
   <div>
-    <h1 class="text-3xl">Suporte</h1>
+    <h1 class="text-2xl sm:text-3xl">Suporte</h1>
     <div class="mt-6 flex items-center justify-between gap-4">
       <h2 class="text-xl">Atendimentos</h2>
       <select v-model="mostrar" class="select w-full w-36!" aria-label="Mostrar atendimentos"><option value="aberto">Abertos</option><option value="resolvido">Resolvidos</option></select>
@@ -32,7 +32,7 @@ function comunicar() {
       </ConversaChamado>
     </div>
     <p v-if="!chamados.length" class="cartao p-6 text-base-content/70">Nenhum atendimento aqui.</p>
-    <form class="cartao mt-10 space-y-4 p-5" @submit.prevent="comunicar">
+    <form class="cartao mt-10 space-y-4 p-4 sm:p-5" @submit.prevent="comunicar">
       <h2 class="text-xl">Comunicado para todas as lojas</h2>
       <label class="block font-medium">Título <input v-model="form.titulo" required class="input w-full mt-1"></label>
       <label class="block font-medium">Mensagem <textarea v-model="form.texto" required rows="3" class="textarea w-full mt-1" /></label>

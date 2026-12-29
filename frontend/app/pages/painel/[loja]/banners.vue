@@ -38,19 +38,19 @@ async function excluir() {
 <template>
   <div>
     <div class="flex flex-wrap items-center justify-between gap-4">
-      <h1 class="text-3xl">Banners</h1>
+      <h1 class="text-2xl sm:text-3xl">Banners</h1>
       <button v-if="data?.limite" class="btn btn-primary" :disabled="data.banners.length >= data.limite" @click="abrir()">Criar banner</button>
     </div>
     <p class="mt-1 text-base-content/70">Avisos no topo da página da loja, do mais novo ao mais antigo. Para marcar um produto como lançamento, edite o produto.</p>
     <Alerta tipo="erro" v-if="error" role="alert" class="mt-6">Não deu para carregar os banners. <button class="min-h-11 link link-primary" @click="refresh()">Tentar de novo</button></Alerta>
     <template v-else-if="data">
-      <MedidorUso v-if="data.limite" rotulo="Banners no plano, contando os escondidos" :usado="data.banners.length" :limite="data.limite" class="cartao mt-6 p-5" />
+      <MedidorUso v-if="data.limite" rotulo="Banners no plano, contando os escondidos" :usado="data.banners.length" :limite="data.limite" class="cartao mt-6 p-4 sm:p-5" />
       <Alerta v-else class="mt-6">
         {{ data.limite === null ? 'A loja está sem licença.' : 'O plano da loja não inclui banners.' }}
         <template v-if="data.banners.length"> Os que existem ficam guardados, mas não aparecem.</template> Para ter banners, fale com a plataforma.
       </Alerta>
       <ul class="mt-4 space-y-4">
-        <li v-for="b in data.banners" :key="b.id" class="cartao p-5" :aria-label="b.titulo">
+        <li v-for="b in data.banners" :key="b.id" class="cartao p-4 sm:p-5" :aria-label="b.titulo">
           <div class="mb-4 flex items-center justify-between gap-4">
             <p class="text-sm text-base-content/70">{{ b.ativo ? 'Aparece na loja' : 'Escondido' }}</p>
             <Interruptor :model-value="b.ativo" :disabled="ocupado" :rotulo="`Mostrar ${b.titulo} na loja`" @update:model-value="enviar(b.id, 'PATCH', $event ? 'Banner à mostra' : 'Banner escondido', { ativo: $event })" />
@@ -65,14 +65,14 @@ async function excluir() {
           </div>
         </li>
       </ul>
-      <p v-if="data.limite && !data.banners.length" class="cartao mt-4 p-8 text-base-content/70">Nenhum banner ainda.</p>
+      <p v-if="data.limite && !data.banners.length" class="cartao mt-4 p-5 sm:p-8 text-base-content/70">Nenhum banner ainda.</p>
     </template>
     <Janela v-model="aberta" :titulo="atual ? 'Editar banner' : 'Criar banner'">
       <FormBanner :loja-id="loja.id" :banner="atual" @salvo="salvo" />
     </Janela>
     <Janela v-model="confirmar" titulo="Excluir banner">
       <p class="mt-3">O banner {{ excluindo?.titulo }} sai da página da loja, e a imagem dele é apagada.</p>
-      <button class="btn btn-primary mt-5" @click="excluir">Excluir</button>
+      <button class="btn btn-error mt-5" @click="excluir">Excluir</button>
     </Janela>
   </div>
 </template>

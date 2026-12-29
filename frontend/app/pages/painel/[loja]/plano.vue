@@ -14,16 +14,16 @@ const nomes = { futura: 'Ainda não começou', vigente: 'Em vigor', tolerancia: 
 
 <template>
   <div>
-    <h1 class="text-3xl">{{ loja?.atual ? `Plano ${loja.atual.plano}` : 'Plano' }}</h1>
+    <h1 class="text-2xl sm:text-3xl">{{ loja?.atual ? `Plano ${loja.atual.plano}` : 'Plano' }}</h1>
     <Alerta tipo="erro" v-if="error || erroLicencas" role="alert" class="mt-6">Não deu para carregar o plano. <button class="min-h-11 link link-primary" @click="refresh(); recarregarLicencas()">Tentar de novo</button></Alerta>
     <template v-else-if="loja">
       <p v-if="loja.atual" class="mt-2"><SeloLicenca :licenca="{ ...loja.atual, suspensa: false }" /></p>
-      <section class="cartao mt-6 p-5">
+      <section class="cartao mt-6 p-4 sm:p-5">
         <h2 class="mb-4 text-xl">Uso</h2>
         <LojaUso :loja="loja" />
         <p class="mt-5 text-sm text-base-content/70">O dono não conta como usuário. A renovação é cobrada em <NuxtLink :to="`/painel/${slug}/faturas`" class="link link-primary">Faturas</NuxtLink>. Para mudar de plano, fale com a plataforma.</p>
       </section>
-      <section v-if="licencas?.length" class="cartao mt-6 p-5">
+      <section v-if="licencas?.length" class="cartao mt-6 p-4 sm:p-5">
         <h2 class="text-xl">Licenças</h2>
         <ul class="mt-2 divide-y divide-base-300">
           <li v-for="l in licencas" :key="l.id" class="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 py-3">

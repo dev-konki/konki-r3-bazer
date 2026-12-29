@@ -19,8 +19,8 @@ function abrir() {
 
 <template>
   <div>
-    <h1 class="text-3xl">Suporte</h1>
-    <form class="cartao mt-6 grid gap-4 p-5 sm:grid-cols-[12rem_1fr]" @submit.prevent="abrir">
+    <h1 class="text-2xl sm:text-3xl">Suporte</h1>
+    <form class="cartao mt-6 grid gap-4 p-4 sm:p-5 sm:grid-cols-[12rem_1fr]" @submit.prevent="abrir">
       <label class="font-medium">Tipo <select v-model="form.tipo" class="select w-full mt-1"><option>Dúvida</option><option>Problema técnico</option></select></label>
       <label class="font-medium">Assunto <input v-model="form.assunto" required class="input w-full mt-1"></label>
       <label class="font-medium sm:col-span-2">O que aconteceu? <textarea v-model="form.texto" required rows="3" class="textarea w-full mt-1" /></label>

@@ -36,7 +36,7 @@ const link = 'min-h-11 link sm:min-h-0'
 
 <template>
   <div>
-    <h1 class="text-3xl">Auditoria</h1>
+    <h1 class="text-2xl sm:text-3xl">Auditoria</h1>
     <p class="mt-2 text-base-content/70">Quem alterou o quê, com o valor anterior e o novo. Fica guardado por 2 anos.</p>
     <div class="mt-6 grid gap-3 sm:grid-cols-2">
       <input v-model="digitado" type="search" maxlength="100" class="input w-full sm:col-span-2" placeholder="Pessoa ou item, como o nome de um produto" aria-label="Buscar na auditoria">
@@ -85,6 +85,6 @@ const link = 'min-h-11 link sm:min-h-0'
         <button class="btn" :disabled="filtro.pagina >= paginas" @click="filtro.pagina++">Próxima</button>
       </nav>
     </template>
-    <p v-else class="cartao mt-4 p-8 text-base-content/70">{{ filtrando ? 'Nenhum registro encontrado.' : 'Nenhum registro ainda.' }} <button v-if="filtrando" class="min-h-11 link link-primary" @click="limpar">Limpar filtros</button></p>
+    <p v-else class="cartao mt-4 p-5 sm:p-8 text-base-content/70">{{ filtrando ? 'Nenhum registro encontrado.' : 'Nenhum registro ainda.' }} <button v-if="filtrando" class="min-h-11 link link-primary" @click="limpar">Limpar filtros</button></p>
   </div>
 </template>

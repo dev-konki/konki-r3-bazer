@@ -37,7 +37,7 @@ async function excluir() {
 
 <template>
   <div>
-    <div class="flex flex-wrap items-center justify-between gap-4"><h1 class="text-3xl">Campanhas</h1><button v-if="data" class="btn btn-primary" @click="abrir()">Criar campanha</button></div>
+    <div class="flex flex-wrap items-center justify-between gap-4"><h1 class="text-2xl sm:text-3xl">Campanhas</h1><button v-if="data" class="btn btn-primary" @click="abrir()">Criar campanha</button></div>
     <p class="mt-1 text-base-content/70">Você cria as campanhas do site. Cada loja decide se participa e com quais produtos.</p>
     <Alerta tipo="erro" v-if="error" role="alert" class="mt-6">Não deu para carregar as campanhas. <button class="min-h-11 link link-primary" @click="refresh()">Tentar de novo</button></Alerta>
     <template v-else-if="data">
@@ -84,7 +84,7 @@ async function excluir() {
     </Janela>
     <Janela v-model="confirmar" titulo="Excluir campanha">
       <p class="mt-3">A campanha {{ excluindo?.titulo }} some do site, com as indicações das lojas, e o link dela para de funcionar. Para guardá-la, prefira pausar.</p>
-      <button class="btn btn-primary mt-5" @click="excluir">Excluir</button>
+      <button class="btn btn-error mt-5" @click="excluir">Excluir</button>
     </Janela>
   </div>
 </template>

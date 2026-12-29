@@ -38,12 +38,12 @@ async function salvar() {
 
 <template>
   <div>
-    <div class="flex flex-wrap items-center justify-between gap-4"><h1 class="text-3xl">Planos</h1><button v-if="planos" class="btn btn-primary" @click="abrir()">Criar plano</button></div>
+    <div class="flex flex-wrap items-center justify-between gap-4"><h1 class="text-2xl sm:text-3xl">Planos</h1><button v-if="planos" class="btn btn-primary" @click="abrir()">Criar plano</button></div>
     <p class="mt-1 text-base-content/70">Um plano desativado não é oferecido a novas lojas, mas continua valendo para quem já o tem.</p>
     <Alerta tipo="erro" v-if="error" role="alert" class="mt-6">Não deu para carregar os planos. <button class="min-h-11 link link-primary" @click="refresh()">Tentar de novo</button></Alerta>
     <p v-else-if="planos && !planos.length" class="cartao mt-6 p-5 text-base-content/70">Nenhum plano ainda. Uma loja precisa de um para ter licença.</p>
     <ul class="mt-6 space-y-4">
-      <li v-for="p in planos" :key="p.id" class="cartao p-5">
+      <li v-for="p in planos" :key="p.id" class="cartao p-4 sm:p-5">
         <div class="flex items-start justify-between gap-4">
           <div>
             <h2 class="text-xl">{{ p.nome }}<span v-if="!p.ativo" class="font-sans text-base font-normal text-base-content/70"> · desativado</span></h2>

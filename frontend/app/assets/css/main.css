@@ -99,6 +99,10 @@
 .menu-title {
   color: color-mix(in oklab, var(--color-base-content) 70%, transparent);
 }
+/* Ligado fica preenchido: só a posição da bolinha não basta para notar. */
+.toggle:checked, .toggle[aria-checked="true"] {
+  @apply border-success bg-success text-success-content;
+}
 .textarea {
   @apply py-2;
 }

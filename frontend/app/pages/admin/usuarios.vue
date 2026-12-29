@@ -50,7 +50,7 @@ function salvar() {
 
 <template>
   <div>
-    <div class="flex flex-wrap items-center justify-between gap-4"><h1 class="text-3xl">Usuários</h1><button v-if="aba !== 'clientes'" class="btn btn-primary" @click="abrir()">Criar usuário</button></div>
+    <div class="flex flex-wrap items-center justify-between gap-4"><h1 class="text-2xl sm:text-3xl">Usuários</h1><button v-if="aba !== 'clientes'" class="btn btn-primary" @click="abrir()">Criar usuário</button></div>
     <div class="mt-6 flex flex-wrap gap-2" role="group" aria-label="Tipo de usuário">
       <button v-for="(nome, a) in abas" :key="a" :aria-pressed="aba === a" class="btn" :class="aba === a && 'btn-neutral'" @click="aba = a">{{ nome }}</button>
     </div>

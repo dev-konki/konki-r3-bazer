@@ -88,14 +88,14 @@ async function salvar(publicar: boolean) {
 <template>
   <form @submit.prevent="salvar(($event as SubmitEvent).submitter?.getAttribute('value') === 'publicar')">
     <NuxtLink :to="`/painel/${loja.slug}/produtos`" class="link link-primary">Voltar aos produtos</NuxtLink>
-    <h1 class="mt-3 text-3xl break-words">{{ o?.nome ?? 'Cadastrar produto' }}</h1>
+    <h1 class="mt-3 text-2xl sm:text-3xl break-words">{{ o?.nome ?? 'Cadastrar produto' }}</h1>
     <p v-if="o" class="mt-1 text-base-content/70">{{ situacaoNaVitrine(o) }}.<template v-if="o.publicado"> O que você salvar aparece na hora.</template></p>
     <Alerta v-if="o?.retirado" class="mt-3">A moderação tirou este produto da vitrine. <NuxtLink :to="`/painel/${loja.slug}/moderacao`" class="link">Ver o motivo</NuxtLink></Alerta>
 
     <div class="mt-6 space-y-6">
       <EditorFotos v-if="o" :caminho="`${caminho}/${id}`" :iniciais="o.fotos" :maximo="8" primeira="principal" ajuda="A primeira é a principal e aparece na vitrine." :opcoes="[...new Set(o.variacoes.flatMap(v => v.valores))]" />
       <p v-else class="cartao p-5 text-base-content/70">As fotos entram depois de salvar o rascunho.</p>
-      <section class="cartao grid gap-4 p-5 sm:grid-cols-2">
+      <section class="cartao grid gap-4 p-4 sm:p-5 sm:grid-cols-2">
         <label class="font-medium sm:col-span-2">Nome <input v-model="form.nome" required maxlength="120" class="input w-full mt-1"></label>
         <label class="font-medium">Marca (opcional) <input v-model="form.marca" maxlength="60" class="input w-full mt-1"></label>
         <label class="font-medium">Código de referência (opcional) <input v-model="form.referencia" maxlength="60" class="input w-full mt-1"></label>
@@ -118,11 +118,11 @@ async function salvar(publicar: boolean) {
           <input id="preco" v-model="form.preco" inputmode="decimal" maxlength="15" class="input w-full mt-1" placeholder="89,90" aria-describedby="ajuda-preco" :aria-invalid="!!erroPreco">
           <span id="ajuda-preco" class="mt-1 block text-sm font-normal" :class="erroPreco ? 'text-error' : 'text-base-content/70'">{{ erroPreco || 'Deixe vazio para mostrar "Consulte"' }}</span>
         </label>
-        <div class="self-start sm:pt-7">
-          <label class="flex min-h-11 items-center gap-3"><input v-model="form.disponivel" type="checkbox" class="checkbox checkbox-primary checkbox-sm"> Disponível na loja</label>
-          <label class="flex min-h-11 items-center gap-3"><input v-model="form.aceitaPromocao" type="checkbox" class="checkbox checkbox-primary checkbox-sm"> Aceita promoções</label>
-          <label class="flex min-h-11 items-center gap-3"><input v-model="form.aceitaCupom" type="checkbox" class="checkbox checkbox-primary checkbox-sm"> Aceita cupons</label>
-          <label class="flex min-h-11 items-center gap-3"><input v-model="form.lancamento" type="checkbox" class="checkbox checkbox-primary checkbox-sm"> Mostrar como lançamento</label>
+        <div class="divide-y divide-base-300 self-start rounded-field border border-base-300 px-4 sm:mt-7">
+          <label class="flex min-h-12 items-center justify-between gap-3">Disponível na loja <input v-model="form.disponivel" type="checkbox" class="toggle toggle-primary"></label>
+          <label class="flex min-h-12 items-center justify-between gap-3">Aceita promoções <input v-model="form.aceitaPromocao" type="checkbox" class="toggle toggle-primary"></label>
+          <label class="flex min-h-12 items-center justify-between gap-3">Aceita cupons <input v-model="form.aceitaCupom" type="checkbox" class="toggle toggle-primary"></label>
+          <label class="flex min-h-12 items-center justify-between gap-3">Mostrar como lançamento <input v-model="form.lancamento" type="checkbox" class="toggle toggle-primary"></label>
         </div>
         <label class="font-medium sm:col-span-2">Descrição (opcional) <textarea v-model="form.descricao" rows="4" maxlength="5000" class="textarea w-full mt-1" /></label>
         <div class="sm:col-span-2">
@@ -136,7 +136,7 @@ async function salvar(publicar: boolean) {
         </div>
       </section>
 
-      <section class="cartao p-5">
+      <section class="cartao p-4 sm:p-5">
         <h2 class="text-lg">Características</h2>
         <p class="mt-1 text-sm text-base-content/70">Opcional.</p>
         <div v-for="(c, i) in form.caracteristicas" :key="i" class="mt-3 grid items-end gap-3 sm:grid-cols-[12rem_1fr_auto]">
@@ -147,7 +147,7 @@ async function salvar(publicar: boolean) {
         <button v-if="form.caracteristicas.length < 20" type="button" class="btn mt-4" @click="form.caracteristicas.push({ nome: '', valor: '' })">Adicionar característica</button>
       </section>
 
-      <section class="cartao p-5">
+      <section class="cartao p-4 sm:p-5">
         <h2 class="text-lg">Variações</h2>
         <p class="mt-1 text-sm text-base-content/70">Opcional. O produto conta uma vez só no plano. Se preferir mostrar cada cor separada, cadastre outro produto.</p>
         <div v-for="(v, i) in form.variacoes" :key="i" class="mt-4 grid items-end gap-3 sm:grid-cols-[10rem_1fr_auto]">
@@ -159,9 +159,9 @@ async function salvar(publicar: boolean) {
       </section>
     </div>
 
-    <div class="mt-6 flex flex-wrap gap-3">
+    <BarraAcoes>
       <button :class="podePublicar ? 'btn' : 'btn btn-primary'" :disabled="ocupado">{{ o?.publicado ? 'Salvar' : 'Salvar rascunho' }}</button>
       <button v-if="podePublicar" value="publicar" class="btn btn-primary" :disabled="ocupado">{{ o?.podeRenovar ? 'Salvar e renovar' : 'Salvar e publicar' }}</button>
-    </div>
+    </BarraAcoes>
   </form>
 </template>

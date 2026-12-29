@@ -69,14 +69,14 @@ async function excluir() {
 <template>
   <div>
     <NuxtLink to="/admin/lojas" class="link link-primary">Voltar às lojas</NuxtLink>
-    <h1 class="mt-3 text-3xl">{{ loja.nome }}</h1>
-    <section class="cartao mt-6 p-5">
+    <h1 class="mt-3 text-2xl sm:text-3xl">{{ loja.nome }}</h1>
+    <section class="cartao mt-6 p-4 sm:p-5">
       <p class="font-medium">{{ situacaoLoja(loja) }}</p>
       <p class="mt-1 text-sm text-base-content/70">Desativar tira a loja da vitrine. O dono continua com acesso ao painel, e nada é apagado.</p>
       <button class="mt-4" :class="loja.ativa ? 'btn' : 'btn btn-primary'" :disabled="ocupado" @click="ativar(!loja.ativa)">{{ loja.ativa ? 'Desativar loja' : 'Ativar loja' }}</button>
     </section>
     <LojaLicencas :loja-id="loja.id" class="mt-6" @mudou="refresh()" />
-    <section class="cartao mt-6 p-5">
+    <section class="cartao mt-6 p-4 sm:p-5">
       <h2 class="text-xl">Empresa e dono</h2>
       <dl class="mt-3 grid gap-4 sm:grid-cols-2">
         <div><dt class="text-sm text-base-content/70">Empresa</dt><dd>{{ empresa.nome }}</dd></div>
@@ -93,7 +93,7 @@ async function excluir() {
         <button class="min-h-11 px-2 link link-error" :disabled="ocupado" @click="abrirExclusao">Excluir empresa</button>
       </div>
     </section>
-    <section class="cartao mt-6 p-5">
+    <section class="cartao mt-6 p-4 sm:p-5">
       <h2 class="text-xl">Dados da loja</h2>
       <dl class="mt-3 grid gap-4 sm:grid-cols-2">
         <div><dt class="text-sm text-base-content/70">Endereço da página</dt><dd class="break-all">/lojas/{{ loja.slug }}</dd></div>

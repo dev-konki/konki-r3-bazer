@@ -40,7 +40,7 @@ const remover = () => enviar(async () => {
 
 <template>
   <div>
-    <h1 class="text-3xl">Equipe de moderação</h1>
+    <h1 class="text-2xl sm:text-3xl">Equipe de moderação</h1>
     <p class="mt-2 text-base-content/70">Quem modera trata denúncias e confere produtos, sem acesso à administração. Quem administra a plataforma também modera.</p>
     <Alerta tipo="erro" v-if="error" role="alert" class="mt-6">Não deu para carregar a equipe. <button class="min-h-11 link link-primary" @click="refresh()">Tentar de novo</button></Alerta>
     <ul class="cartao mt-6 divide-y divide-base-300">
@@ -56,7 +56,7 @@ const remover = () => enviar(async () => {
         </div>
       </li>
     </ul>
-    <form class="cartao mt-6 p-5" @submit.prevent="adicionar">
+    <form class="cartao mt-6 p-4 sm:p-5" @submit.prevent="adicionar">
       <h2 class="text-lg">Convidar pessoa</h2>
       <div class="mt-3 grid gap-4 sm:grid-cols-2">
         <label class="font-medium">Nome <input v-model="form.nome" required maxlength="100" class="input w-full mt-1"></label>

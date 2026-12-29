@@ -11,7 +11,7 @@ const novas = computed(() => dados.value.notificacoes.filter(n => n.destino === 
 
 <template>
   <div>
-    <h1 class="text-3xl">Resumo</h1>
+    <h1 class="text-2xl sm:text-3xl">Resumo</h1>
     <Numeros
       class="mt-6" :itens="[
         { nome: 'Lojas cadastradas', valor: dados.lojas.length, para: '/admin/lojas' }, { nome: 'Lojas na vitrine', valor: lojasVisiveis.length },

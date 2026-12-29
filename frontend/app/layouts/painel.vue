@@ -17,8 +17,8 @@ const grupos = computed(() => {
   return acesso.value ? secoesDaLoja(acesso.value.slug) : []
 })
 const visiveis = computed(() => acesso.value && area.value === 'painel' ? secoesDe(acesso.value.slug) : grupos.value)
-const ehAtual = (para: string) => rota.path === para || rota.path.startsWith(`${para}/`)
-const atual = computed(() => grupos.value.flatMap(g => g.itens).find(i => ehAtual(i.para)))
+const ehAtual = (i: Pick<Secao, 'para' | 'exata'>) => rota.path.replace(/\/$/, '') === i.para || !i.exata && rota.path.startsWith(`${i.para}/`)
+const atual = computed(() => grupos.value.flatMap(g => g.itens).find(ehAtual))
 
 const semPermissao = computed(() => !!atual.value && !pode(atual.value.permissao))
 const semRecurso = computed(() => !!loja.value && !!atual.value?.recurso && !ficticios!.temRecurso(loja.value, atual.value.recurso))
@@ -29,6 +29,14 @@ function contador(i: Secao) {
   if (area.value === 'painel' && i.para.endsWith('/avisos')) return avisos.value.length
   return 0
 }
+
+/** No celular: o que mais se usa em cada área. O resto fica no menu. */
+const atalhos = computed(() => {
+  const nomes = { painel: ['Início', 'Produtos', 'Avisos'], admin: ['Início', 'Lojas', 'Faturas', 'Moderação'], moderacao: ['Fila', 'Meus casos', 'Conferir produtos'] }[area.value]
+  return visiveis.value.flatMap(g => g.itens).filter(i => nomes.includes(i.nome)).sort((a, b) => nomes.indexOf(a.nome) - nomes.indexOf(b.nome))
+})
+const nomeCurto = (nome: string) => ({ 'Meus casos': 'Meus', 'Conferir produtos': 'Conferir' })[nome] ?? nome
+const cadastro = computed(() => area.value === 'painel' && acesso.value && pode('produtos.editar') ? `/painel/${acesso.value.slug}/produtos/novo` : '')
 
 const atalho = 'flex min-h-11 items-center link lg:min-h-9'
 const menu = ref(false)
@@ -64,16 +72,15 @@ function trocar(e: Event) {
   <div class="drawer min-h-dvh bg-base-200 lg:drawer-open">
     <input id="menu-aberto" v-model="menu" type="checkbox" class="drawer-toggle" tabindex="-1" aria-hidden="true">
     <div class="drawer-content" :inert="menu">
-      <header class="navbar sticky top-0 z-20 min-h-14 gap-2 border-b border-base-300 bg-base-100 px-2 py-1 lg:hidden">
-        <button type="button" class="btn btn-ghost btn-circle" aria-label="Abrir o menu" :aria-expanded="menu" aria-controls="menu-painel" @click="menu = true"><Icone nome="menu" class="size-6" /></button>
+      <header class="navbar sticky top-0 z-20 min-h-14 gap-3 border-b border-base-300 bg-base-100 px-4 py-1 lg:hidden">
         <div class="min-w-0 flex-1">
-          <p class="truncate font-titulo leading-tight font-semibold">{{ acesso?.nome ?? 'Konki' }}</p>
+          <p class="truncate font-titulo text-lg leading-tight font-bold">{{ acesso?.nome ?? 'Konki' }}</p>
           <p class="truncate text-xs text-base-content/70">{{ nomesDasAreas[area] }}</p>
         </div>
-        <NuxtLink v-if="acesso && avisos.length" :to="`/painel/${acesso.slug}/avisos`" class="btn btn-ghost">Avisos <span class="badge badge-accent badge-sm">{{ avisos.length }}</span></NuxtLink>
+        <NuxtLink :to="acesso ? `/lojas/${acesso.slug}` : '/'" class="btn btn-ghost btn-circle -mr-2" :aria-label="acesso ? 'Ver a loja no site' : 'Ver o site'"><Icone nome="olho" class="size-6" /></NuxtLink>
       </header>
-      <main class="px-4 py-6 sm:px-8 lg:py-8">
-        <div class="mx-auto max-w-4xl">
+      <main class="px-4 pt-6 pb-24 sm:px-8 lg:py-8">
+        <div class="mx-auto max-w-5xl">
           <Alerta v-if="loja && loja.situacao !== 'ativa'" class="mb-6">Loja {{ nomesSituacaoLoja[loja.situacao].toLowerCase() }}. A página não aparece para os clientes.</Alerta>
           <div v-if="semPermissao" class="cartao p-8">
             <h1 class="text-2xl">Sem acesso a {{ atual?.nome }}</h1>
@@ -88,6 +95,17 @@ function trocar(e: Event) {
           <div v-show="!semPermissao && !semRecurso"><slot /></div>
         </div>
       </main>
+      <nav v-if="grupos.length" aria-label="Atalhos" class="dock z-30 border-base-300 lg:hidden">
+        <template v-for="(i, n) in atalhos" :key="i.para">
+          <!-- O cadastro fica no meio, onde o polegar alcança. -->
+          <NuxtLink v-if="cadastro && n === atalhos.length - 1" :to="cadastro" class="after:hidden" aria-label="Cadastrar produto"><span class="grid size-11 place-items-center rounded-full bg-neutral text-neutral-content"><Icone nome="mais" class="size-6" /></span></NuxtLink>
+          <NuxtLink :to="i.para" :aria-current="ehAtual(i) ? 'page' : undefined">
+            <span class="indicator"><span v-if="contador(i)" class="badge indicator-item badge-accent badge-xs font-semibold tabular-nums">{{ contador(i) }}</span><Icone :nome="i.icone" /></span>
+            <span class="dock-label">{{ nomeCurto(i.nome) }}</span>
+          </NuxtLink>
+        </template>
+        <button type="button" aria-label="Abrir o menu" :aria-expanded="menu" aria-controls="menu-painel" @click="menu = true"><Icone nome="menu" /><span class="dock-label">Menu</span></button>
+      </nav>
     </div>
     <div class="drawer-side z-40">
       <label for="menu-aberto" aria-hidden="true" class="drawer-overlay" />
@@ -107,11 +125,11 @@ function trocar(e: Event) {
         <nav aria-label="Painel">
           <ul class="menu w-full text-base">
             <li v-for="g in visiveis" :key="g.nome" class="mt-2">
-              <p class="menu-title font-medium">{{ g.nome }}</p>
+              <p v-if="g.nome" class="menu-title font-medium">{{ g.nome }}</p>
               <NuxtLink
-                v-for="i in g.itens" :key="i.para" :to="i.para" :aria-current="ehAtual(i.para) ? 'page' : undefined"
-                class="flex min-h-11 items-center justify-between lg:min-h-9" :class="ehAtual(i.para) && 'bg-base-200 font-semibold text-primary'"
-              >{{ i.nome }}
+                v-for="i in g.itens" :key="i.para" :to="i.para" :aria-current="ehAtual(i) ? 'page' : undefined"
+                class="flex min-h-11 items-center gap-3 lg:min-h-10" :class="ehAtual(i) && 'bg-neutral font-medium text-neutral-content'"
+              ><Icone :nome="i.icone" /><span class="flex-1">{{ i.nome }}</span>
                 <span v-if="contador(i)" class="badge badge-accent badge-sm font-semibold tabular-nums">{{ contador(i) }}</span>
               </NuxtLink>
             </li>

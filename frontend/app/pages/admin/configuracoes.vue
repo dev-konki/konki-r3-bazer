@@ -25,10 +25,10 @@ const tentar = () => Promise.all([verRegras(), verCobranca(), verEmpresa()])
 
 <template>
   <div>
-    <h1 class="text-3xl">Configurações</h1>
+    <h1 class="text-2xl sm:text-3xl">Configurações</h1>
     <Alerta tipo="erro" v-if="semRegras || semCobranca || semEmpresa || !regras || !cobranca || !empresa" role="alert" class="mt-6">Não deu para carregar. <button class="min-h-11 link link-primary" @click="tentar()">Tentar de novo</button></Alerta>
     <template v-else>
-      <form class="cartao mt-6 grid gap-4 p-5 sm:grid-cols-[1fr_6rem]" @submit.prevent="salvar('/admin/configuracoes', regras, verRegras, 'Regras salvas')">
+      <form class="cartao mt-6 grid gap-4 p-4 sm:p-5 sm:grid-cols-[1fr_6rem]" @submit.prevent="salvar('/admin/configuracoes', regras, verRegras, 'Regras salvas')">
         <h2 class="text-xl sm:col-span-2">Regras</h2>
         <label class="font-medium">Cidade atendida <input v-model="regras.cidade" required maxlength="100" class="input w-full mt-1"></label>
         <label class="font-medium">UF <input v-model="regras.uf" required maxlength="2" class="input w-full mt-1 uppercase"></label>
@@ -40,7 +40,7 @@ const tentar = () => Promise.all([verRegras(), verCobranca(), verEmpresa()])
         <div><button class="btn btn-primary" :disabled="ocupado">Salvar regras</button></div>
       </form>
 
-      <form class="cartao mt-6 grid gap-4 p-5" @submit.prevent="salvar('/admin/configuracoes/cobranca', cobranca, verCobranca, 'Cobrança salva')">
+      <form class="cartao mt-6 grid gap-4 p-4 sm:p-5" @submit.prevent="salvar('/admin/configuracoes/cobranca', cobranca, verCobranca, 'Cobrança salva')">
         <h2 class="text-xl">Cobrança das licenças</h2>
         <p v-if="pagamento" class="text-sm">Pagamento online: <strong>{{ pagamento.online ? `ligado, pelo ${nomeDoGateway(pagamento.online.gateway)}${pagamento.online.testes ? ', no ambiente de testes' : ''}` : 'desligado' }}</strong>. <span class="text-base-content/70">É ligado na configuração do servidor.</span></p>
         <label class="font-medium">Dias entre a fatura e o fim da licença <input v-model.number="cobranca.diasFatura" type="number" min="1" max="20" required class="input w-full mt-1 block w-28!" aria-describedby="ajuda-fatura"></label>
@@ -50,7 +50,7 @@ const tentar = () => Promise.all([verRegras(), verCobranca(), verEmpresa()])
         <div><button class="btn btn-primary" :disabled="ocupado">Salvar cobrança</button></div>
       </form>
 
-      <form class="cartao mt-6 grid gap-4 p-5 sm:grid-cols-2" @submit.prevent="salvar('/admin/configuracoes/empresa', empresa, verEmpresa, 'Empresa e contatos salvos')">
+      <form class="cartao mt-6 grid gap-4 p-4 sm:p-5 sm:grid-cols-2" @submit.prevent="salvar('/admin/configuracoes/empresa', empresa, verEmpresa, 'Empresa e contatos salvos')">
         <h2 class="text-xl sm:col-span-2">Empresa e contatos</h2>
         <p class="-mt-2 text-sm text-base-content/70 sm:col-span-2">Aparecem no rodapé do site, nos termos de uso e na política de privacidade. O que faltar fica entre colchetes nos textos.</p>
         <label class="font-medium sm:col-span-2">Razão social <input v-model="empresa.razaoSocial" maxlength="200" class="input w-full mt-1"></label>

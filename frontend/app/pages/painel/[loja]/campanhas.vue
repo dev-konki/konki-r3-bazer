@@ -58,7 +58,7 @@ const naVitrine = (c: CampanhaGerida) => c.escolhidos.some(p => p.publicado)
 
 <template>
   <div>
-    <h1 class="text-3xl">Campanhas</h1>
+    <h1 class="text-2xl sm:text-3xl">Campanhas</h1>
     <Alerta tipo="erro" v-if="error" role="alert" class="mt-6">Não deu para carregar as campanhas. <button class="min-h-11 link link-primary" @click="refresh()">Tentar de novo</button></Alerta>
     <template v-else-if="data">
       <section class="mt-6">
@@ -67,13 +67,13 @@ const naVitrine = (c: CampanhaGerida) => c.escolhidos.some(p => p.publicado)
           <button v-if="data.limite" class="btn btn-primary" :disabled="data.emUso >= data.limite" @click="abrir()">Criar campanha</button>
         </div>
         <p class="mt-1 text-base-content/70">Aparecem na página da loja e têm link próprio para divulgar.</p>
-        <MedidorUso v-if="data.limite" rotulo="Campanhas no plano, sem contar as encerradas" :usado="data.emUso" :limite="data.limite" class="cartao mt-4 p-5" />
+        <MedidorUso v-if="data.limite" rotulo="Campanhas no plano, sem contar as encerradas" :usado="data.emUso" :limite="data.limite" class="cartao mt-4 p-4 sm:p-5" />
         <Alerta v-else class="mt-4">
           {{ data.limite === null ? 'A loja está sem licença.' : 'O plano da loja não inclui campanhas próprias. As do site, abaixo, são livres.' }}
           <template v-if="data.campanhas.length"> As que existem ficam guardadas, mas não aparecem.</template>
         </Alerta>
         <ul class="mt-4 space-y-4">
-          <li v-for="c in data.campanhas" :key="c.id" class="cartao p-5">
+          <li v-for="c in data.campanhas" :key="c.id" class="cartao p-4 sm:p-5">
             <div class="flex items-start justify-between gap-4">
               <div class="min-w-0">
                 <h3 class="text-xl break-words">{{ c.titulo }}</h3>
@@ -101,7 +101,7 @@ const naVitrine = (c: CampanhaGerida) => c.escolhidos.some(p => p.publicado)
         <h2 class="text-2xl">Do site</h2>
         <p class="mt-1 text-base-content/70">Lançadas pela plataforma, com produtos de várias lojas. Participe das que quiser, sem ocupar o limite do plano.</p>
         <ul class="mt-4 space-y-4">
-          <li v-for="c in data.doSite" :key="c.id" class="cartao p-5">
+          <li v-for="c in data.doSite" :key="c.id" class="cartao p-4 sm:p-5">
             <h3 class="text-xl break-words">{{ c.titulo }}</h3>
             <p class="break-words">{{ c.texto }}</p>
             <p class="mt-1 text-sm text-base-content/70">{{ situacoesDosDescontos[c.situacao] }} · {{ formatarData(c.inicio) }} a {{ formatarData(c.fim) }} · {{ nomesEspacos[c.espaco] }} · até {{ contar(c.maximoPorLoja, 'produto', 'produtos') }} por loja</p>
@@ -130,7 +130,7 @@ const naVitrine = (c: CampanhaGerida) => c.escolhidos.some(p => p.publicado)
     </Janela>
     <Janela v-model="confirmar" titulo="Excluir campanha">
       <p class="mt-3">A campanha {{ excluindo?.titulo }} some da página da loja, e o link dela para de funcionar. Os produtos continuam no catálogo.</p>
-      <button class="btn btn-primary mt-5" @click="excluir">Excluir</button>
+      <button class="btn btn-error mt-5" @click="excluir">Excluir</button>
     </Janela>
   </div>
 </template>

@@ -53,10 +53,10 @@ const outras = computed(() => data.value?.faturas.filter(f => f !== emAberto.val
 
 <template>
   <div>
-    <h1 class="text-3xl">Faturas</h1>
+    <h1 class="text-2xl sm:text-3xl">Faturas</h1>
     <Alerta tipo="erro" v-if="error" role="alert" class="mt-6">Não deu para carregar as faturas. <button class="min-h-11 link link-primary" @click="refresh()">Tentar de novo</button></Alerta>
     <template v-else-if="data">
-      <section v-if="emAberto" class="cartao mt-6 p-5">
+      <section v-if="emAberto" class="cartao mt-6 p-4 sm:p-5">
         <div class="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h2 class="text-xl">Fatura nº {{ emAberto.numero }}</h2>
@@ -79,7 +79,7 @@ const outras = computed(() => data.value?.faturas.filter(f => f !== emAberto.val
         <p class="mt-4 text-sm text-base-content/70">Pague sempre a partir desta página: não enviamos dados de pagamento por e-mail nem por mensagem.</p>
       </section>
       <p v-else class="cartao mt-6 p-5">Nada a pagar agora. A fatura da renovação aparece aqui antes do fim da licença, e o dono recebe um aviso.</p>
-      <section v-if="outras.length" class="cartao mt-6 p-5">
+      <section v-if="outras.length" class="cartao mt-6 p-4 sm:p-5">
         <h2 class="text-xl">Anteriores</h2>
         <ul class="mt-2 divide-y divide-base-300">
           <li v-for="f in outras" :key="f.id" class="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 py-3">

@@ -43,19 +43,19 @@ const deFora = (r: PromocaoGerida) => [
 <template>
   <div>
     <div class="flex flex-wrap items-center justify-between gap-4">
-      <h1 class="text-3xl">Promoções</h1>
+      <h1 class="text-2xl sm:text-3xl">Promoções</h1>
       <button v-if="data?.limite" class="btn btn-primary" :disabled="data.emUso >= data.limite" @click="abrir()">Criar promoção</button>
     </div>
     <p class="mt-1 text-base-content/70">O preço muda na vitrine durante o período e volta sozinho no fim. Se duas valerem para o mesmo produto, fica o menor preço.</p>
     <Alerta tipo="erro" v-if="error" role="alert" class="mt-6">Não deu para carregar as promoções. <button class="min-h-11 link link-primary" @click="refresh()">Tentar de novo</button></Alerta>
     <template v-else-if="data">
-      <MedidorUso v-if="data.limite" rotulo="Promoções no plano, sem contar as encerradas" :usado="data.emUso" :limite="data.limite" class="cartao mt-6 p-5" />
+      <MedidorUso v-if="data.limite" rotulo="Promoções no plano, sem contar as encerradas" :usado="data.emUso" :limite="data.limite" class="cartao mt-6 p-4 sm:p-5" />
       <Alerta v-else class="mt-6">
         {{ data.limite === null ? 'A loja está sem licença.' : 'O plano da loja não inclui promoções.' }}
         <template v-if="data.promocoes.length"> As que existem ficam guardadas, mas não mudam os preços.</template> Para ter promoções, fale com a plataforma.
       </Alerta>
       <ul class="mt-4 space-y-4">
-        <li v-for="r in data.promocoes" :key="r.id" class="cartao p-5">
+        <li v-for="r in data.promocoes" :key="r.id" class="cartao p-4 sm:p-5">
           <div class="flex items-start justify-between gap-4">
             <div class="min-w-0">
               <h2 class="text-xl break-words">{{ r.nome }}</h2>
@@ -78,14 +78,14 @@ const deFora = (r: PromocaoGerida) => [
           </div>
         </li>
       </ul>
-      <p v-if="data.limite && !data.promocoes.length" class="cartao mt-4 p-8 text-base-content/70">Nenhuma promoção ainda.</p>
+      <p v-if="data.limite && !data.promocoes.length" class="cartao mt-4 p-5 sm:p-8 text-base-content/70">Nenhuma promoção ainda.</p>
     </template>
     <Janela v-model="aberta" :titulo="atual ? 'Editar promoção' : 'Criar promoção'">
       <FormPromocao :loja-id="acesso!.id" :promocao="atual" @salva="salva" />
     </Janela>
     <Janela v-model="confirmar" titulo="Excluir promoção">
       <p class="mt-3">A promoção {{ excluindo?.nome }} some do painel{{ excluindo?.situacao === 'noAr' ? ', e os preços voltam ao normal agora' : '' }}.</p>
-      <button class="btn btn-primary mt-5" @click="excluir">Excluir</button>
+      <button class="btn btn-error mt-5" @click="excluir">Excluir</button>
     </Janela>
   </div>
 </template>

@@ -40,13 +40,13 @@ async function excluir() {
 
 <template>
   <div>
-    <h1 class="text-3xl">Promoções e cupons</h1>
+    <h1 class="text-2xl sm:text-3xl">Promoções e cupons</h1>
     <section class="mt-8">
       <div class="flex flex-wrap items-center justify-between gap-4"><h2 class="text-xl">Cupons da plataforma</h2><button v-if="cupons" class="btn btn-primary" @click="abrir()">Criar cupom</button></div>
       <p class="mt-1 text-sm text-base-content/70">Cada loja com cupons no plano decide se aceita, e paga o desconto que der. O limite de usos soma todas as lojas.</p>
       <Alerta tipo="erro" v-if="error" role="alert" class="mt-3">Não deu para carregar os cupons. <button class="min-h-11 link link-primary" @click="refresh()">Tentar de novo</button></Alerta>
       <ul v-else class="mt-3 space-y-4">
-        <li v-for="c in cupons" :key="c.id" class="cartao p-5">
+        <li v-for="c in cupons" :key="c.id" class="cartao p-4 sm:p-5">
           <div class="flex items-start justify-between gap-4">
             <div class="min-w-0">
               <h3 class="text-xl break-words">{{ c.codigo }}</h3>
@@ -62,7 +62,7 @@ async function excluir() {
             <button class="btn text-error" :disabled="ocupado" :aria-label="`Excluir ${c.codigo}`" @click="excluindo = c">Excluir</button>
           </div>
         </li>
-        <li v-if="!cupons?.length" class="cartao p-5 text-base-content/70">Nenhum cupom da plataforma.</li>
+        <li v-if="!cupons?.length" class="cartao p-4 sm:p-5 text-base-content/70">Nenhum cupom da plataforma.</li>
       </ul>
     </section>
     <Alerta tipo="erro" v-if="semLojas" role="alert" class="mt-8">Não deu para carregar os descontos das lojas. <button class="min-h-11 link link-primary" @click="recarregar()">Tentar de novo</button></Alerta>
@@ -82,7 +82,7 @@ async function excluir() {
     </Janela>
     <Janela v-model="confirmar" titulo="Excluir cupom">
       <p class="mt-3">O cupom {{ excluindo?.codigo }} deixa de valer agora em todas as lojas, e a contagem de usos dele se perde. Para guardá-la, prefira pausar.</p>
-      <button class="btn btn-primary mt-5" @click="excluir">Excluir</button>
+      <button class="btn btn-error mt-5" @click="excluir">Excluir</button>
     </Janela>
   </div>
 </template>

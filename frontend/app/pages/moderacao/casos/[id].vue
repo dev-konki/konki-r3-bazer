@@ -74,13 +74,13 @@ async function escolher(a: AcaoModeracao) {
 <template>
   <div>
     <p class="text-base-content/70">Caso nº {{ caso.numero }} · aberto em {{ formatarData(caso.abertoEm) }}</p>
-    <h1 class="mt-1 text-3xl break-words">{{ caso.produto || caso.loja }}</h1>
+    <h1 class="mt-1 text-2xl sm:text-3xl break-words">{{ caso.produto || caso.loja }}</h1>
     <p class="mt-2">{{ motivosModeracao[caso.motivo] }} · {{ situacaoDoCaso(caso) }}</p>
     <p v-if="caso.situacao !== 'encerrado'" class="mt-1" :class="caso.atrasado && 'font-semibold text-error'"><strong v-if="caso.urgente" class="text-error">Urgente. </strong>{{ prazoDoCaso(caso) }}</p>
     <Alerta v-if="caso.contestado && caso.situacao !== 'encerrado'" class="mt-4">A loja contestou a decisão. Se puder, deixe a nova análise com quem não decidiu da primeira vez.</Alerta>
     <Alerta v-if="caso.encaminhado && !eu?.adminPlataforma" class="mt-4">Este caso está com a administração.</Alerta>
 
-    <section v-if="principais.length || outras.length" class="cartao mt-6 p-5">
+    <section v-if="principais.length || outras.length" class="cartao mt-6 p-4 sm:p-5">
       <h2 class="text-lg">O que fazer</h2>
       <div v-if="principais.length" class="mt-3 flex flex-wrap gap-3">
         <button v-for="(a, i) in principais" :key="a" :class="['btn', passos[a].perigo ? 'btn-error btn-outline' : !i && 'btn-primary']" :disabled="ocupado" @click="escolher(a)">{{ passos[a].nome }}</button>
@@ -90,7 +90,7 @@ async function escolher(a: AcaoModeracao) {
       </div>
     </section>
 
-    <section class="cartao mt-6 p-5">
+    <section class="cartao mt-6 p-4 sm:p-5">
       <h2 class="text-lg">{{ caso.alvo === 'loja' ? 'A loja' : 'O produto' }}</h2>
       <template v-if="produto">
         <Alerta v-if="produto.mudouEm" class="mt-2">A loja mudou o produto em {{ formatarMomento(produto.mudouEm) }}, depois de o caso ser aberto. Quem denunciou pode ter visto outra coisa.</Alerta>
@@ -117,7 +117,7 @@ async function escolher(a: AcaoModeracao) {
       </div>
     </section>
 
-    <section v-if="caso.denuncias.length" class="cartao mt-6 p-5">
+    <section v-if="caso.denuncias.length" class="cartao mt-6 p-4 sm:p-5">
       <h2 class="text-lg">{{ contar(caso.quantasDenuncias, 'denúncia', 'denúncias') }}</h2>
       <ul class="mt-1 divide-y divide-base-300">
         <li v-for="(d, i) in caso.denuncias" :key="i" class="py-3">
@@ -128,7 +128,7 @@ async function escolher(a: AcaoModeracao) {
       </ul>
     </section>
 
-    <section class="cartao mt-6 p-5">
+    <section class="cartao mt-6 p-4 sm:p-5">
       <h2 class="text-lg">Histórico</h2>
       <ol v-if="caso.eventos.length" class="mt-1 divide-y divide-base-300">
         <li v-for="(e, i) in caso.eventos" :key="i" class="py-3">

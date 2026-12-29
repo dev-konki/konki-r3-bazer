@@ -36,10 +36,10 @@ async function trocarLogo(arquivo?: File) {
 
 <template>
   <div>
-    <h1 class="text-3xl">Dados da loja</h1>
+    <h1 class="text-2xl sm:text-3xl">Dados da loja</h1>
     <Alerta tipo="erro" v-if="error" role="alert" class="mt-6">Não deu para carregar os dados. <button class="min-h-11 link link-primary" @click="refresh()">Tentar de novo</button></Alerta>
     <form v-else-if="form" @submit.prevent="salvar">
-      <section class="cartao mt-6 p-5">
+      <section class="cartao mt-6 p-4 sm:p-5">
         <h2 class="text-lg">Logotipo</h2>
         <div class="mt-3 flex flex-wrap items-start gap-5">
           <LojaMarca :loja="{ nome: form.nome, cor: form.cor, logo: data?.logo ? urlImagem(data.logo, 400) : undefined }" />
@@ -48,7 +48,7 @@ async function trocarLogo(arquivo?: File) {
         </div>
       </section>
       <EditorFotos v-if="data" :caminho="`/lojas/${loja.id}`" :iniciais="data.fotos" :maximo="6" primeira="capa" ajuda="Mostre a fachada e o interior. A primeira é a capa da página." deitadas class="mt-6" />
-      <section class="cartao mt-6 grid gap-4 p-5 sm:grid-cols-6">
+      <section class="cartao mt-6 grid gap-4 p-4 sm:p-5 sm:grid-cols-6">
         <h2 class="text-lg sm:col-span-6">Identificação</h2>
         <label class="font-medium sm:col-span-6">Nome da loja <input v-model="form.nome" required maxlength="100" class="input w-full mt-1">
           <span class="mt-1 block text-sm font-normal text-base-content/70">O endereço da página continua /lojas/{{ loja.slug }}, para não quebrar links já divulgados.</span>
@@ -61,19 +61,19 @@ async function trocarLogo(arquivo?: File) {
         <label class="font-medium sm:col-span-2">Cor da página <input v-model="form.cor" type="color" class="input w-full mt-1 h-11 p-1"></label>
         <label class="font-medium sm:col-span-6">Descrição <textarea v-model="form.descricao" rows="3" maxlength="1000" class="textarea w-full mt-1" /></label>
       </section>
-      <section class="cartao mt-6 grid gap-4 p-5 sm:grid-cols-2">
+      <section class="cartao mt-6 grid gap-4 p-4 sm:p-5 sm:grid-cols-2">
         <h2 class="text-lg sm:col-span-2">Contatos</h2>
         <label class="font-medium">WhatsApp, com DDD <input v-model="form.whatsapp" type="tel" required maxlength="25" class="input w-full mt-1"></label>
         <label class="font-medium">Telefone, com DDD (opcional) <input v-model="form.telefone" type="tel" maxlength="20" class="input w-full mt-1"></label>
         <label class="font-medium">Instagram (opcional) <input v-model="form.instagram" maxlength="100" class="input w-full mt-1" placeholder="nomedaloja"></label>
         <label class="font-medium">Site (opcional) <input v-model="form.site" inputmode="url" maxlength="200" class="input w-full mt-1" placeholder="https://"></label>
       </section>
-      <section class="cartao mt-6 grid gap-4 p-5 sm:grid-cols-6">
+      <section class="cartao mt-6 grid gap-4 p-4 sm:p-5 sm:grid-cols-6">
         <h2 class="text-lg sm:col-span-6">Localização</h2>
         <label class="font-medium sm:col-span-4">Endereço (opcional) <input v-model="form.endereco" maxlength="200" class="input w-full mt-1"></label>
         <label class="font-medium sm:col-span-2">Bairro (opcional) <input v-model="form.bairro" maxlength="100" class="input w-full mt-1"></label>
       </section>
-      <button class="btn btn-primary mt-6" :disabled="ocupado">Salvar</button>
+      <BarraAcoes><button class="btn btn-primary" :disabled="ocupado">Salvar</button></BarraAcoes>
     </form>
   </div>
 </template>

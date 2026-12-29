@@ -25,11 +25,11 @@ async function responder(c: CasoDaLoja) {
 
 <template>
   <div>
-    <h1 class="text-3xl">Moderação</h1>
+    <h1 class="text-2xl sm:text-3xl">Moderação</h1>
     <p class="mt-2 text-base-content/70">O que a equipe da plataforma pediu ou decidiu sobre a sua loja.</p>
     <Alerta tipo="erro" v-if="error" role="alert" class="mt-6">Não deu para carregar. <button class="min-h-11 link link-primary" @click="refresh()">Tentar de novo</button></Alerta>
     <ul v-else-if="casos?.length" class="mt-6 space-y-4">
-      <li v-for="c in casos" :key="c.id" class="cartao p-5" :class="c.pode === 'responder' && 'border-l-4 border-l-error'">
+      <li v-for="c in casos" :key="c.id" class="cartao p-4 sm:p-5" :class="c.pode === 'responder' && 'border-l-4 border-l-error'">
         <p class="text-sm text-base-content/70">Caso nº {{ c.numero }}</p>
         <h2 class="text-lg break-words">{{ c.produto || 'Página da loja' }}</h2>
         <p>{{ motivosModeracao[c.motivo] }} · <strong>{{ situacao(c) }}</strong></p>
@@ -51,6 +51,6 @@ async function responder(c: CasoDaLoja) {
         </form>
       </li>
     </ul>
-    <p v-else class="cartao mt-6 p-8 text-base-content/70">Nada por aqui. Se a moderação pedir algo, a loja recebe um aviso.</p>
+    <p v-else class="cartao mt-6 p-5 sm:p-8 text-base-content/70">Nada por aqui. Se a moderação pedir algo, a loja recebe um aviso.</p>
   </div>
 </template>

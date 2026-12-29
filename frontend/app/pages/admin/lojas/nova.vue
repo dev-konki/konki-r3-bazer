@@ -25,9 +25,9 @@ async function salvar() {
 <template>
   <form @submit.prevent="salvar">
     <NuxtLink to="/admin/lojas" class="link link-primary">Voltar às lojas</NuxtLink>
-    <h1 class="mt-3 text-3xl">Cadastrar loja</h1>
+    <h1 class="mt-3 text-2xl sm:text-3xl">Cadastrar loja</h1>
     <Alerta tipo="erro" v-if="error" role="alert" class="mt-6">Não deu para carregar as empresas. <button type="button" class="min-h-11 link link-primary" @click="refresh()">Tentar de novo</button></Alerta>
-    <section class="cartao mt-6 grid gap-4 p-5 sm:grid-cols-2">
+    <section class="cartao mt-6 grid gap-4 p-4 sm:p-5 sm:grid-cols-2">
       <h2 class="text-lg sm:col-span-2">Empresa</h2>
       <label class="font-medium sm:col-span-2">Empresa da loja
         <select v-model="form.empresaId" required class="select w-full mt-1">
@@ -43,7 +43,7 @@ async function salvar() {
         <p class="text-sm text-base-content/70 sm:col-span-2">O dono recebe um convite por e-mail para criar a senha. Se já tiver conta, a loja aparece no painel dele.</p>
       </template>
     </section>
-    <section class="cartao mt-6 grid gap-4 p-5 sm:grid-cols-6">
+    <section class="cartao mt-6 grid gap-4 p-4 sm:p-5 sm:grid-cols-6">
       <h2 class="text-lg sm:col-span-6">Loja</h2>
       <label class="font-medium sm:col-span-6">Nome <input v-model="form.nome" required maxlength="100" class="input w-full mt-1"></label>
       <label class="font-medium sm:col-span-6">Endereço da página

@@ -65,7 +65,7 @@ const usos = (c: CupomGerido) => c.limiteUsos ? `${formatarNumero(c.usos)} de ${
 <template>
   <div>
     <div class="flex flex-wrap items-center justify-between gap-4">
-      <h1 class="text-3xl">Cupons</h1>
+      <h1 class="text-2xl sm:text-3xl">Cupons</h1>
       <button v-if="podeCriar && data?.limite" class="btn btn-primary" :disabled="data.emUso >= data.limite" @click="abrir()">Criar cupom</button>
     </div>
     <Alerta tipo="erro" v-if="error" role="alert" class="mt-6">Não deu para carregar os cupons. <button class="min-h-11 link link-primary" @click="refresh()">Tentar de novo</button></Alerta>
@@ -74,7 +74,7 @@ const usos = (c: CupomGerido) => c.limiteUsos ? `${formatarNumero(c.usos)} de ${
         {{ data.limite === null ? 'A loja está sem licença.' : 'O plano da loja não inclui cupons.' }}
         <template v-if="data.cupons.length"> Os que existem ficam guardados, mas não valem.</template> Para ter cupons, fale com a plataforma.
       </Alerta>
-      <form v-else class="cartao mt-6 p-5" @submit.prevent="conferir">
+      <form v-else class="cartao mt-6 p-4 sm:p-5" @submit.prevent="conferir">
         <h2 class="text-xl">Conferir cupom</h2>
         <p class="text-sm text-base-content/70">Use quando alguém apresentar um código. Registrar o uso faz o limite valer.</p>
         <div class="mt-4 grid gap-4 sm:grid-cols-2">
@@ -98,9 +98,9 @@ const usos = (c: CupomGerido) => c.limiteUsos ? `${formatarNumero(c.usos)} de ${
       </form>
 
       <h2 class="mt-10 text-2xl">Da sua loja</h2>
-      <MedidorUso v-if="data.limite" rotulo="Cupons no plano, sem contar os encerrados" :usado="data.emUso" :limite="data.limite" class="cartao mt-4 p-5" />
+      <MedidorUso v-if="data.limite" rotulo="Cupons no plano, sem contar os encerrados" :usado="data.emUso" :limite="data.limite" class="cartao mt-4 p-4 sm:p-5" />
       <ul class="mt-4 space-y-4">
-        <li v-for="c in data.cupons" :key="c.id" class="cartao p-5">
+        <li v-for="c in data.cupons" :key="c.id" class="cartao p-4 sm:p-5">
           <div class="flex items-start justify-between gap-4">
             <div class="min-w-0">
               <h3 class="text-xl break-words">{{ c.codigo }}</h3>
@@ -123,7 +123,7 @@ const usos = (c: CupomGerido) => c.limiteUsos ? `${formatarNumero(c.usos)} de ${
         <h2 class="mt-10 text-2xl">Da plataforma</h2>
         <p class="mt-1 text-base-content/70">Valem nas lojas que aceitarem, e cada loja paga o desconto que der. Não ocupam o limite do plano, e os produtos que não aceitam cupons continuam de fora.</p>
         <ul class="mt-4 space-y-4">
-          <li v-for="c in data.daPlataforma" :key="c.id" class="cartao flex flex-wrap items-center justify-between gap-4 p-5">
+          <li v-for="c in data.daPlataforma" :key="c.id" class="cartao flex flex-wrap items-center justify-between gap-4 p-4 sm:p-5">
             <div class="min-w-0">
               <h3 class="text-xl break-words">{{ c.codigo }}</h3>
               <p>{{ descreverDesconto(c) }}</p>
@@ -145,7 +145,7 @@ const usos = (c: CupomGerido) => c.limiteUsos ? `${formatarNumero(c.usos)} de ${
     </Janela>
     <Janela v-model="confirmar" titulo="Excluir cupom">
       <p class="mt-3">O cupom {{ excluindo?.codigo }} deixa de valer agora, e a contagem de usos dele se perde. Para guardá-la, prefira pausar.</p>
-      <button class="btn btn-primary mt-5" @click="excluir">Excluir</button>
+      <button class="btn btn-error mt-5" @click="excluir">Excluir</button>
     </Janela>
   </div>
 </template>
