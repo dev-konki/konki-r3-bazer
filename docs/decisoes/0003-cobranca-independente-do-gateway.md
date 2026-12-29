@@ -1,11 +1,11 @@
 # 0003: Cobrança independente do gateway
 
 - **Data:** 2026-12-26
-- **Situação:** aceita. As faturas com baixa manual estão prontas desde 28/12/2026. `cobrancas`, `avisos_pagamento` e a interface continuam proposta, até haver um gateway.
+- **Situação:** aceita e pronta desde 28/12/2026, com o Asaas como primeiro gateway. Como configurar e trocar: [pagamentos.md](../pagamentos.md).
 
 ## Contexto
 
-As lojas pagarão pelas licenças. O gateway de pagamento ainda não foi escolhido e pode mudar. Trocar de gateway, ou uma falha dele, não pode afetar o site.
+As lojas pagarão pelas licenças. O gateway de pagamento pode mudar. Trocar de gateway, ou uma falha dele, não pode afetar o site.
 
 ## Decisão
 
@@ -18,13 +18,15 @@ As lojas pagarão pelas licenças. O gateway de pagamento ainda não foi escolhi
 - **A plataforma pode dar baixa manual** em uma fatura. É também o que permite começar sem gateway nenhum.
 - **Dados de cartão nunca passam por nós.** A pessoa paga na página do gateway.
 
-Proposta de tabelas:
+Decidido ao construir:
 
-| Tabela | O que guarda |
-|---|---|
-| `faturas` | Licença, valor, vencimento, situação e data do pagamento |
-| `cobrancas` | Tentativa de receber uma fatura: gateway, id externo, forma e situação |
-| `avisos_pagamento` | Avisos recebidos, únicos por gateway e id do aviso |
+- **A cobrança só nasce quando a loja clica em pagar.** Assim, o gateway não recebe dados de quem paga por fora, e não há cobranças a cancelar em cada fatura.
+- **O aviso só diz para olhar.** O que vale é a resposta da consulta ao gateway, que não depende da ordem dos avisos.
+- **A loja escolhe a forma de pagamento na página do gateway**, entre as ligadas na nossa conta.
+- **Dinheiro que não casa com uma fatura aberta, ou que volta, vira pendência** para a plataforma. O sistema não devolve nem tira licença sozinho.
+- **A cobrança que não vale mais é marcada no banco e cancelada depois**, para uma falha do gateway não impedir ninguém de mudar uma fatura.
+
+As tabelas `cobrancas` e `avisos_pagamento` estão em [modelo-de-dados.md](../modelo-de-dados.md).
 
 ## Consequências
 
@@ -32,44 +34,8 @@ Proposta de tabelas:
 - Gerar as faturas e lembrar do vencimento passa a ser trabalho nosso.
 - Cartões salvos em um gateway em geral não passam para outro. Numa troca, quem paga no cartão automático pode precisar cadastrá-lo de novo.
 
-## Quando a cobrança online entrar
+## Falta decidir
 
-Hoje, a fatura sai sozinha, a loja paga por fora, e a plataforma registra o pagamento, que cria a licença. As regras estão em [requisitos](../requisitos.md). Para o pagamento online, será preciso:
-
-### Decidir
-
-1. O gateway, comparando taxas, prazo de recebimento, Pix, boleto e cartão, e se avisa os pagamentos por webhook.
-2. As formas de pagamento aceitas.
-3. ~~Quantos dias antes do vencimento a fatura é gerada.~~ 15 por padrão, ajustável.
-4. ~~O que ocorre no atraso.~~ Valem os dias de tolerância, e depois a loja sai da vitrine.
-5. Como tratar troca de plano no meio do período, cancelamento e devolução.
-6. A nota fiscal: quem emite e por qual serviço.
-
-### Contratar e configurar
-
-1. Conta da empresa no gateway, com ambiente de testes.
-2. Chaves de acesso nos segredos da produção, nunca no código.
-3. Endereço público com HTTPS para receber os avisos de pagamento.
-
-### Construir
-
-1. Migração com `cobrancas` e `avisos_pagamento`. A tabela `faturas` já existe.
-2. ~~Faturas com baixa manual, ainda sem gateway.~~ Pronto.
-3. A interface de cobrança e o pacote do primeiro gateway.
-4. A rota que recebe os avisos: confere a assinatura, ignora os repetidos e, com a fatura paga, renova a licença.
-5. Uma rotina diária que confere com o gateway os avisos que não chegaram. As faturas e os lembretes já saem sozinhos.
-6. O botão de pagar na tela de faturas da loja. As telas já existem.
-7. Testes com um gateway fictício, para garantir que o resto não depende do verdadeiro.
-
-### Virar a chave
-
-1. As licenças vigentes não mudam. Cada loja recebe a primeira fatura na renovação, pelo preço do plano naquele dia.
-2. Começar com poucas lojas e manter a baixa manual como alternativa.
-3. Avisar as lojas antes e atualizar os termos de uso.
-
-### Trocar de gateway depois
-
-1. Escrever o pacote do gateway novo e configurar as chaves.
-2. Apontar as cobranças novas para ele.
-3. Manter o antigo recebendo avisos até a última cobrança dele terminar.
-4. Pedir novo cadastro a quem usa cartão automático.
+1. Troca de plano no meio do período.
+2. A nota fiscal: quem emite e por qual serviço.
+3. Cobrança automática no cartão ou no Pix Automático. Hoje, a loja paga cada fatura.

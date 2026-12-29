@@ -115,3 +115,24 @@ func TestLoadBackup(t *testing.T) {
 		})
 	}
 }
+
+func TestLoadPagamentos(t *testing.T) {
+	segredo := strings.Repeat("s", 32)
+	for nome, x := range map[string]struct{ gateway, chave, segredo, erro string }{
+		"desligado":            {"", "", "", ""},
+		"ligado":               {"asaas", "$aact_hmlg_x", segredo, ""},
+		"só as antigas":        {"", "$aact_hmlg_x", segredo, ""},
+		"gateway desconhecido": {"outro", "", "", "PAGAMENTO_GATEWAY"},
+		"sem chave":            {"asaas", "", segredo, "ASAAS_API_KEY"},
+		"sem segredo":          {"asaas", "$aact_hmlg_x", "", "ASAAS_WEBHOOK_TOKEN"},
+		"segredo fácil demais": {"asaas", "$aact_hmlg_x", "curto", "ASAAS_WEBHOOK_TOKEN"},
+	} {
+		t.Setenv("PAGAMENTO_GATEWAY", x.gateway)
+		t.Setenv("ASAAS_API_KEY", x.chave)
+		t.Setenv("ASAAS_WEBHOOK_TOKEN", x.segredo)
+		p, err := LoadPagamentos()
+		if x.erro == "" && (err != nil || p.Gateway != x.gateway || p.Asaas.Chave != x.chave) || x.erro != "" && (err == nil || !strings.Contains(err.Error(), x.erro)) {
+			t.Errorf("%s = %+v, %v", nome, p, err)
+		}
+	}
+}

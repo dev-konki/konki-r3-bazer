@@ -58,7 +58,7 @@ func (s *Servidor) faturasDaLoja(w http.ResponseWriter, r *http.Request, _ conta
 	if err != nil {
 		return err
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"faturas": lista, "comoPagar": c.ComoPagar})
+	writeJSON(w, http.StatusOK, map[string]any{"faturas": lista, "comoPagar": c.ComoPagar, "online": s.Pagamentos.Estado()})
 	return nil
 }
 

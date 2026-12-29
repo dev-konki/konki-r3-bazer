@@ -1,4 +1,4 @@
-// Package faturas cobra as licenças. A baixa é manual: quem administra registra o pagamento, e a licença nasce dele.
+// Package faturas cobra as licenças. A licença nasce do pagamento, registrado por quem administra ou confirmado por um gateway: ver pagamentos.
 // Nenhuma página depende de fatura para abrir: quem decide o acesso é a licença.
 package faturas
 
@@ -42,6 +42,7 @@ type Fatura struct {
 	Situacao        Situacao `json:"situacao"`
 	PagoEm          *string  `json:"pagoEm"`
 	Forma           *string  `json:"forma"`
+	Gateway         *string  `json:"gateway"`       // por onde foi paga online
 	LicencaInicio   *string  `json:"licencaInicio"` // da licença que o pagamento criou
 	LicencaFim      *string  `json:"licencaFim"`
 	ParaAPlataforma          // vazio para a loja
@@ -64,13 +65,14 @@ const (
 	consulta = `
 		SELECT f.id, f.numero, f.loja_id, l.nome, p.nome, f.valor_centavos, f.periodo_meses, (f.criado_em AT TIME ZONE 'America/Sao_Paulo')::date::text,
 			f.vencimento::text, f.vencimento - ` + database.Hoje + `, CASE WHEN ` + atrasada + ` THEN 'atrasada' ELSE f.situacao END,
-			f.pago_em::text, f.forma, li.inicio::text, li.fim::text, f.observacao, li.id, li.id IS NOT NULL AND ` + licencas.PodeDesfazer + `
+			f.pago_em::text, f.forma,
+			(SELECT c.gateway FROM cobrancas c WHERE c.fatura_id = f.id AND c.quitou AND f.situacao = 'paga' LIMIT 1), li.inicio::text, li.fim::text, f.observacao, li.id, li.id IS NOT NULL AND ` + licencas.PodeDesfazer + `
 		FROM faturas f JOIN lojas l ON l.id = f.loja_id JOIN planos p ON p.id = f.plano_id LEFT JOIN licencas li ON li.id = f.licenca_id `
 )
 
 func ler(l pgx.CollectableRow) (f Fatura, err error) {
 	return f, l.Scan(&f.ID, &f.Numero, &f.LojaID, &f.Loja, &f.Plano, &f.ValorCentavos, &f.PeriodoMeses, &f.EmitidaEm, &f.Vencimento, &f.DiasParaVencer,
-		&f.Situacao, &f.PagoEm, &f.Forma, &f.LicencaInicio, &f.LicencaFim, &f.Observacao, &f.LicencaID, &f.PodeDesfazer)
+		&f.Situacao, &f.PagoEm, &f.Forma, &f.Gateway, &f.LicencaInicio, &f.LicencaFim, &f.Observacao, &f.LicencaID, &f.PodeDesfazer)
 }
 
 // DaLoja devolve as faturas como a loja as vê, da mais nova à mais antiga.
@@ -284,8 +286,8 @@ func (s *Faturas) Emitir(ctx context.Context, ator string, d Pedido) (id string,
 
 const naoEstaAberta = regras.Recusa("Esta fatura não está mais aberta.")
 
-// travar segura a loja e depois a fatura, na mesma ordem de quem mexe nas licenças.
-func travar(ctx context.Context, tx pgx.Tx, id string) (loja, vencimento string, err error) {
+// Travar segura a loja e depois a fatura, na mesma ordem de quem mexe nas licenças. Recusa se ela não está aberta.
+func Travar(ctx context.Context, tx pgx.Tx, id string) (loja, vencimento string, err error) {
 	if err = tx.QueryRow(ctx, `SELECT loja_id FROM faturas WHERE id::text = $1`, id).Scan(&loja); err != nil {
 		return loja, "", err
 	}
@@ -306,7 +308,7 @@ type Mudanca struct {
 
 func (s *Faturas) Mudar(ctx context.Context, ator, id string, m Mudanca) error {
 	err := pgx.BeginFunc(ctx, s.db, func(tx pgx.Tx) error {
-		loja, de, err := travar(ctx, tx, id)
+		loja, de, err := Travar(ctx, tx, id)
 		if err != nil || de == m.Vencimento {
 			return err
 		}
@@ -325,7 +327,7 @@ func (s *Faturas) Mudar(ctx context.Context, ator, id string, m Mudanca) error {
 // Cancelar encerra a cobrança sem pagamento. A licença atual não muda, e a renovação deixa de ser cobrada sozinha.
 func (s *Faturas) Cancelar(ctx context.Context, ator, id string) error {
 	err := pgx.BeginFunc(ctx, s.db, func(tx pgx.Tx) error {
-		loja, _, err := travar(ctx, tx, id)
+		loja, _, err := Travar(ctx, tx, id)
 		if err != nil {
 			return err
 		}
@@ -341,6 +343,7 @@ type Pagamento struct {
 	Data       string `json:"data"`
 	Forma      string `json:"forma"`
 	Observacao string `json:"observacao"`
+	Gateway    string `json:"-"` // vazio na baixa manual
 }
 
 // As mesmas da migração 00030.
@@ -360,45 +363,51 @@ func (p *Pagamento) conferir() error {
 	return nil
 }
 
-// Pagar dá a baixa e, na mesma transação, contrata a licença com o valor e o período da fatura.
+// Pagar registra um pagamento feito por fora.
 func (s *Faturas) Pagar(ctx context.Context, ator, id string, d Pagamento) error {
+	err := pgx.BeginFunc(ctx, s.db, func(tx pgx.Tx) error { return Quitar(ctx, tx, ator, id, d) })
+	return database.Traduzir(err, "", "")
+}
+
+// Quitar dá a baixa e, na mesma transação, contrata a licença com o valor e o período da fatura.
+func Quitar(ctx context.Context, tx pgx.Tx, ator, id string, d Pagamento) error {
 	if err := d.conferir(); err != nil {
 		return err
 	}
-	err := pgx.BeginFunc(ctx, s.db, func(tx pgx.Tx) error {
-		loja, _, err := travar(ctx, tx, id)
-		if err != nil {
-			return err
-		}
-		var ok bool
-		if err := tx.QueryRow(ctx, `SELECT $1::text::date BETWEEN `+database.Hoje+` - 365 AND `+database.Hoje, d.Data).Scan(&ok); err != nil {
-			return err
-		}
-		if !ok {
-			return regras.Recusa("O pagamento não pode ser de uma data futura nem de mais de um ano atrás.")
-		}
-		u, err := licencas.AntesDeContratar(ctx, tx, loja)
-		if err != nil {
-			return err
-		}
-		var p licencas.Proposta
-		if err := tx.QueryRow(ctx, `
-			SELECT p.id, p.nome, f.valor_centavos, f.periodo_meses FROM faturas f JOIN planos p ON p.id = f.plano_id WHERE f.id = $1`, id).
-			Scan(&p.PlanoID, &p.Plano, &p.PrecoCentavos, &p.PeriodoMeses); err != nil {
-			return err
-		}
-		licenca, err := u.Contratar(ctx, tx, ator, p, "")
-		if err != nil {
-			return err
-		}
-		if _, err := tx.Exec(ctx, `
-			UPDATE faturas SET situacao = 'paga', pago_em = $2::text::date, forma = $3, observacao = $4, licenca_id = $5 WHERE id = $1`,
-			id, d.Data, d.Forma, d.Observacao, licenca); err != nil {
-			return err
-		}
-		// Sem a observação: o histórico vai na cópia dos dados que a empresa recebe.
-		return auditoria.Registrar(ctx, tx, auditoria.Registro{Usuario: ator, Loja: loja, Acao: "fatura.pagou", Alvo: id,
-			Para: map[string]any{"valorCentavos": p.PrecoCentavos, "pagoEm": d.Data, "forma": d.Forma}})
-	})
-	return database.Traduzir(err, "", "")
+	loja, _, err := Travar(ctx, tx, id)
+	if err != nil {
+		return err
+	}
+	var ok bool
+	if err := tx.QueryRow(ctx, `SELECT $1::text::date BETWEEN `+database.Hoje+` - 365 AND `+database.Hoje, d.Data).Scan(&ok); err != nil {
+		return err
+	}
+	if !ok {
+		return regras.Recusa("O pagamento não pode ser de uma data futura nem de mais de um ano atrás.")
+	}
+	u, err := licencas.AntesDeContratar(ctx, tx, loja)
+	if err != nil {
+		return err
+	}
+	var p licencas.Proposta
+	if err := tx.QueryRow(ctx, `
+		SELECT p.id, p.nome, f.valor_centavos, f.periodo_meses FROM faturas f JOIN planos p ON p.id = f.plano_id WHERE f.id = $1`, id).
+		Scan(&p.PlanoID, &p.Plano, &p.PrecoCentavos, &p.PeriodoMeses); err != nil {
+		return err
+	}
+	licenca, err := u.Contratar(ctx, tx, ator, p, "")
+	if err != nil {
+		return err
+	}
+	if _, err := tx.Exec(ctx, `
+		UPDATE faturas SET situacao = 'paga', pago_em = $2::text::date, forma = $3, observacao = $4, licenca_id = $5 WHERE id = $1`,
+		id, d.Data, d.Forma, d.Observacao, licenca); err != nil {
+		return err
+	}
+	// Sem a observação: o histórico vai na cópia dos dados que a empresa recebe.
+	para := map[string]any{"valorCentavos": p.PrecoCentavos, "pagoEm": d.Data, "forma": d.Forma}
+	if d.Gateway != "" {
+		para["gateway"] = d.Gateway
+	}
+	return auditoria.Registrar(ctx, tx, auditoria.Registro{Usuario: ator, Loja: loja, Acao: "fatura.pagou", Alvo: id, Para: para})
 }

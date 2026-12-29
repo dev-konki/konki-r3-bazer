@@ -5,7 +5,7 @@ Propostas iniciais, feitas a partir do que o sistema faz em 28/12/2026. **Não s
 - [Termos de uso](../../frontend/app/textos/termos-de-uso.md), em `/termos`
 - [Política de privacidade](../../frontend/app/textos/politica-de-privacidade.md), em `/privacidade`
 
-Os textos descrevem a primeira versão, as promoções, os cupons, as campanhas, as coleções, os banners, as estatísticas da loja, a moderação e as faturas com pagamento fora do site. O pagamento online exige atualizá-los antes de entrar no ar.
+Os textos descrevem a primeira versão, as promoções, os cupons, as campanhas, as coleções, os banners, as estatísticas da loja, a moderação e as faturas, pagas online pelo Asaas ou por fora do site.
 
 ## Como mudar um texto
 
@@ -25,7 +25,8 @@ Pontos em que o sistema ainda não cumpre o que o texto diz ou a lei pede.
 4. **Dois prazos dependem de alguém.** O histórico de alterações é apagado sozinho depois de 2 anos. Já a remoção de lojas sem licença há 12 meses, com aviso 30 dias antes, é feita à mão. Os registros de login do Zitadel de quem continua com conta não têm prazo.
 5. **A conta de cliente nasce antes do aceite.** O cadastro é feito na tela do Zitadel, e o aceite vem logo depois, no site. Quem não aceita não salva favoritos, mas a conta existe até ser excluída.
 6. **As imagens de um produto retirado continuam acessíveis** para quem tem o endereço delas. A página e as listas deixam de mostrá-las. Os dias úteis da moderação não descontam feriados.
-7. **O cliente não vê a razão social nem o CNPJ da loja.** O CNPJ é opcional e só aparece no painel.
+7. **Excluir uma empresa não apaga o cadastro dela no Asaas.** As cobranças abertas são canceladas, mas o nome e o CNPJ da loja continuam lá, junto do que foi pago. Se for preciso apagar, é no site do Asaas.
+8. **O cliente não vê a razão social nem o CNPJ da loja.** O CNPJ é opcional e só aparece no painel.
 
 ## 2. Dados e decisões da empresa
 
@@ -42,7 +43,7 @@ Propostas que a empresa precisa confirmar:
 |---|---|
 | Idade mínima | 18 anos, declarada no aceite |
 | Aceite das lojas | No primeiro acesso ao painel. O dono aceita em nome da empresa |
-| Pagamento | Fatura no painel, 15 dias antes do fim da licença; Pix ou boleto, fora do site, com nota fiscal |
+| Pagamento | Fatura no painel, 15 dias antes do fim da licença; paga online pelo Asaas ou por fora, com nota fiscal. Pagamento em dobro é devolvido |
 | Cancelamento e remoção | Sem multa e sem devolução. Se a Konki encerrar o serviço, devolve a parte não usada |
 | Troca do dono e remoção | A pedido do dono, pelo e-mail da conta, ou de um representante legal, com documento |
 | Divulgação | A Konki pode usar o conteúdo das lojas, salvo se a loja pedir que não |
@@ -70,4 +71,5 @@ Propostas que a empresa precisa confirmar:
 8. Os prazos propostos acima estão corretos?
 9. Nos cupons com limite por pessoa, a loja anota o telefone de quem usa, e ele é apagado quando o cupom vence. O legítimo interesse basta, ou é preciso pedir autorização? A loja é a controladora desse dado, e a Konki, a operadora?
 10. As estatísticas guardam só totais por dia, sem nada de quem visitou. Está certo tratá-las como dados que não são pessoais, sem pedir autorização?
-11. O aceite por uma caixa de seleção basta para as lojas, ou é preciso um contrato assinado?
+11. A devolução de um pagamento online, a contestação no cartão e a suspensão da licença nesses casos estão bem descritas? Hoje os termos só tratam do pagamento em dobro.
+12. O aceite por uma caixa de seleção basta para as lojas, ou é preciso um contrato assinado?

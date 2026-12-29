@@ -16,6 +16,8 @@ export interface Fatura {
   situacao: 'aberta' | 'atrasada' | 'paga' | 'cancelada'
   pagoEm: string | null
   forma: FormaDePagamento | null
+  /** Por onde foi paga online. */
+  gateway: string | null
   /** Da licença que o pagamento criou. */
   licencaInicio: string | null
   licencaFim: string | null
@@ -40,6 +42,23 @@ export interface PaginaFaturas {
 export interface FaturasDaLoja {
   faturas: Fatura[]
   comoPagar: string
+  /** Nulo com o pagamento online desligado. */
+  online: PagamentoOnline | null
+}
+
+export interface PagamentoOnline { gateway: string, testes: boolean }
+
+/** Um pagamento online que a plataforma precisa decidir. Sem loja se a empresa foi excluída. */
+export interface PendenciaDePagamento {
+  id: string
+  motivo: 'sem_licenca' | 'valor_menor' | 'devolvida' | 'contestada'
+  gateway: string
+  idExterno: string
+  centavos: number
+  pagoEm: string | null
+  numero: number | null
+  lojaId: string | null
+  loja: string | null
 }
 
 export interface CobrancaDoSite {

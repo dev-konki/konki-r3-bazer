@@ -3,10 +3,11 @@ definePageMeta({ layout: 'painel' })
 useHead({ title: 'Configurações' })
 const { avisar } = useAviso()
 const api = useApi()
-const [{ data: regras, error: semRegras, refresh: verRegras }, { data: cobranca, error: semCobranca, refresh: verCobranca }, { data: empresa, error: semEmpresa, refresh: verEmpresa }] = await Promise.all([
+const [{ data: regras, error: semRegras, refresh: verRegras }, { data: cobranca, error: semCobranca, refresh: verCobranca }, { data: empresa, error: semEmpresa, refresh: verEmpresa }, { data: pagamento }] = await Promise.all([
   useFetch<RegrasDoSite>('/api/admin/configuracoes'),
   useFetch<CobrancaDoSite>('/api/admin/configuracoes/cobranca'),
   useFetch<EmpresaDoSite>('/api/admin/configuracoes/empresa'),
+  useFetch<{ online: PagamentoOnline | null }>('/api/admin/pagamentos'),
 ])
 if (empresa.value) empresa.value.cnpj = formatarCnpj(empresa.value.cnpj)
 const ocupado = ref(false)
@@ -41,10 +42,11 @@ const tentar = () => Promise.all([verRegras(), verCobranca(), verEmpresa()])
 
       <form class="cartao mt-6 grid gap-4 p-5" @submit.prevent="salvar('/admin/configuracoes/cobranca', cobranca, verCobranca, 'Cobrança salva')">
         <h2 class="text-xl">Cobrança das licenças</h2>
+        <p v-if="pagamento" class="text-sm">Pagamento online: <strong>{{ pagamento.online ? `ligado, pelo ${nomeDoGateway(pagamento.online.gateway)}${pagamento.online.testes ? ', no ambiente de testes' : ''}` : 'desligado' }}</strong>. <span class="text-nevoa">É ligado na configuração do servidor.</span></p>
         <label class="font-medium">Dias entre a fatura e o fim da licença <input v-model.number="cobranca.diasFatura" type="number" min="1" max="20" required class="campo mt-1 block w-28!" aria-describedby="ajuda-fatura"></label>
         <p id="ajuda-fatura" class="-mt-2 text-sm text-nevoa">A fatura da renovação sai sozinha com essa antecedência, pelo preço do plano no dia, e vence no último dia da licença.</p>
         <label class="font-medium">Como pagar <textarea v-model="cobranca.comoPagar" rows="4" maxlength="1000" class="campo mt-1" aria-describedby="ajuda-pagar" /></label>
-        <p id="ajuda-pagar" class="-mt-2 text-sm text-nevoa">A chave Pix ou os dados do depósito, por exemplo. Só as lojas veem, junto da fatura.</p>
+        <p id="ajuda-pagar" class="-mt-2 text-sm text-nevoa">Para quem paga por fora: a chave Pix ou os dados do depósito, por exemplo. Só as lojas veem, junto da fatura. Com o pagamento online ligado, pode ficar vazio.</p>
         <div><button class="botao" :disabled="ocupado">Salvar cobrança</button></div>
       </form>
 

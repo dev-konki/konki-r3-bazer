@@ -16,12 +16,12 @@ Navegador → Nuxt (:3000) → API Go (:8080) → PostgreSQL (:5432)
 - **Banco:** PostgreSQL.
 - **Registros de acesso:** o Nuxt anota o IP de cada conexão e manda à API em lotes, a cada 10 segundos, com uma chave própria (`REGISTROS_CHAVE`). Atrás de um proxy, ele deve trocar os cabeçalhos `X-Real-IP` e `X-Real-Port` em todo pedido, e o site precisa de `NUXT_ATRAS_DE_PROXY=true`. O servidor de desenvolvimento do Nuxt não informa o IP: para testar, use a versão de produção (`pnpm build`).
 - **Imagens:** RustFS, pelo protocolo S3. Só a API fala com ele; o navegador pede `/imagens/...` ao Nuxt. Ver [decisoes/0004-imagens-no-rustfs.md](decisoes/0004-imagens-no-rustfs.md).
-- **Tarefas da API:** ela mesma roda, de tempos em tempos, o ajuste das vitrines ao plano, a emissão das faturas, os e-mails e a limpeza do que passou do prazo de guarda. Podem rodar em mais de uma API ao mesmo tempo.
+- **Tarefas da API:** ela mesma roda, de tempos em tempos, o ajuste das vitrines ao plano, a emissão das faturas, os pagamentos online, os e-mails e a limpeza do que passou do prazo de guarda. Podem rodar em mais de uma API ao mesmo tempo.
+- **Pagamento online:** a API fala com o gateway, hoje o Asaas, e recebe os avisos dele por `/api/pagamentos/avisos/{gateway}`. Nenhuma página depende dele para abrir. Ver [pagamentos.md](pagamentos.md).
 - **Backup:** `task backup` copia os dois bancos e as imagens. Ver [backup.md](backup.md).
 - **Desenvolvimento:** tudo em containers, pelo `docker-compose.yml`. O navegador chega ao Zitadel por `localhost:8081`; o site e a API, pela rede interna, com o endereço público informado em cabeçalhos. Um proxy (Caddy) junta em `:3001` a tela de login e as imagens dela, que ficam no Zitadel.
 
 ## A definir
 
-- Gateway de pagamento. A cobrança não dependerá dele: ver [decisoes/0003-cobranca-independente-do-gateway.md](decisoes/0003-cobranca-independente-do-gateway.md)
 - Servidor de e-mail da produção
 - Hospedagem e deploy

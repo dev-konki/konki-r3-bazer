@@ -10,6 +10,7 @@ identidades >── usuarios
 usuarios ──< empresas ──< lojas ──< licencas >── planos
   (dono)                    │
                             ├──< faturas >── planos (e a licença que renova ou cria)
+                            │       └──< cobrancas (pagamento online)
                             ├──< loja_usuarios >── usuarios (equipe)
                             │
                             └──< produtos >── subcategorias >── categorias
@@ -32,6 +33,8 @@ usuarios ──< empresas ──< lojas ──< licencas >── planos
 | `planos` | Tipos de licença | limites de produtos, de usuários, de promoções, de cupons, de campanhas, de coleções e de banners (zero: não inclui), preço e período de cobrança (1, 3 ou 12 meses) |
 | `licencas` | Plano contratado por uma loja | preço e período contratados, início, fim e dias de tolerância; períodos não se sobrepõem |
 | `faturas` | O que cada loja tem a pagar | plano, valor e período do dia da emissão, vencimento, situação e pagamento; no máximo uma aberta por loja; `renova_id` aponta a licença que ela renova, e `licenca_id`, a que o pagamento criou; atrasada é a aberta com vencimento passado; sai junto com a empresa excluída |
+| `cobrancas` | Cada tentativa de receber uma fatura pela internet | gateway, id e link dele, situação e o que foi pago; no máximo uma pendente por fatura; `quitou` marca a que criou a licença, e `pendencia`, a que espera uma decisão da plataforma; a fatura que muda põe a pendente em `cancelar`, por gatilho no banco |
+| `avisos_pagamento` | Avisos recebidos dos gateways | um por gateway e id do aviso, para não aplicar duas vezes; sem o conteúdo; apagados depois de 90 dias |
 | `categorias`, `subcategorias` | Classificação da plataforma | o produto aponta só para a subcategoria |
 | `produtos` | Produtos da loja | `variacoes`, `caracteristicas` e as chaves das `tags` ficam no próprio produto; `publicado_ate` é o último dia na vitrine, então o prazo encerra sozinho; `retirado` é da moderação e impede publicar; `conferido_em` fica vazio até alguém da moderação olhar |
 | `promocoes` | Descontos da loja por um período | porcentagem ou centavos; `alcance` diz se vale na loja toda, em categorias ou em produtos; nada é gravado no preço do produto |

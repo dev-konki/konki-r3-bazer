@@ -70,8 +70,10 @@ func Novas(db *pgxpool.Pool) *Licencas { return &Licencas{db} }
 const (
 	desfazivel = `(li.inicio > ` + database.Hoje + ` OR (li.criado_em AT TIME ZONE 'America/Sao_Paulo')::date = ` + database.Hoje + `)`
 	posterior  = `EXISTS (SELECT 1 FROM licencas x WHERE x.loja_id = li.loja_id AND x.inicio > li.inicio)`
+	// Com o dinheiro no gateway, a fatura voltaria a cobrar quem já pagou.
+	pagaOnline = `EXISTS (SELECT 1 FROM faturas x JOIN cobrancas c ON c.fatura_id = x.id WHERE x.licenca_id = li.id AND c.quitou AND c.situacao = 'paga')`
 	// PodeDesfazer vale para uma licença "li".
-	PodeDesfazer = desfazivel + ` AND NOT ` + posterior
+	PodeDesfazer = desfazivel + ` AND NOT ` + posterior + ` AND NOT ` + pagaOnline
 	consulta     = `
 		SELECT li.loja_id, li.id, p.id, p.nome, li.preco_centavos, li.periodo_meses, li.inicio::text, li.fim::text,
 			li.dias_tolerancia, p.limite_produtos, p.limite_usuarios, p.limite_promocoes, p.limite_cupons, p.limite_campanhas, p.limite_colecoes, p.limite_banners, li.fim - ` + database.Hoje + `, li.inicio - ` + database.Hoje + `,
@@ -367,6 +369,13 @@ func (s *Licencas) Desfazer(ctx context.Context, ator, id string) error {
 		if err != nil {
 			return err
 		}
+		var online bool
+		if err := tx.QueryRow(ctx, `SELECT `+pagaOnline+` FROM licencas li WHERE li.id = $1`, id).Scan(&online); err != nil {
+			return err
+		}
+		if online {
+			return regras.Recusa("Esta licença foi paga online. Devolva antes o dinheiro, no site da empresa de pagamentos.")
+		}
 		var fatura string
 		err = tx.QueryRow(ctx, `
 			UPDATE faturas SET situacao = 'aberta', pago_em = NULL, forma = NULL, observacao = '', licenca_id = NULL
@@ -375,6 +384,10 @@ func (s *Licencas) Desfazer(ctx context.Context, ator, id string) error {
 			return err
 		}
 		if fatura != "" {
+			// A que voltou já não responde por esta fatura, que pode ser cobrada de novo.
+			if _, err := tx.Exec(ctx, `UPDATE cobrancas SET quitou = false, pendencia = NULL WHERE fatura_id = $1 AND quitou`, fatura); err != nil {
+				return err
+			}
 			if err := auditoria.Registrar(ctx, tx, auditoria.Registro{Usuario: ator, Loja: loja, Acao: "fatura.reabriu", Alvo: fatura}); err != nil {
 				return err
 			}

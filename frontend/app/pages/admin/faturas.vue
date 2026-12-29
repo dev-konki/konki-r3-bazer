@@ -7,10 +7,11 @@ const lojaDaRota = String(useRoute().query.loja ?? '')
 /** De uma loja só, interessa também o que ela já pagou. */
 const filtro = reactive({ situacao: lojaDaRota ? '' : 'abertas', loja: lojaDaRota, pagina: 1 })
 watch(() => [filtro.situacao, filtro.loja], () => { filtro.pagina = 1 }, { flush: 'sync' })
-const [{ data, error, refresh }, { data: lojas }, { data: planos }] = await Promise.all([
+const [{ data, error, refresh }, { data: lojas }, { data: planos }, { data: pendencias, refresh: verPendencias }] = await Promise.all([
   useFetch<PaginaFaturas>('/api/admin/faturas', { query: filtro }),
   useFetch<LojaGerida[]>('/api/admin/lojas'),
   useFetch<PlanoGerido[]>('/api/admin/planos'),
+  useFetch<PendenciaDePagamento[]>('/api/admin/pagamentos/pendencias'),
 ])
 const paginas = computed(() => Math.max(1, Math.ceil((data.value?.total ?? 0) / (data.value?.porPagina ?? 1))))
 const numeros = computed(() => {
@@ -23,7 +24,7 @@ const ocupado = ref(false)
 async function enviar(rota: string, method: 'POST' | 'PATCH' | 'DELETE', aviso: string, body?: object) {
   ocupado.value = true
   const certo = await api(rota, { method, body }) !== undefined
-  await refresh()
+  await Promise.all([refresh(), verPendencias()])
   ocupado.value = false
   if (certo) avisar(aviso)
   return certo
@@ -62,8 +63,19 @@ async function emitir() {
 <template>
   <div>
     <div class="flex flex-wrap items-center justify-between gap-4"><h1 class="text-3xl">Faturas</h1><button v-if="data && planos && lojas" class="botao" @click="abrirEmissao">Emitir fatura</button></div>
-    <p class="mt-1 text-nevoa">A da renovação sai sozinha antes do fim da licença. Ao registrar o pagamento, a licença é criada. O prazo e as instruções de pagamento estão em <NuxtLink to="/admin/configuracoes" class="text-anil underline underline-offset-4">Configurações</NuxtLink>.</p>
+    <p class="mt-1 text-nevoa">A da renovação sai sozinha antes do fim da licença. Com o pagamento, online ou registrado aqui, a licença é criada. O prazo e as instruções de pagamento estão em <NuxtLink to="/admin/configuracoes" class="text-anil underline underline-offset-4">Configurações</NuxtLink>.</p>
     <Numeros v-if="data" class="mt-6 grid-cols-1! sm:grid-cols-3!" :itens="numeros" />
+    <section v-if="pendencias?.length" class="cartao mt-6 border-alerta p-5" aria-labelledby="pendencias">
+      <h2 id="pendencias" class="text-xl">Pagamentos online para decidir</h2>
+      <ul class="mt-2 divide-y divide-linha">
+        <li v-for="p in pendencias" :key="p.id" class="py-4">
+          <h3 class="font-sans text-base font-medium break-words">{{ pendenciasDePagamento[p.motivo].titulo }}: {{ formatarPreco(p.centavos) }}<template v-if="p.lojaId">, <NuxtLink :to="`/admin/lojas/${p.lojaId}`" class="underline underline-offset-4">{{ p.loja }}</NuxtLink>, fatura nº {{ p.numero }}</template><template v-else>, de uma empresa excluída</template></h3>
+          <p class="mt-1 text-sm">{{ pendenciasDePagamento[p.motivo].texto }}</p>
+          <p class="mt-1 text-sm break-words text-nevoa">No {{ nomeDoGateway(p.gateway) }}, é a cobrança {{ p.idExterno }}<template v-if="p.pagoEm">, paga em {{ formatarData(p.pagoEm) }}</template>. Devoluções são feitas lá.</p>
+          <button class="botao-leve mt-3" :disabled="ocupado" :aria-label="`Marcar como resolvido: ${pendenciasDePagamento[p.motivo].titulo}, ${p.loja ?? 'empresa excluída'}`" @click="enviar(`/admin/pagamentos/pendencias/${p.id}/resolucao`, 'POST', 'Pendência resolvida')">Já resolvi</button>
+        </li>
+      </ul>
+    </section>
     <div class="mt-6 grid gap-3 sm:grid-cols-2">
       <select v-model="filtro.situacao" class="campo" aria-label="Situação">
         <option value="abertas">Abertas, com as atrasadas</option>
@@ -87,6 +99,7 @@ async function emitir() {
               <h2 class="font-sans text-base font-medium break-words"><NuxtLink :to="`/admin/lojas/${f.lojaId}`" class="underline underline-offset-4">{{ f.loja }}</NuxtLink>, {{ formatarPreco(f.valorCentavos) }}</h2>
               <p class="text-sm text-nevoa">Nº {{ f.numero }}, plano {{ f.plano }} por 1 {{ nomesPeriodos[f.periodoMeses] }}. Emitida em {{ formatarData(f.emitidaEm) }}, com vencimento em {{ formatarData(f.vencimento) }}.</p>
               <p v-if="f.licencaInicio && f.licencaFim" class="text-sm text-nevoa">Licença de {{ formatarData(f.licencaInicio) }} a {{ formatarData(f.licencaFim) }}.</p>
+              <p v-if="f.gateway" class="text-sm text-nevoa">Paga online, pelo {{ nomeDoGateway(f.gateway) }}.</p>
               <p v-if="f.observacao" class="mt-1 text-sm break-words">{{ f.observacao }}</p>
             </div>
             <SeloFatura :fatura="f" />
@@ -129,6 +142,7 @@ async function emitir() {
           </label>
           <label class="font-medium sm:col-span-2">Observação, se precisar <input v-model="pagamento.observacao" maxlength="300" class="campo mt-1" aria-describedby="ajuda-observacao"></label>
           <p id="ajuda-observacao" class="-mt-2 text-sm text-nevoa sm:col-span-2">Só a plataforma vê. Serve para o número da nota fiscal, por exemplo.</p>
+          <p class="text-sm text-nevoa sm:col-span-2">Para o que foi pago por fora. O pagamento online se registra sozinho.</p>
           <p class="rounded-md bg-etiqueta px-4 py-3 text-sm sm:col-span-2">A licença do plano {{ atual.plano }} é criada agora, por 1 {{ nomesPeriodos[atual.periodoMeses] }}. Ela começa no dia seguinte ao fim da atual ou, se a loja estiver sem licença, hoje.</p>
           <button class="botao justify-self-start" :disabled="ocupado">Registrar pagamento</button>
         </form>

@@ -10,6 +10,8 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/jackc/pgx/v5/pgxpool"
+
 	"konkilojaslocais/backend/internal/auditoria"
 	"konkilojaslocais/backend/internal/autenticacao"
 	"konkilojaslocais/backend/internal/avisos"
@@ -31,6 +33,8 @@ import (
 	"konkilojaslocais/backend/internal/imagens"
 	"konkilojaslocais/backend/internal/licencas"
 	"konkilojaslocais/backend/internal/moderacao"
+	"konkilojaslocais/backend/internal/pagamentos"
+	"konkilojaslocais/backend/internal/pagamentos/asaas"
 	"konkilojaslocais/backend/internal/planos"
 	"konkilojaslocais/backend/internal/produtos"
 	"konkilojaslocais/backend/internal/promocoes"
@@ -80,11 +84,21 @@ func run() error {
 		return err
 	}
 
+	cobrar, err := config.LoadPagamentos()
+	if err != nil {
+		return err
+	}
+
 	db, err := database.Connect(ctx, cfg.DatabaseURL)
 	if err != nil {
 		return err
 	}
 	defer db.Close()
+
+	pagar, err := pagamentosOnline(db, cobrar)
+	if err != nil {
+		return err
+	}
 
 	login := &zitadel.Cliente{
 		Issuer: zit.Issuer, Token: zit.APIToken, OrgID: zit.OrgID, LoginURL: zit.LoginURL, HTTP: rede,
@@ -98,6 +112,7 @@ func run() error {
 		Estatisticas:  estatisticas.Novas(db),
 		Licencas:      licencas.Novas(db),
 		Faturas:       faturas.Novas(db),
+		Pagamentos:    pagar,
 		Imagens:       imagens.Novas(armazem),
 		Produtos:      produtos.Novos(db),
 		Vitrine:       vitrine.Nova(db),
@@ -126,6 +141,8 @@ func run() error {
 
 	go ajustarVitrines(ctx, api.Produtos)
 	go gerarFaturas(ctx, api.Faturas)
+	go pagar.Cuidar(ctx)
+	go apagarVencidos(ctx, "avisos de pagamento antigos", pagar.ApagarAntigos)
 	go apagarVencidos(ctx, "registros de acesso antigos", api.Registros.ApagarAntigos)
 	go apagarVencidos(ctx, "itens antigos do histórico", func(ctx context.Context) (int64, error) { return auditoria.ApagarAntigos(ctx, db) })
 	go apagarVencidos(ctx, "telefones de cupons encerrados", func(ctx context.Context) (int64, error) { return cupons.ApagarTelefones(ctx, db) })
@@ -155,6 +172,26 @@ func run() error {
 	shutdownCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
 	return srv.Shutdown(shutdownCtx)
+}
+
+// pagamentosOnline monta os gateways. Um novo entra aqui, e o antigo continua até a última cobrança dele terminar.
+func pagamentosOnline(db *pgxpool.Pool, c config.Pagamentos) (*pagamentos.Pagamentos, error) {
+	var todos []pagamentos.Gateway
+	if c.Asaas.Chave != "" {
+		a, err := asaas.Novo(c.Asaas.Chave, c.Asaas.Segredo, c.Asaas.URL)
+		if err != nil {
+			return nil, err
+		}
+		todos = append(todos, a)
+	}
+	var atual pagamentos.Gateway
+	for _, g := range todos {
+		if g.Nome() == c.Gateway {
+			atual = g
+			slog.Info("pagamento online ligado", "gateway", g.Nome(), "testes", g.Testes())
+		}
+	}
+	return pagamentos.Novos(db, atual, todos...), nil
 }
 
 // ajustarVitrines aplica o limite das licenças que começaram. Ao abrir a API e a cada 5 minutos.

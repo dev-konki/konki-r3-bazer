@@ -66,6 +66,32 @@ func LoadEmail() (Email, error) {
 	return e, nil
 }
 
+// Pagamentos online. Sem Gateway, ficam desligados, e as faturas são pagas por fora.
+type Pagamentos struct {
+	Gateway string // o das cobranças novas
+	Asaas   Asaas
+}
+
+// Asaas pode estar configurado sem ser o gateway atual, para terminar as cobranças que nasceram nele.
+type Asaas struct {
+	Chave, Segredo string
+	URL            string // só para falar com um Asaas de mentira
+}
+
+func LoadPagamentos() (Pagamentos, error) {
+	p := Pagamentos{os.Getenv("PAGAMENTO_GATEWAY"), Asaas{os.Getenv("ASAAS_API_KEY"), os.Getenv("ASAAS_WEBHOOK_TOKEN"), os.Getenv("ASAAS_URL")}}
+	switch {
+	case p.Gateway != "" && p.Gateway != "asaas":
+		return p, fmt.Errorf("PAGAMENTO_GATEWAY desconhecido: %q", p.Gateway)
+	case p.Gateway == "asaas" && p.Asaas.Chave == "":
+		return p, errors.New("ASAAS_API_KEY não definida")
+	case p.Asaas.Chave != "" && len(p.Asaas.Segredo) < 32:
+		// Quem adivinhasse o segredo poderia inventar avisos.
+		return p, errors.New("ASAAS_WEBHOOK_TOKEN precisa ter pelo menos 32 caracteres")
+	}
+	return p, nil
+}
+
 func Load() (Config, error) {
 	cfg := Config{Port: os.Getenv("API_PORT")}
 	if cfg.Port == "" {

@@ -36,6 +36,7 @@ import (
 	"konkilojaslocais/backend/internal/imagens"
 	"konkilojaslocais/backend/internal/licencas"
 	"konkilojaslocais/backend/internal/moderacao"
+	"konkilojaslocais/backend/internal/pagamentos"
 	"konkilojaslocais/backend/internal/planos"
 	"konkilojaslocais/backend/internal/produtos"
 	"konkilojaslocais/backend/internal/promocoes"
@@ -46,7 +47,50 @@ import (
 	"konkilojaslocais/backend/migrations"
 )
 
-// bancoDeTeste cria um banco só para o teste e o apaga no fim. Por isso os testes rodam em paralelo.
+// modelo é um banco com as migrações, copiado para cada teste: aplicá-las de novo em cada um levaria mais que os testes.
+var modelo struct {
+	sync.Once
+	nome string
+	err  error
+}
+
+func criarModelo(principal *sql.DB, base string) (nome string, err error) {
+	nome = "teste_modelo_" + strings.ToLower(rand.Text())
+	if _, err := principal.Exec("CREATE DATABASE " + nome); err != nil {
+		return "", err
+	}
+	u, err := url.Parse(base)
+	if err != nil {
+		return nome, err
+	}
+	u.Path = "/" + nome
+	migrar, err := sql.Open("pgx", u.String())
+	if err != nil {
+		return nome, err
+	}
+	defer migrar.Close()
+	p, err := goose.NewProvider(goose.DialectPostgres, migrar, migrations.FS)
+	if err != nil {
+		return nome, err
+	}
+	_, err = p.Up(context.Background())
+	return nome, err
+}
+
+func TestMain(m *testing.M) {
+	codigo := m.Run()
+	if modelo.nome != "" {
+		if principal, err := sql.Open("pgx", os.Getenv("DATABASE_URL")); err == nil {
+			_, err = principal.Exec("DROP DATABASE " + modelo.nome)
+			if err != nil {
+				fmt.Fprintln(os.Stderr, "apagar o banco modelo:", err)
+			}
+		}
+	}
+	os.Exit(codigo)
+}
+
+// bancoDeTeste cria um banco só para o teste, apagado no fim.
 func bancoDeTeste(t *testing.T) *pgxpool.Pool {
 	t.Helper()
 	base := os.Getenv("DATABASE_URL")
@@ -59,8 +103,12 @@ func bancoDeTeste(t *testing.T) *pgxpool.Pool {
 		t.Fatal(err)
 	}
 	t.Parallel()
+	modelo.Do(func() { modelo.nome, modelo.err = criarModelo(principal, base) })
+	if modelo.err != nil {
+		t.Fatal(modelo.err)
+	}
 	nome := "teste_" + strings.ToLower(rand.Text())
-	if _, err := principal.Exec("CREATE DATABASE " + nome); err != nil {
+	if _, err := principal.Exec("CREATE DATABASE " + nome + " TEMPLATE " + modelo.nome); err != nil {
 		t.Fatal(err)
 	}
 	u, err := url.Parse(base)
@@ -68,18 +116,6 @@ func bancoDeTeste(t *testing.T) *pgxpool.Pool {
 		t.Fatal(err)
 	}
 	u.Path = "/" + nome
-	migrar, err := sql.Open("pgx", u.String())
-	if err != nil {
-		t.Fatal(err)
-	}
-	p, err := goose.NewProvider(goose.DialectPostgres, migrar, migrations.FS)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if _, err := p.Up(ctx); err != nil {
-		t.Fatal(err)
-	}
-	migrar.Close()
 	db, err := pgxpool.New(ctx, u.String())
 	if err != nil {
 		t.Fatal(err)
@@ -169,7 +205,7 @@ func novoCenario(t *testing.T) *cenario {
 	c := &correio{}
 	a := &armazem{arquivos: map[string][]byte{}}
 	p := novoProvedor()
-	s := &Servidor{DB: db, Clientes: clientes.Novos(db, p, orgClientes), Contas: contas.Novas(db), Catalogo: catalogo.Novo(db), Planos: planos.Novos(db), Empresas: empresas.Novas(db), Licencas: licencas.Novas(db), Faturas: faturas.Novas(db), Imagens: imagens.Novas(a), Produtos: produtos.Novos(db), Vitrine: vitrine.Nova(db), Promocoes: promocoes.Novas(db), Descontos: descontos.Novos(db), Cupons: cupons.Novos(db), Campanhas: campanhas.Novas(db), Estatisticas: estatisticas.Novas(db), Banners: banners.Novos(db), Colecoes: colecoes.Novas(db), Avisos: avisos.Novos(db), Configuracoes: configuracoes.Novas(db), Auditoria: auditoria.NovaConsulta(db), Registros: registros.Novos(db), Moderacao: moderacao.Nova(db), Tokens: tokenComOID{}, Convidador: c, Excluidor: p, ChaveDoSite: chaveDoSite}
+	s := &Servidor{DB: db, Clientes: clientes.Novos(db, p, orgClientes), Contas: contas.Novas(db), Catalogo: catalogo.Novo(db), Planos: planos.Novos(db), Empresas: empresas.Novas(db), Licencas: licencas.Novas(db), Faturas: faturas.Novas(db), Pagamentos: pagamentos.Novos(db, nil), Imagens: imagens.Novas(a), Produtos: produtos.Novos(db), Vitrine: vitrine.Nova(db), Promocoes: promocoes.Novas(db), Descontos: descontos.Novos(db), Cupons: cupons.Novos(db), Campanhas: campanhas.Novas(db), Estatisticas: estatisticas.Novas(db), Banners: banners.Novos(db), Colecoes: colecoes.Novas(db), Avisos: avisos.Novos(db), Configuracoes: configuracoes.Novas(db), Auditoria: auditoria.NovaConsulta(db), Registros: registros.Novos(db), Moderacao: moderacao.Nova(db), Tokens: tokenComOID{}, Convidador: c, Excluidor: p, ChaveDoSite: chaveDoSite}
 	return &cenario{t, db, s.Rotas(), c, a, p, s}
 }
 

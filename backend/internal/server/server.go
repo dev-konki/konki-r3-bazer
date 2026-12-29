@@ -25,6 +25,7 @@ import (
 	"konkilojaslocais/backend/internal/imagens"
 	"konkilojaslocais/backend/internal/licencas"
 	"konkilojaslocais/backend/internal/moderacao"
+	"konkilojaslocais/backend/internal/pagamentos"
 	"konkilojaslocais/backend/internal/planos"
 	"konkilojaslocais/backend/internal/produtos"
 	"konkilojaslocais/backend/internal/promocoes"
@@ -56,6 +57,7 @@ type Servidor struct {
 	Estatisticas  *estatisticas.Estatisticas
 	Licencas      *licencas.Licencas
 	Faturas       *faturas.Faturas
+	Pagamentos    *pagamentos.Pagamentos
 	Imagens       *imagens.Imagens
 	Produtos      *produtos.Produtos
 	Vitrine       *vitrine.Vitrine
@@ -81,6 +83,7 @@ func (s *Servidor) Rotas() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /health", health(s.DB))
 	mux.HandleFunc("POST /registros", s.gravarRegistros)
+	mux.HandleFunc("POST /pagamentos/avisos/{gateway}", s.avisoDePagamento)
 
 	mux.HandleFunc("GET /vitrine/plataforma", publica(s.plataformaNaVitrine))
 	mux.HandleFunc("GET /vitrine/inicio", publica(s.inicioDaVitrine))
@@ -157,12 +160,17 @@ func (s *Servidor) Rotas() http.Handler {
 	mux.HandleFunc("PATCH /admin/faturas/{id}", s.naPlataforma(s.mudarFatura))
 	mux.HandleFunc("POST /admin/faturas/{id}/pagamento", s.naPlataforma(s.pagarFatura))
 	mux.HandleFunc("POST /admin/faturas/{id}/cancelamento", s.naPlataforma(s.cancelarFatura))
+	mux.HandleFunc("GET /admin/pagamentos", s.naPlataforma(s.verPagamentoOnline))
+	mux.HandleFunc("GET /admin/pagamentos/pendencias", s.naPlataforma(s.listarPendencias))
+	mux.HandleFunc("POST /admin/pagamentos/pendencias/{id}/resolucao", s.naPlataforma(s.resolverPendencia))
 
 	mux.HandleFunc("GET /lojas/{loja}/estatisticas", s.naLoja(contas.VerRelatorios, s.verEstatisticas))
 	mux.HandleFunc("GET /lojas/{loja}/avisos", s.naLoja("", s.verAvisos))
 	mux.HandleFunc("GET /eu/lojas", s.comTermos(s.minhasLojas))
 	mux.HandleFunc("GET /lojas/{loja}/licencas", s.naLoja(contas.EditarLoja, s.licencasDaLoja))
 	mux.HandleFunc("GET /lojas/{loja}/faturas", s.naLoja(contas.EditarLoja, s.faturasDaLoja))
+	mux.HandleFunc("POST /lojas/{loja}/faturas/{id}/pagamento", s.naLoja(contas.EditarLoja, s.abrirPagamento))
+	mux.HandleFunc("POST /lojas/{loja}/faturas/{id}/conferencia", s.naLoja(contas.EditarLoja, s.conferirPagamento))
 	mux.HandleFunc("GET /lojas/{loja}/dados", s.naLoja(contas.EditarLoja, s.verDados))
 	mux.HandleFunc("PUT /lojas/{loja}/dados", s.naLoja(contas.EditarLoja, s.mudarDados))
 	mux.HandleFunc("PUT /lojas/{loja}/exibicao", s.naLoja(contas.EditarLoja, s.mudarExibicao))

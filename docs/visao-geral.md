@@ -48,7 +48,7 @@ _A definir: quais planos, com que limites e preços. São cadastrados em `/admin
 - Moderação
 - Configurações da plataforma e tela de auditoria
 - Faturas das licenças, com pagamento registrado pela plataforma
-- Pagamento online das faturas
+- Pagamento online das faturas, com o Asaas
 
 ### Mais adiante
 

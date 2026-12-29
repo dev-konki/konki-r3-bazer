@@ -88,6 +88,7 @@ Os links para o WhatsApp, o Instagram, o Google Maps e o site da loja levam a se
 ## 5. Com quem compartilhamos
 
 - **Fornecedores que fazem o site funcionar**, só com o necessário para o serviço: hospedagem [EMPRESA E PAÍS], envio de e-mails [EMPRESA E PAÍS] e cópias de segurança [EMPRESA E PAÍS]. O sistema de login e o de imagens são operados por nós.
+- **Asaas**, instituição de pagamento brasileira, quando a loja paga uma fatura online: recebe de nós a razão social ou o nome da loja, o CNPJ, o número da fatura, o plano, o valor e o vencimento. Os dados do pagamento, como os do cartão, são informados direto a ele, que segue a própria política de privacidade. Nós só ficamos sabendo se, quando e como a fatura foi paga. Clientes não pagam nada pelo site, e nada deles vai para o Asaas.
 - **Dono e quem gerencia a equipe**, que veem o nome, o e-mail, o cargo e as permissões de quem trabalha na loja.
 - **Autoridades**, quando a lei ou uma ordem válida exigir.
 - **Quem assumir a operação da Konki**, em caso de venda ou fusão da empresa, com aviso prévio a você.

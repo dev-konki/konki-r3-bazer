@@ -334,18 +334,21 @@
 ### Faturas
 
 - **Quem usa:** plataforma, em `/admin/faturas`; dono e quem edita os dados da loja veem as dela em `/painel/[loja]/faturas`
-- **O que faz:** cobra as licenças. O pagamento é feito fora do site, e a plataforma o registra (baixa manual). A licença nasce desse registro.
+- **O que faz:** cobra as licenças. A loja paga online, na página da empresa de pagamentos, ou por fora, e aí a plataforma registra o pagamento (baixa manual). A licença nasce do pagamento.
 - **Regras:**
   - A fatura da renovação sai sozinha 15 dias antes do fim da licença (de 1 a 20, em `/admin/configuracoes`), no mesmo plano, e vence no último dia dela. Não sai para plano gratuito, loja desativada, licença já renovada ou depois da tolerância.
   - O valor e o período são os do plano no dia da emissão, e não mudam depois.
   - A plataforma também emite à mão: primeira licença, volta de uma loja ou renovação em outro plano. Um plano gratuito não tem fatura.
   - Só uma fatura aberta por loja. Com ela aberta, a licença não pode ser contratada por fora.
   - Registrar o pagamento pede a data e a forma, e cria a licença na hora: no dia seguinte ao fim da atual, mesmo na tolerância, ou hoje, se a loja estiver sem licença. A observação só a plataforma vê.
+  - O pagamento online exige o CNPJ da loja. Confirmado, registra-se sozinho, também com a fatura atrasada, e cria a licença do mesmo jeito. Detalhes em [pagamentos.md](pagamentos.md).
+  - Quando a fatura muda ou deixa de estar aberta, o link de pagamento antigo é cancelado.
+  - Pagamento em dobro, menor que a fatura, devolvido ou contestado fica no alto de `/admin/faturas` até a plataforma decidir. O sistema não devolve dinheiro nem tira licença sozinho.
   - No atraso nada muda na licença: valem os dias de tolerância, e depois a loja sai da vitrine. Paga a fatura, ela volta.
-  - Um pagamento registrado por engano pode ser desfeito enquanto a licença puder: a licença é apagada, e a fatura volta a ficar aberta.
+  - Um pagamento registrado por engano pode ser desfeito enquanto a licença puder. O que foi pago online, só depois de devolvido: a licença é apagada, e a fatura volta a ficar aberta.
   - Uma fatura cancelada não volta sozinha, a menos que o fim da licença mude.
   - O vencimento pode mudar, até 90 dias à frente. Se vencia no fim da licença, acompanha quando esse fim muda.
-  - As instruções de pagamento ficam em `/admin/configuracoes` e só aparecem para as lojas, no painel. Os e-mails levam até lá, sem dados de pagamento.
+  - As instruções para pagar por fora ficam em `/admin/configuracoes` e só aparecem para as lojas, no painel. Os e-mails levam até lá, sem dados de pagamento.
   - A nota fiscal é emitida fora do sistema.
 
 ### Avisos da loja
