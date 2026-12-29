@@ -137,9 +137,19 @@ func (m *Moderacao) responder(ctx context.Context, c Correio, id string) (foi bo
 		if produto != "" {
 			oque = produto + ", da loja " + loja
 		}
-		texto := fmt.Sprintf("Olá.\n\nEm %s, você denunciou %s.\n\n%s\n\nObrigado por avisar. Se o problema continuar, denuncie de novo pela página.\n\n--\n"+
-			"Você recebe esta mensagem porque deixou o seu e-mail na denúncia. Ele foi usado só para esta resposta e já foi apagado.\n", quando, oque, respostas[decisao])
-		if err := c.Enviar(ctx, correio.Mensagem{Email: email, Assunto: "Sobre a sua denúncia", Texto: texto}); err != nil {
+		mensagem, err := correio.Carta{
+			Saudacao: "Olá.",
+			Blocos: []correio.Bloco{
+				{Texto: fmt.Sprintf("Em %s, você denunciou %s.", quando, oque)},
+				{Texto: respostas[decisao]},
+				{Texto: "Obrigado por avisar. Se o problema continuar, denuncie de novo pela página."},
+			},
+			Rodape: "Você recebe esta mensagem porque deixou o seu e-mail na denúncia. Ele foi usado só para esta resposta e já foi apagado.",
+		}.Escrever("", email, "Sobre a sua denúncia")
+		if err != nil {
+			return err
+		}
+		if err := c.Enviar(ctx, mensagem); err != nil {
 			return err
 		}
 		foi = true

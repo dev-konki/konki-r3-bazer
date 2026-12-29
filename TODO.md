@@ -103,7 +103,7 @@ A versão `v0.1.0` marca as etapas 1 a 6 prontas. Falta a publicação.
 - [x] Tela de auditoria, com filtros e valores anterior e novo
 - [x] Faturas das licenças: emissão automática antes do fim, baixa manual que renova a licença e avisos à loja
 - [x] Pagamento online das faturas pelo Asaas, com gateway substituível ([docs/pagamentos.md](docs/pagamentos.md))
-- [x] Visual com daisyUI, pensado primeiro para o celular
+- [x] Visual com daisyUI, pensado primeiro para o celular, no site, nos painéis, no login e nos e-mails
 - [ ] Testar o pagamento online no Sandbox do Asaas: Pix, boleto, cartão, devolução e contestação _(espera a conta e a chave)_
 - [ ] Decidir troca de plano no meio do período e quem emite a nota fiscal, e como. O Asaas também emite
 

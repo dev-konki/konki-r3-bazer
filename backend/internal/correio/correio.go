@@ -8,11 +8,14 @@ import (
 	"crypto/tls"
 	"errors"
 	"fmt"
+	"io"
 	"mime"
+	"mime/multipart"
 	"mime/quotedprintable"
 	"net"
 	"net/mail"
 	"net/smtp"
+	"net/textproto"
 	"strings"
 	"time"
 )
@@ -24,6 +27,7 @@ type Mensagem struct {
 	Nome, Email string // de quem recebe
 	Assunto     string
 	Texto       string
+	HTML        string // opcional; vai junto do texto
 }
 
 type SMTP struct {
@@ -114,19 +118,37 @@ func (s *SMTP) montar(m Mensagem, resposta string, agora time.Time) ([]byte, err
 		{"Message-ID", "<" + rand.Text() + "@" + dominio + ">"},
 		{"Auto-Submitted", "auto-generated"},
 		{"MIME-Version", "1.0"},
-		{"Content-Type", "text/plain; charset=utf-8"},
-		{"Content-Transfer-Encoding", "quoted-printable"},
 	} {
 		b.WriteString(c[0] + ": " + c[1] + "\r\n")
 	}
-	b.WriteString("\r\n")
-	w := quotedprintable.NewWriter(&b)
-	if _, err := w.Write([]byte(strings.ReplaceAll(m.Texto, "\n", "\r\n"))); err != nil {
-		return nil, err
+	if m.HTML == "" {
+		b.WriteString("Content-Type: " + textoPuro + "\r\nContent-Transfer-Encoding: quoted-printable\r\n\r\n")
+		err := codificar(&b, m.Texto)
+		return b.Bytes(), err
+	}
+	partes := multipart.NewWriter(&b)
+	b.WriteString("Content-Type: multipart/alternative; boundary=" + partes.Boundary() + "\r\n\r\n")
+	// Quem lê mostra a última que entende.
+	for _, x := range [][2]string{{textoPuro, m.Texto}, {"text/html; charset=utf-8", m.HTML}} {
+		w, err := partes.CreatePart(textproto.MIMEHeader{"Content-Type": {x[0]}, "Content-Transfer-Encoding": {"quoted-printable"}})
+		if err != nil {
+			return nil, err
+		}
+		if err := codificar(w, x[1]); err != nil {
+			return nil, err
+		}
+	}
+	err := partes.Close()
+	return b.Bytes(), err
+}
+
+const textoPuro = "text/plain; charset=utf-8"
+
+func codificar(b io.Writer, texto string) error {
+	w := quotedprintable.NewWriter(b)
+	if _, err := w.Write([]byte(strings.ReplaceAll(texto, "\n", "\r\n"))); err != nil {
+		return err
 	}
 	// O fim do texto só chega a b ao fechar.
-	if err := w.Close(); err != nil {
-		return nil, err
-	}
-	return b.Bytes(), nil
+	return w.Close()
 }

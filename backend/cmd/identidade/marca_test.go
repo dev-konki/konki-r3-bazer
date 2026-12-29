@@ -58,7 +58,7 @@ func TestAplicarMarca(t *testing.T) {
 		}
 	}
 	aplicar("PUT "+regra, enviar, "POST "+regra+"/_activate", traduzir, traduzir)
-	if politica["primaryColor"] != "#2b3fd1" || string(publicado) != string(logo) {
+	if politica["primaryColor"] != "#1a1a1a" || string(publicado) != string(logo) {
 		t.Error("cores ou logotipo não chegaram")
 	}
 	aplicar(traduzir, traduzir) // nada mudou

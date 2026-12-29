@@ -134,7 +134,11 @@ func (a *Avisos) enviar(ctx context.Context, c Correio, site string, p pessoa, l
 		if _, err := tx.Exec(ctx, `INSERT INTO avisos_por_email (loja_id, usuario_id, chave) SELECT $1, $2, unnest($3::text[])`, p.acesso.ID, p.ID, chaves); err != nil {
 			return err
 		}
-		if err := c.Enviar(ctx, escrever(site, p, novos)); err != nil {
+		m, err := escrever(site, p, novos)
+		if err != nil {
+			return err
+		}
+		if err := c.Enviar(ctx, m); err != nil {
 			return err
 		}
 		foi = true
@@ -160,18 +164,19 @@ func naoRecebidos(lista []Aviso, recebidos []string) (novos []Aviso) {
 	return novos
 }
 
-func escrever(site string, p pessoa, lista []Aviso) correio.Mensagem {
-	m := correio.Mensagem{Nome: p.Nome, Email: p.Email, Assunto: p.acesso.Nome + ": " + lista[0].Titulo}
+func escrever(site string, p pessoa, lista []Aviso) (correio.Mensagem, error) {
+	assunto := p.acesso.Nome + ": " + lista[0].Titulo
 	if n := len(lista) - 1; n > 0 {
-		m.Assunto += " e mais " + contar(n, "aviso", "avisos")
+		assunto += " e mais " + contar(n, "aviso", "avisos")
 	}
 	nome, _, _ := strings.Cut(p.Nome, " ")
-	var b strings.Builder
-	fmt.Fprintf(&b, "Olá, %s.\n", nome)
-	for _, x := range lista {
-		fmt.Fprintf(&b, "\n%s\n%s\n%s/painel/%s/%s\n", x.Titulo, x.Texto, strings.TrimRight(site, "/"), p.acesso.Slug, x.Caminho)
+	carta := correio.Carta{
+		Saudacao: "Olá, " + nome + ".",
+		Rodape:   "Você recebe estes avisos porque faz parte da loja " + p.acesso.Nome + " na Konki.",
 	}
-	fmt.Fprintf(&b, "\n--\nVocê recebe estes avisos porque faz parte da loja %s na Konki.\n", p.acesso.Nome)
-	m.Texto = b.String()
-	return m
+	for _, x := range lista {
+		link := fmt.Sprintf("%s/painel/%s/%s", strings.TrimRight(site, "/"), p.acesso.Slug, x.Caminho)
+		carta.Blocos = append(carta.Blocos, correio.Bloco{Titulo: x.Titulo, Texto: x.Texto, Link: link})
+	}
+	return carta.Escrever(p.Nome, p.Email, assunto)
 }

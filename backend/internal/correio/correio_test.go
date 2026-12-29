@@ -66,7 +66,7 @@ var remetente = mail.Address{Name: "Konki", Address: "avisos@konki.localhost"}
 func TestEnviar(t *testing.T) {
 	endereco, recebido := servidorFalso(t, "")
 	s := &SMTP{Endereco: endereco, Remetente: remetente}
-	err := s.Enviar(context.Background(), Mensagem{"Zé Ção", "ze@x.com", "Licença\r\nBcc: outro@x.com", "Olá, Zé.\n.\nFim"})
+	err := s.Enviar(context.Background(), Mensagem{Nome: "Zé Ção", Email: "ze@x.com", Assunto: "Licença\r\nBcc: outro@x.com", Texto: "Olá, Zé.\n.\nFim"})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -95,7 +95,7 @@ func TestParaOndeVaiAResposta(t *testing.T) {
 	}{{"", "", nil}, {"oi@konki.com", "<oi@konki.com>", nil}, {"", "", falha}} {
 		endereco, recebido := servidorFalso(t, "")
 		s := &SMTP{Endereco: endereco, Remetente: remetente, ResponderA: func(context.Context) (string, error) { return x.para, x.err }}
-		if err := s.Enviar(context.Background(), Mensagem{"Ana", "ana@x.com", "a", "b"}); !errors.Is(err, x.err) {
+		if err := s.Enviar(context.Background(), Mensagem{Nome: "Ana", Email: "ana@x.com", Assunto: "a", Texto: "b"}); !errors.Is(err, x.err) {
 			t.Fatalf("%+v: %v", x, err)
 		}
 		if x.err != nil {
@@ -113,7 +113,7 @@ func TestParaOndeVaiAResposta(t *testing.T) {
 
 func TestFalhasDoEnvio(t *testing.T) {
 	ctx := context.Background()
-	m := Mensagem{"Ana", "ana@x.com", "a", "b"}
+	m := Mensagem{Nome: "Ana", Email: "ana@x.com", Assunto: "a", Texto: "b"}
 	endereco, _ := servidorFalso(t, "RCPT")
 	if err := (&SMTP{Endereco: endereco, Remetente: remetente}).Enviar(ctx, m); err == nil || errors.Is(err, ErrForaDoAr) {
 		t.Errorf("destinatário recusado = %v", err)
